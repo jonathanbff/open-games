@@ -306,3 +306,22 @@ test('counters require timing, reach, facing, stamina and an unobstructed threat
   }
 })
 
+test('a queued directional tap survives hit stop, and practice and siege honor stance input', () => {
+  const { game, p } = duel()
+  game.hitStop = .03
+  game.step(dt, { attack: true, line: 'thrust' })
+  assert.equal(p.action, 'idle')
+  run(game, .06)
+  assert.equal(p.action, 'attack')
+  assert.equal(p.line, 'thrust')
+  for (const mode of ['solo', 'spar', 'siege']) {
+    if (mode === 'siege') game.startSiege()
+    else game.startPractice(mode === 'solo')
+    assert.equal(game.p.guardLine, 'auto')
+    run(game, .22, { line: 'high', charge: true })
+    assert.equal(game.p.action, 'prepare')
+    game.step(dt)
+    assert.equal(game.p.action, 'attack')
+    assert.equal(game.p.line, 'high')
+  }
+})
