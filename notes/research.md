@@ -40,3 +40,7 @@ Photographs of the [Imperial Door, apse and donor mosaics](https://smarthistory.
 
 [Cappella Romana’s historical notes](https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/) describe solo and group singing in the rites of Constantinople. [UNESCO](https://ich.unesco.org/en/RL/byzantine-chant-01508) describes the living vocal tradition. The in-game voices are synthesized studies. Their syllables and melody should not be used as a Greek liturgical text or a reading of medieval notation. The [Stanford acoustics project](https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years) informs the duration of reverberation. Its measurements reflect a different interior and period. No recording by that ensemble or measured impulse response from that project is used here.
 
+### The monument today
+
+The museum opening in 1935 followed a 1934 decision. See the [Turkish ministry’s museum-era account](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) for the opening, and [UNESCO’s statement](https://whc.unesco.org/en/news/2197) for the change of use in 2020. The [ministry’s conservation report in Turkish](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html) describes work on the dome and minarets. The exterior model omits temporary scaffolding. It is an architectural study, independent of current visitor access.
+
