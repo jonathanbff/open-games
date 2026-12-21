@@ -182,6 +182,14 @@ function checkMode(){
   menu('won','Ending '+['I','II','III'][game.ending]+'  ·  '+win.length+' of 3 discovered',title,'<p>'+words+'</p>'+report()+stack(tag('plus','New journey +','primary')+tag('title','Title screen')))
  }
 }
+function back(){
+ if(page==='settings'){if(previous==='pause')pause();else layers('title');return}
+ if(page==='journal'){if(journalFrom==='pause')pause();else layers('play');return}
+ if(page==='story'){journal();return}
+ if(['gifts','fate'].includes(page)){game.mode='play';layers('play');return}
+ if(['new','siege','won','dead','previewEnd'].includes(page)){home();return}
+ if(page==='pause')layers('play')
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
