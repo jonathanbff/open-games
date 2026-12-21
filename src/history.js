@@ -177,4 +177,13 @@ Leonard of Chios, a Latin archbishop who lived through the siege, describes a fi
 The evidence cannot establish a Divine Liturgy at dawn. The imagined gathering here draws on Byzantine forms of prayer without claiming to recover the order of that morning.`,
     sources: ['union','fall']
   },
+  {
+    id: 'door', place: 0, year: 'c. 900', title: 'The emperor who bows',
+    body: `Stand back in the inner narthex, the entrance hall, and look above the tallest of the nine doorways. Christ sits on a throne. On one side a crowned figure bends low, arms extended. Two smaller portraits flank Christ, traditionally identified as the Virgin and an archangel.
+
+The emperor has no identifying inscription. One interpretation connects him to Leo VI and the controversy over his fourth marriage. Another reads the figure as an image of imperial humility that could stand for many rulers.
+
+The Byzantine Book of Ceremonies describes emperors making a deep gesture of reverence at this threshold. For a ruler on his way into church, the image overhead offered a model for what his own body was about to do.`,
+    sources: ['icons','arch']
+  },
 ]
