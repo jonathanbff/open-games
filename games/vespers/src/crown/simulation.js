@@ -123,7 +123,7 @@ export class Campaign{
   this.restore(run)
  }
  restore(data){
-  this.siege=false;this.wave=0;this.buffer=null
+  this.practice=false;this.siege=false;this.wave=0;this.buffer=null
   this.run=validSave(data)?structuredClone(data):createRun()
   this.zone=this.run.zone
   this.p=fighter('hero',0,[6,-21.55,-53.55][this.zone],-1)
