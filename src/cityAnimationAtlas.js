@@ -290,5 +290,35 @@ function palace(b){
   b.round(gold,0,39,0,1,5)
   for(let i=0;i<14;i++)b.round(chalk,-78+12*i,0,99,1.6,16)
 }
+function basilica(b,second){
+  b.origin(0,0,34,-.54)
+  b.box(stone,0,-2,0,117,3,76)
+  b.box(chalk,-2,1,0,102,15,64)
+  b.roof(tile,-2,16,0,106,12,68)
+  b.box(cream,0,12,0,100,20,30)
+  b.roof(red,0,32,0,106,10,35)
+  b.round(cream,48,0,0,13,23);b.cap(tile,48,23,0,13,7)
+  for(const s of both){
+    for(let i=0;i<14;i++){
+      b.box(shadow,i*6.8-45,25,s*15,3,5.5,.32)
+      b.box(shadow,i*6.8-45,6,s*32,3,6,.32)
+      b.box(chalk,i*6.8-48,1,s*32,1.8,15,1.8)
+    }
+    b.box(cream,-79,0,s*29,52,11,7)
+    b.roof(tile,-79,11,s*29,55,4,9)
+  }
+  b.box(sand,-79,-1,0,70,1.3,70)
+  for(let i=-5;i<=5;i++)b.round(chalk,-61,0,i*6,1.3,16)
+  b.box(chalk,-57,15,0,14,2,65)
+  b.roof(tile,-57,17,0,66,5,15,PI/2)
+  b.box(shadow,-53,1,0,1,11,9)
+  if(second){
+    for(let j=0;j<4;j++)b.box(chalk,-65-j*2,.1,0,5,3.7-j*.8,68)
+    b.box(cream,-59,16,0,19,6,22)
+    b.roof(tile,-59,22,0,24,6,22,PI/2)
+    b.box(gold,-59,25,0,1.23,10,1.23)
+    b.box(gold,-59,31,0,1.23,1.23,6)
+  }
+}
 const seen=new Set()
 
