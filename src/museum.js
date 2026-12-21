@@ -2,6 +2,8 @@ import {tour,moments} from './tour.js'
 import lettering from './art-credits.json'
 import {evolution} from './evolution.js'
 import {entries,eras,sources} from './history.js'
+import {cityPlaces} from './district.js'
+import {chronicle} from './chronicle.js'
 const $=id=>document.getElementById(id)
 const el=(tag,copy,cls)=>{
   const n=document.createElement(tag)
@@ -41,9 +43,29 @@ const sourceList=(item,compact)=>{
 const stages=['Footprint','Piers','Vaults','537','562','1453','c. 1600','Today']
 export function museum(onExit,onVisit){
   const dialog=$('museum'),canvas=$('exterior')
-  let mode=0,index=0,chapter=0,model
+  let mode,index=0,chapter=0,model
   const guide=tour(renderStage,()=>model)
-  const stop=guide.exit
+  const city=chronicle(dialog,{
+    showBuilding:item=>show('building',item),
+    walk:year=>enter(cityPlaces[0],true,'',year)
+  })
+  const nav=el('nav')
+  nav.id='museumNav'
+  nav.setAttribute('aria-label','History views')
+  const tabs={
+    city:button('City timeline',()=>show('city')),
+    building:button('Hagia Sophia',()=>show('building')),
+    notes:$('museumSwap')
+  }
+  tabs.notes.textContent='Historical notes'
+  tabs.notes.onclick=()=>show('notes')
+  $('museumSwap').before(nav)
+  nav.append(...Object.values(tabs))
+  function stop(){
+    if(mode==='building')guide.exit()
+    if(mode==='city')city.exit()
+    mode=null
+  }
   const stage=i=>guide.jump(i)
   function enter(place,service,id,year){
     stop();dialog.close();onVisit(place,service,id,year)
@@ -84,20 +106,29 @@ export function museum(onExit,onVisit){
     for(const [j,b] of [...$('library').children].entries())b.setAttribute('aria-pressed',chapter===j)
     $('library').children[chapter].scrollIntoView({block:'nearest',inline:'nearest'})
   }
-  function open(construction,topic){
-    mode=construction
+  function show(view,item){
+    if(view===mode)return
+    stop()
+    mode=view
+    for(const [name,b] of Object.entries(tabs))b.setAttribute('aria-pressed',name===mode)
+    $('museumTitle').textContent=mode==='notes'?'Historical notes':'Construction history'
+    $('modelView').hidden=mode!=='building';$('notesView').hidden=mode!=='notes'
     if(!dialog.open)dialog.showModal()
-    $('museumTitle').textContent=mode?'Construction history':'Historical notes'
-    $('museumSwap').textContent=mode?'Historical notes':'Construction history'
-    $('modelView').hidden=!mode;$('notesView').hidden=!!mode
-    if(mode){
+    if(mode==='city')city.open(item)
+    else if(mode==='building'){
       model??=evolution(canvas)
-      model.resize();stage(index)
+      model.resize()
+      if(item?.cue!=null){
+        model.reset()
+        const cue=moments.flat().find(([t])=>t===item.cue)
+        guide.locate(item.cue,cue?.[3])
+      }else stage(item?Math.max(0,item.stage):index)
     }else{
-      stop()
-      note(topic?Math.max(0,entries.findIndex(x=>x.id===topic)):chapter)
+      note(item?Math.max(0,entries.findIndex(x=>x.id===item)):chapter)
     }
+    tabs[mode].focus({preventScroll:true})
   }
+  const open=(construction,topic)=>show(construction?'city':'notes',topic)
   function close(){stop();dialog.close();onExit()}
   for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
   for(const [j,{title}] of entries.entries()){
@@ -105,29 +136,41 @@ export function museum(onExit,onVisit){
     b.prepend(el('small',String(j+1).padStart(2,'0')))
     $('library').appendChild(b)
   }
-  $('museumSwap').onclick=()=>open(!mode)
   $('exitMuseum').onclick=close
   $('zoomIn').onclick=()=>model.zoom(1.22)
   $('zoomOut').onclick=()=>model.zoom(1/1.22)
   $('homeOrbit').onclick=()=>model.reset()
-  dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
+  dialog.addEventListener('cancel',e=>{
+    e.preventDefault()
+    if(mode!=='city'||!city.escape())close()
+  })
   dialog.addEventListener('keydown',e=>{
     e.stopPropagation()
+    if(e.metaKey||e.altKey||e.ctrlKey)return
+    if(e.code==='KeyT'||e.code==='KeyN'){
+      if(e.repeat)return
+      const target=e.code==='KeyT'?'city':'notes'
+      if(target===mode)close()
+      else show(target)
+      return
+    }
+    if(mode==='city'){city.key(e);return}
     if(e.target.tagName==='INPUT')return
-    if(mode&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();guide.play();return}
+    if(mode==='building'&&e.code==='Space'&&!e.target.closest('button,summary,a')){e.preventDefault();guide.play();return}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       const d=e.key==='ArrowRight'?1:-1;e.preventDefault()
-      if(mode)stage(index+d)
+      if(mode==='building')stage(index+d)
       else note(chapter+d)
     }
-    if(e.code==='KeyT'||e.code==='KeyN'){
-      if((e.code==='KeyT')===!!mode)close()
-      else open(!mode)
-    }
-    if(import.meta.env.DEV&&mode&&e.code==='KeyK'&&location.search.includes('survey')){
+    if(import.meta.env.DEV&&mode==='building'&&e.code==='KeyK'&&location.search.includes('survey')){
       model.capture(blob=>fetch('/__capture',{method:'POST',headers:{'X-View':'stage'+index},body:blob}))
     }
   })
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.pause()})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(mode==='city')city.pause()
+      if(mode==='building')guide.pause()
+    }
+  })
   return open
 }

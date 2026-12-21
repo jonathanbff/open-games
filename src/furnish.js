@@ -1,5 +1,6 @@
 import {PI,TAU,cos,sin,G,rng} from './model.js'
 import {shrines} from './devotion.js'
+import {socket,tray} from './offering.js'
 const signs=[-1,1]
 export function dress(m){
   const rnd=rng(1453),at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),ring=m.ring.bind(m)
@@ -226,8 +227,29 @@ export function dress(m){
       for(const s of signs){
         const bx=s*.341
         m.skin(bx,.821,.208,[[.086,0],[.075,.038],[.032,.06],[.021,.121],[.073,.162],[.079,.185],[.013,.192]],brass)
-        taper(bx,1.014,.208,.015,s<0?.153:.221)
         m.light(bx,1.23,.208,.57)
+      }
+      // A low cup for the spare taper, and a footed bronze socket in front
+      // of the panel. Both have a hollow lip so the wax seats inside.
+      for(const [xx,base,zz] of [tray,socket]){
+        const H=base-.834
+        at(xx,.834,zz,0,()=>{
+          if(H>.04){
+            m.skin(0,0,0,[[.065,0],[.066,.006],[.05,.011],[.023,.014],[.013,.025],[.015,.047],[.026,.052],[.05,.062],[.064,.076],[.059,.076],[.05,.068],[.021,.063]],brass,0xe6bc7a,36)
+            for(const y of [.021,.04])ring(0,y,0,.015,.003,brass)
+            ring(0,.076,0,.062,.0026,brass)
+            m.cyl(0,.064,0,.036,.005,'skin',0xddaf6a)
+            for(let j=0;j<9;j++){
+              const a=j*2.4
+              m.sphere(.03*sin(a),.068,.03*cos(a),.006,.0024,.005,'skin',0xf3cd86,8)
+            }
+          }else{
+            m.skin(0,0,0,[[.056,.001],[.065,.006],[.069,.021],[.065,.023],[.048,.009],[.013,.009]],brass,0xb7894c,32)
+            ring(0,.021,0,.068,.003,brass)
+          }
+          m.skin(0,0,0,[[.021,H-.014],[.016,H+.004],[.018,H+.026],[.0124,H+.026],[.0124,H],[0,H]],brass,0xf4cd8c,28)
+          ring(0,H+.025,0,.016,.0021,brass)
+        })
       }
     })
   }

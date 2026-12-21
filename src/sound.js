@@ -41,23 +41,28 @@ export class Acoustics{
     this.invocation=invocation.then(b=>b&&ctx.decodeAudioData(b)).catch(()=>null)
     // Keep the prayer close to the listener with a distinct tail in the nave.
     // Its dry signal stays centred as the listener turns their head.
-    this.beginPrayer=()=>{
+    this.beginPrayer=(delay=0)=>{
       this.endPrayer()
       const start=ctx.currentTime
       const bus=gain(master,.98)
       const send=gain(nave,.29)
       bus.connect(send)
-      const state=this.recital={start,bus,send}
+      const state=this.recital={start,bus,send,delay}
       // Low brushed wool during a reach. The sound drops away at each contact.
       const cloth=ctx.createBufferSource()
       cloth.buffer=this.fabric;cloth.connect(bus)
-      cloth.start(start);state.cloth=cloth
+      cloth.start(start+delay);state.cloth=cloth
+      if(delay){
+        const offering=ctx.createBufferSource()
+        offering.buffer=this.offering;offering.connect(bus);offering.start(start)
+        state.offering=offering
+      }
       this.invocation.then(buffer=>{
         if(!buffer||this.recital!==state)return
         const node=state.node=ctx.createBufferSource()
         node.buffer=buffer;node.connect(bus)
         node.onended=()=>{node.disconnect();state.ended=true}
-        const when=start+1.02,late=Math.max(0,ctx.currentTime-when)
+        const when=start+delay+1.02,late=Math.max(0,ctx.currentTime-when)
         if(late<buffer.duration)node.start(Math.max(ctx.currentTime,when),late)
       })
     }
@@ -99,6 +104,17 @@ export class Acoustics{
         if(Math.abs(u)<1)level+=g*(1-u*u)**2
       }
       return (.012*(l-d)+.0013*n)*level*(.8+.12*sin(15*t)+.08*sin(41*t))
+    })
+    // A soft brush of wool, the little scrape of the wax leaving the cup,
+    // the wick catching, and a damped ring as the taper meets the socket.
+    this.offering=hiss(9.56,(t,n,l,d)=>{
+      const stroke=(s,h)=>Math.max(0,1-((t-s)/h)**2)**2
+      const fabric=stroke(1.7,.58)+.68*stroke(3.12,.56)+.52*stroke(5.68,.62)+stroke(8.16,.53)
+      const wax=.019*stroke(2.5,.12)+.023*stroke(7.09,.16)
+      const catchLight=stroke(4.62,.22)*(.037*d+.007*l)
+      const ring=(dt,f)=>dt<0||dt>.56?0:Math.min(1,dt*670)*Math.exp(-dt*16)*
+        (.014*sin(dt*f)+.007*sin(dt*f*2.47)+.003*sin(dt*f*4.15))
+      return (.023*(l-d)+.0017*n)*fabric+(n*.27+l)*wax+catchLight+ring(t-2.51,9130)+ring(t-7.17,6830)
     })
     this.report=hiss(5,(t,n,l,d)=>{
       const roll=.63+.25*sin(13*t)+.12*sin(43*t)
@@ -195,7 +211,8 @@ export class Acoustics{
     state.bus.gain.setTargetAtTime(0,now,.016)
     function cleanup(){state.bus.disconnect();state.send.disconnect()}
     if(state.node&&!state.ended)state.node.stop(now+.09)
-    if(now-state.start<8.18){
+    if(state.offering&&now-state.start<state.delay)state.offering.stop(now+.09)
+    if(now-state.start<state.delay+8.18){
       state.cloth.onended=cleanup
       state.cloth.stop(now+.09)
     }else cleanup()

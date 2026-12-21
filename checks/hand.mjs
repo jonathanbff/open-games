@@ -15,14 +15,15 @@ const joint=j.nodes.slice(0,25).map(n=>xyz(n.translation))
 const p0=Array.from({length:pos.length/3},(_,i)=>xyz(pos.slice(i*3,i*3+3)))
 const delta=(a,b)=>a.clone().sub(b)
 const vec=(i)=>delta(joint[i+1],joint[i])
+const holding=process.argv.includes('--candle')
 function rig(t){
  const turns=joint.map(Q),anchor=joint.map(p=>p.clone())
- const flex=[[11,24,32,33,100,135],[14,27,38,34,104,139],[19,40,57,78,174,233],[21,46,59,80,176,235]]
+ const flex=holding?[[0,40,69,11,96,146],[1,44,78,14,108,154],[3,48,85,18,110,162],[4,49,82,9,88,154]]:[[11,24,32,33,100,135],[14,27,38,34,104,139],[19,40,57,78,174,233],[21,46,59,80,176,235]]
  for(let f=0;f<4;f++){
    let k=6+5*f
    for(let i=0;i<3;i++){
      const id=k+i,bend=rad*(flex[f][i]*(1-t)+flex[f][i+3]*t)
-     const spread=[.009,.104,.043,.123][f]*t+[.105,.005,-.035,-.127][f]*(1-t)
+     const spread=(holding?[.016,.04,.040,.03]:[.009,.104,.043,.123])[f]*t+[.105,.005,-.035,-.127][f]*(1-t)
      const d=V(spread,Math.cos(bend),Math.sin(bend)).normalize()
      // Apply flexion to a straightened bind segment before adding splay.
      // This avoids a half-turn at the folded intermediate phalanges.
@@ -32,8 +33,8 @@ function rig(t){
      anchor[id+1]=anchor[id].clone().addScaledVector(d,vec(id).length())
    }
  }
- const opposed=[V(.244,.796,.552),V(-.30,.78,.55),V(-.472,.855,.199)]
- const loose=[V(.55,.64,.5),V(.36,.79,.49),V(.18,.87,.49)]
+ const opposed=holding?[V(.49,.704,.504),V(-.035,.849,.526),V(-.44,.899,-.036)]:[V(.244,.796,.552),V(-.30,.78,.55),V(-.472,.855,.199)]
+ const loose=holding?[V(.57,.52,.64),V(.14,.45,.88),V(-.31,.721,.63)]:[V(.55,.64,.5),V(.36,.79,.49),V(.18,.87,.49)]
  for(let k=1;k<=3;k++){
    const d=loose[k-1].clone().lerp(opposed[k-1],t).normalize()
    turns[k].setFromUnitVectors(vec(k).normalize(),d)
@@ -148,13 +149,25 @@ for(let j=0;j<4;j++){
    for(let i=0;i<verts.length;i++)output.push(...verts[i][j].toArray(),occ[i]*normals.getX(i),occ[i]*normals.getY(i),occ[i]*normals.getZ(i))
  }
 }
-for(const [i,k] of [[3,8],[3,13],[8,13],[18,23]]){
+if(!holding)for(const [i,k] of [[3,8],[3,13],[8,13],[18,23]]){
  const a=verts.filter(v=>v[0].distanceTo(joint[i+1])<14)
  const c=verts.filter(v=>v[0].distanceTo(joint[k+1])<14)
  let best=99
  for(const u of a)for(const v of c)best=Math.min(best,u[3].distanceTo(v[3]))
  console.log(i,k,'closest pads (mm)',best.toFixed(2))
 }
-writeFileSync('public/gesture.bin',Buffer.concat([Buffer.from(new Uint32Array([verts.length,indices.length]).buffer),Buffer.from(new Float32Array(output).buffer),Buffer.from(new Uint16Array(indices).buffer)]))
+if(holding){
+ const center=V(0,100,35),axis=V(1,.31,.05).normalize()
+ for(const k of [3,8,13,18,23]){
+   const pads=verts.filter(v=>v[0].distanceTo(joint[k+1])<31)
+   const distances=pads.map(v=>{
+     const p=delta(v[3],center)
+     return p.addScaledVector(axis,-p.dot(axis)).length()
+   })
+   const closest= Math.min(...distances)
+   console.log(k,closest.toFixed(2),pads[distances.indexOf(closest)][3].toArray().map(Math.round))
+ }
+}
+writeFileSync(holding?'public/grip.bin':'public/gesture.bin',Buffer.concat([Buffer.from(new Uint32Array([verts.length,indices.length]).buffer),Buffer.from(new Float32Array(output).buffer),Buffer.from(new Uint16Array(indices).buffer)]))
 console.log('Vertices',verts.length,'facets',indices.length/3)
 

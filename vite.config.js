@@ -13,13 +13,13 @@ export default defineConfig({
       server.middlewares.use('/__prayer_mix',async(req,res)=>{
         if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||
           !req.headers.referer?.includes('/checks/film.html?survey')||
-          req.headers['content-type']!=='audio/wav'||Number(req.headers['content-length'])!==2304044){
+          req.headers['content-type']!=='audio/wav'||![2304044,4032044].includes(Number(req.headers['content-length']))){
           res.writeHead(403).end();return
         }
         const chunks=[]
         for await(const chunk of req)chunks.push(chunk)
         const data=Buffer.concat(chunks)
-        if(data.length!==2304044||data.toString('ascii',0,4)!=='RIFF'){res.writeHead(400).end();return}
+        if(![2304044,4032044].includes(data.length)||data.toString('ascii',0,4)!=='RIFF'){res.writeHead(400).end();return}
         spool??=mkdtemp(join(tmpdir(),'dawn-edit-'))
         await writeFile(join(await spool,'prayer.wav'),data)
         res.end(await spool)
@@ -51,7 +51,7 @@ export default defineConfig({
         const bytes=Buffer.concat(chunks)
         if(bytes.readUInt16BE()!==0xffd8){res.writeHead(400).end();return}
         const label=req.headers['x-view']
-        if(!/^(537|1453|today)-(west|plaza|square|market|east|north|court|gate|portal|park|vista|arch|nave|gallery|detail|dome|crossing|floor|choir|entry|screen|arcade)$/.test(label)&&!['devotion','devotion-portrait','devotion-timing','three-eras','gallery-compare','entry','nave','dome','apse','gallery','aisle','ramp','south','donors','pavement','sanctuary','icons','service','fabric','clergy','interior','mother','sunlight','lunette',...Array.from({length:8},(_,i)=>'stage'+i)].includes(label)){res.writeHead(400).end();return}
+        if(!/^(537|1453|today)-(west|plaza|square|market|east|north|court|gate|portal|park|vista|arch|nave|gallery|detail|dome|crossing|floor|choir|entry|screen|arcade)$/.test(label)&&!['offer','offer-portrait','offering','devotion','devotion-portrait','devotion-timing','three-eras','gallery-compare','entry','nave','dome','apse','gallery','aisle','ramp','south','donors','pavement','sanctuary','icons','service','fabric','clergy','interior','mother','sunlight','lunette',...Array.from({length:8},(_,i)=>'stage'+i)].includes(label)){res.writeHead(400).end();return}
         await writeFile('stills/'+label+'.jpg',bytes)
         res.writeHead(204).end()
       })

@@ -3,6 +3,7 @@ varying vec4 info;
 varying float openness;
 uniform float daylight,oilLevel,time,curl;
 uniform vec3 fire;
+uniform vec4 movingWick;
 float hash(vec3 p){
   p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
 }
@@ -80,5 +81,13 @@ void main(){
  col+=albedo*vec3(1.,.205,.052)*transmission*(.164+.625*pow(1.-facing,2.))*oilLevel;
  col+=light*spec*(pow(max(0.,dot(n,normalize(key+v))),shine)+.72*pow(max(0.,dot(n,normalize(l2+v))),shine));
  col+=vec3(.31,.44,.67)*daylight*(.05*pow(1.-facing,3.)+.041*max(0.,dot(n,sky)))*(.84+.27*pores);
+ if(movingWick.w>0.){
+   vec3 toward=movingWick.xyz-point;
+   float dist2=dot(toward,toward);
+   vec3 l=normalize(toward);
+   float contact=clamp(dot(n,l)*.82+.18,0.,1.);
+   col+=light*movingWick.w*(29000./(dist2+8500.))*(albedo*contact+
+       spec*pow(max(0.,dot(n,normalize(l+v))),shine)+transmission*.057);
+ }
  gl_FragColor=vec4(max(vec3(0.),col*ao*openness),1.);
 }
