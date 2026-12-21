@@ -91,6 +91,15 @@ export function graphics(c,s,poster=false,options={}){
    c.restore()
  }
 
+ function motes(alpha,dt){
+   c.save();c.globalCompositeOperation='screen'
+   for(let i=0;i<165;i++){
+      const x=(i*163.14+1048+17*sin(i*24+dt*.81)+dt*12)%W,y=(i*714.319+H*3-dt*(43+145*(i%7)/6))%H
+      const r=.36+2.61*(.5+.5*sin(i*613.27)),a=(.41+.36*sin(i*134+t*2.4))*alpha
+      c.fillStyle='rgba(255,183,85,'+a+')';c.beginPath();c.ellipse(x,y,r*.67,r*1.36,.38,0,2*PI);c.fill()
+   }
+   c.restore()
+ }
  if(poster){
     const g=c.createLinearGradient(0,534,0,H)
     g.addColorStop(0,'#03071000');g.addColorStop(.56,'#040912d6');g.addColorStop(1,'#060910ec')
