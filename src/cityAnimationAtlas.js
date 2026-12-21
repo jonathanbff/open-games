@@ -22,6 +22,15 @@ function segment(x,z,a,b){
   const dx=b[0]-a[0],dz=b[1]-a[1],t=min(1,max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)))
   return (x-a[0]-dx*t)**2+(z-a[1]-dz*t)**2
 }
+function near(x,z,path,polygon=false){
+  let nearest=Infinity,inside=false
+  for(let j=polygon?0:1;j<path.length;j++){
+    const a=path[j===0?path.length-1:j-1],b=path[j]
+    nearest=min(nearest,segment(x,z,a,b))
+    if(polygon&&((a[1]>z)!=(b[1]>z))&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) inside=!inside
+  }
+  return (inside||!polygon?1:-1)*sqrt(nearest)
+}
 function coast(x,z){
   const d=max(near(x,z,shore,true),near(x,z,pera,true),near(x,z,asia,true))
   return d+sin(x*.013+z*.027)*6+cos(x*.05-z*.04)*2.4
