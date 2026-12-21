@@ -364,6 +364,13 @@ export function witness(api){
    else if(action==='clue')leaf(book.pages[book.current].filed?book.next():book.current)
    return true
  }
+ function menu(){
+   if(!opening){index();return}
+   if(impactAt!==null){intro();return}
+   api.resume()
+   attack(api.time())
+   prompt('“The Ottomans are inside the walls!”','open')
+ }
  badge.onclick=menu
  seal.onclick=()=>{if(nearby>=0&&!seal.hidden)collect(nearby)}
  cue.onclick=()=>interact(api.time())
