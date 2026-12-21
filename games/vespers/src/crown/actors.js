@@ -121,6 +121,16 @@ function plant(leg,side,phase,stride,walk,run,strike,drive,brace,sx,cz,evade) {
   return leg.y+sqrt(max(.233,4*LEG*LEG-leg.z*leg.z-(leg.x-side*.116)**2))-.0024
 }
 
+// Height of a rigid part's origin when the lowest point of its shell
+// touches a flat surface. Used only during the collapse, as the boots roll
+// from their soles onto their heels and the buckler settles on its boss.
+function support(part,rotation) {
+  const p=part.children[0].geometry.attributes.position.array
+  const m=mat.makeRotationFromQuaternion(rotation).elements
+  let low=Infinity
+  for(let i=0;i<p.length;i+=3) low=min(low,p[i]*m[1]+p[i+1]*m[5]+p[i+2]*m[9])
+  return .001-low
+}
 
 
 
