@@ -433,4 +433,43 @@ export function laneFront(m,b){
   if(main&&floors>1&&seed%5===0)loggia(m,Math.min(w-.83,5.389),3.14,3.14,false,paint)
 }
 
+// A stepped drum with an individual brick hood for each of the lights.
+export function chapel(m,b,rich){
+  const {w,d,h}=b
+  const r=Math.min(2.749,w*.277,d*.316)
+  m.cyl(0,h+2.028,0,r,4.21,'roman',brick,r,12,true)
+  m.cyl(0,h+3.973,0,r+.157,.169,'ashlar',bone,r+.157,12,true)
+  m.sphere(0,h+4.104,0,r+.159,r*.814,r+.159,'lead',0xa3a29b,12)
+  const top=h+4.171+.814*r
+  m.box(0,top+.564,0,.115,1.347,.117,'brass',bronze)
+  m.box(0,top+.781,0,.847,.113,.115,'brass',bronze)
+  if(!rich)return
+  for(let j=0;j<12;j++)m.at(0,h,0,(j+.5)*TAU/12,()=>{
+    const z=r*cos(PI/12)
+    m.panel(0,2.983,z+.015,.659,1.48,'masonry',bone)
+    m.panel(0,3.016,z+.026,.442,1.381,'plain',soot)
+    m.panel(0,3.015,z+.037,.047,1.38,'ashlar',bone)
+    brow(m,0,3.695,.236,.206,z+.055,bone,.089)
+  })
+  for(const s of sides){
+    m.box(0,3.217,s*d/2,w+.18,.242,.232,'ashlar',bone)
+    m.box(s*w/2,3.217,0,.214,.242,d+.18,'ashlar',bone)
+    m.box(0,6.211,s*d/2,w+.129,.241,.168,'roman',brick)
+    m.box(s*w/2,6.211,0,.167,.241,d+.129,'roman',brick)
+  }
+  m.at(0,0,d/2,0,()=>{
+    m.panel(0,1.332,.051,2.197,2.664,'masonry',bone)
+    m.panel(0,1.284,.067,1.85,2.568,'timber',beam)
+    for(const s of sides)m.panel(.421*s,1.263,.072,.749,2.343,'timber',oak)
+    m.panel(0,2.654,.082,2.46,.202,'ashlar',chalk)
+    brow(m,0,2.726,1.016,.565,.083,brick,.251)
+    for(let j=-1;j<=1;j++){
+      const x=j*w*.346
+      m.panel(x,4.684,.065,1.537,1.849,'masonry',bone)
+      m.panel(x,4.74,.078,1.238,1.61,'plain',soot)
+      m.panel(x,4.74,.092,.099,1.629,'ashlar',bone)
+      brow(m,x,5.521,.631,.456,.153,brick,.161)
+    }
+  })
+}
 
