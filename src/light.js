@@ -59,6 +59,8 @@ export async function renderHall(m,scene,camera,canvas){
   }))
   const probes=new T.Data3DTexture(new Uint8Array(await raw),84,60,92)
   probes.format=T.RGFormat;probes.minFilter=probes.magFilter=T.LinearFilter;probes.needsUpdate=true
+  const target=(depth=false,dim=2,half=true)=>new T.WebGLRenderTarget(dim,dim,{type:half?T.HalfFloatType:T.UnsignedByteType,
+    depthBuffer:depth,depthTexture:depth?new T.DepthTexture(dim,dim,T.UnsignedIntType):null})
   const shade=target(true,Math.min(4096,renderer.capabilities.maxTextureSize),false)
   const hdr=target(true),air=target(),glare=target(),halo=target(),mirror=target(true)
   hdr.samples=2
