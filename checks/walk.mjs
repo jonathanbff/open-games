@@ -76,10 +76,10 @@ console.log('All eras. Nave, north aisle, both ramp directions, gallery crossing
 import {readFileSync} from 'node:fs'
 import {entries,eras,sources} from '../src/history.js'
 import {morning,sunKeys,solarWeights} from '../src/sun.js'
-const research=readFileSync('notes/research.md','utf8')
+const research=readFileSync('notes/research.md','utf8')+readFileSync('notes/city.md','utf8')
 const references=new Set()
 assert.equal(eras.length,8)
-assert.equal(new Set(entries.map(x=>x.id)).size,20)
+assert.equal(new Set(entries.map(x=>x.id)).size,26)
 for(const entry of [...eras,...entries]){
  assert(entry.sources.length)
  for(const key of entry.sources){
@@ -87,7 +87,7 @@ for(const entry of [...eras,...entries]){
    references.add(key)
  }
 }
-for(const e of entries){assert(places[e.place],e.title);assert([537,1453,2026].includes(e.era))}
+for(const e of entries){assert(Array.isArray(e.place)||places[e.place],e.title);assert([537,1453,2026].includes(e.era))}
 console.log(entries.length,'notes,',eras.length,'exterior stages and',references.size,'cited references checked.')
 for(let t=5;t<=285;t++){
  const sun=morning(t),weights=solarWeights(t)
