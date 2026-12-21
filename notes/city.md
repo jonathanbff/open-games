@@ -19,3 +19,11 @@ The table locates the principal subjects in the model. Coordinates are metres al
 | Park fountain | 103 | 34 | Today |
 | Sultanahmet Mosque, distant exterior | 282 | 62 | Today |
 
+## Justinian’s capital in 537
+
+In [Buildings I.10, §§5–16](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1C%2A.html), Procopius describes a square lined with columns, the Senate House to the east and the Chalke, the domed entrance to the palace. He gives unusually precise clues about the porch. Six immense white columns carried a vaulted roof. The reconstruction places four forward and two close to the rear wall, following the interpretation in the Loeb edition. The small rooftop figures suggest the sculptural decoration he noticed. The palace entrance represents only the outer approach.
+
+Procopius described the rebuilding under Justinian from a later vantage point. His account does not establish the precise state of every project on the day the church opened. The [study of sixth-century plazas published by Brill](https://brill.com/display/book/9789004423824/BP000033.pdf#page=41) discusses the sequence and uncertainty of these works.
+
+One famous addition still lay in the future. The great equestrian monument of Justinian went up around 543. The smaller monument in the first view instead imagines the porphyry column of Helena, Constantine’s mother. [The historical study of imperial columns in the Augustaion](https://www.academia.edu/41047364/Tribune_et_colonnes_imp%C3%A9riales_%C3%A0_lAugousteion_de_Constantinople_in_Travaux_et_M%C3%A9moires_22_1_2018_p_121_155) considers competing traditions about this statue and monuments to other rulers. Its dress, height and exact placement here are proposals. Aligning the two imperial columns makes comparison easy. We cannot show that they occupied the same foundations.
+
