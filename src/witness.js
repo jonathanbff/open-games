@@ -295,6 +295,63 @@ export function witness(api){
    if(!here(i)||!book.collect(i))return
    sound('seal');leaf(i)
  }
+ function frame(t,player,year,style,camera){
+   if(!active)return
+   const p=player.p
+   if(opening){
+     if(year!==1453||!style){active=opening=false;setLabel();hide();return}
+     badge.hidden=true
+     if(impactAt===null){
+        if(t-startedAt>=7.7||!api.praying())attack(t)
+        else{prompt('Skip prayer','skip');return}
+     }
+     if(t-impactAt<3.3){prompt('“The Ottomans are inside the walls!”','open');return}
+     intro();return
+   }
+   badge.hidden=false
+   const spot=nearStop(year,p,false,style)
+   nearby=locations.indexOf(spot)
+   marker=false;seal.hidden=true
+   if(year!==1453||!style){prompt('Return to the 1453 story','return');return}
+   if(api.praying()){prompt('','');return}
+   if(nearby>=0&&!book.pages[nearby].filed){
+      const c=chapters[nearby],s=book.pages[nearby]
+      const [,,,,tilt,yaw]=spot.place
+      bearing=yaw;elevation=tilt
+      if(s.ink){
+        // The seal is an editorial location marker. Its bearing belongs to
+        // this viewpoint, independent of screen size and the visitor's gaze.
+        bearing+=sealAngles[nearby];elevation=tilt*.44-.053
+        const dx=turn(bearing-p.yaw),dy=elevation-p.pitch
+        camera.updateMatrixWorld()
+        const depth=6,span=depth*Math.cos(elevation)
+        point.set(-Math.sin(bearing)*span,depth*Math.sin(elevation),-Math.cos(bearing)*span)
+          .add(camera.position).project(camera)
+        const visible=point.z<1&&point.z>0&&Math.abs(point.x)<.89&&Math.abs(point.y)<.82
+        seal.hidden=!visible
+        if(visible){
+           seal.style.left=(50+50*point.x)+'%'
+           seal.style.top=(50-50*point.y)+'%'
+        }
+        const inFront=point.z>0&&point.z<1
+        marker=visible&&Math.abs(dx)<.20&&Math.abs(dy)<.21&&Math.abs(point.x)<.31&&Math.abs(point.y)<.34
+        const horizontal=!inFront||Math.abs(point.x)>=.31||Math.abs(dx)>=.20
+        const direction=horizontal?(dx>0?'left':'right'):(point.y>0?'up':'down')
+        prompt(marker?'Collect document':('Look '+direction+' · Centre seal'),marker?'collect':'align')
+      }else if(nearStop(year,p,true,style)===spot){
+        prompt('Sketch · '+c.title,'draw')
+      }else prompt('Face '+spot.place[0],'align')
+      return
+   }
+   const i=book.pages[book.current].filed?book.next():book.current
+   if(i===-1){prompt(book.bound?'Read the finished book':'Bind my book','end');return}
+   const c=chapters[i],[,x,y,z]=c.stop.place
+   const d=Math.round(Math.hypot(x-p.x,z-p.z))
+   const angle=turn(Math.atan2(p.x-x,p.z-z)-p.yaw)
+   const dir=Math.abs(angle)>2.46?'behind':angle>.53?'left':angle<-.53?'right':'ahead'
+   const level=p.y!==y?(y===12?' · upstairs':' · downstairs'):''
+   prompt(c.stop.place[0]+' · '+d+' m '+dir+level,'clue')
+ }
  badge.onclick=menu
  seal.onclick=()=>{if(nearby>=0&&!seal.hidden)collect(nearby)}
  cue.onclick=()=>interact(api.time())
