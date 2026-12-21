@@ -8,8 +8,11 @@ if [ "$#" -gt 0 ]; then
 else
   input=dist/movie/Ashen-Crown-Capture
 fi
-output=video/Ashen-Crown-Capture.mp4
-node -e 'const j=JSON.parse(require("node:fs").readFileSync(process.argv[1])); if(j.frames!==2340||j.width!==1920||j.height!==1080||j.fps!==60)throw Error("Unexpected recording format")' "$input.json"
+case "$input" in
+  *Ashen-Crown-Duel) output=video/Ashen-Crown-Duel.mp4; frames=960;;
+  *) output=video/Ashen-Crown-Capture.mp4; frames=2340;;
+esac
+node -e 'const j=JSON.parse(require("node:fs").readFileSync(process.argv[1])); if(j.frames!==Number(process.argv[2])||j.width!==1920||j.height!==1080||j.fps!==60)throw Error("Unexpected recording format")' "$input.json" "$frames"
 ffmpeg -nostdin -hide_banner -f f32le -ar 48000 -ac 2 -i "$input.pcm" -af ebur128=peak=true -f null - 2>&1 | tail -15 >dist/movie/crown-levels.txt
 # The real-time WebCodecs profile uses no B-frames. Preserve the GPU output
 # without another lossy pass. The bitstream filter specifies square pixels.
