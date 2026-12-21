@@ -224,4 +224,11 @@ function target(name, nearest=false) {
   return rt
 }
 
+function sampleCount(renderer) {
+  const gl = renderer.getContext()
+  const supported = format => gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)
+  const rgb = supported(gl.RGBA16F), depth = supported(gl.DEPTH_COMPONENT24)
+  // Several drivers only offer 4x, even for a nominal request for two.
+  return [2,4].find(n => rgb?.includes(n) && depth?.includes(n)) ?? 0
+}
 
