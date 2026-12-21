@@ -289,12 +289,13 @@ export function combat(scene,uniforms,random) {
       const kind=names.indexOf(name)
       if(kind<0)return
       pool.launch(kind,x,y,z,size,time)
+      if(kind<2||kind===4)return
       if(kind===5)waves.launch(x,y,z,size,time)
       if(time>=until||kind>=priority){
         priority=kind
-        pulse=[2.85,2.23,2.94,9.98,1.3,17.05][kind]*Math.min(1.41,size)
-        duration=[.122,.138,.76,.523,.19,.646][kind]
-        light.color.setHex([0xffb559,0xff5523,0x70ffba,0xff9529,0xf56a2e,0xffbd50][kind])
+        pulse=[0,0,2.94,9.98,0,17.05][kind]*Math.min(1.41,size)
+        duration=[0,0,.76,.523,0,.646][kind]
+        light.color.setHex(kind===5?0xffbd50:kind===2?0x70ffba:0xff9529)
         light.position.set(x,y+(kind===5?1.02:.163),z)
         light.distance=kind===5?size*1.43:4.26
         until=time+duration
