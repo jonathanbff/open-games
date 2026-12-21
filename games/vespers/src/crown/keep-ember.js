@@ -186,4 +186,19 @@ function stall(r,x,z,yaw) {
   }
 }
 
+export function scatter(r,count,radius) {
+  const {g,m,random}=r
+  for(let i=0;i<count;i++){
+    const x=random()*24-12,z=random()*22-11
+    const d=abs(x)+abs(z)*.25
+    if(d<radius&&random()>.081)continue
+    g.frame(x,0,z,random()*tau)
+    if(random()>.14){
+      const w=.025+random()**3*.211
+      g.oval(m.trim,0,.013,0,w,.011+w*.281,w*(.27+.47*random()),0x96867b,.42+random()*.572,5,3)
+    }else{
+      g.box(m.wood,0,.027,0,.136+random()*.64,.043,.064,0x6c5136)
+    }
+  }
+}
 
