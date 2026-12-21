@@ -111,3 +111,73 @@ async function compare(gallery){
  light.resize('auto',1,1984,1116)
 }
 button('Comparison',async()=>{await compare(false);await compare(true);status.value='Comparison saved';preview()})
+
+// Fixed-eye inspection during the same first-person animation used in play.
+async function inspectGesture(portrait){
+ setup(1453,58)
+ const w=portrait?585:1024,h=portrait?1035:604
+ light.resize('high',1,w,h)
+ point([-3.7,1.65,23,-.1,.38])
+ const ages=[.86,1.78,2.52,3.27,4.77,5.76,6.48,7.26]
+ film.width=4*w;film.height=2*h
+ const pen=film.getContext('2d')
+ for(const [i,age] of ages.entries()){
+   game.animate(age,-1,age);light.draw(age,10,age)
+   pen.drawImage(canvas,(i%4)*w,Math.floor(i/4)*h)
+   if(i===5&&!portrait)await fetch('/__capture',{method:'POST',headers:{'X-View':'devotion'},body:await blob(canvas)})
+ }
+ const result=await fetch('/__capture',{method:'POST',headers:{'X-View':portrait?'devotion-portrait':'devotion-timing'},body:await blob(film,.86)})
+ light.resize('auto',1,1984,1116)
+ status.value=result.ok?'Prayer frames saved':'Save failed'
+}
+button('Prayer frames',()=>inspectGesture(false))
+button('Portrait frames',()=>inspectGesture(true))
+
+// A clean preview from the player camera and the same Web Audio graph.
+import {Acoustics} from '../src/sound.js'
+import {devotionalPose} from '../src/devotion.js'
+import {special} from '../src/places.js'
+async function clipMix(){
+ const rate=48000
+ const audio=new OfflineAudioContext(2,rate*12,rate)
+ const sound=new Acoustics()
+ sound.enable(audio)
+ await Promise.all([sound.chorus,sound.invocation])
+ sound.praying=true
+ sound.beginPrayer()
+ const [,x,y,z,pitch,yaw]=special.icons
+ sound.update({x,y,z,pitch,yaw})
+ const rendered=await audio.startRendering()
+ const pcm=new ArrayBuffer(44+rendered.length*4),d=new DataView(pcm)
+ const str=(i,s)=>[...s].forEach((c,n)=>d.setUint8(i+n,c.charCodeAt(0)))
+ str(0,'RIFF');str(8,'WAVEfmt ');str(36,'data')
+ for(const [i,v] of [[4,pcm.byteLength-8],[16,16],[24,rate],[28,4*rate],[40,pcm.byteLength-44]])d.setUint32(i,v,true)
+ for(const [i,v] of [[20,1],[22,2],[32,4],[34,16]])d.setUint16(i,v,true)
+ for(const ch of [0,1]){
+   const sample=rendered.getChannelData(ch)
+   for(let i=0;i<sample.length;i++)d.setInt16(44+i*4+2*ch,Math.min(1,Math.max(-1,sample[i]))*32766,true)
+ }
+ const r=await fetch('/__prayer_mix',{method:'POST',headers:{'Content-Type':'audio/wav'},body:pcm})
+ if(!r.ok)throw Error('Clip audio failed')
+ return r.text()
+}
+button('Prayer clip',async()=>{
+ try{
+   status.value='Mixing the nave'
+   const folder=await clipMix()
+   const [,x,,z,pitch,yaw]=special.icons
+   setup(1453)
+   light.resize('high',1,1080,1920)
+   for(let i=0;i<360;i++){
+     const age=i/30,{bow}=devotionalPose(age,false)
+     point([x,1.65-.177*bow,z,pitch-.216*bow,yaw])
+     game.animate(age,-1,age)
+     light.draw(age,i?1/30:10,age)
+     if(i%12===0)status.value=folder+' '+i+'/360'
+     const r=await fetch('/__frame',{method:'POST',headers:{'X-Frame':'reel-'+(6000+i)},body:await blob(canvas,.947)})
+     if(!r.ok)throw Error('Frame '+i)
+   }
+   status.value=folder+' 360/360'
+   light.resize('auto',1,1984,1116)
+ }catch(err){status.value=err.message}
+})
