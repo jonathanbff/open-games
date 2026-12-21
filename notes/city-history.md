@@ -218,3 +218,10 @@ The museum admitted visitors on 1 February 1935. Thomas Whittemore and the Byzan
 
 [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [Harvard Library · Byzantine Institute fieldwork records](https://hollisarchives.lib.harvard.edu/catalog/dca00003) · [Dumbarton Oaks · Byzantine Institute mosaic records](https://museum.doaks.org/objects-1/info/109106)
 
+## 27 · 2020–today · A living monument
+
+In 2020, Hagia Sophia returned to use as a mosque. In Istanbul today, its dome still marks the headland where this story began.
+
+In 1985 UNESCO inscribed the Historic Areas of Istanbul, including the district of Hagia Sophia, the Süleymaniye quarter and the land walls. Since July 2020 the building has served again as a mosque. Conservation continues across its Byzantine and Ottoman fabric.
+
+[UNESCO · Historic Areas of Istanbul](https://whc.unesco.org/en/list/356) · [World Heritage Centre and ICOMOS · Istanbul mission, June 2024, pp. 35–36](https://whc.unesco.org/document/220840#page=36) · [Turkish Ministry of Culture and Tourism · Conservation works (Turkish)](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html)
