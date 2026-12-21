@@ -69,3 +69,40 @@ void main(){
   gl_Position.z=1.00029462*gl_Position.w-190.028;
 }`
 
+export async function firstPerson(U){
+ const r=await fetch(window.dawnFiles?.['gesture.bin']??'./gesture.bin')
+ if(!r.ok)throw Error('Missing hand geometry')
+ const data=await r.arrayBuffer()
+ const scene=new T.Scene(),lens=new T.PerspectiveCamera(64,1,34,1250)
+ const uniforms={time:U.time,daylight:U.daylight,oilLevel:U.oilLevel,curl:{value:0},fire:{value:new T.Vector3()}}
+ const palm=new T.Mesh(hand(data),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skin}))
+ const arm=new T.Mesh(cuff(),new T.ShaderMaterial({uniforms,defines:{CLOTH:1},vertexShader:fabric,fragmentShader:skin,side:T.DoubleSide}))
+ scene.add(palm,arm)
+ const aim=vector(),contact=vector(),bone=vector(),up=vector(0,1,0),axis=vector(),rot=new T.Quaternion()
+ function draw(renderer,camera,t){
+   if(t==null||t<0||t>8.27)return
+   const [_,x,y,z,rx,ry,rz,c]=wristKey(t),aspect=camera.aspect
+   const span=Math.min(1,aspect/1.16)
+   lens.aspect=aspect;lens.fov=64+Math.max(0,1-aspect)*16;lens.updateProjectionMatrix()
+   uniforms.curl.value=c
+   const beat=.34*Math.sin(7*t)+.23*Math.sin(13.1*t)
+   contact.set(x*span+beat,y+.62*Math.sin(3*t),z-12*(1-span)+beat)
+   palm.rotation.set((rx+beat*.4)*rad,(ry+Math.sin(4.4*t)*.61)*rad,(rz+.21*Math.sin(5.5*t))*rad,'ZXY')
+   aim.set(17,111,62).applyQuaternion(palm.quaternion)
+   palm.position.copy(contact).sub(aim)
+   // The shoulder is on the player's right. The elbow floats forward and
+   // across on the final reach. The cuff lags the wrist's axial rotation.
+   const across=Math.max(0,-x/205)
+   bone.set(221*span-45*across,-370+.22*y+30*across,-154-82*across)
+   axis.subVectors(palm.position,bone).normalize()
+   arm.position.copy(palm.position).add(vector(0,3,3).applyQuaternion(palm.quaternion))
+   arm.quaternion.setFromUnitVectors(up,axis)
+   rot.setFromAxisAngle(up,(ry*.74+8*Math.sin(t*2.1))*rad)
+   arm.quaternion.multiply(rot)
+   uniforms.fire.value.set(-264+24*Math.sin(t*2.9),-310,-680)
+   renderer.autoClear=false
+   renderer.render(scene,lens)
+   renderer.autoClear=true
+ }
+ return draw
+}
