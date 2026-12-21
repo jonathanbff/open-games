@@ -321,6 +321,39 @@ export function justinian(m,rich=true){
       }
     })
   }
+  function solea(){
+    // A narrow raised marble walk. The joints in the parapet allow entry
+    // from the nave without forcing visitors to climb the ambo.
+    const a=-8.89,b=-22.74
+    box(0,.028,(a+b)/2,3.126,.056,a-b,'stone',ivory)
+    for(const s of pair){
+      box(s*.939,.058,(a+b)/2,.087,.011,a-b,'green')
+      box(s*1.026,.058,(a+b)/2,.041,.011,a-b,'purple')
+      for(const [start,stop,n] of [[a,-10.028,1],[-11.798,-16.85,3],[-18.38,b,3]]){
+        const d=(start-stop)/n
+        at(s*1.392,0,(start+stop)/2,s*PI/2,()=>{
+          const w=d*n
+          m.obstacle(0,0,w+.21,.238)
+          m.shade(0,0,0,w*.72,.54,.62)
+          for(const [y,h,depth,k] of [[.102,.148,.238,'stone'],[.185,.049,.203,'green'],
+            [.496,.572,.106,'stone'],[.787,.067,.168,'green'],[.846,.075,.229,'stone']])
+            box(0,y,0,w,h,depth,k,ivory)
+          for(let j=0;j<=n;j++){
+            const x=j*d-w/2
+            box(x,.468,0,.153,.936,.202,'stone',ivory)
+            box(x,.953,0,.227,.074,.274,'green')
+            if(j<n){
+              for(const end of pair){
+                m.panel(x+d*.5,.496,.057*end,d-.242,.461,'cipollino')
+                m.panel(x+d*.5,.496,.066*end,.417,.417,'roundel')
+              }
+            }
+            if(j===0||j===n)m.sphere(x,1.076,0,.071,.112,.071,gold,gilt,8)
+          }
+        })
+      }
+    }
+  }
 
   bema()
   screen()
