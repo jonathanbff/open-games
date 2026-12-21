@@ -111,6 +111,14 @@ export function openTimeLens({year,capture,close,visiting=false}){
     save.title=saving?'Saving PNG':single?'Save the full view as PNG':'Save comparison as PNG'
     save.setAttribute('aria-label',save.title)
   }
+  function labelSides(){
+    pair.forEach((y,i)=>{
+      fields[i].value=y
+      fields[i].parentElement.querySelector('span').textContent=yearLabel(y)
+      visits[i].querySelector('span').textContent=!visiting&&y===year?'Return':'Visit'
+      visits[i].setAttribute('aria-label',(!visiting&&y===year?'Return to ':'Visit ')+eraName(y))
+    })
+  }
   function message(text='',failed=false){
     clearTimeout(noticeTimer)
     el('.lensStatus span').textContent=text
