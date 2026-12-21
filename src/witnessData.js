@@ -103,4 +103,15 @@ export const leaves = [
     url: sources.horse.url,
     stage: 3, event: 'dedication'
   },
+  {
+    id: 'city-market',
+    title: 'The warm loaf',
+    clue: 'Find the market west of the church. Face the awnings and clay jars.',
+    entry: 'On the way home I used to carry a loaf inside my cloak. I remember the weight of it, and the smell of the wool when I took it out.',
+    document: 'A traveller’s market',
+    extract: 'The fifteenth-century traveller Pero Tafur describes bread, wine and shellfish for sale in squares outside Hagia Sophia. He recalls people eating at stone tables. His visit predates the siege.',
+    source: 'Pero Tafur · Travels and Adventures',
+    url: 'https://depts.washington.edu/silkroad/texts/tafur.html',
+    stage: null, event: 'basilica-cistern'
+  },
 ]
