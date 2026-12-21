@@ -127,6 +127,26 @@ test('a dodge buffered in hit stop resolves once and grants temporary protection
   assert.equal(p.hp, p.maxHp - 13)
 })
 
+test('flask healing and the focus burst apply at their own release frames', () => {
+  const { game, p, foe } = duel()
+  game.step(dt, { heal: true, nova: true })
+  assert.equal(p.action, 'idle')
+  p.hp = 24
+  game.step(dt, { heal: true })
+  runFor(game, .3)
+  assert.equal(p.hp, 24)
+  runFor(game, .88)
+  assert.equal(p.hp, 24 + p.potion)
+  assert.equal(p.flasks, p.maxFlasks - 1)
+  p.focus = 100
+  game.step(dt, { nova: true })
+  assert.equal(p.focus, 0)
+  runFor(game, .34)
+  assert.equal(foe.hp, foe.maxHp)
+  runFor(game, .27)
+  assert.equal(foe.hp, foe.maxHp - 65)
+  assert.equal(p.focus, 12)
+})
 
 
 
