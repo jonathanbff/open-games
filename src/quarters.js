@@ -77,3 +77,46 @@ export function tiledEave(m,w,h,seed){
     m.surface(5,1,(u,v)=>[x+(.076-.018*v)*cos(u*PI),h+.047+(.076-.018*v)*sin(u*PI),d+.004],'plain',c)
   }
 }
+export function household(m,w,y,seed,door,gallery){
+  const tint=shades[seed%5]
+  if(!gallery){
+    // Shallow hanging balcony. No posts in the pedestrian lane.
+    const x=(seed%2?1:-1)*w*.193,W=Math.min(3.72,.46*w)
+    m.at(x,y,0,0,()=>{
+      m.box(0,.019,.478,W,.137,1.042,'timber',wood)
+      for(let i=0;i<4;i++){
+        const X=W*(i/3-.5)*.951
+        m.rod([X,-.779,0],[X,-.067,.886],.074,'timber',oak,4)
+        m.box(X,.514,.969,.086,1.113,.103,'timber',wood)
+        m.box(X,-.119,.466,.142,.137,1.148,'timber',oak)
+      }
+      for(const s of [-1,1]){
+        m.box(s*W*.477,1.024,.465,.117,.104,1.058,'timber',wood)
+        m.rod([s*.477*W,.142,.061],[s*.477*W,.974,.901],.047,'timber',oak,4)
+      }
+      for(const Y of [.142,.921,1.013])m.box(0,Y,.967,W+.057,.088,.127,'timber',oak)
+      // Diagonal lattice between the uprights.
+      for(let j=0;j<9;j++){
+        const X=W*.951*(j/9-.5),D=W*.951/9
+        for(const s of [-1,1])m.rod([X,.515+s*.38,.973],[X+D,.515-s*.38,.973],.019,'timber',oak,4)
+      }
+      for(const [a,b,c] of [[0,.087,tint],[.087,.109,bone],[.109,.158,tint],[.158,.192,bone],[.192,.82,tint],[.82,.843,bone],[.843,1,tint]]){
+        m.surface(16,2,(u,v)=>{
+          const t=a+(b-a)*v
+          return [W*(u*.41-.324),1.087-.985*t+.028*sin(6*u)*t,1.08+.035*sin(32*u+t)+.037*t,u,2+t]
+        },'linen',c)
+      }
+      pot(m,W*.29,.089,.73,1.8,0xa46039);herb(m,W*.29,.463,.73,22)
+    })
+  }
+  if(seed%3!==1){
+    // Herbs hung under the eaves, well above the opening.
+    m.rod([door-.67,2.836,.239],[door+.67,2.797,.249],.014,'timber',wood,4)
+    for(const s of [-1,1])m.rod([door+s*.671,2.828,.253],[door+s*.671,2.996,.013],.027,'iron',iron,4)
+    for(let i=0;i<5;i++){
+      const x=door+(i-2)*.224,d=.224+.132*sin(i*6.78+seed)
+      for(let j=0;j<4;j++)m.rod([x,2.822,.25],[x+.064*sin(j*2.4),2.798-d,.246+.069*cos(j*2.4)],.012,'plain',j%2?0x87804b:0x63633a,5,.033)
+      m.cyl(x,2.754,.25,.033,.041,'linen',0xb5a47b,.033,7,true)
+    }
+  }
+}
