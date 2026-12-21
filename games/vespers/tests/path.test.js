@@ -80,6 +80,27 @@ test('can light in motion only inside the approach to the next altar', () => {
   }
 })
 
+test('signed strafe is local right and the return trip is bounded', () => {
+  const p = new Procession()
+  p.update(4, 0, 1.4)
+  near(p.player.x, 1.22)
+  near(p.progress, 0)
+  p.update(4, 0, -1.4)
+  near(p.player.x, -1.22)
+  p.update(20, 2)
+  assert.ok(p.light())
+  p.update(20, 2, 1.4)
+  near(p.player.z, -25.78)
+  near(p.player.x, 9)
+  const distance = p.player.distance
+  p.update(40, -2, -1.5)
+  near(p.player.x, -1.22)
+  near(p.player.z, 2.6)
+  near(p.progress, -1)
+  assert.ok(p.player.distance > distance + 35)
+  assert.equal(p.litCount, 1)
+  assert.equal(p.canLight, false)
+})
 
 
 
