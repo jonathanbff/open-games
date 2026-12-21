@@ -1,5 +1,6 @@
 import {makeStage} from './stage.js'
 import {Campaign,clamp,names,difficulties,endings,gifts,stories,validSave} from './simulation.js'
+import {makePresentation} from './presentation.js'
 import {Champion} from './champion.js'
 import {KeepSound} from './sound.js'
 import {controls} from './inputs.js'
@@ -17,7 +18,7 @@ if(!validSave(session))session=null
 let win=store.get('victories',[]),best=store.get('wave',0)
 let settings=store.get('settings',{graphics:0,audio:true})
 audio.setMuted(!settings.audio)
-let stage,game,input,hud,director,layer='load',page,oldLayer,hidden=false,record=false
+let stage,game,poses,input,hud,director,layer='load',page,oldLayer,hidden=false,record=false
 let accum=0,last=0,num=0,sample=0,slow=0,fast=0,scale=1,changed=0,ready=false
 const coarse=matchMedia('(pointer:coarse)').matches
 const show=(id,v)=>$(id).hidden=!v
