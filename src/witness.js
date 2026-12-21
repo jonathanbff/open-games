@@ -257,6 +257,18 @@ export function witness(api){
      para('All sixteen drawings, your notes and the archive are gathered here. Keep a copy to read or print outside the game.'),
      actions(button('Download book',()=>download(book),true),button('Read again',()=>leaf(0))))
  }
+ function start(replay=false){
+   if(active&&!replay){menu();return}
+   if(dialog.open)close()
+   active=true;opening=replay||!book.started;newIntro=opening
+   startedAt=impactAt=null;setLabel()
+   if(opening)api.go(locations[0].place,true)
+   else{
+     const next=book.next()
+     if(next===-1){if(book.bound)ending();else index()}
+     else leaf(book.pages[book.current].filed?next:book.current)
+   }
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
