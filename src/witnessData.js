@@ -48,4 +48,15 @@ export const leaves = [
     url: sources.icons.url,
     stage: 4, event: 'east-fall'
   },
+  {
+    id: '1453-gallery',
+    title: 'The turn in the stone',
+    clue: 'In the entrance hall, face the nave. Go left to the foot of the ramp.',
+    entry: 'At the turn I lose sight of the lamps. My palm finds a smooth place in the wall where a thousand other hands have taken the same bend.',
+    document: 'Four ways up',
+    extract: 'Spiral ramps once connected the four corners of the church to the galleries. These upper passages ran over the aisles and the inner entrance hall. The game models one ascent, at the northwest corner.',
+    source: 'The Byzantine Legacy · Hagia Sophia',
+    url: sources.fabric.url,
+    stage: 2, event: 'piers'
+  },
 ]
