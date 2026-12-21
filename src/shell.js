@@ -47,6 +47,12 @@ export function shell(m,year){
     for(const [x,z,r] of [[52,-20,10.81],[53,2,10.29],[54,21,8.49]])round(x,z,r*cos(PI/8),4)
   }
 
+  // Local coordinates of the front of a bay: the visitor is on the +z side.
+  function archivolt(x,y,z,r,rise,w,d,k='ashlar',c=ivory,n=20){
+    const xy=(u,t)=>[x+(r+t*w)*cos(u*PI),y+(rise+t*w)*sin(u*PI)]
+    for(const s of signs)surface(n,1,(u,t)=>[...xy(u,t),z+s*d/2],k,c)
+    for(const edge of [0,1])surface(n,1,(u,t)=>[...xy(u,edge),z+d*(t-.5)],k,c)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
