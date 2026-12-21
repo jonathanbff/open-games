@@ -4,7 +4,7 @@ import path from 'node:path'
 const read=p=>fs.readFileSync(p,'utf8')
 const uri=p=>'data:'+({'.woff2':'font/woff2','.woff':'font/woff','.mp3':'audio/mpeg','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.bin':'application/octet-stream'}[path.extname(p)])+';base64,'+fs.readFileSync(p).toString('base64')
 const files={}
-for(const f of [...fs.readdirSync('dist/art').filter(f=>f!=='dawn.jpg').map(f=>'art/'+f),'transport.bin','transport-537.bin','transport-2026.bin','chant.mp3','response.mp3','prayer.mp3','invocation.mp3','gesture.bin','construction.mp3'])files[f]=uri('dist/'+f)
+for(const f of [...fs.readdirSync('dist/art').filter(f=>f!=='dawn.jpg').map(f=>'art/'+f),'transport.bin','transport-537.bin','transport-2026.bin','chant.mp3','response.mp3','prayer.mp3','invocation.mp3','gesture.bin','grip.bin','construction.mp3','constantinople.mp3'])files[f]=uri('dist/'+f)
 let html=read('dist/index.html')
 const licenses=['three','@fontsource/cinzel','@fontsource-variable/manrope'].map(p=>p+'\n'+read('node_modules/'+p+'/LICENSE')).join('\n\n')+'\n\n'+read('notes/lettering.md')+'\n\nWebXR generic-hand · adapted mesh\n'+read('notes/webxr-hand.txt')
 fs.writeFileSync('notes/licenses.txt',licenses)
