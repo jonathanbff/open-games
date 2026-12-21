@@ -228,5 +228,30 @@ function road(b,route,w,portico){
     }
   })
 }
+function rampart(b,path,full){
+  trace(path,full?86:112,(x,z,a,d,f,i)=>{
+    const y=height(x,z),h=full?20:12
+    b.origin(x,z,y,a,.68*(1-f))
+    b.box(stone,0,-20,0,d+1,h+20,9)
+    b.box(sand,0,h-5,0,d+1,1.65,10)
+    b.box(cream,0,h-1,0,d+1,1.6,10)
+    if(full){
+      b.box(stone,0,-22,25,d+.9,33,6)
+      b.box(cream,0,10,25,d+1,1.7,7.2)
+      b.box(stone,d*.4,-20,26,11,36,13)
+      b.box(chalk,d*.4,15,26,13,2,14)
+      for(let i=-5;i<=5;i++)b.box(cream,i*d/11,h,4,4,2.7,2)
+    }
+    b.box(cream,0,-18,3,17,h+28,18)
+    b.box(red,0,h+6,3,18,1.5,19)
+    b.box(cream,0,h+9,3,19,2.5,20)
+    if(full){
+      for(const s of both)for(let j=-1;j<=1;j++){
+        b.box(chalk,j*7,h+11,s*9+3,3.6,3.2,3)
+        b.box(shadow,j*4,h,9.2*s+3,1.6,4.6,1)
+      }
+    }
+  })
+}
 const seen=new Set()
 
