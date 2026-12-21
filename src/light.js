@@ -93,6 +93,20 @@ export async function renderHall(m,scene,camera,canvas){
   screen.add(card)
   const full=(material,output)=>{card.material=material;renderer.setRenderTarget(output);renderer.render(screen,flat)}
   const depth=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
+  function shadows(){
+    for(const mesh of windows)mesh.visible=false
+    scene.overrideMaterial=depth;renderer.setRenderTarget(shade);renderer.render(scene,sunCam)
+    scene.overrideMaterial=null
+    for(const mesh of windows)mesh.visible=true
+    renderer.setRenderTarget(null)
+    // Capture the real arches, bright windows and lamps in HDR once. Box
+    // projection in the shader adjusts the reflection for each surface.
+    const env=new T.WebGLCubeRenderTarget(384,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+    const eye=new T.CubeCamera(.12,119,env)
+    eye.position.set(0,8.9,0)
+    eye.update(renderer,scene)
+    U.hallMap.value=env.texture
+  }
   const bounceCam=camera.clone()
   let scale=1,quality='auto',frame=0
   let day=1,oil=1,exposure=1
