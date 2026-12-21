@@ -105,6 +105,14 @@ function torso(kind){
   for(const y of [.131,.16,.273])leg.cyl(0,y,0,.083,.022,'wood',0x875934,.083,12,true)
   return {head,body,arms,skirt,leg,pose}
 }
+function geometry(part){
+  let near
+  part.finish(g=>{near=g})
+  const far=new T.BufferGeometry()
+  for(const [name,attr] of Object.entries(near.attributes))far.setAttribute(name,attr)
+  far.index=near.userData.far||near.index
+  return {near,far}
+}
 function atan2Local(dx,dz,yaw){
   const a=Math.atan2(dx,dz)-yaw
   return Math.atan2(sin(a),cos(a))
