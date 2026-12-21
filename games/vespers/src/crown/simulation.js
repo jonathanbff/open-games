@@ -491,19 +491,19 @@ export class Campaign{
   const p=this.p,king=a.kind==='king',rogue=a.kind==='hound'
   const dist=distance(p,a),aim=bearing(a,p)
   const rage=king&&this.bossRage
-  let vx=0,vz=0
+  let vx=0,vz=0,facing=a.yaw
   if(!a.alert&&dist<(king?12.7:rogue?6.6:7.3)&&this.clearLine(a,p)){
    a.alert=true;a.cooldown=.54
    this.emit('notice',a)
   }
   if(a.alert)a.alertTime+=dt
   if(a.action==='attack'){
-   if(a.phase<.44)turn(a,aim,dt,7)
-   if(a.phase>.38&&a.phase<.55&&dist>1.41)shove(a,a.yaw,king?3.9:2.5)
+   if(a.phase<.44)facing=aim
+   advanceCut(a,dt,.27,.69)
    if(a.phase>=.64&&a.pending){
     a.pending=false
     this.emit('swing',a)
-    if(dist<a.reach+.33&&abs(arc(aim-a.yaw))<(king?1.94:1.21)&&this.clearLine(a,p))this.wound(p,a.damage+(rage?5:0),a,king?6:3.9)
+    if(dist<a.reach+.12&&abs(arc(aim-a.yaw))<(king?1.29:1.04)&&this.clearLine(a,p))this.wound(p,a.damage+(rage?5:0),a,king?6:3.9)
    }
   }else if(a.action==='cast'){
    if(a.pending&&a.phase>.72){
@@ -522,40 +522,43 @@ export class Campaign{
     this.emit('rage',a)
    }
    if(!a.alert){
-    const u=this.time*.7+a.index*3.21
+    const u=this.time*.43+a.index*3.21
     if(!king){
      const tx=a.homeX+1.12*sin(u)-a.x,tz=a.homeZ+.72*cos(u)-a.z
      vx=tx*.72;vz=tz*.72
-     turn(a,atan2(-vx,-vz),dt,4)
-    }else turn(a,aim,dt,5)
+     if(hypot(vx,vz)>.14)facing=atan2(-vx,-vz)
+    }else facing=aim
    }else{
-    turn(a,aim,dt,8)
+    facing=aim
     const attacking=this.stage.some(o=>o!==a&&o.action==='attack'&&o.phase<.51)
     const see=this.clearLine(a,p)
     if(king&&a.cooldown<=0&&a.alertTime>(rage?5.8:8.2)&&dist<5&&see){
      act(a,'cast',1.87);a.alertTime=0;a.cooldown=2.36
      this.emit('warn',a)
-    }else if(dist<a.reach&&a.cooldown<=0&&see&&(!attacking||king)){
+    }else if(dist<a.reach&&a.cooldown<=0&&see&&abs(arc(aim-a.yaw))<.76&&(!attacking||king)){
      a.combo=(a.combo+1)%3
      act(a,'attack',a.duration*(rage?.78:1))
+     plant(a,dist)
      a.cooldown=a.period+(rogue?.81:king?.69:1.03)
      this.emit('windup',a)
     }else{
-     let forward=clamp((dist-(a.reach*.76))*1.8,-1,rogue?3.58:king?2.18:2.34)
-     let side=dist<a.reach+1.2&&a.cooldown>.28?a.strafe*(rogue?1:.65):0
+     let forward=clamp((dist-(a.reach*.81))*1.52,-.73,rogue?2.25:king?1.35:1.67)
+     let side=clamp(a.reach+1.2-dist,0,1)*clamp((a.cooldown-.16)*2,0,1)*a.strafe*(rogue?.68:.45)
      let dir=aim
      if(!see){
       a.delay-=dt
       if(a.delay<=0){a.path=this.detour(a,p);a.delay=.69}
       while(a.path?.length&&distance(a,a.path[0])<.38)a.path.shift()
-      if(a.path?.length){dir=bearing(a,a.path[0]);forward=2;side=0}
+      if(a.path?.length){dir=bearing(a,a.path[0]);facing=dir;forward=1.5;side=0}
      }
+     forward*=clamp(.48+.52*cos(dir-a.yaw),.08,1)
      vx=-sin(dir)*forward+cos(dir)*side
      vz=-cos(dir)*forward-sin(dir)*side
     }
    }
   }
-  this.integrate(a,dt,vx,vz,10)
+  turn(a,facing,dt,king?1.99:rogue?3.1:2.46)
+  this.integrate(a,dt,vx,vz)
  }
  step(dt,i={}){
   if(this.mode!=='play'||dt<=0)return
