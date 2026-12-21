@@ -168,4 +168,13 @@ export const entries = [
 Doukas wrote after the event and was outside the city during the siege. His account gives us the places people occupied and something of their hopes. It cannot tell us who stood beside a particular column or how many had arrived at first light. The families and their movements in the imagined scene are inventions.`,
     sources: ['fall','witnesses','capture']
   },
+  {
+    id: 'service', place: 3, year: '28–29 May 1453', title: 'Was there a last service?',
+    body: `On 12 December 1452, clergy proclaimed the union of the Greek and Latin churches in Hagia Sophia. Many people in Constantinople opposed union with Rome. Doukas reports that some worshippers subsequently avoided their cathedral.
+
+Leonard of Chios, a Latin archbishop who lived through the siege, describes a final gathering before the city fell. His account inspired the familiar story of an emperor attending a last service with Greeks and Latins. Historian Marios Philippides questions that narrative, arguing that later retellings depend on Leonard. Doukas describes people seeking sanctuary without mentioning a service then.
+
+The evidence cannot establish a Divine Liturgy at dawn. The imagined gathering here draws on Byzantine forms of prayer without claiming to recover the order of that morning.`,
+    sources: ['union','fall']
+  },
 ]
