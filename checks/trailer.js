@@ -36,6 +36,13 @@ function render(n,warm=0,cover=false){
  for(let i=0;i<samples;i++)draw(n+(i+.5)*.5/samples,warm,1/(1+i),1/(30*samples))
  overlay(ink,n,s,tall,cover)
 }
+function size(key,small){
+ tall=key==='reel';const w=small?640:1920,h=small?360:1080
+ width=film.width=tall?h:w;height=film.height=tall?w:h
+ light.resize('high',1,width,height)
+ mode=null;last=-1
+ film.hidden=false
+}
 const all=Array.from({length:end},(_,i)=>i)
 let abort=false
 function button(label,action){const el=document.createElement('button');el.textContent=label;el.onclick=action;bar.appendChild(el)}
