@@ -131,6 +131,23 @@ function runAction(a){
   if(!ready){status.textContent='Preparing the cathedral…';return}
   a[3]();closeBook(true)
 }
+function filter(){
+  list.replaceChildren()
+  let prev='',group
+  for(const a of actions){
+    const [cat,label,aliases,,key]=a
+    if(!matches([label,aliases,cat,key].join(' '),query.value))continue
+    if(prev!==cat){
+      group=document.createElement('section')
+      const title=document.createElement('h3');title.textContent=cat
+      group.appendChild(title);list.appendChild(group);prev=cat
+    }
+    const b=document.createElement('button')
+    if(key){const k=document.createElement('kbd');k.textContent=key;b.appendChild(k)}
+    b.append(label);b.onclick=()=>runAction(a);group.appendChild(b)
+  }
+  $('noMatch').hidden=!!prev
+}
 query.addEventListener('input',filter)
 $('search').onsubmit=e=>{e.preventDefault();list.querySelector('button')?.click()}
 $('dismiss').onclick=()=>closeBook()
