@@ -497,6 +497,94 @@ export function square(m,year){
       box(.404,1.62,0,.078,.407,.68,'iron',iron)
     })
   }
+  function blueMosque(){
+    const wall=0xe4decc
+    // Mostly read in silhouette from the park. Give each şerefe its own
+    // flared corbels, balustrade and gallery instead of a stack of rings.
+    function minaret(x,z,low){
+      at(x,0,z,0,()=>{
+        block(0,0,4.84,4.84)
+        box(0,5.6,0,4.81,11.2,4.81,cut,wall)
+        const H=low?46.6:55.2
+        skin(0,0,0,[[2.84,11.12],[2.86,11.81],[1.66,16.54],[1.61,16.71],[1.147,H]],cut,white,22)
+        round(14,()=>rod([0,16.64,1.61],[0,H,1.143],.067,iv,white,4))
+        for(const y of low?[27,39]:[26,36.7,47.34]){
+          skin(0,y,0,[[1.28,-2.1],[1.875,-1.57],[1.98,-1.45],[2.07,-1.01],[2.24,-.94],[2.377,-.487],[2.62,-.17],[2.62,.046],[2.473,.13],[2.474,1.247],[2.628,1.32],[2.614,1.47],[1.17,1.45]],cut,white,14)
+          round(14,()=>{
+            box(0,.73,2.407,.714,.756,.102,'iron',iron)
+            rod([0,-1.67,1.838],[0,-.247,2.482],.173,iv,white,4,.275)
+          })
+        }
+        cyl(0,H+.126,0,1.361,.485,iv,white,1.514,18)
+        cyl(0,H+4.923,0,1.522,9.33,'lead',pewter,.062,21)
+        finial(H+9.417,.727)
+      })
+    }
+    function finial(y,s){
+      rod([0,y-.4,0],[0,y+2.53*s,0],.102*s,gilt,white,5,.032*s)
+      for(const t of [.284,.91,1.373])orb(0,y+t*s,0,.241*s,.264*s,.241*s,gilt,white,5)
+      m.ring(0,y+2.333*s,0,.464*s,.079*s,gilt,white,12,true)
+    }
+    function drum(r,h,n){
+      cyl(0,0,0,r,h,cut,white,r,n,true)
+      at(0,0,0,PI/n,()=>round(n,()=>{
+        box(0,0,r*cos(PI/n)+.029,1.018,h*.74,.086,'pane',0x627f87)
+        box(0,0,r*cos(PI/n)+.091,.117,h*.763,.096,iv)
+      }))
+      cyl(0,h/2,0,r+.308,.294,iv,grey,r+.35,n,true)
+    }
+    at(282,0,62,-.486,()=>{
+      block(0,0,61,55)
+      box(0,7.83,0,60,15.66,54,cut,wall)
+      cornice(15.64,60,54)
+      box(0,19.445,0,38.56,7.91,38.56,cut,wall)
+      box(0,25.391,0,22.1,6.914,22.1,cut)
+      at(0,29.6,0,0,()=>drum(12,5.06,28))
+      dome(0,32.068,0,12.37,10.93,'lead',40)
+      round(28,()=>{
+        sheet(2,8,(u,t)=>[.126*(u-.5),32.069+10.959*sin(t*PI*.5),12.402*cos(t*PI*.5)],'lead',grey)
+      })
+      finial(43,1.227)
+      round(4,i=>{
+        const face=i%2?30:27
+        for(const y of [4.15,11.05])for(let j=-7;j<=7;j++){
+          const x=j*3.411
+          box(x,y,face+.052,1.628,3.07,.165,'pane',0x627f87)
+          box(x,y,face+.145,.187,3.076,.129,iv)
+          box(x,y+1.582,face+.154,1.953,.271,.478,cut)
+        }
+        for(let j=-3;j<=3;j++)box(7.845*j,8.28,face+.547,1.208,16.66,1.333,cut)
+        at(0,21.509,11.037,0,()=>drum(11.544,4.341,28))
+        dome(0,23.658,11.037,11.93,9.14,'lead')
+        for(const k of both){
+          at(10.845*k,27.653,10.845,0,()=>{
+            cyl(0,-2,0,1.802,6.05,cut,white,1.801,10)
+            dome(0,1.021,0,1.96,1.74,'lead',12)
+            cyl(0,2.842,0,.213,.62,gilt)
+          })
+          at(k*8.58,16.464,21.06,0,()=>{
+            cyl(0,0,0,5.883,2.902,cut,white,5.883,14)
+            dome(0,1.411,0,6.07,4.744,'lead',14)
+          })
+        }
+        at(20.21,16.997,20.21,0,()=>{
+          cyl(0,0,0,6.263,4.27,cut,white,6.26,18)
+          dome(0,2.14,0,6.584,5.206,'lead',18)
+          cyl(0,7.443,0,.14,1.17,gilt)
+        })
+      })
+      for(const s of both){
+        minaret(29*s,26,false);minaret(29*s,-26,false);minaret(29*s,67,true)
+        box(26*s,4.72,46.5,6.39,9.51,41,cut,wall)
+        block(26*s,46.5,6.39,41)
+        for(let j=0;j<6;j++)dome(26*s,9.32,30.54+j*6.39,3.37,2.92,'lead',10)
+      }
+      box(0,4.72,66,57,9.515,6.6,cut,wall);block(0,66,57,6.6)
+      for(let i=-4;i<=4;i++)dome(i*6.361,9.37,66,3.374,3.08,'lead',10)
+      box(0,6.336,68.66,8.12,12.644,3.34,cut);block(0,68.66,8.12,3.34)
+      box(0,4.122,70.346,4.66,8.36,.115,'timber',oak)
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
