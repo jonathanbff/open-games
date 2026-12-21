@@ -76,6 +76,10 @@ export class Model {
   sphere(x,y,z,w,h,d,k,c,n=12,rot){
     this.put(new T.SphereGeometry(1,n,Math.ceil(n*.72)),k,c,x,y,z,rot?new T.Quaternion().setFromEuler(new T.Euler(...rot)):null,v(w,h,d))
   }
+  rod(a,b,r,k,c,n=6,r2=r){
+    const A=v(...a),B=v(...b),p=A.clone().lerp(B,.5)
+    this.put(new T.CylinderGeometry(r2,r,A.distanceTo(B),n,1,true),k,c,...p.toArray(),new T.Quaternion().setFromUnitVectors(axis,B.sub(A).normalize()))
+  }
   ring(x,y,z,r,t,k,c,n=40,vertical=false){
     this.put(new T.TorusGeometry(r,t,6,n),k,c,x,y,z,vertical?null:new T.Quaternion().setFromAxisAngle(v(1,0,0),PI/2))
   }
