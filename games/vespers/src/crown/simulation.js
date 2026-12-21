@@ -450,4 +450,74 @@ export class Campaign{
   turn(p,facing,dt,p.action==='attack'?21:15)
   this.integrate(p,dt,-sin(course)*v,-cos(course)*v,p.action==='dodge'?0:13)
  }
+ ai(a,dt){
+  const p=this.p,king=a.kind==='king',rogue=a.kind==='hound'
+  const dist=distance(p,a),aim=bearing(a,p)
+  const rage=king&&this.bossRage
+  let vx=0,vz=0
+  if(!a.alert&&dist<(king?12.7:rogue?6.6:7.3)&&this.clearLine(a,p)){
+   a.alert=true;a.cooldown=.54
+   this.emit('notice',a)
+  }
+  if(a.alert)a.alertTime+=dt
+  if(a.action==='attack'){
+   if(a.phase<.44)turn(a,aim,dt,7)
+   if(a.phase>.38&&a.phase<.55&&dist>1.41)shove(a,a.yaw,king?3.9:2.5)
+   if(a.phase>=.64&&a.pending){
+    a.pending=false
+    this.emit('swing',a)
+    if(dist<a.reach+.33&&abs(arc(aim-a.yaw))<(king?1.94:1.21)&&this.clearLine(a,p))this.wound(p,a.damage+(rage?5:0),a,king?6:3.9)
+   }
+  }else if(a.action==='cast'){
+   if(a.pending&&a.phase>.72){
+    a.pending=false
+    this.emit('nova',a,5.55)
+    if(dist<5.55)this.wound(p,33,a,8)
+   }
+  }else if(a.action==='idle'&&p.hp>0){
+   if(king&&a.hp<=a.maxHp*.52&&!this.bossRage){
+    this.bossRage=true
+    for(const h of this.stage.slice(1)){
+     h.hidden=false;h.alert=true;h.cooldown=1.8
+     if(h.hp>0)this.emit('summon',h)
+    }
+    a.cooldown=1
+    this.emit('rage',a)
+   }
+   if(!a.alert){
+    const u=this.time*.7+a.index*3.21
+    if(!king){
+     const tx=a.homeX+1.12*sin(u)-a.x,tz=a.homeZ+.72*cos(u)-a.z
+     vx=tx*.72;vz=tz*.72
+     turn(a,atan2(-vx,-vz),dt,4)
+    }else turn(a,aim,dt,5)
+   }else{
+    turn(a,aim,dt,8)
+    const attacking=this.stage.some(o=>o!==a&&o.action==='attack'&&o.phase<.51)
+    const see=this.clearLine(a,p)
+    if(king&&a.cooldown<=0&&a.alertTime>(rage?5.8:8.2)&&dist<5&&see){
+     act(a,'cast',1.87);a.alertTime=0;a.cooldown=2.36
+     this.emit('warn',a)
+    }else if(dist<a.reach&&a.cooldown<=0&&see&&(!attacking||king)){
+     a.combo=(a.combo+1)%3
+     act(a,'attack',a.duration*(rage?.78:1))
+     a.cooldown=a.period+(rogue?.81:king?.69:1.03)
+     this.emit('windup',a)
+    }else{
+     let forward=clamp((dist-(a.reach*.76))*1.8,-1,rogue?3.58:king?2.18:2.34)
+     let side=dist<a.reach+1.2&&a.cooldown>.28?a.strafe*(rogue?1:.65):0
+     let dir=aim
+     if(!see){
+      a.delay-=dt
+      if(a.delay<=0){a.path=this.detour(a,p);a.delay=.69}
+      while(a.path?.length&&distance(a,a.path[0])<.38)a.path.shift()
+      if(a.path?.length){dir=bearing(a,a.path[0]);forward=2;side=0}
+     }
+     vx=-sin(dir)*forward+cos(dir)*side
+     vz=-cos(dir)*forward-sin(dir)*side
+    }
+   }
+  }
+  this.integrate(a,dt,vx,vz,10)
+ }
 }
