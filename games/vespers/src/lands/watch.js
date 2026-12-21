@@ -129,4 +129,137 @@ function pennants(scene,flags) {
   return wave
 }
 
+function winterAir(scene,renderer,lights,weather,random) {
+  const uniforms={clock:{value:0},height:{value:800},ignition:{value:-1},clouds:{value:weather.map}}
+  const color=`
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  `
+  const fire=lights.concat([[target.x,target.y,target.z,3.36]])
+  const vertices=[],uv=[],indices=[],scale=[]
+  for(const [x,y,z,s] of fire) {
+    const k=vertices.length/3
+    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
+      vertices.push(x,y,z)
+      uv.push(u,v)
+      scale.push(s)
+    }
+    indices.push(k,k+1,k+2,k,k+2,k+3)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setIndex(indices)
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setAttribute('size',new T.Float32BufferAttribute(scale,1))
+  const flames=new T.Mesh(geo,new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    vertexShader:`
+      attribute float size;
+      varying vec2 coord;
+      varying float phase,alive;
+      uniform float clock,ignition;
+      void main(){
+        coord=uv;
+        phase=position.z+1.65*position.x;
+        bool large=size>1.;
+        alive=large?smoothstep(0.,.47,ignition):1.;
+        float burst=large?1.+.38*exp(-2.*abs(ignition-.58)):1.;
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        p.x+=size*(uv.x-.5)*1.31*(.66+.34*alive);
+        p.y+=size*(uv.y-.109)*alive*burst;
+        p.z+=size*.068;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader:`
+      varying vec2 coord;
+      varying float phase,alive;
+      uniform float clock;
+      uniform sampler2D clouds;
+      float n(vec2 p){return texture2D(clouds,p/256.).r;}
+      void main(){
+        vec2 q=(coord-vec2(.5,.109))*vec2(1.31,1.);
+        vec2 p=q*vec2(6.8,3.7)+vec2(phase,-clock*3.7);
+        float f=n(p)*.52+n(2.13*p)*.29+n(4.7*p)*.139+n(8.95*p)*.051;
+        float x=q.x-.123*q.y+.065*sin(clock*4.2+phase-q.y*9.)*q.y;
+        float swing=(f-.51)*(.131+.67*q.y);
+        float core=1.12-length(vec2((x+swing)*4.47,(q.y-.117)*1.95));
+        float hot=core+(f-.57)*1.42;
+        float flame=smoothstep(.01,.29,hot)*smoothstep(-.081,.031,q.y);
+        vec3 radiance=mix(vec3(2.6,.199,.021),vec3(6.1,1.53,.03),smoothstep(.01,.63,hot));
+        radiance+=vec3(5.8,5.3,1.74)*smoothstep(.58,1.18,hot);
+        float halo=exp(-6.*length(vec2(x,.87*(q.y-.24))));
+        float falloff=smoothstep(-.108,-.048,q.y)*(1.-smoothstep(.74,.89,q.y));
+        gl_FragColor=vec4(mix(vec3(1.9,.37,.044),radiance,flame),alive*max(flame,.54*halo)*falloff);
+        ${color}
+      }`
+  }))
+  flames.frustumCulled=false
+  flames.renderOrder=4
+  flames.name='Blown flames'
+  scene.add(flames)
+
+  function motes(embers){
+    const geo=new T.BufferGeometry(),pos=[],seed=[]
+    if(embers)for(const [x,y,z,s] of fire) {
+      const n=s>1?187:33
+      for(let i=0;i<n;i++){
+        pos.push(x,y,z)
+        seed.push(s,random(),random(),random())
+      }
+    } else for(let i=0;i<4970;i++){
+      pos.push(27*random()-13.5,14*random()-1,-49*random()+6)
+      seed.push(.006+random()*.021,random(),random(),random())
+    }
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    geo.setAttribute('seed',new T.Float32BufferAttribute(seed,4))
+    const dots=new T.Points(geo,new T.ShaderMaterial({
+      uniforms,transparent:true,depthWrite:false,blending:embers ? T.AdditiveBlending : T.NormalBlending,
+      vertexShader:`
+        attribute vec4 seed;
+        varying float alpha;
+        uniform float clock,height,ignition;
+        void main(){
+          vec3 p=position;
+          float size=seed.x;
+          ${embers?`
+            bool lamp=size<1.;
+            float age=lamp?clock:max(0.,ignition);
+            float v=fract(age*(.46+seed.z*.48)+seed.y);
+            float d=seed.w*6.28+age*2.2;
+            p+=size*vec3(.22*v+.184*sin(d+v*2.51)*(.36+v),(v*1.42+.06),.18*cos(1.3*d+v*3.));
+            alpha=(lamp?1.:smoothstep(0.,.28,ignition-v*.87))*sin(v*3.14159)*1.12;
+            size*=.0037+.005*seed.z;
+          `:`
+            p.x=mod(p.x+clock*(.37+.61*seed.z)+13.5,27.)-13.5+.46*sin(clock+seed.y*6.28);
+            p.y=mod(p.y-clock*(.47+.68*seed.w)+1.,14.)-1.;
+            p.z+=.43*cos(1.16*clock+seed.z*9.);
+            alpha=(.3+.52*seed.z)*smoothstep(-.089,.19,p.y);
+          `}
+          vec4 eye=modelViewMatrix*vec4(p,1.);
+          alpha*=smoothstep(.32,1.55,-eye.z)*(1.-smoothstep(23.,47.,-eye.z));
+          gl_Position=projectionMatrix*eye;
+          gl_PointSize=clamp(size*height/max(.12,-eye.z),1.12,8.);
+        }
+      `,
+      fragmentShader:`
+        varying float alpha;
+        void main(){
+          float f=1.-smoothstep(.08,.494,length(gl_PointCoord-.5));
+          gl_FragColor=vec4(${embers?'3.8,.741,.075':'.95,1.08,1.4'},f*alpha);
+          ${color}
+        }`
+    }))
+    dots.frustumCulled=false
+    dots.renderOrder=5
+    dots.name=embers?'Cinders':'Flurries'
+    scene.add(dots)
+  }
+  motes(false)
+  motes(true)
+  return (time,age)=>{
+    uniforms.clock.value=time
+    uniforms.height.value=renderer?.domElement?.height || 900
+    uniforms.ignition.value=age
+  }
+}
 
