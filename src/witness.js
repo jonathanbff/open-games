@@ -245,6 +245,18 @@ export function witness(api){
    if(book.bound&&i>0)nav.push(button('Previous page',()=>leaf(i-1)))
    right.append(actions(...links),actions(...nav))
  }
+ function ending(){
+   if(!book.bind())return
+   show('ending');sound('seal')
+   left.append(label('Constantinople · 1453'),title('For the next reader'),
+     story('The child has fallen asleep. I have put the last stitch through the fold. The city is too large for these pages. I leave you the glint of one lamp, a jar in a woman’s hands, and the way home.'),
+     make('hr'),para('Whoever opens this book, remember the people who stood here with me.'))
+   left.insertAdjacentHTML('beforeend',witnessMark)
+   right.append(label('The Last Witness'),title('Your book is bound'),
+     figure(book.pages[0].ink,'The first leaf · '+chapters[0].title),
+     para('All sixteen drawings, your notes and the archive are gathered here. Keep a copy to read or print outside the game.'),
+     actions(button('Download book',()=>download(book),true),button('Read again',()=>leaf(0))))
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
