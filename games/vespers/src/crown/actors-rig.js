@@ -412,7 +412,7 @@ function sleeve(parent,s,guide) {
   upper.band(iron,dark,.004,.124,.145,.017,0,0,.022,24)
   upper.band(brass,shade(.76),-.003,.125,.145,.006,0,0,.022,24)
   upper.studs(.014,.12,.141,12,.0053,0,0,.022,iron,edge)
-  upper.band(hide,white,-.218,.079,.084,.034)
+  binding(upper,s,guide,-.218,.079,.084,.034,white)
   upper.band(iron,plate,-.253,.077,.082,.032)
   upper.finish()
   const arm=bone(upper.joint,0,-.32,0,'Vambrace')
@@ -429,9 +429,9 @@ function sleeve(parent,s,guide) {
     [-.107,.075,.078],[-.186,.058,.065],[-.229,.049,.055],[-.243,.047,.053]
   ],18)
   arm.band(iron,shade(.6),-.077,.079,.085,.009)
-  arm.band(hide,shade(.67),-.111,.077,.082,.034)
+  binding(arm,s,guide,-.111,.077,.082,.034,shade(.74))
   arm.band(hide,shade(.67),-.209,.061,.064,.034)
-  for (const y of [-.111,-.212]) arm.stud(.03*s,y,y<-.15?.055:.075,.005)
+  arm.stud(.03*s,-.212,.055,.005)
   arm.loft(hide,dark,[
     [-.208,.042,.048],[-.3,.041,.056],[-.362,.039,.053],
     [-.399,.037,.048],[-.414,.001,.001]
