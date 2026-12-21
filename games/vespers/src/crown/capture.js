@@ -14,6 +14,10 @@ for(const [key,track] of Object.entries(clips)){
   motions[key]=values
 }
 export const strikes=['forehand','returning','overhead']
+const attacks=[...strikes,'thrust']
+// Start at the part of each performance where the arm can hold the weight
+// of the weapon. A half-turn in progress is not a comfortable place to wait.
+const chamber=[.155,.12,.17,.098]
 const sat=x=>min(1,max(0,x))
 const pose=()=>Object.fromEntries(fields.map(k=>[k,0]))
 export function sample(name,t,out=pose()){
