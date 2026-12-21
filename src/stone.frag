@@ -7,7 +7,7 @@ uniform mat4 sunSpace,mirrorSpace;
 uniform vec3 sun,wick;
 uniform vec2 solarA;
 uniform vec4 solarB;
-uniform vec4 nearby[6];
+uniform vec4 nearby[6],offering;
 uniform float inside,epoch,time,power,mirror,deck,daylight,oilLevel,study;
 varying vec3 P,N;
 varying vec4 shade;
@@ -350,8 +350,8 @@ void main(){
   if(kind==5.||(kind>=26.&&kind<=29.))radiance+=a*vec3(.062,.053,.043)*(.66+.34*stains);
   if(kind==24.||kind==25.)radiance+=a*.21;
   if(gilded)radiance*=.54+.46*min(1.,daylight+.42*oil);
-  for(int i=0;i<7;i++){
-    vec4 source=i==6?vec4(wick,power):nearby[i];
+  for(int i=0;i<8;i++){
+    vec4 source=i==7?offering:i==6?vec4(wick,power):nearby[i];
     vec3 l=source.xyz-P;
     float d=dot(l,l);
     if(d<30.&&source.w>0.){
