@@ -186,3 +186,11 @@ The first Ottoman palace after the conquest stood further inland. Mehmed’s New
 
 [National Palaces of Türkiye · Topkapı Palace](https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en) · [Archnet · The Old and New Palaces](https://www.archnet.org/sites/10498)
 
+## 23 · 1550–1557 · A hill above the Golden Horn
+
+Above the Golden Horn, the architect Sinan built a mosque for Sultan Süleyman. Schools and a public kitchen grew up around it.
+
+The mosque opened in 1557. Work continued on buildings around it, including a hospital, a guest house and schools. Sinan also worked on Hagia Sophia, strengthening the older building as new imperial mosques transformed the skyline.
+
+[Archnet · The Süleymaniye complex](https://www.archnet.org/sites/2024) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html)
+
