@@ -33,6 +33,11 @@ export function forum(m,year){
    }
    f(n,1,(u,v)=>[x-r*cos(PI*u),y+h*sin(PI*u),z+d*(v-.5)],'masonry',limestone)
  }
+ function dome(x,y,z,r,h,n=18){
+   c(x,y,z,r+.17,.32,'ashlar',cream,r+.17,n)
+   f(n,7,(u,v)=>[x+r*cos(u*TAU)*cos(v*1.539),y+h*sin(v*1.539),z+r*sin(u*TAU)*cos(v*1.539)],'lead',lead)
+   c(x,y+h,z,.22,.51,'brass',gilt,.054,9)
+ }
 
 
 
