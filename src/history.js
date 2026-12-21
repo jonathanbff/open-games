@@ -161,4 +161,11 @@ export const eras = [
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
 export const entries = [
+  {
+    id: 'refuge', place: 1, year: '29 May 1453', title: 'People at the doors',
+    body: `What brought people to the Great Church that morning? The Greek historian Doukas describes news of a breach reaching the inhabitants of Constantinople. People sought shelter in Hagia Sophia. In his telling the crowd filled the nave, galleries and courtyard. They shut the doors and waited, some hoping that divine intervention would save the city. Many of those inside were taken captive when the church fell.
+
+Doukas wrote after the event and was outside the city during the siege. His account gives us the places people occupied and something of their hopes. It cannot tell us who stood beside a particular column or how many had arrived at first light. The families and their movements in the imagined scene are inventions.`,
+    sources: ['fall','witnesses','capture']
+  },
 ]
