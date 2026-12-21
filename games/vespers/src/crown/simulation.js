@@ -222,7 +222,7 @@ export class Campaign{
   const g=info.g
   if(g.type==='gate'){this.mode='gifts';return true}
   if(g.type==='crown'){this.mode='fate';return true}
-  this.p.yaw=bearing(this.p,g)
+  this.p.aim=bearing(this.p,g)
   act(this.p,'cast',.84)
   this.p.pending=false
   if(g.type==='relic'){
