@@ -141,6 +141,27 @@ function shelter(m,x,w,y,d,dye,rich){
   m.rod([x-w*.504,y-.53,d-.035],[x+w*.504,y-.53,d-.035],.041,'timber',beam,5)
 }
 
+// Ground and upper floors are independent wall planes, never laid across
+// openings. Side alleys get the same masonry but simpler relief.
+function facade(m,w,start,h,openings,mat,tint){
+  const end=start+h
+  function part(left,right,y,Y){
+    if(right>left+.002&&Y>y+.002)m.surface(1,1,(u,v)=>[u?right:left,v?Y:y,0],mat,tint)
+  }
+  let last=-w*.5
+  for(const {x,width,bottom,top,depth} of openings){
+    const l=x-width/2,r=x+width/2
+    part(last,l,start,end)
+    part(l,r,start,bottom)
+    part(l,r,top,end)
+    m.surface(4,1,(u,v,i)=>{
+      const right=i===1||i===2
+      return [right?r:l,i===2||i===3?top:bottom,-depth*v]
+    },'masonry',0x9e856a)
+    last=r
+  }
+  part(last,w*.5,start,end)
+}
 
 
 
