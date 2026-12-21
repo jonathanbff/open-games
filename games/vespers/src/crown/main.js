@@ -264,6 +264,33 @@ function cycle(stamp){
  }
  requestAnimationFrame(cycle)
 }
+async function boot(){
+ stage=await makeStage(canvas)
+ hud=makeHud(stage)
+ audio.sites=stage.keep.fires
+ game=new Campaign(stage.keep.obstacles,null,dispatch)
+ input=controls({view:stage.focus,isPlaying:()=>layer==='play'&&!director,shortcut,unlock:()=>{if(ready)audio.unlock()}})
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(b&&!b.disabled)action(b.dataset.act||b.id)
+ })
+ window.addEventListener('resize',resize)
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&layer==='play'&&!director)pause()
+  if(audio.ctx)audio.pause(document.hidden||layer==='modal')
+  clock()
+ })
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(layer==='play')pause()})
+ canvas.addEventListener('webglcontextrestored',()=>{resize();clock()})
+ resize()
+ sound()
+ home()
+ stage.draw(game,1/60,'title')
+ ready=true
+ $('load').classList.add('loaded')
+ setTimeout(()=>show('load',false),800)
+ requestAnimationFrame(cycle)
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
