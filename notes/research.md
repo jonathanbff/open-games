@@ -58,3 +58,9 @@ Anthemios of Tralles and Isidore of Miletus set out four massive piers around a 
 
 [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm)
 
+### 3 · 532–537 · From square to circle
+
+Four arches span the piers. Between them, curved triangles of masonry called pendentives form a circular seat for the dome. Half-domes stretch the church east and west, each opening onto smaller curved spaces. These construction stages explain how the parts fit together. The order in which the builders closed individual vaults remains uncertain.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
