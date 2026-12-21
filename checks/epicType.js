@@ -108,6 +108,19 @@ export function graphics(c,s,poster=false,options={}){
     motes(1,1)
     c.restore();return
  }
+ function glow(dt,dx,dy,w,strength){
+    if(Math.abs(dt)>1.1)return
+    c.save();c.globalCompositeOperation='screen'
+    const a=pow(1-Math.abs(dt)/1.1,2)*strength
+    c.translate(dx+dt*270,dy-dt*139);c.rotate(-.116)
+    for(const [ry,mul] of [[1,1],[.156,.51],[.011,.58]]){
+      c.save();c.scale(1,ry)
+      const g=c.createRadialGradient(0,0,0,0,0,w)
+      for(const [p,col] of [[0,'#fffbe4'],[.09,'#ffedb6d1'],[.27,'#ffa75688'],[.68,'#ff633326'],[1,'#fc5d3700']])g.addColorStop(p,col)
+      c.globalAlpha=a*mul;c.fillStyle=g;c.fillRect(-w,-w,w*2,w*2);c.restore()
+    }
+    c.restore()
+ }
  glow((t-8.2)/.58,820,493,1640,.52)
  glow((t-16.25)/.46,149,731,1360,.63)
  glow((t-20.25)/.24,900,676,1522,.52)
