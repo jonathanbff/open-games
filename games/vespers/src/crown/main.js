@@ -240,6 +240,30 @@ function savePhoto(){
   setTimeout(()=>URL.revokeObjectURL(a.href),20000)
  })
 }
+function cycle(stamp){
+ const real=(stamp-last)/1000,dt=clamp(real,.001,.09)
+ if(!document.hidden&&layer!=='modal'&&(layer!=='title'||real>.032)){
+  last=stamp
+  if(layer==='play'){
+   accum+=dt
+   const step=1/60
+   while(accum>=step){
+    game.step(step,director?director.input(game,step):input.read(step))
+    accum-=step
+    if(game.mode!=='play')break
+   }
+   audio.mix(dt,game)
+  }
+  stage.draw(game,dt,layer,director)
+  if(record){record=false;savePhoto()}
+  if(layer==='play'){
+   hud.update(game,dt)
+   checkMode()
+  }
+  measure(real)
+ }
+ requestAnimationFrame(cycle)
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
