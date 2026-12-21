@@ -130,8 +130,13 @@ export class KeepSound extends AbbeyAudio{
   const c=this.ctx
   if(!c||this.paused)return
   const p=g.p,e=g.nearest(10)
-  this.score()
   const now=c.currentTime
+  for(const [actor,cut] of this.cuts){
+   if(actor.action==='attack'&&now<cut.at)continue
+   if(now<cut.at)cut.blade.stop(now)
+   this.cuts.delete(actor)
+  }
+  this.score()
   if(now<this.clock)return
   let near=.12
   for(const f of this.sites)if(f.active!==false)near=Math.max(near,Math.min(1.52,f.size*2.26/(.9+distance(f,p))))
