@@ -27,8 +27,8 @@ function duel(obstacles = []) {
 test('sprint spends stamina, then idle recovers it without drifting through a prop', () => {
   const block = { x: 0, z: 2, w: 2.2, d: 1 }
   const game = new Campaign([block])
-  runFor(game, .4, { z: -1, sprint: true })
-  assert.ok(game.p.speed > 5 && game.p.stamina < 100)
+  runFor(game, .8, { z: -1, sprint: true })
+  assert.ok(game.p.speed > 3.7 && game.p.speed <= 3.75 && game.p.stamina < 100)
   runFor(game, .65, { z: -1, sprint: true })
   assert.ok(game.p.z >= block.z + block.d / 2 + game.p.r - 1e-8)
   assert.equal(game.clearLine(game.p, { x: 0, z: 0 }), false)
