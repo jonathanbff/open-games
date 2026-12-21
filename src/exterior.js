@@ -69,6 +69,34 @@ function sky(U){
  mesh.frustumCulled=false;mesh.renderOrder=6
  return mesh
 }
+function birds(U){
+ const rnd=rng(143),vertices=[],times=[]
+ for(let j=0;j<49;j++){
+   const phase=rnd()*6.283,ht=rnd()*14,turn=rnd()*6.28,d=47+rnd()*48
+   for(const s of [-1,1])for(const [x,y,z] of [[0,0,.186],[.37,.124,.06],[0,0,-.282],[.37,.124,.06],[.82,.018,-.168],[0,0,-.282]]){
+     vertices.push(s*x,y,z)
+     times.push(phase,ht,turn,d)
+   }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ g.setAttribute('orbit',new T.Float32BufferAttribute(times,4))
+ const b=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,
+  vertexShader:`uniform float time;attribute vec4 orbit;varying float v;
+   void main(){
+    vec3 p=position;
+    float spin=orbit.z+time*.095;
+    float flap=sin(time*15.4+orbit.x)*smoothstep(-.62,.4,sin(time*1.6+orbit.z*7.));
+    p.y+=abs(p.x)*(.1+.48*flap);
+    vec3 loc=vec3(orbit.w,21.+orbit.y+2.1*sin(spin*3.),0.)+p;
+    vec3 pt=vec3(loc.x*cos(spin)-loc.z*sin(spin),loc.y,loc.x*sin(spin)+loc.z*cos(spin)+25.);
+    gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);
+    v=.11+.09*flap+.00185*distance(pt,cameraPosition);
+   }`,
+  fragmentShader:`varying float v;uniform float inside;void main(){if(inside>.5)discard;gl_FragColor=vec4(v,v,v,1.);}`
+ }))
+ b.frustumCulled=false;return b
+}
 function shadowTarget(n){
  return new T.WebGLRenderTarget(n,n,{depthTexture:new T.DepthTexture(n,n,T.UnsignedIntType),format:T.RedFormat})
 }
