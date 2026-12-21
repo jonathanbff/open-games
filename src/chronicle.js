@@ -234,6 +234,24 @@ export function chronicle(dialog,{showBuilding,walk}){
     if(run)play()
     else transport()
   }
+  function frame(now){
+    if(section.hidden)return
+    if(playing&&!buffering){
+      // Use the recording as the master clock. If playback is muted or
+      // unsupported, the same cue points run on a monotonic silent clock.
+      if(narrated&&voice.active())elapsed=voice.time()
+      else if(narrated&&voice.time()>=voice.duration(index)-.001)elapsed=voice.duration(index)
+      else elapsed+=Math.max(0,now-stamp)/1000
+      if(elapsed>=voice.duration(index)-.001){
+        if(index===last){elapsed=voice.duration(index);pause()}
+        else select(index+1,true)
+      }else status()
+    }
+    if(playing)scene?.seek(elapsed)
+    stamp=now
+    scene?.render(now)
+    frameId=requestAnimationFrame(frame)
+  }
   for(const [i,event] of cityEvents.entries()){
     const node=document.createElement('button'),row=document.createElement('button')
     // The internal year is an ordering key. Do not turn a period into
