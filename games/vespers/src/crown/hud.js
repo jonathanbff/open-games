@@ -12,20 +12,8 @@ export function makeHud(stage){
   $('banner').classList.add('show')
   messageTo=duration
  }
- function float(a,text){
-  const uv=stage.project(a,a.kind==='king'?2.71:1.64)
-  if(!uv)return
-  const e=document.createElement('div')
-  e.textContent=text
-  e.style.left=uv[0]*100+'%';e.style.top=uv[1]*100+'%'
-  $('popups').append(e)
-  setTimeout(()=>e.remove(),900)
- }
  const alert=(type,a,size)=>{
-  if(type==='hit')float(a,size)
-  if(type==='hurt')hurt=.69
-  if(type==='parry')float(a,'Parried')
-  if(type==='heal')float(a,'Restored')
+  if(type==='hurt')hurt=.31
   if(type==='rage')note('The king calls his guard','Last stand')
   if(type==='warn')note('Evade the blast','Hollow King',1.22)
   if(type==='gate')note('The gate rises','Flasks restored')
@@ -40,7 +28,7 @@ export function makeHud(stage){
   scale('hp',p.hp/p.maxHp);scale('stamina',p.stamina/100);scale('focus',p.focus/100)
   $('spell').classList.toggle('hot',p.focus>=100)
   $('red').style.opacity=max(hurt,max(0,.3-p.hp/p.maxHp)).toFixed(2)
-  hurt=max(0,hurt-dt*2)
+  hurt=max(0,hurt-dt*1.1)
   messageTo-=dt
   if(messageTo<0)$('banner').classList.remove('show')
   const targets=g.targets
@@ -78,11 +66,14 @@ export function makeHud(stage){
    if(!g.living(a))continue
    const dist=distance(a,p)
    if(dist>13&&a!==g.lock)continue
-   const incoming=a.action==='attack'&&a.phase>.19&&a.phase<.65
-   const warn=a.action==='stun'?'Staggered':incoming?(a.phase>.459?'Parry':'Guard'):a===boss?'':labels[a.kind]
-   let html=warn
+   // The shield window is measured in seconds. A short sword and the
+   // king's slow axe should show the same actionable time to parry.
+   const left=(.64-a.phase)*a.period
+   const incoming=a.action==='attack'&&left>0&&left<.49&&dist<a.reach+1.3
+   const parry=incoming&&left<=.24
+   let html=a.action==='stun'?'Staggered':incoming?(parry?'Parry':'Guard'):a===boss?'':labels[a.kind]
    if(a!==boss)html+='<div class="bar"><b style="transform:scaleX('+a.hp/a.maxHp+')"></b></div>'
-   if(dist<7||a.alert||a===g.lock)marker(a,a===boss?2.92:a.kind==='hound'?1.93:2.12,(a===g.lock?'locked ':'')+(incoming?'warn':''),html)
+   if(dist<7||a.alert||a===g.lock)marker(a,a===boss?2.92:a.kind==='hound'?1.93:2.12,(a===g.lock?'locked ':'')+(parry?'warn':''),html)
   }
   if(!g.siege&&!g.nearest(3.6)){
    for(const a of targets)if(!a.kind&&distance(p,a)>2.46)marker(a,a.type==='gate'?2.9:2.22,'marker',Math.round(distance(a,p))+' m')
