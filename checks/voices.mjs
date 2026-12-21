@@ -58,6 +58,19 @@ function sing(track,start,line,base,gain,seed,breath=.04){
 // Not a transcription. Notes give scale degrees with flexible syllable lengths.
 const north=new Float32Array(sr*duration),south=new Float32Array(sr*duration),prayer=new Float32Array(sr*22)
 const scale=[-3.7,-1.6,0,1.98,3.66,5,7.02,8.66,10.03,12]
+function verse(offset,side,base,rate,part,voices){
+  const track=side?north:south
+  const phrase=part.split(' ').map(token=>{
+    const [v,n,t,level]=token.split('/')
+    return [Number(t)*rate,scale[Number(n)+2],v,level?Number(level):1]
+  })
+  for(let i=0;i<voices;i++){
+    const start=offset+i*.038+rnd()*.091
+    const pace=.989+rnd()*.024
+    const line=phrase.map(([t,n,v,a])=>[t*pace,n+(rnd()-.5)*.2,v,a*(.87+.21*rnd())])
+    sing(track,start,line,base*(.996+rnd()*.008),(.62/Math.sqrt(voices))*(i===0?1.23:.86),rnd()*23,.016)
+  }
+}
 const [kyrie,hymn,praise,doxa]=canticles.map(t=>t.start)
 const mercy='k/0/.09 i/0/.83 i/1/.21 i/2/.58 e/3/1.37 e/2/.32 l/2/.12 e/1/.69 e/2/.34 i/0/.92 s/0/.18 o/1/.54 o/0/1.48 n/0/.57/.57'
 const reply='k/2/.09 i/2/.62 i/3/.52 i/4/1.1 e/5/.74 e/4/1.23 e/3/.21 l/2/.16 e/2/.59 i/1/1.18 i/2/.51 s/1/.13 o/0/1.77 n/0/.62/.54'
