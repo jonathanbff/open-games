@@ -58,3 +58,11 @@ Theodosius I gave the city a commercial harbour on its southern shore. Silt grad
 
 [Institute of Nautical Archaeology · Yenikapı shipwrecks](https://nauticalarch.org/projects/yenikapi-byzantine-shipwrecks-project/) · [History of Istanbul · Excavations on the historic peninsula (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kazilari-marmaray-metro-projeleri-ve-arkeolojik-kurtarma-kazilarinin-sehir-tarihine-katkilari-15.pdf#page=2)
 
+## 07 · 404 · Fire by the palace
+
+As the bishop John Chrysostom went into exile, unrest swept the city. Fire tore through the Great Church and the nearby Senate house.
+
+The bishop’s supporters opposed his removal by the imperial court. Accounts link the fire to the upheaval in June 404. The proximity of church, Senate and palace put several centres of power within a short walk of one another.
+
+[Cambridge University Press · The first two churches, p. 25](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
