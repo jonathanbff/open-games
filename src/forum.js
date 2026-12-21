@@ -47,6 +47,100 @@ export function forum(m,year){
    })
    foot(x,z,.042*h,.042*h)
  }
+ function column(){
+   const low=now?0:late?1.28:2.2
+   const start=7.7+low
+   if(!now){
+     const n=late?4:7
+     for(let j=0;j<n;j++){
+       const a=8.35-j*(3.96/(n-1))
+       b(0,.112+j*.214,0,a,.239,a,'ashlar',j%2?limestone:cream)
+       b(0,.207+j*.214,0,a+.047,.064,a+.047,'stone',chalk)
+     }
+     foot(0,0,8.35,8.35)
+     b(0,(1.47+start)*.5,0,3.8,start-1.47,3.8,'stone',limestone)
+     for(const [level,w,h,col] of [[1.66,4.35,.31,chalk],[1.96,4.18,.29,cream],[2.18,3.99,.16,base],[start-1.66,4.02,.24,base],[start-1.48,4.25,.13,pale],[start-1.23,4.54,.36,chalk],[start-1,4.71,.13,limestone]]){
+       b(0,level-(late&&level<3?.64:0),0,w,h,w,'stone',col)
+     }
+     circuit(4,1.917,()=>{
+       const y=late?4.31:4.82
+       p(0,y,.002,3.17,4.89,'stone',chalk)
+       for(const s of sides){
+         b(s*1.53,y,.044,.105,4.98,.082,'stone',cream)
+         b(0,y+s*2.412,.051,3.11,.121,.086,'stone',cream)
+       }
+       ring(0,y+.69,.088,.865,.072,'brass',gilt,20,true)
+       b(0,y+.68,.106,.131,1.24,.098,'brass',gilt)
+       b(0,y+.83,.106,1.01,.129,.099,'brass',gilt)
+     })
+     skin(0,start-1,0,[[2.04,0],[2.04,.19],[1.88,.28],[1.6,.33],[1.8,.5],[1.8,.61],[1.54,.75],[1.5,1.08]],'purple',pale,32)
+   }else{
+     // Ottoman encasement, protectively railed off above the pavement.
+     foot(0,0,9.34,9.34)
+     b(0,.178,0,9.3,.32,9.3,'ashlar',limestone)
+     b(0,3.22,0,6.67,6.41,6.67,'masonry',0xae9178)
+     for(let j=0;j<5;j++){
+       const w=6.84-j*.356
+       b(0,6.45+j*.205,0,w,.22,w,'ashlar',j%2?limestone:base)
+     }
+     c(0,8.2,0,2.42,1.69,'ashlar',base,1.64,28)
+     circuit(4,4.55,()=>{
+       for(let j=-20;j<=20;j++)b(j*.22,.822,0,.027,.985,.03,'iron',iron)
+       for(const y of [.48,1.19,1.32])b(0,y,0,9.15,.038,.041,'iron',iron)
+       for(let j=-2;j<=2;j++)c(j*2.24,.88,0,.062,1.14,'iron',iron,.051,7)
+       for(const y of [.56,1.22,6.39])b(0,y,-1.18,6.81,.183,.178,'ashlar',limestone)
+     })
+   }
+   // Seven separately jointed porphyry drums. The bulging fillets mark
+   // wreaths carved around the rim, darker hoops indicate iron repairs.
+   for(let j=0;j<7;j++){
+     const y=start+j*3.2
+     const paint=now?0x96796c:late?0xc99d93:0xf9ded4
+     c(0,y+1.6,0,1.45,3.21,'purple',paint,1.45,32)
+     const seam=y+3.2
+     skin(0,seam,0,[[1.46,-.33],[1.52,-.31],[1.53,-.28],[1.61,-.20],[1.63,-.085],[1.54,-.043],[1.52,.027],[1.45,.043]],'purple',paint,32)
+     for(const side of sides)c(0,y+2.988+.152*side,0,1.558,.063,'iron',now?iron:metal,1.558,32)
+     if(!early||j===1)for(let i=0;i<(now?3:1);i++)
+       c(0,y+.503+i*.936,0,1.476,.118,'iron',iron,1.476,32)
+     if(!now)circuit(24,1.619,i=>b(0,seam-.169,0,.054,.181,.023,'purple',0xf4d4be,[0,0,i%2?.7:-.7]))
+   }
+   const neck=start+22.4
+   if(early){
+     skin(0,neck,0,[[1.42,0],[1.52,.31],[1.65,1.42],[2,2.3],[2.16,2.53]],'stone',limestone,20)
+     circuit(16,1.51,()=>{
+       rod([0,neck+.1,0],[0,neck+1.43,.41],.152,'stone',cream,5,.245)
+       rod([0,neck+1.46,.41],[0,neck+2.19,.66],.122,'stone',pale,5,.205)
+     })
+     for(const [offset,w] of [[2.4,4.5],[2.77,4.76],[3.18,3.25]])b(0,neck+offset,0,w,.4,w,'stone',cream)
+     // A small, static gilt silhouette evokes the lost radiate image.
+     const bronze=0x956a35
+     at(0,neck+3.38,0,-PI/2,()=>{
+       for(const s of sides){
+         rod([.47*s,.2,-s*.24],[s*.41,3,0],.21,'brass',bronze,8,.39)
+         ball(.47*s,.14,-s*.24+.19,.25,.17,.52,'brass',bronze,7)
+       }
+       skin(0,0,0,[[.91,2.32],[.73,3.2],[.7,3.8],[.98,4.52],[.76,4.79],[.3,5]],'brass',bronze,10)
+       ball(0,5.32,0,.42,.55,.47,'brass',bronze,8)
+       for(let k=-3;k<=3;k++){
+         const a=k*PI/7
+         rod([0,5.46,0],[1.06*sin(a),5.46+1.06*cos(a),0],.085,'brass',gilt,4,.016)
+       }
+       for(const s of sides){
+         rod([s*.77,4.57,0],[s*1.21,3.65,.41],.27,'brass',bronze,7,.19)
+         rod([s*1.21,3.65,.41],[s*1.29,4.03,1.27],.19,'brass',bronze,7,.13)
+       }
+       ball(1.29,4.48,1.27,.48,.48,.48,'brass',gilt,9)
+     })
+   }else{
+     skin(0,neck,0,[[1.46,0],[1.64,.28],[1.82,.38],[1.77,.56],[1.67,.66],[1.7,1.9],[1.84,2.2],[1.88,2.49],[1.82,2.58],[1.88,3.49],[2.03,3.77],[2.17,3.92],[2.16,4.47]],'ashlar',chalk,30)
+     for(const y of [.96,1.85,2.67,3.54])c(0,neck+y,0,1.93,.122,'ashlar',base,1.93,29)
+     b(0,neck+5.06,0,3.46,1.29,3.46,'stone',limestone)
+     if(late){
+       b(0,neck+8.71,0,.307,6.21,.38,'brass',gilt)
+       b(0,neck+9.56,0,.31,.381,3.79,'brass',gilt)
+     }
+   }
+ }
 
 
 
