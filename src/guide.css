@@ -163,3 +163,12 @@ body.observing #veil,body.observing #notice{opacity:0;visibility:hidden;transiti
 @media(max-width:630px) and (min-height:495px){#choose .path{width:238px;gap:20px;padding:10px 26px}#choose{margin-top:3.8vh}#choose .path small{font-size:12px}#trail{letter-spacing:.01em}}
 @media(max-height:560px){#choose .path{min-width:auto;font-size:14px;padding:8px 15px}#trail{display:none}}
 @media(pointer:coarse){#trail{font-size:0}#trail::after{content:"Tap with two fingers for controls";font-size:12px}}
+#cityStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#keys #cityStops button{text-align:left;padding-left:4px;padding-right:2px}
+#keys #cityStops kbd{min-width:24px;margin-right:6px}
+#keys #seeCity{display:block;width:100%;margin-top:6px;color:var(--gold)}
+#museum .paging button{font-size:14px;min-width:49px;padding:4px 6px}
+#keys button,#keys select{font-size:14px}
+#keys #modeNote{font-size:13px}
+#keys select{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,#c9a874 50%),linear-gradient(135deg,#c9a874 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+@media(max-width:760px){#keys button,#keys select{font-size:13px}}
