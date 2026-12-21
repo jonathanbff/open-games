@@ -351,6 +351,53 @@ function waterfront(m,year,horn){
       m.ring(0,2.31,5.86,.109,.027,'iron',iron,10,true)
     })
   }
+  function merchantPort(){
+    box(0,.004,-12,539,.024,24,'flags',0xd8c7ac)
+    for(const s of signs){
+      for(const x of [35,96,164,231])granary(s*x,-42.43,47,11.64)
+      for(const x of [63,139,211])shed(s*x,-77,36,12,PI)
+      granary(s*53,-126,71,12.01,PI)
+      for(let i=0;i<4;i++)shed(s*(114+i*38),-124,26,14,0)
+    }
+    for(let j=-66;j<=66;j++){
+      const x=j*4
+      box(x,-.88,-.391,3.981,1.898,.83,'ashlar',pick([ash,bone,sand]))
+      if(j%2===1||j%2===-1)cleat(x,-.605)
+    }
+    for(const [x,d] of [[-218,27],[-131,37],[-61,27],[-24,36],[39,32],[110,29],[208,31]])wharf(x,d)
+    // Mooring line anchors drawn to the bollards at ±4 and ±12.
+    coaster(-9,4.32,.041,18.3,'furled',indigo,true)
+    coaster(17.62,5.48,-.084,21.82,'furled',clay,true)
+    coaster(3.98,2.41,-.08,6.82,0,nut,true)
+    for(const [x,a,z,y] of [[-12,-16.9,3.26,.77],[-4,-1.5,3.63,.87],[12,8,3.55,1.3],[28,26.9,4.4,1.21]]){
+      swag([x,.491,-.605],[a,y,z],.449,.049)
+    }
+    coaster(2.1,26.22,.214,23.7,'settee',clay,true)
+    coaster(-34,17,1.38,21.52,'furled',clay,true)
+    coaster(55.6,31.1,-1.24,21.68,'settee',indigo)
+    for(const [x,z,a,l] of [[-83,14,-.22,22],[-111,48,.033,26],[124,18,1.39,19],[180,21,-.28,22],[213,19,1.56,22],[-171,11,.032,19],[-199,65,.68,21],[103,84,-.86,22],[-39,79,.41,28],[20,65,-.44,17],[160,103,-.58,24],[245,71,.36,21]]){
+      coaster(x,z,a,l,z<25?'furled':'settee',pick([indigo,clay,ochre,0x6d3331]))
+    }
+    for(const x of [-44,32,79,-98,149,-233])derrick(x)
+    for(const s of signs){
+      shipment(s*4.77,-5.23,s>0?0:1)
+      shipment(s*5.34,-6.611,s>0?1:0)
+      coil(s*3.71,-1.539)
+      for(let i=0;i<4;i++)shipment(s*(12+1.79*i),-24.141,i%3)
+      for(let j=0;j<9;j++){
+        const x=s*(21+j*27),z=-2.64-rnd()*2
+        shipment(x,z,1)
+        if(j%5===0)shipment(x+2,z-.21)
+        if(j%2===0)coil(x-1.388,z)
+      }
+    }
+    // A west-to-east mole ending in a tower.
+    box(-89,-.54,139,354,4.91,9,'masonry',ash)
+    box(-89,2.01,139,354,.414,9.56,'ashlar',bone)
+    for(let j=0;j<33;j++)box(-260+j*10.5,.54,134,2,3.25,2,'masonry',sand)
+    tower(89,139,false,true)
+    box(-261,-.721,72,7,4.28,140,'masonry',sand)
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
