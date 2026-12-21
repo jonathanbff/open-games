@@ -262,3 +262,29 @@ export function portal(r,z,yaw,style=0) {
   for(const s of sides)sconce(r,s*3.248,2.693,z+.394*cos(yaw),yaw)
 }
 
+export function passage(r) {
+  const {g,m}=r
+  ground(r,3)
+  for(const s of sides){
+    g.box(m.stone,s*2.801,1.81,0,.6,3.7,8.01)
+    g.box(m.trim,s*2.557,.217,0,.121,.439,8)
+    g.box(m.dark,s*2.558,3.43,0,.157,.146,8)
+  }
+  const arc=(s,u,z,d)=>{
+    const a=Math.acos(.38)*u
+    return [s*(2.5/.62*(cos(a)-.38)-d*(1-u)),3.5+2.75*sin(a)/Math.sqrt(1-.38**2)-d*u,z,u*2.21,z*.51,.58+.26*u]
+  }
+  for(const s of sides) {
+    g.grid(m.stone,20,10,(u,v)=>arc(s,u,v*8-4,0))
+    for(const z of [-3.28,0,3.28]) {
+      const pts=Array.from({length:19},(_,i)=>[...arc(s,i/18,z,.031).slice(0,3),.111])
+      g.tube(m.trim,pts,8)
+      for(const k of [-1,1])g.tube(m.dark,pts.map(([x,y,z])=>[x,y,z+.131*k,.044]),6)
+    }
+    for(const z of [-1.638,1.638]){
+      for(const k of [-1,1])g.tube(m.trim,Array.from({length:19},(_,i)=>[...arc(s,i/18,z+k*(i/18-.5)*3.24,.041).slice(0,3),.072]),7)
+      g.oval(m.gold,0,6.164,z,.207,.116,.188)
+    }
+    sconce(r,s*2.467,2.461,-1.71*s,-s*PI*.5)
+  }
+}
