@@ -16,3 +16,8 @@ A storm toppled the imperial statue in the early twelfth century. Under Manuel I
 
 In [Thomas F. Madden’s study of the fires of 1203–1204, pp. 81–82](https://www.pallasweb.com/p/The_Fires_of_the_Fourth_Crusade_in_Const.pdf#page=11), accounts of devastation coexist with evidence that several sculptures survived the flames. Later losses and reuse make the state of the square in 1453 uncertain. The smaller houses among surviving bays, broken shafts and cypresses are one way to imagine that altered space. No survey establishes which of these arcades still stood or where the stalls would have been. The intermediate street level is an estimate.
 
+## Çemberlitaş today
+
+The wide masonry covering around the base belongs to repairs in the Ottoman period. Across the square the paired domes of [Çemberlitaş Hamamı](https://www.cemberlitashamami.com/en/history/) mark the two changing halls of the bath endowed by Nurbanu Sultan. The inscription records its completion in 1584. The nearby [Atik Ali Paşa Mosque](https://www.archnet.org/sites/1963) has a central dome, a half dome and smaller lateral domes. Its precise foundation date is [debated](https://islamansiklopedisi.org.tr/atik-ali-pasa-camii--cemberlitas).
+
+Follow the rails from the T1 stop to rejoin the main street. The model compresses parts of the modern square. The tram alignment, platforms, lamps, benches, retail fronts and the boundaries of the two complexes serve as orientation cues. The model represents the exteriors of the bath and mosque. Their interiors are outside the walking area.
