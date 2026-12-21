@@ -69,5 +69,93 @@ function palette(source){
   return m
 }
 
+function dusk(scene,sunward,m) {
+  const random=seedRandom(9824), {map,noise}=weather(random)
+  const uniforms={daystar:{value:sunward},clouds:{value:map},time:{value:0},wrath:{value:0},dusk:{value:0}}
+  const dome=new T.Mesh(new T.SphereGeometry(2,36,15),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,uniforms,
+    vertexShader:`varying vec3 ray;
+      void main(){
+        ray=position;
+        gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);
+        gl_Position.z=gl_Position.w*.999999;
+      }`,
+    fragmentShader:`
+      uniform sampler2D clouds;
+      uniform vec3 daystar;
+      uniform float time,wrath,dusk;
+      varying vec3 ray;
+      float fogbank(vec2 p){
+        float n=0.,k=.503;
+        for(int i=0;i<5;i++){
+          n+=k*texture2D(clouds,p/256.).r;
+          p=mat2(1.51,1.41,-1.41,1.51)*p+7.6;
+          k*=.506;
+        }
+        return n;
+      }
+      void main(){
+        vec3 r=normalize(ray);
+        float h=max(r.y,0.), d=length(r-daystar);
+        vec2 p=r.xz/(h+.17)*vec2(4.7,8.41)+vec2(2.1-time*.027,6.19);
+        float n=fogbank(p),m=fogbank(p*1.413+3.26*n);
+        vec3 fire=mix(vec3(1.85,.622,.341),vec3(2.3,.198,.053),wrath);
+        vec3 dark=mix(vec3(.071,.101,.198),vec3(.082,.044,.117),wrath);
+        vec3 c=mix(fire,dark,smoothstep(.02,.638,h));
+        vec3 smoke=mix(dark*.387,mix(fire*.515,vec3(.508,.391,.567),dusk),clamp(1.38-1.118*n,0.,1.));
+        c=mix(c,smoke,smoothstep(.31,.714,m*.27+n*.73));
+        c+=fire*(.816*exp(-d*2.)*(1.09-.818*n)+1.648*exp(-d*8.));
+        c=mix(c,c*vec3(.42,.639,.98),dusk*.82);
+        c+=vec3(6.5,3.,1.46)*(1.-smoothstep(.041,.049,d))*(1.-.79*n);
+        gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }))
+  dome.name='Cinders over the valley'
+  dome.frustumCulled=false
+  dome.renderOrder=4
+  scene.add(dome)
+  const b=courtBatch(scene)
+  const ridge=new T.MeshBasicMaterial()
+  for(let i=0;i<2;i++) {
+    b.grid(ridge,475,6,(u,v)=>{
+      const a=tau*u,dx=sin(a),dz=cos(a)
+      const f=noise(14*dx+v,14*dz+i*3),n=noise(35*dx,35*dz+v)
+      const d=(i?135:179)+v*31+8*f
+      const h=(i?21:44)+43*f+n*16+16*sin(5*a+i)
+      return [dx*d,-12+v*h,-32+dz*d,u,v,.53+.41*v+.19*n,i?0x443c54:0x846069]
+    })
+  }
+  for(const mesh of b.finish()){
+    mesh.material.fog=false;mesh.castShadow=mesh.receiveShadow=false
+    mesh.name='Distant ridges'
+  }
+  // Layered high keeps continue past the enclosing walls at every compass point.
+  for(let k=0;k<35;k++){
+    const a=k*2.4,d=42+random()*51
+    const x=sin(a)*d,z=-32+cos(a)*d
+    if(abs(x)<26&&z>-107&&z<41)continue
+    const h=11+random()*18,r=1.76+random()*2.44
+    b.frame(x,0,z)
+    b.box(m.stone,0,h*.35,0,r*3.8,h*.67,r*2.49,0x9c9593)
+    b.lathe(m.stone,0,0,0,[[r,0],[r,h-.91],[r*1.13,h],[r*1.13,h+.53]],11,0xb5ada4)
+    b.lathe(m.slate,0,h,0,[[r*1.27,.43],[r,1.81],[.098,2.54*r],[.03,r*2.84]],11)
+    for(let i=0;i<11;i++){
+      b.frame(x,0,z,tau*i/11)
+      if(random()>.27)b.box(m.light,0,h-2,r-.085,.272,1.117,.261,0xffdcaa,.57)
+      b.box(m.trim,0,h-.65,r,.441,.79,.412)
+    }
+  }
+  for(const mesh of b.finish()){
+    mesh.castShadow=mesh.receiveShadow=false
+    mesh.name='High bastions'
+  }
+  return (time,dusk,wrath)=>{
+    uniforms.dusk.value=dusk
+    uniforms.wrath.value=wrath
+    uniforms.time.value=time
+  }
+}
 
 
