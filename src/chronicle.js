@@ -127,6 +127,37 @@ export function chronicle(dialog,{showBuilding,walk}){
                            b.offsetLeft+(b.offsetWidth-container.clientWidth)/2
     container.scrollTo({[vertical?'top':'left']:amount,behavior:motion&&!vertical?'smooth':'instant'})
   }
+  function updatePage(){
+    const item=current()
+    $('Number').textContent='Event '+count(index+1)+' / '+cityEvents.length
+    $('Date').textContent=item.date
+    $('SceneName').textContent=item.date+'  ·  '+item.title
+    $('Title').textContent=item.title
+    $('Text').textContent=item.caption
+    $('Note').textContent=item.note
+    $('Sources').open=false
+    $('References').replaceChildren(...item.sources.map(({title,url})=>{
+      const a=document.createElement('a')
+      a.textContent=title+' ↗';a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+      return a
+    }))
+    $('Building').innerHTML=(item.stage<0?'First churches':'<span class="cityWide">Hagia Sophia in detail</span><span class="cityShort">Building tour</span>')+forwardIcon
+    // Offer only the three full-size reconstructions. Name the destination
+    // year explicitly so it cannot be confused with the selected event.
+    const era=item.year<=562?537:item.year<=1453?1453:2026
+    $('Walk').innerHTML='<span>Walk<span class="cityWide"> the city</span> · '+(era===2026?'Today':era)+'</span>'+forwardIcon
+    $('Walk').onclick=()=>walk(era)
+    entry.scrollTop=0
+    if(motion)entry.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
+    for(const container of [rail,list]){
+      container.querySelector('[aria-current]')?.removeAttribute('aria-current')
+      container.children[index].setAttribute('aria-current','step')
+    }
+    align(rail,rail.children[index])
+    $('Prev').disabled=index===0
+    $('Next').disabled=index===last
+    comparisonAvailable()
+  }
   function pause(){
     after(false)
     request++;voice.pause()
