@@ -127,6 +127,11 @@ export const eras = [
     body: 'Anthemios of Tralles and Isidore of Miletus set out four massive piers around a central square. Trace their positions against the slender columns that divide the nave from the side aisles. Those columns carry arcades and galleries. The main dome relies on the much heavier piers. This stage isolates their arrangement during construction.',
     sources: ['fabric','paul']
   },
+  {
+    year: '532–537', title: 'From square to circle',
+    body: 'Four arches span the piers. Between them, curved triangles of masonry called pendentives form a circular seat for the dome. Half-domes stretch the church east and west, each opening onto smaller curved spaces. These construction stages explain how the parts fit together. The order in which the builders closed individual vaults remains uncertain.',
+    sources: ['arch','fabric']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
