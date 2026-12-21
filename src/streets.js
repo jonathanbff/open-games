@@ -119,6 +119,21 @@ export function streets(m,year){
     }else front(x,y+h*.5+.12,.096,w+.41,.129,trim,frame)
   }
 
+  function doorway(x,h,dye,shop){
+    const k=now?'timber':'ashlar',trim=now?cream:bone,w=shop?1.77:1.297
+    box(x,h/2,.058,w+.361,h+.13,.175,k,trim)
+    front(x,h/2,.148,w+.173,h+.027,dark)
+    front(x,h/2,.158,w,h,now?dye:walnut,'timber')
+    for(const s of leftRight){
+      const a=x+s*w*.25
+      front(a,h*.59,.172,w*.397,h*.689,now?0x85a2a7:timber,now?'pane':'timber')
+      front(a,h*.137,.174,w*.392,h*.139,walnut,'timber')
+      for(const y of [.214,.886])front(a,h*y,.198,w*.48,.075,now?cream:dark,now?'timber':'iron')
+      rod([x+s*.121,h*.451-.079,.212],[x+s*.121,h*.451+.079,.212],.043,'brass',undefined,4)
+    }
+    box(x,h+.158,.094,w+.559,.201,.349,k,trim)
+    box(x,.066,.169,w+.351,.132,.419,'ashlar',bone)
+  }
 
 
 
