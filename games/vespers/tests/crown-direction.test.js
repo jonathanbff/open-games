@@ -215,6 +215,22 @@ test('three distinct cuts build a sequence and switching back to automatic clear
   assert.ok(!p.sequence)
 })
 
+test('a perfect block protects first, then offers one brief riposte', () => {
+  for (const wait of [.46, 1]) {
+    const { game, p, foe } = duel()
+    windUp(foe, 'high')
+    until(game, () => p.action === 'parry', { block: true })
+    assert.equal(p.hp, p.maxHp)
+    assert.equal(foe.hp, foe.maxHp)
+    assert.equal(game.run.parries, 1)
+    assert.ok(game.riposteTime > 0)
+    run(game, wait)
+    game.step(dt, { attack: true, line: 'thrust' })
+    assert.equal(p.action, 'attack')
+    assert.equal(p.riposte, wait < .82)
+    assert.ok(game.riposteTime <= 0)
+  }
+})
 
 
 
