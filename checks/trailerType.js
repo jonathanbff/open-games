@@ -11,6 +11,17 @@ export function overlay(c,n,s,tall,cover=false){
  c.save()
  c.scale(w/(tall?1080:1920),h/(tall?1920:1080))
  const W=tall?1080:1920,H=tall?1920:1080,X=W/2
+ const center=(txt,y,px,tracking,color,weight=500,face='Cinzel',limit=W*.91)=>{
+    c.save()
+    c.fillStyle=color;c.textAlign='center';c.textBaseline='middle'
+    c.font=weight+' '+px+'px '+face
+    c.letterSpacing=tracking+'px'
+    const L=c.measureText(txt).width
+    c.translate(X+tracking*.5,y)
+    c.scale(min(1,limit/L),1)
+    c.fillText(txt,0,0)
+    c.restore()
+ }
  const shade=(amount,col='#05090e')=>{c.save();c.globalAlpha*=amount;c.fillStyle=col;c.fillRect(0,0,W,H);c.restore()}
  if(!cover&&(j===1||j===3||j===5)){
     const current=n-s.start,fade=ease((current+1)/8)*ease((len-current)/9)
