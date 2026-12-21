@@ -122,4 +122,14 @@ export class Acoustics{
   catchFlame(){
     if(this.started)this.play(this.grit,this.stepGain,.23,.72)
   }
+  interrupt(){
+    if(!this.started)return
+    this.play(this.report,this.outside,.7)
+    const now=this.ctx.currentTime
+    for(const node of [...this.singers,this.city,...this.whispers]){
+      const volume=node.gain.value
+      node.gain.setTargetAtTime(0,now+.11,.034)
+      node.gain.setTargetAtTime(volume,now+7.6,1.7)
+    }
+  }
 }
