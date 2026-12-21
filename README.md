@@ -1,8 +1,26 @@
-# The Last Dawn · Sophia edition
+# The Last Dawn · Hagia Sophia through three eras
 
 Run `npm ci` and `npm run standalone` to build the offline file. Open **The-Last-Dawn-Sophia.html** in a desktop browser with hardware acceleration and WebGL 2. The file includes the renderer, fonts, art, music, diagrams and historical essays. The links to external references require a connection. Headphones help locate the voices and the sound at the western doors.
 
-## The two interiors
+## Stand in one place
+
+Choose **537**, **1453** or **Today** on the title screen. Press **2** to stand in the nave, then **Q** to move forward in time or **Shift Q** to move back. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date. The same controls work on the gallery and during the ramp ascent.
+
+The three rooms share a common coordinate system. Your heading, pitch, floor, elevation and sun angle carry over. When a new solid occupies the same floor point, the engine searches outward for clear floor at the same elevation. Return before walking to recover the original position. A time change may reset a candlelight-only preset when the destination has no candles.
+
+![A single view in three periods](stills/three-eras.jpg)
+
+### 537 · Justinian’s church
+
+Study the lower first dome at **3**. Gold fields and crosses precede the later portraits. At **2** step to the right of the central ambo, walk past it and approach the silver screen between the low marble parapets. Press **V** to isolate the architecture. The 49.36 m crown is a modelling choice based on a reported difference of about twenty Byzantine feet. The first dome is lost. The precise profile, windows, furnishings and dedication-day appearance cannot be recovered. Details of the ambo and screen draw on a later description from 563. The light study uses the same season across eras for comparison.
+
+### Today · Ayasofya Mosque
+
+Observe the prayer rows and direction of the mihrab, the minbar, imperial lodge, raised platforms, marble urns, modern chandelier rings, apse covering and eight roundels. The model omits visitors, access controls and temporary conservation structures. Free movement is a feature of this digital study. The view does not document current access. **5** compares the Omphalion with the earlier floor. Use **8**, **9** and **B** to compare the reconstructed paintings with [photographs of surviving mosaics](notes/lettering.md) by Myrabella.
+
+![South gallery through time](stills/gallery-compare.jpg)
+
+### 1453 · Constantinople
 
 **Documented features** focuses on the building, the pavement and surviving mosaic subjects. It omits the congregation, the imagined ritual, devotional furniture, speculative paintings and the dramatic soundscape. The empty space helps you read the building. It makes no claim about how full the church was that day. The proportions follow published measurements where available. The textures, patterns, colors, gaps in the mosaics and many smaller details are approximations.
 
@@ -10,36 +28,38 @@ Run `npm ci` and `npm run standalone` to build the offline file. Open **The-Last
 
 Press **2**, then **V** to compare the same view of the nave. **G** hides or restores the people within the liturgy while retaining the portable furnishings and audio. If adding figures or furniture would put you inside an object, the program moves you to a nearby clear viewpoint.
 
-## A route through the cathedral
+## A route through 1453
 
 1. At the entrance press **B** to look up at the emperor kneeling before Christ. Press **1** to face the open doors. In the liturgy, walk forward a few steps and turn toward the candle stands. Press **E** when the prompt appears.
 2. Enter the nave. **J** brings you close to the Hodegetria. Press **3** to study the ring of windows, then **2** and **Y** to see the light travel across the nave. The time control spans 5 minutes to 4 hours 45 minutes after geometric sunrise. Try **4h 05m** to see the beams high in the dome. **0** restores the initial sun, light and exposure.
 3. At **5**, look down at the Omphalion pavement. **R** takes you to the imagined service. The sanctuary approach ends at the screen.
 4. Return to the narthex. Facing the open doors, turn left to reach the ramp or press **6**. Walk around the stone core to the upper level. Cross the gallery over the entrance hall, then follow the south gallery to the Deësis and donor mosaics. **M** opens the clickable [floor plan](notes/plan.svg). **H** opens the [longitudinal section](notes/section.svg).
-5. Use **N** to browse 14 illustrated subjects and historical questions. Each essay has source links and a button for a relevant view. **T** opens the exterior model. Select an era, use the arrow keys or press **Play**. Drag to orbit, Shift-drag to pan, scroll or pinch to zoom and double-click for the initial view.
+5. Use **N** to browse 20 subjects and historical questions. Each essay has source links and a button for a relevant view. **T** opens the exterior model. Select an era, use the arrow keys or press **Play**. Drag to orbit, Shift-drag to pan, scroll or pinch to zoom and double-click for the initial view.
 
-The exterior has eight stages. The first three separate the footprint, piers and vaults to explain the building process. The first dome, higher replacement, late Byzantine repairs, Ottoman additions and present silhouette follow. The model is a simplified study. Construction order, decorative finishes, the lost atrium, the first dome and auxiliary buildings include conjecture. The **Explore the Byzantine interior** button always returns to the late Byzantine setting, including when you choose **Today**.
+The exterior has eight stages. The first three separate the footprint, piers and vaults to explain the building process. The first dome, higher replacement, late Byzantine repairs, Ottoman additions and present silhouette follow. The model is a simplified study. Construction order, decorative finishes, the lost atrium, the first dome and auxiliary buildings include conjecture. **Walk inside** names the available interior for each stage. Footprint through 537 opens the first church. 562 and 1453 lead to the late Byzantine interior. The Ottoman and final stages lead to Today. Enter from the launcher for the nave, or from a walk to retain your viewpoint.
 
 ## Controls
 
-**P** opens a clickable control panel. Select a viewpoint to travel immediately. Select **Resume** to walk from your current position after changing settings. **/** opens a searchable list. Try `service`, `icons`, `go to deesis`, `chant`, `timeline` or `sources`.
+**P** opens a clickable control panel. Select a viewpoint to travel immediately. Select **Resume** to walk from your current position after changing settings. **/** opens a searchable list. Try `537`, `today`, `service`, `icons`, `go to deesis`, `chant`, `timeline` or `sources`.
 
 | Key or gesture | Action |
 | --- | --- |
+| Q, Shift Q | Next or previous era at this spot |
+| Z, X, F | 537, 1453 or Today |
 | WASD, Shift | Walk, walk faster |
 | Mouse or arrow keys | Look around. Drag if pointer lock is unavailable |
 | Hold I | Inspect a detail |
-| E or click | Light a nearby taper in the imagined liturgy |
+| E or click | Light a nearby taper in furnished 537 or the 1453 liturgy |
 | P or Escape | Pause and open controls |
-| V, G | Switch interior, toggle people in the liturgy |
+| V, G | Switch furnishings in 537 or 1453, toggle people in the liturgy |
 | 1, 2, 3 | Imperial Door, nave, dome |
 | 4, 5, 6 | Sanctuary approach, Omphalion, ramp |
 | 7, 8, 9 | West gallery, Deësis, imperial donors |
-| B, J, R | Door mosaic, imagined icons, imagined service |
+| B, J, R | Door arch, imagined icons (1453), imagined service (1453) |
 | T, N | Construction history, historical notes |
 | M, H, / | Interactive plan, section, commands |
 | Y | Study the sun from a fixed viewpoint. The service pauses during the study |
-| L | Cycle light presets. Candlelight is available in the liturgy |
+| L | Cycle light presets. Candlelight is available in furnished 537 and the liturgy |
 | [ and ] | Adjust exposure in quarter stops |
 | 0 | Reset light, sun and exposure |
 | U, C | Mute or restore sound, next chant |
@@ -48,18 +68,22 @@ On touch screens drag on the left to walk and on the right to look. Tap with two
 
 ## What the model can show
 
-The late Byzantine scene uses metre units, a 55.60 m dome crown, a 31.87 m nominal span, 40 dome bays and a gallery level at 12 m. The plan regularizes the building, with a single winding route upstairs. The cover is separate cinematic artwork. [All 19 captured views](stills/) come from the live renderer. Compare [the documented nave](stills/fabric.jpg) with [the imagined nave](stills/interior.jpg) or [the later light](stills/sunlight.jpg). Files stage0 through stage7 follow the eight model stages.
+The late Byzantine scene uses metre units, a 55.60 m dome crown, a 31.87 m nominal span, 40 dome bays and a gallery level at 12 m. The plan regularizes the building, with a single winding route upstairs. The cover is separate cinematic artwork. [The captured views](stills/) come from the live renderer. The new captures have filenames beginning with 537-, 1453- and today-. Unprefixed 1453 studies document the earlier version before the later ambo was added. Files stage0 through stage7 follow the eight model stages.
 
 The historical sources support subjects and dimensions to varying degrees. The painted panels, carved ornament, mosaic faces and Greek lettering were generated for this interpretation. The inscriptions are unsuitable for transcription. The 62 animated figures share four principal portrait textures. Facial animation, hair, hands, robes and crowd interaction remain simplified. Some poses may intersect at close range. The broad gestures follow the musical phrases. The four chant studies use synthesized vowels, melodic lines and responses in a 156-second cycle. They suggest the Kyrie, Trisagion, Alleluia and Doxa. The words are incomplete and the melodies are original. A synthetic reverberation tail reaches 10.6 seconds in the nave.
 
-The WebGL 2 renderer uses half-float HDR, tone mapping, depth-based volume scattering and contact occlusion. Half-metre voxels feed an offline diffuse light calculation. An 84 × 60 × 92 grid records sky, lamp and six indirect sunlight fields. The renderer interpolates these as the sun moves. The solar direction uses an approximate declination, the latitude of Constantinople and a church axis about 33.5° south of geographic east. A depth map provides direct shadows. A reflected camera supplies the main floor image. A parallax-corrected cube map supplies the reflections in bronze and marble. The last taper lit supplies extra local light. Older flames remain visible. The atmospheric conditions, glazing, reflected light and shadows are approximations.
+The WebGL 2 renderer uses half-float HDR, tone mapping, depth-based volume scattering and contact occlusion. Half-metre voxels feed an offline diffuse light calculation. Each era has an independent 84 × 60 × 92 grid that records sky, lamp and six indirect sunlight fields. The renderer interpolates these as the sun moves. The solar direction uses an approximate declination, the latitude of Constantinople and a church axis about 33.5° south of geographic east. A depth map provides direct shadows. A reflected camera supplies the main floor image. A parallax-corrected cube map supplies the reflections in bronze and marble. The last taper lit supplies extra local light. Older flames remain visible. The atmospheric conditions, glazing, reflected light and shadows are approximations.
 
 ## Source and checks
 
-Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks 13 viewpoints, walking routes and collisions, the article references, all eight stages and light data. The portable build checks the embedded resources against the originals.
+Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The portable build checks the embedded resources against the originals.
 
-To rebuild assets, run `node checks/plan.mjs` for the diagram and `node checks/bake.mjs` for diffuse lighting. The optional `node checks/voices.mjs` rebuilds the audio with FFmpeg. The included assets are ready to use.
+To rebuild assets, run `node checks/plan.mjs` for the drawings. Run `node checks/bake.mjs 537`, `node checks/bake.mjs 1453` and `node checks/bake.mjs 2026` for the three diffuse fields. The optional `node checks/voices.mjs` rebuilds the audio with FFmpeg. The included assets are ready to use.
 
 Desktop WebGL checks used the in-app browser at 1280 × 720. The portable file was served unchanged over local HTTP. Direct opening from disk and touch hardware were outside this browser test.
+
+## Film production
+
+The films use a separate capture tool. The walkthrough contains no scripted camera. In development visit `/checks/film.html?survey` on the local server. **Comparison** records the two triptychs. **Proof** writes representative frames. **Render movie** captures two complete 900-frame sequences with a 30 fps animation clock. The status text gives a local temporary directory. Pass that path to `sh ../Sophia-Films/encode.sh "/path/to/frames"` from the sophia directory to synthesize the score and encode both cuts with FFmpeg. This rewrites the two film files. The production tools and capture endpoints are excluded from the standalone build.
 
 [Historical sources](notes/research.md) · [Image prompts](notes/prompts.md) · [Licenses](notes/licenses.txt)
