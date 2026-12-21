@@ -5,7 +5,7 @@ const {sin, cos, abs, sqrt, min, max, pow, floor} = Math
 const sat = n => min(1,max(0,n))
 const smooth = n => (n=sat(n),n*n*(3-2*n))
 const byte = n => min(255,max(0,n))|0
-const iron = 0, brass = 1, hide = 2, mail = 3
+const iron = 0, brass = 1, hide = 2, mail = 3, strap = 4
 const white = [1,1,1], dark = [.33,.29,.27], black = [.09,.08,.08], edge = [1.38,1.35,1.28]
 const shade = (n,c=white) => [n*c[0],n*c[1],n*c[2]]
 
@@ -302,6 +302,146 @@ function greatHelm(body,guide) {
   return helmet
 }
 
+// Shared tailoring coordinates keep the fastening sewn to the cowl.
+function collarPoint(u,f,guide) {
+  const angle=u*(2.73+.211*f)
+  const sx=sin(angle),cz=cos(angle),side=sx*sx
+  const open=smooth(f/.68),back=max(0,cz)
+  const loose=sin(8.25*f+3.32*sx+1.38*sin(4.58*angle+f))
+  const fold=.014*loose+.012*sin(11*angle+3*f)+.006*sin(22*angle-f*7)
+  const hem=.028*sin(2.1*angle-.46)+.019*cos(4.6*angle-.51)+.008*sin(8*angle)
+  const span=guide?.151:.227+.026*sx
+  const x=sx*(.139+span*open+.004*f*f+fold*f*.62)*(1+.101*cz*cz)
+  const y=.647+.007*sin(3.34*angle)-side*(.007+.069*open-.032*sin(Math.PI*f)**4)-.196*f*f*(1-side*(1-f))
+              +hem*f*f+.014*loose-.024*f*back
+  const z=cz*(.135+(.086+.067*back)*sqrt(f)+fold)*(1+.43*side)+.011*f
+            +.023*back*sin(f*10.8+2.91*sx+1.34)*sin(f*Math.PI)
+  return [x,y,z,loose]
+}
+
+// Leatherwork is batched with the plate it is buckled to. A fitting's local
+// axes run along its belt, across it and away from the wearer respectively.
+const russet=[1.19,.886,.68],cordovan=[.65,.484,.414],latten=[1.39,1.29,1.08]
+function buckle(b,seat,w,h,r) {
+  b.surface(brass,latten,20,5,(j,u,v)=>{
+    const a=u*TAU,x=sin(a),y=cos(a)
+    const f=1/max(abs(x),abs(y),.735)
+    return seat(x*f*(w+r*cos(v*TAU)),y*f*(h+r*cos(v*TAU)),r*sin(v*TAU))
+  })
+  b.surface(brass,white,6,2,(j,u,v)=>
+    seat((2*v-1)*w,r*.7*sin(u*TAU),r*(.63*cos(u*TAU)+.36*sin(v*Math.PI))))
+}
+
+function vest(b) {
+  // Leather over the ribs, open at the centre to show the polished keel.
+  // Interpolate the same cross-sections to fit the shoulder baldric.
+  const panels=[
+    [.516,.224,.175,-.003],[.46,.235,.183,-.007],
+    [.393,.228,.184,-.011],[.34,.221,.182,-.012],
+    [.279,.205,.171,-.004],[.229,.202,.169,0],
+    [.185,.201,.168,0],[.122,.201,.17,0],[.087,.205,.17,0]
+  ]
+  for(const k of [-1,1]) {
+    b.surface(hide,cordovan,28,panels.length-1,(j,u)=>{
+      const [y,x,z,cz]=panels[j]
+      const a=.283+u*(1.863+.04*sin(1.4*j))
+      const channel=1-cos(7*TAU*u)
+      const bulge=.0021*channel+.0015*sin(19*u+j*3)
+      return [k*(x+bulge)*sin(a),y,cz-(z+bulge)*cos(a),.64+.29*channel]
+    })
+    // Rolled placket with peened brass rivets on each front edge.
+    b.surface(strap,russet,4,panels.length-1,(j,u)=>{
+      const [y,x,z,cz]=panels[j],a=.274+.104*u
+      return [k*(x+.009)*sin(a),y,cz-(z+.009)*cos(a),.79+.32*sin(Math.PI*u)]
+    })
+    for(const j of [1,2,3,4,5,6,7]){
+      const [y,x,z,cz]=panels[j]
+      b.stud(k*(x+.009)*.32,y,cz-(z+.009)*.947,.0049)
+    }
+    // Two short cinches join the front and back at the exposed flank.
+    for(const j of [3,5]){
+      const [y,x,z,cz]=panels[j]
+      const side=(s,t,d)=>[k*(x+.011+d)*cos(s/x),y+t,cz+(z+.011+d)*sin(s/x)]
+      b.surface(strap,russet,4,13,(j,u,v)=>side((v-.5)*.324,.037*(u-.5),.002*sin(Math.PI*u)))
+      buckle(b,(s,t,d)=>side(s+.033,t,d+.006),.019,.022,.0036)
+      b.stud(...side(-.068,0,.002),.005,brass,latten)
+      b.stud(...side(.085,0,.002),.005,brass,latten)
+    }
+  }
+  const cross=(s,t,d)=>{
+    const x=.155-.3*s+.79*t,y=.493-.402*s-.603*t
+    let j=1
+    while(j<panels.length-1 && y<panels[j][0])j++
+    const a=panels[j-1],b=panels[j],f=sat((a[0]-y)/(a[0]-b[0]))
+    const at=i=>a[i]+f*(b[i]-a[i])
+    return [x,y,at(3)-(at(2)+.017)*sqrt(max(.06,1-(x/(at(1)+.013))**2))-d]
+  }
+  b.surface(strap,russet,6,22,(j,u,v)=>cross(v,.053*(u-.5),.004*sin(Math.PI*u)))
+  buckle(b,(s,t,d)=>cross(.54+s*2,t,.009+d),.028,.03,.005)
+  for(const t of [.29,.367,.438,.663,.747,.832])
+    b.stud(...cross(t,0,.004),.0045,t<.5?hide:brass,t<.5?black:latten)
+
+  // The loose side of the shoulder cape is pinned down on a small tab.
+  const tab=(u,v)=>{
+    const f=.37+.496*v,a=.383+.045*(u-.5)+.021*v
+    const [x,y,z]=collarPoint(a,f,false)
+    const d=.006+.003*sin(Math.PI*u)
+    return [x+d*.88,y+d*(1-v),z+d*.57]
+  }
+  b.surface(strap,cordovan,6,14,(j,u,v)=>tab(u,v))
+  for(const v of [.136,.83]){
+    const [x,y,z]=tab(.5,v)
+    b.stud(x,y,z,.011,brass,latten)
+    b.stud(x+.007,y+.006*(1-v),z+.005,.006,iron,dark)
+  }
+}
+
+function swordBelt(b) {
+  // The blade side sits a little lower under its load. Each quarter has
+  // its own strip of hide so individual stitches hold up at close range.
+  const waist=(a,t,d)=>{
+    const s=sin(a),c=cos(a)
+    return [(.214+d)*s,.079-.017*s-.008*c*c+t,-(.18+d)*c]
+  }
+  for(let i=0;i<4;i++){
+    b.surface(strap,russet,6,13,(j,u,v)=>{
+      const edge=abs(u-.5)*2
+      return [...waist((i+v)*TAU/4,.077*(u-.5),.004-.009*edge**6),1-.53*edge**7]
+    })
+    for(const t of [.28,.63,1.06,1.46]){
+      const a=i*TAU/4+t
+      if(i===0 && t<1.12)continue
+      b.stud(...waist(a,0,.004),.0068,brass,latten)
+    }
+  }
+  // Thread a tapered tongue through an open cast frame and a keeper.
+  b.surface(strap,shade(.82,russet),6,14,(j,u,v)=>{
+    const taper=1-.67*smooth((v-.84)*6.25)
+    return waist(-.18+1.22*v,.061*taper*(u-.5),.009+.002*sin(Math.PI*u))
+  })
+  buckle(b,(s,t,d)=>waist(s/.214,t,.017+d),.043,.041,.0067)
+  b.surface(brass,latten,4,3,(j,u,v)=>waist(.318+.082*u,.077*(v-.5),.012+.006*sin(Math.PI*u)))
+  for(const a of [.504,.662,.82])b.stud(...waist(a,0,.011),.0046,hide,black)
+  b.stud(...waist(.971,0,.011),.007,brass,latten)
+  // A leather case sits on the right hip. A raised gusset under the
+  // overlapping flap gives it volume even in grazing firelight.
+  b.loft(hide,cordovan,[
+    [.057,.024,.048,.209,.005],[.029,.046,.075,.218,.007],
+    [-.027,.05,.072,.223,.007],[-.078,.046,.066,.226,.009],
+    [-.098,.034,.05,.225,.01],[-.102,.002,.002,.225,.011]
+  ],16)
+  b.surface(hide,russet,14,6,(j,u,v)=>{
+    const a=(u-.5)*2.87
+    return [.22+(.03+.029*smooth(v*2))*cos(a),.063-.069*v-.04*v*cos(a),
+      .006+.077*sin(a),1-.36*v**7]
+  })
+  b.surface(strap,cordovan,4,8,(j,u,v)=>[
+    .244+.039*sin(.31+v*2.28),.071-.146*v,.006+.026*(u-.5)
+  ])
+  buckle(b,(s,t,d)=>[.287+d,-.031+s,.006+t],.014,.017,.0035)
+  b.stud(.277,-.062,.007,.0057,brass,latten)
+}
+
 function breastplate(root,guide) {
   const b=bone(root,0,.934,0,'Harness')
   const plate=guide?[.37,.39,.4]:[.64,.67,.68]
@@ -385,6 +525,21 @@ function breastplate(root,guide) {
     attr.needsUpdate=true
   }
   return {body,drape}
+}
+
+// Turn the buckle toward the outside of the limb so it clears the joints.
+function binding(part,side,guide,y,rx,rz,h,tint,z=0) {
+  if(guide){
+    part.band(hide,tint,y,rx,rz,h,0,z)
+    return
+  }
+  const fit=(a,t,d)=>[side*(rx+d)*sin(a),y+t,z+(rz+d)*cos(a)]
+  part.surface(strap,tint,4,24,(j,u,v)=>{
+    const edge=abs(u-.5)*2
+    return [...fit(v*TAU,h*(u-.5),.002-.006*edge**5),1-.47*edge**6]
+  })
+  buckle(part,(s,t,d)=>fit(1.08+s/rx,t,.006+d),.016,h*.54,.0033)
+  part.stud(...fit(1.08-.034/rx,0,.002),.0047,brass,latten)
 }
 
 function sleeve(parent,s,guide) {
