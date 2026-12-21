@@ -1,5 +1,7 @@
 import {outdoor} from './district.js'
-import {rng,sin,cos} from './model'
+import {rng,sin,cos} from './model.js'
+import {coast,ws,s,c,portW,portS,segments,forumCenter} from './peninsula.js'
+import {portEdge} from './port.js'
 import {canticles,duration} from './canticles.js'
 const load=file=>fetch(window.dawnFiles?.[file+'.mp3']??'./'+file+'.mp3').then(r=>r.arrayBuffer())
 const voices=Promise.all([load('chant'),load('response'),load('prayer')])
@@ -123,8 +125,7 @@ export class Acoustics{
     this.outside=spatial(-11,6,49,29,1.45)
     this.city=gain(this.outside,.12)
     play(hiss(10,(t,n,l,d)=>d*(.41+.17*sin(2.52*t)+.23*sin(1.26*t))+l*.052),this.city,1,1,true)
-    // Exterior buses stay dry. Above the square gulls pass on each side of
-    // the head. Only the court and park fountains have local water sound.
+    // City sounds stay out of the reverberant nave and ramp.
     const air=this.avenue=gain(master,0)
     play(hiss(12,(t,n,l,d)=>d*(.36+.16*sin(t*1.57))+l*.027),air,.91,.89,true)
     const spray=this.spray=gain(air,0)
@@ -141,6 +142,7 @@ export class Acoustics{
         return (.72*sin(phase)+.27*sin(2*phase)+.13*l)*sin(3.14159*v)**3
       }),bird,.023,x<0?1:.85,true)
     }
+    this.waterfront=waterfront(ctx,air,gain,play)
     this.whispers=[]
     this.singers=[-1,1].map(s=>gain(spatial(s*7.8,1.7,-15.2,19,2.04),.355))
     this.chorus=voices.then(async data=>{
@@ -247,6 +249,7 @@ export class Acoustics{
     const a=outside?.55+.45*far:Math.max(0,.55-.073*Math.hypot(p.x,p.z-44.73))
     const modern=this.era===2026
     const water=Math.hypot(p.x-(modern?103:-4.7),p.z-(modern?34:68.5))
+    this.waterfront(p,this.era,t,outside)
     this.avenue.gain.setTargetAtTime(a,t,.29)
     this.spray.gain.setTargetAtTime(Math.min(1,Math.max(0,((modern?37:13)-water)/(modern?24:9))),t,.2)
     this.theater.gain.setTargetAtTime(this.historical?0:(1-a)**2*(this.praying?.24:1),t,.45)
@@ -254,5 +257,184 @@ export class Acoustics{
     const open=Math.min(1,Math.max(.25,(41-p.z)*.14))
     this.room.gain.setTargetAtTime((1-ramp)*open*.78*(1-a)*(this.praying?.42:1),t,.46)
     this.stairs.gain.setTargetAtTime((1-open+ramp)*.47*(1-a),t,.33)
+  }
+}
+
+// Short, seeded recordings synthesized in memory. All channels feed the
+// exterior bus, sharing the listener's mute, pause and doorway crossfade.
+function waterfront(ctx,air,gain,play){
+  if(!ctx.createStereoPanner)return ()=>{}
+  const random=rng(28413),tau=2*Math.PI,rate=Math.min(12000,ctx.sampleRate)
+  const clip=u=>Math.min(1,Math.max(0,u))
+  const fall=(distance,inner,outer)=>{
+    const v=clip((outer-distance)/(outer-inner))
+    return v*v*(3-2*v)
+  }
+  function sample(length,voice){
+    const buffer=ctx.createBuffer(1,Math.round(rate*length),rate)
+    const channel=buffer.getChannelData(0)
+    let mid=0,low=0
+    for(let i=0;i<channel.length;i++){
+      const t=i/rate,n=2*random()-1
+      mid+=.221*(n-mid);low+=.035*(mid-low)
+      channel[i]=voice(t,n,mid,low)*Math.min(1,32*t,18*(length-t))
+    }
+    return buffer
+  }
+  // The repeated undertow and foam are decorrelated by differing playback
+  // speeds, offsets and panning. Small bubbles rise and burst independently.
+  function surf(){
+    const foam=sample(8.2,(t,n,m,l)=>{
+      const wash=.48+.31*sin(2.34*t)+.14*sin(5.37*t)+.07*cos(13.9*t)
+      return (.26+.74*wash)*l+wash*wash*(.39*(m-l)+.043*n)
+    })
+    const data=foam.getChannelData(0)
+    for(let i=0;i<148;i++){
+      const offset=Math.floor(random()*(data.length-.21*rate))
+      const f=178+1052*random()**2,a=.024+.119*random()
+      for(let j=0;j<.18*rate;j++){
+        const t=j/rate
+        data[offset+j]+=a*sin(tau*t*f*(1+.74*t))*Math.exp(-41*t)*Math.min(1,612*t)
+      }
+    }
+    return foam
+  }
+  function gull(){
+    let phase=0
+    return sample(1.19,(t,n,m)=>{
+      const second=t>.64,v=second?(t-.671)/.408:t/.586
+      if(v<=0||v>=1)return 0
+      phase+=tau*(796+(second?-104:0)+335*sin(4.23*v)+11*sin(62*v))/rate
+      return (.54*sin(phase)+.24*sin(2*phase)+.11*sin(3*phase)+.15*m)*sin(Math.PI*v)**2*(second?.51:1)
+    })
+  }
+  function timber(){
+    let phase=0
+    return sample(1.81,(t,n,m,l)=>{
+      phase+=tau*(124+58*sin(4.3*t)+2.4*m+3*sin(56*t))/rate
+      const strain=Math.max(0,sin(4.32*t-.8))**2
+      let sound=strain*(.15*sin(phase)+.11*sin(2.99*phase)+.14*m)*(.67+.32*sin(93*t))
+      for(const at of [.023,.163,1.24]){
+        const u=t-at
+        if(u>0)sound+=Math.exp(-21*u)*(.32*sin(1260*u)+.24*sin(2510*u)+.32*l)
+      }
+      return sound
+    })
+  }
+  const motor=()=>sample(5.3,(t,n,m,l)=>{
+    const v=tau*34.3*t+.21*sin(3.57*t)
+    return (.14*sin(v)+.091*sin(2*v)+.038*sin(4*v)+.43*l)*(.72+.28*sin(7.6*t))
+  })
+  // Passing steps, brushing cloth and wood on stone. No intelligible
+  // words or singers in the open-air commercial layer.
+  function trade(){
+    const track=sample(8.9,(t,n,m,l)=>l*(.34+.12*sin(t*3.5)+.19*sin(t*1.54))+.056*m)
+    const data=track.getChannelData(0)
+    for(let k=0;k<27;k++){
+      const offset=Math.floor(random()*rate*8.4),f=83+186*random(),a=.12+.18*random()
+      for(let j=0;j<.4*rate;j++){
+        const u=j/rate
+        data[offset+j]+=a*Math.exp(-22*u)*(.61*sin(tau*f*u)+.22*sin(tau*2.21*f*u))+
+          (random()-.5)*a*.25*Math.exp(-(((u-.135)*15)**2))
+      }
+    }
+    return track
+  }
+  function channel(){
+    const pan=ctx.createStereoPanner(),bus=gain(pan,0)
+    pan.connect(air)
+    return {bus,set(volume,direction,t){
+      bus.gain.setTargetAtTime(volume,t,.28)
+      pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,direction)),t,.09)
+    }}
+  }
+  let left,right,birds,ropes,engine,stalls,gullCall,creak,nextBird=0,nextCreak=0,next=0,era,audible=false
+  // Approximate local shore normals from the same two banks as the terrain.
+  // Include the two sloping sides of the filled basin in each later era.
+  const shores=[]
+  for(let i=1;i<coast.length;i++){
+    const a=coast[i-1],b=coast[i]
+    for(const bank of [1,2]){
+      if(bank===2&&a[0]>=portW-270&&b[0]<=portW+270)continue
+      shores.push([a[0],a[bank],b[0],b[bank]])
+    }
+  }
+  const courses=new Map()
+  function waterline(year){
+    if(!courses.has(year)){
+      const path=shores.slice(),xs=[-270,-264,-168,168,264,270]
+      for(let j=1;j<xs.length;j++){
+        const a=xs[j-1],b=xs[j]
+        path.push([portW+a,portS+portEdge(a,year),portW+b,portS+portEdge(b,year)])
+      }
+      courses.set(year,path)
+    }
+    return courses.get(year)
+  }
+  return (p,year,t,open)=>{
+    if(t<next&&year===era)return
+    next=t+.078;era=year
+    if(!open){
+      if(!audible)return
+      audible=false
+      if(left){
+        left.set(0,0,t);right.set(0,0,t);birds.set(0,0,t);ropes.set(0,0,t)
+        engine?.set(0,0,t)
+      }
+      stalls?.set(0,0,t)
+      return
+    }
+    audible=true
+    const [w,h]=ws(p.x,p.z),modern=year===2026,late=year===1453
+    const rx=cos(p.yaw),rz=-sin(p.yaw)
+    // Signed horizontal projection onto the listener's right ear.
+    const pan=(x,z)=>(x*rx+z*rz)/Math.max(1,Math.hypot(x,z))
+    const bearing=(dw,ds)=>pan(s*dw+c*ds,c*dw-s*ds)
+    let dw=0,ds=0,d2=Infinity
+    for(const [x,z,X,Z] of waterline(year)){
+      const u=X-x,v=Z-z,q=clip(((w-x)*u+(h-z)*v)/(u*u+v*v))
+      const a=x+u*q-w,b=z+v*q-h
+      if(a*a+b*b<d2){d2=a*a+b*b;dw=a;ds=b}
+    }
+    const distance=Math.sqrt(d2),sea=fall(distance,7,171)
+    const docks=fall(Math.abs(w-portW),175,275)*fall(Math.abs(h-portS),68,150)
+    if(sea&&!left){
+      const foam=surf()
+      left=channel();right=channel();birds=channel();ropes=channel()
+      play(foam,left.bus,1,.962,true,.76)
+      play(foam,right.bus,1,1.067,true,4.35)
+      nextBird=t+1.84;nextCreak=t+.619
+    }
+    if(left){
+      const width=.54+.16*sin(t*.761),center=bearing(dw,ds)
+      const away=bearing(ds,-dw)
+      const wash=sea*(.078+.103*fall(distance,0,34))
+      left.set(wash,center*.64+width*away,t)
+      right.set(wash,center*.64-width*away,t)
+      birds.set(.019*fall(distance,16,197),.82*bearing(cos(.315*t),sin(.315*t)),t)
+      const wharf=docks*fall(distance,8,81)
+      ropes.set(modern?0:wharf*(late?.031:.069),.81*bearing(14*Math.sin(t*.17),5+ds),t)
+      if(modern&&docks&&!engine){
+        engine=channel();play(motor(),engine.bus,1,1,true)
+      }
+      engine?.set(modern?.143*docks*fall(distance,12,128):0,.79*bearing(31+portW-w,portS+109-h),t)
+      if(sea>.27&&t>nextBird){
+        play(gullCall??=gull(),birds.bus,.68+.32*random(),.81+.32*random())
+        nextBird=t+14+21*random()
+      }
+      if(!modern&&wharf>.25&&t>nextCreak){
+        play(creak??=timber(),ropes.bus,.66+.34*random(),.81+.35*random())
+        nextCreak=t+4+8*random()
+      }
+    }
+    const street=segments[0]
+    const activity=Math.max(fall(Math.sqrt(street.dist(p.x,p.z)),8,56),
+      fall(Math.hypot(p.x-forumCenter[0],p.z-forumCenter[1]),78,134),
+      fall(Math.hypot(p.x-25,p.z-148),22,53),docks*(late?.16:1))
+    if(activity&&!stalls){
+      stalls=channel()
+      play(trade(),stalls.bus,1,.938,true)
+    }
+    stalls?.set(activity*(late?.049:.121),.59*pan(street.v+.48*sin(.54*t),-street.u+.42*cos(.54*t)),t)
   }
 }

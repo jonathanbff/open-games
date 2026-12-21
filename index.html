@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090a0b">
 <title>The Last Dawn · Hagia Sophia</title>
-<meta name="description" content="Walk through Hagia Sophia and the district around it in 537, 1453 and Istanbul today. Change eras at the same spot and explore the historical evidence.">
+<meta name="description" content="Walk through Constantinople from Hagia Sophia to the Hippodrome, Forum of Constantine and harbour in 537, 1453 and Istanbul today. Change eras at the same spot and explore the historical evidence.">
 <link rel="icon" href="./seal.svg">
 <link rel="preload" as="image" href="./art/dawn.jpg">
 <link rel="stylesheet" href="./src/style.css">
@@ -35,6 +35,7 @@
  </section>
  <footer>
   <button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h.6m3 0h.6m3 0h.6m3 0h.6M5 12h.6m3 0h.6m3 0h.6m3 0h.6M8 15h8"/></svg> Controls</button>
+  <button id="explore" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6 3V5"/></svg>Walk the city</button>
   <button id="build" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Construction history</button>
   <button id="story" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg> Historical notes</button>
  </footer>
@@ -48,8 +49,10 @@
     <div id="timeSwitch"></div>
     <div id="choice" title="V to switch reconstructions"></div>
     <p id="modeNote"></p>
-    <h3>Outdoors <kbd>Shift + 1–6</kbd></h3><div id="cityStops"></div>
-    <button id="seeCity"><kbd>K</kbd> District map</button>
+    <h3>Outdoors <kbd>Shift + 1–9</kbd></h3><div id="cityStops"></div>
+    <button id="seeCity"><kbd>K</kbd> City map</button>
+    <button id="routeKey" aria-pressed="false"><kbd>Tab</kbd> Show walking route</button>
+    <button id="autoWalk"><kbd>Space</kbd> Walk to harbour</button>
     <h3>Inside Hagia Sophia</h3><div id="destinations"></div>
   </div>
   <div class="controlColumn">

@@ -1,5 +1,18 @@
 // References belong to individual chapters. Keep stable source keys in the notes.
+import {monuments} from './peninsula.js'
 export const sources = {
+  hipSurvey: {title:"The Byzantine Legacy · Hippodrome", url:'https://www.thebyzantinelegacy.com/hippodrome'},
+  obeliskStudy: {title:"University of Chicago · The obelisk base", url:'https://penelope.uchicago.edu/encyclopaedia_romana/circusmaximus/hippodrome.html'},
+  circleStudy: {title:"Pelin Yoncacı Arslan · Reconstructing the Forum", url:'https://jfa.arch.metu.edu.tr/uploads/docs/sayilar/sayi-33-1/121-145.pdf#page=2'},
+  columnSurvey: {title:"Columbia University · Column of Constantine", url:'https://mcid.mcah.columbia.edu/istanbul-documentation-project/column-constantine'},
+  wrecks: {title:"Institute of Nautical Archaeology · Yenikapı", url:'https://nauticalarch.org/projects/yenikapi-byzantine-shipwrecks-project/'},
+  hullsStudy: {title:"Pulak, Ingram and Jones · Eight Byzantine shipwrecks", url:'https://nauticalarch.org/wp-content/uploads/2015/08/ijna12083.pdf'},
+  galataTower: {title:"Turkish Ministry of Culture and Tourism · Galata Tower", url:'https://muze.gov.tr/s3/MysFileLibrary/566f7fe8-c812-421d-9baa-86e7bb228337.pdf#page=2'},
+  peninsulaMap: {title:"APAN Archive · Byzantine Constantinople", url:'https://archive.apan.gr/en/data/accompanying-item/14833'},
+  waterHistory: {title:"Martin Crapper · Modelling the long-distance water supply", url:'https://link.springer.com/article/10.1007/s12685-020-00254-4'},
+  arches: {title:"The Byzantine Legacy · Aqueduct of Valens", url:'https://www.thebyzantinelegacy.com/valens-aqueduct'},
+  wallSurvey: {title:"Koç University · City Walls of Istanbul", url:'https://istanbulsurlari.ku.edu.tr/en/'},
+  istanbulHeritage: {title:"UNESCO · Historic Areas of Istanbul", url:'https://whc.unesco.org/en/list/356'},
   atriumStudy: {title:'Lethaby and Swainson · The Church of Sancta Sophia', url:'https://www.gutenberg.org/files/66302/66302-h/66302-h.htm'},
   thresholdStudy: {title:'Middle East Technical University · The atrium and doors', url:'https://etd.lib.metu.edu.tr/upload/12624167/index.pdf#page=64'},
   senate: {title:'Procopius · Buildings I.10, the Senate and Chalke', url:'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1C%2A.html'},
@@ -464,5 +477,47 @@ Individual stalls, plots and goods are invented. The common street alignment let
 
 The park pool is separate from the historic ablution fountain in the western court of Hagia Sophia. Plantings, jets and distances between landmarks are approximate. The modern view omits crowd barriers, visitors and temporary works.`,
     sources:["park","sultan","ablution"]
+  },
+  {
+    id:'arena-walk', era:537, place:monuments[0], year:'537 · The Hippodrome', title:'Where the chariots turned',
+    body:`Face the red granite obelisk. The reliefs at its foot put the emperor and his court above the crowds. The shaft came from Egypt, but its base tells a story about Constantinople. Theodosius I had the obelisk raised here in 390.
+
+Find the coiling bronze monument beyond it. Its three serpent heads are restored in the two Byzantine views. Switch to today and follow the same line through the park. The seating, complexion of the track and pattern of decay in 1453 are conjectural.`,
+    sources:["hipSurvey","obeliskStudy"]
+  },
+  {
+    id:'forum-walk', era:537, place:monuments[1], year:'537–today · Çemberlitaş', title:'What survived the Forum?',
+    body:`The round plaza was a landmark on the Mese, the main ceremonial avenue. Look up along the porphyry drums. The crowned figure at the top suggests Constantine’s lost statue. In the 1453 view, a cross takes its place.
+
+Switch to today. The masonry at the foot encloses earlier work, and the level of the street has risen over the centuries. The model holds the walking surface steady and varies the exposed monument. The double arcade follows one proposed reconstruction of the Forum.`,
+    sources:["circleStudy","columnSurvey"]
+  },
+  {
+    id:'shipwrecks', era:537, place:monuments[2], year:'537 · Theodosius Harbour', title:'A harbour under the city',
+    body:`Walk between the cargo and the bollards. Look back towards the storehouses, then out across the ships. Excavators at Yenikapı found 37 wrecks from several centuries. Hull remains tell us about construction, cargo and trade. They leave much of the rigging open to interpretation.
+
+Stand still and change the date. The harbour retreats as sediment fills the basin. The 1453 shoreline and the amount of reclamation shown today are illustrative. The ancient quay and the ferry promenade share a sightline so you can compare land and water.`,
+    sources:["wrecks","hullsStudy"]
+  },
+  {
+    id:'across-horn', era:1453, place:monuments[3], year:'1453 · Golden Horn', title:'Across the inlet',
+    body:`Beyond the masts, look for the hillside of Galata. A Genoese settlement grew across the water. The stone tower dates to 1348. Switch to 537 and watch that landmark disappear. In today’s view its pointed roof breaks the skyline.
+
+The vessels, quay and buildings on the north bank are impressions. We have left shipping lanes open to keep the long view across the inlet. The walk stays on the historic peninsula.`,
+    sources:["galataTower","peninsulaMap"]
+  },
+  {
+    id:'water-road', era:537, place:monuments[5], year:'4th century onwards · Water supply', title:'An aqueduct over a valley',
+    body:`Water had to reach a growing capital from far outside its walls. The arcade associated with Valens carried a channel across a low part of the city. Look at the two tiers where the ground falls away, then pass through the lower openings.
+
+The aqueduct here is a shortened study of that crossing. Span widths, the profile of the valley and gaps in later centuries are approximations. The long channels through Thrace lie outside this walk.`,
+    sources:["waterHistory","arches"]
+  },
+  {
+    id:'outer-gate', era:1453, place:monuments[4], year:'5th century onwards · Land walls', title:'At the western edge',
+    body:`At the far end of the model, the buildings give way to orchards and open ground. Walk up to the arch. Another line of masonry appears through it. Follow the inner wall to see the intervals between towers.
+
+The gate combines architectural features seen along the land walls. Its position and the ground beyond are schematic. The open passage is a comparison point across eras. It says nothing about which gates were open on the morning of 29 May 1453.`,
+    sources:["wallSurvey","istanbulHeritage"]
   }
 ]

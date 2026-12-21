@@ -6,7 +6,7 @@ export const sun=morning(58)
 export const id={stone:0,green:1,purple:2,brass:3,gold:4,lace:5,band:6,door:7,
   virgin:8,christ:9,angel:10,leo:11,deesis:12,floor:13,glass:14,fire:15,cloth:16,
   face:17,skin:18,wood:19,brick:20,top:21,metal:22,saint:23,zoe:24,komnenos:25,roundel:26,honey:27,fret:28,cipollino:29,infant:30,brocade:31,panelIcon:32,flesh:33,ivory:34,ottoman:35,electric:36,rug:37,tablet:38,seal:39,canopy:40,vault:41,veil:42,earlyGold:43,earlyFloor:44,modernWing:45,
-  ashlar:50,masonry:51,roman:52,plaster:53,shingles:54,lead:55,timber:56,pane:57,iron:58,linen:59,turf:60,pool:61,hedge:62,flags:63,asphalt:64,plain:65,canopyLeaf:66,street:67}
+  ashlar:50,masonry:51,roman:52,plaster:53,shingles:54,lead:55,timber:56,pane:57,iron:58,linen:59,turf:60,pool:61,hedge:62,flags:63,asphalt:64,plain:65,canopyLeaf:66,street:67,land:68,house:69,shop:70,sea:71}
 export function rng(seed){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 }

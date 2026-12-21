@@ -1,4 +1,5 @@
-import {limits,outdoor} from './district.js'
+import {outdoor} from './district.js'
+import {ground,itinerary,segment} from './peninsula.js'
 import {TAU,PI,G,abs,sin,cos,hypot,max,min} from './model.js'
 import {rampX as cx,rampZ as cz,rampR as r,arc} from './basilica.js'
 const clip=(n,l,h)=>min(h,max(l,n))
@@ -13,7 +14,11 @@ function advance(p,dx,dz,bounds){
  const deck=p.y>6?G:0
  const street=bounds.city&&outdoor(p)
  if(street){
-   x=clip(x,limits[0],limits[1]);z=clip(z,limits[2],limits[3])
+   if(bounds.city.dry&&!bounds.city.dry(x,z)){
+     if(bounds.city.dry(x,p.z))z=p.z
+     else if(bounds.city.dry(p.x,z))x=p.x
+     else return
+   }
    bounds=bounds.city(x,z)
  }else if(p.angle!=null){
    let a=Math.atan2(cx-x,z-cz)
@@ -61,12 +66,54 @@ function advance(p,dx,dz,bounds){
  p.x=x;p.z=z
 }
 export const spawn=()=>({x:0,y:0,z:39.27,angle:null,yaw:0,pitch:.115})
+const trail=itinerary.slice(1).map((q,i)=>segment(itinerary[i],q))
+export function trailStart(p){
+ if(!outdoor(p))return -1
+ let d=25,k=-1
+ for(let i=0;i<trail.length;i++){
+   const a=trail[i],v=a.dist(p.x,p.z)
+   if(v<=d){d=v;k=i}
+ }
+ return k
+}
 export function walker(m,camera,audio){
  let p=spawn(),stride=0,walked=0,dx=0,dz=0
  const keys=new Set()
  const touch={x:0,z:0}
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1
- function look(x,y){p.yaw-=x;p.pitch=clip(p.pitch-y,-1.52,1.566)}
+ let leg=-1,freeLook=0
+ function look(x,y){
+   if(x||y)freeLook=4
+   p.yaw-=x;p.pitch=clip(p.pitch-y,-1.52,1.566)
+ }
+ function follow(active){
+   dx=dz=freeLook=0
+   leg=active?trailStart(p):-1
+   return leg>=0
+ }
+ function walkingStep(distance,dt){
+   freeLook=Math.max(0,freeLook-dt)
+   while(leg>=0&&distance>1e-6){
+     const [x,z]=itinerary[leg+1]
+     const vx=x-p.x,vz=z-p.z,L=hypot(vx,vz)
+     if(L<.005){
+       leg=leg<trail.length-1?leg+1:-1
+       continue
+     }
+     if(!freeLook){
+       // Look slightly ahead into a turn. Any manual look takes precedence.
+       const next=trail[leg+1],blend=next ? .67*clip(1-L/3,0,1) : 0
+       const turn=Math.atan2(-(vx/L*(1-blend)+(next?.u||0)*blend),-(vz/L*(1-blend)+(next?.v||0)*blend))-p.yaw
+       p.yaw+=clip(Math.atan2(sin(turn),cos(turn))*(1-Math.exp(-dt*4.7)),-2.2*dt,2.2*dt)
+       p.pitch+=(-.042-p.pitch)*(1-Math.exp(-dt*1.7))
+     }
+     const amount=min(distance,L)
+     const X=p.x+amount*vx/L,Z=p.z+amount*vz/L
+     move(p,X-p.x,Z-p.z,m.bounds)
+     if(hypot(p.x-X,p.z-Z)>.018)leg=-1
+     distance-=amount
+   }
+ }
  function step(dt){
    look(((+keys.has('ArrowRight'))-keys.has('ArrowLeft'))*dt*1.61,(+keys.has('ArrowDown')-keys.has('ArrowUp'))*dt*1.28)
    let right=+keys.has('KeyD')-keys.has('KeyA')+touch.x
@@ -76,14 +123,16 @@ export function walker(m,camera,audio){
    dx+=((right*cos(p.yaw)-front*sin(p.yaw))*speed-dx)*blend
    dz+=((-front*cos(p.yaw)-right*sin(p.yaw))*speed-dz)*blend
    const x=p.x,z=p.z
-   move(p,dx*dt,dz*dt,m.bounds)
+   if(front||right)leg=-1
+   if(leg>=0)walkingStep(dt*speed,dt)
+   else move(p,dx*dt,dz*dt,m.bounds)
    const dist=hypot(p.x-x,p.z-z)
    const length=outdoor(p)&&speed>4?1.44:.79
    stride+=dist*PI/length;walked+=dist
    if(walked>length){walked-=length;audio.step(p.angle!=null,p)}
    const bob=min(1,dist/max(.00001,dt*1.8))*motion
-   camera.position.set(p.x,p.y+1.65+.021*bob*sin(2*stride),p.z)
+   camera.position.set(p.x,p.y+(outdoor(p)?ground(p.x,p.z):0)+1.65+.021*bob*sin(2*stride),p.z)
    camera.rotation.set(p.pitch,p.yaw,.0047*bob*sin(stride),'YXZ')
  }
- return {keys,look,touch,step,p,stop(){keys.clear();dx=dz=touch.x=touch.z=0}}
+ return {keys,look,touch,step,p,follow,get following(){return leg>=0},stop(){leg=-1;keys.clear();dx=dz=touch.x=touch.z=0}}
 }
