@@ -61,4 +61,20 @@ test('every held cut extends on impact and feeds the next stroke without a retur
  assert.ok(peak<26,'peak tip speed '+peak)
 })
 
+test('mid-cut interruption preserves the pose across refresh rates',()=>{
+ const model=makeFighter(),tip=new T.Vector3(),helmet=tip.clone()
+ const head=model.root.getObjectByName('Great helm')
+ for(const hz of [30,60,120]){
+  const dt=1/hz,p={action:'attack',combo:0,phase:0,alert:true}
+  for(let i=0;i<=Math.round(.48*.78*hz);i++){
+   p.phase=i*dt/.78
+   model.update(dt,i*dt,p)
+  }
+  model.tip.getWorldPosition(tip);head.getWorldPosition(helmet)
+  p.action='hit';p.phase=0
+  model.update(dt,.48*.78+dt,p)
+  assert.ok(tip.distanceTo(model.tip.getWorldPosition(new T.Vector3()))<24*dt)
+  assert.ok(helmet.distanceTo(head.getWorldPosition(new T.Vector3()))<4*dt)
+ }
+})
 
