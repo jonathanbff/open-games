@@ -249,4 +249,13 @@ In the second panel, John II Komnenos and Irene stand beside the Virgin and Chil
 The digital panels follow the surviving compositions. Their faces, inscriptions and individual tesserae have been recreated. Consult the photographic references for the original lettering and details of the alterations.`,
     sources: ['icons','hawkins']
   },
+  {
+    id: 'light', place: 6, year: 'Light and orientation', title: 'Where dawn enters',
+    body: `On a church plan, the apse is often described as east. Here the building’s axis points about 33.5 degrees south of geographical east. In late spring the sun rises north of east. Looking toward the sanctuary, expect the first direct light to come from the left.
+
+The church also had its own night lighting. Paul the Silentiary describes chains, pierced disks holding glass vessels, and individual oil lamps hanging at different heights beside the aisles. The gold above them would have caught points of light as people moved.
+
+The model lets you compare daylight with the warmth of lamps. Weather, glazing, fuel supplies and the position of each flame on the last morning are unknown.`,
+    sources: ['light','paul','fabric']
+  },
 ]
