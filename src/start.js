@@ -1,9 +1,12 @@
+import {openTimeLens} from './timeLens.js'
+import {createJournal} from './journal.js'
+import {openViews} from './views.js'
 import {cityOpen,restrictedTarget,outsideHall} from './access.js'
 import {details,detailPage,framing} from './details.js'
 import {cityName} from './peninsula.js'
 import {drawCity} from './citymap.js'
 import {cityPlaces,outdoor} from './district.js'
-import {years,eraName,yearLabel} from './chronology.js'
+import {settle,years,eraName,yearLabel} from './chronology.js'
 import {museum} from './museum.js'
 import {walker,trailStart} from './walk'
 import {Acoustics} from './sound'
@@ -151,6 +154,123 @@ function visit(i,mode,id='',next=year){
   }else if(!paused||!player||outdoor(player.p))pendingPlace=1
   if(dialog.open)dialog.close()
   begin()
+}
+// All three tools use the same pause boundary. They never advance the
+// visitor, the liturgy or the city clock while a comparison is being made.
+let toolOrigin,waitingTool
+const toolNames={J:'Journal',L:'Lens',B:'Views'}
+function finishTool(resume=true){
+  document.body.classList.remove('reading')
+  const origin=toolOrigin
+  toolOrigin=null
+  if(resume&&origin==='walk')begin()
+  else if(resume&&origin==='controls')openControls()
+}
+const journal=createJournal({
+  compare:stop=>timeLens(stop),
+  visit(next,target,style){finishTool(false);visit(target,style,'',next)},
+  close:()=>finishTool(),
+  notify:(msg,s)=>notice(msg,s*1000)
+})
+function photo(){
+  const image=document.createElement('canvas')
+  image.width=world.width;image.height=world.height
+  game.light.draw(t,8)
+  image.getContext('2d').drawImage(world,0,0)
+  return image
+}
+function timeLens(stop){
+  const nave=!stop&&(!paused||outsideHall(player.p))
+  const {camera,light}=game
+  const originalScale=light.scale
+  const dummy={p:{x:0,y:0,z:26,angle:null}}
+  const {x,y:floor,z,pitch,yaw}=player.p
+  const [,cx,cy,cz,tilt,turn]=stop?.place??(nave?places[1]:[null,x,floor,z,pitch,yaw])
+  function show(y,furnish=false){
+    game.setMode(y===1453&&(furnish||liturgy),people,dummy,y,furnish||rich)
+    const wick=game.m.wicks[[...candles[y]].at(-1)]
+    if(wick)light.U.wick.value.copy(wick)
+    light.U.power.value=wick ? .22 : 0
+  }
+  openTimeLens({year:stop?.year??year,visiting:!!stop||nave,capture(y){
+    show(y,stop?.year===y&&stop.style)
+    light.resize(quality,Math.max(1,originalScale))
+    camera.fov=framing(null,camera.aspect)
+    camera.updateProjectionMatrix()
+    camera.position.set(cx,cy+1.65,cz)
+    camera.rotation.set(tilt,turn,0,'YXZ')
+    return photo()
+  },close(next){
+    show(year)
+    light.resize(quality,originalScale)
+    player.step(0)
+    camera.fov=framing(player.detail,camera.aspect);camera.updateProjectionMatrix()
+    light.draw(t,8)
+    if(stop){
+      if(next==null)return
+      journal.dismiss();finishTool(false)
+      changeEra(next,next===stop.year?stop.style:undefined)
+      place(player,stop.place)
+      relocated=settle(player,game.m.bounds)>0
+      begin()
+    }
+    else if(next==null)finishTool()
+    else{
+      finishTool(false)
+      if(nave)visit(1,undefined,'',next)
+      else{changeEra(next);begin()}
+    }
+  }})
+}
+function viewName(){
+  const p=player.p
+  if(player.detail)return player.detail[0]
+  if(outsideHall(p))return cityName(p.x,p.z,year)||'Constantinople'
+  if(p.angle!=null)return 'Stone ramp'
+  const dist=([,x,y,z])=>Math.hypot(p.x-x,p.y-y,p.z-z)
+  const i=places.indexOf([...places].sort((a,b)=>dist(a)-dist(b))[0])
+  return dist(places[i])<7?names()[i]:p.y>6?'Upper gallery':p.z>34?'Narthex':'Hagia Sophia'
+}
+function views(){
+  const current=paused?{p:{...player.p},year,style:furnished(),people,detail:details.indexOf(player.detail),
+    label:viewName(),lighting,ev,minutes:sunMinutes}:null
+  openViews({current,frame:current?photo():null,close:()=>finishTool(),restore(v){
+    finishTool(false)
+    if(v.start){visit(1);return}
+    changeEra(v.year,!!v.style,!!v.people)
+    place(player,1)
+    Object.assign(player.p,v.p)
+    if(cityOpen(year))player.detail=details[v.detail]||null
+    try{relocated=settle(player,game.m.bounds)>0}
+    catch{place(player,1);relocated=true}
+    adjustLight(v.lighting,v.ev);moveSun(v.minutes)
+    player.step(0);begin()
+  }})
+}
+function openTool(key,origin=running?'walk':dialog.open?'controls':'title'){
+  if(wanted||toolOrigin)return
+  if(key!=='J'&&!ready){
+    if(failed)return
+    waitingTool=key;status.textContent='Preparing the cathedral…';return
+  }
+  if(waitingTool)status.textContent=''
+  waitingTool=null
+  toolOrigin=origin
+  if(dialog.open)dialog.close()
+  if(running)pause()
+  document.body.classList.add('reading')
+  if(key==='J')journal.open(year,paused?player:null)
+  else if(key==='L')timeLens()
+  else views()
+}
+for(const [key,name] of Object.entries(toolNames)){
+  for(const prefix of ['open','menu'])$(prefix+name).onclick=()=>openTool(key)
+}
+function toolKey(e){
+  if(!e.shiftKey||e.metaKey||e.ctrlKey||e.altKey||!/^Key[JLB]$/.test(e.code))return false
+  e.preventDefault();e.stopPropagation()
+  if(!e.repeat)openTool(e.code.slice(-1))
+  return true
 }
 function panels(elt){return [...$(elt).children]}
 function refreshMenu(){
@@ -351,7 +471,7 @@ $('first').onclick=()=>{changeEra(537,true);begin()}
 $('today').onclick=()=>{changeEra(2026);begin()}
 dialog.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||['SELECT','INPUT'].includes(e.target.tagName))return
-  if(streetKey(e))return
+  if(toolKey(e)||streetKey(e))return
   if(eraKey(e)){dialog.close();begin();return}
   if(e.code==='KeyP'||e.code==='Escape'&&paused){e.preventDefault();e.stopPropagation();dialog.close();begin()}
   else if(/^Digit[1-9]$/.test(e.code)){e.preventDefault();e.stopPropagation();visit(Number(e.code.slice(-1))-1)}
@@ -511,6 +631,9 @@ function closeBook(enterScene=false){
 const actions=[
   ...years.map((y,i)=>['Switch era',eraName(y),'time year '+y+' '+(y===2026?'today mosque modern':''),()=>changeEra(y),eraKeys[i]]),
   ['Switch era','Next era','cycle time',()=>changeEra(years[(years.indexOf(year)+1)%3]),'Q'],
+  ['Explore','Field journal','discover walks notebook sources',null,'⇧ J'],
+  ['Explore','Time lens','compare eras slider then now photo',null,'⇧ L'],
+  ['Explore','Saved views','save views camera bookmark photo screenshot',null,'⇧ B'],
   ['Experience','Toggle furnishings','study liturgy',toggleStyle,'V'],
   ['Experience','1453 · Documented features','architecture evidence',()=>chooseMode(false)],
   ['Experience','1453 · Imagined liturgy','worship',()=>chooseMode(true,true)],
@@ -538,6 +661,10 @@ const actions=[
 ]
 function runAction(a){
   if(!a||!cityOpen(year)&&(a[0]==='City'||a[0]==='Close views'))return
+  if(a[0]==='Explore'){
+    guidebook.close();document.body.classList.remove('reading')
+    openTool(a[4].at(-1),resumeAfterBook?'walk':fromInfo?'controls':'title');return
+  }
   if(!a[3]){
     if(a[4]==='T'||a[4]==='N'){
       guidebook.close();document.body.classList.remove('reading')
@@ -628,7 +755,7 @@ function requestLook(){
 function begin(){
   if(failed){location.reload();return}
   if(wanted||running)return
-  wanted=true
+  waitingTool=null;wanted=true
   try{sound.enable()}catch(e){console.warn('Spatial audio is unavailable',e)}
   if(!ready)status.textContent='Preparing the cathedral…'
   if(!measure)requestLook()
@@ -697,7 +824,7 @@ function lightKey(code){
   return true
 }
 window.addEventListener('keydown',e=>{
-  if(dialog.open||guidebook.open||sunStudy.open||$('museum').open||e.defaultPrevented)return
+  if(e.defaultPrevented||document.querySelector('dialog[open]')||toolKey(e))return
   if(!running){
     if(e.shiftKey&&e.code==='KeyI'){openBook(4);return}
     if(e.key==='Enter'&&document.activeElement===document.body)begin()
@@ -819,6 +946,7 @@ function loop(now){
   }
   if(service&&!outdoor(p)&&entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
   interaction()
+  if(!prayer.active)journal.sample(year,player,furnished())
   if(prayer.active&&entered>=0&&boom<0)entered=Math.max(entered+dt,t-5.85)
   if(service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
   game.animate(t,boom>=0?t-boom:-1,sound.phase);sound.update(p)
@@ -852,10 +980,17 @@ async function prepare(){
     const {survey}=await import('../checks/survey.js')
     measure=survey(game,player,sound)
   }
-  ready=true;$('previewSun').disabled=false;if(guidebook.open&&!mapPage)filter();if(wanted)launch()
+  ready=true;$('previewSun').disabled=false;journal.ready();if(guidebook.open&&!mapPage)filter();if(wanted)launch()
+  else if(waitingTool){
+    status.textContent=''
+    if(!document.querySelector('dialog[open]')||dialog.open)openTool(waitingTool)
+    waitingTool=null
+  }
 }
 // A direct link opens the city room, with no autoplay or forced pointer lock.
 function openHistoryLink(){
+  const key=({'#journal':'J','#lens':'L','#views':'B'})[location.hash]
+  if(key&&!document.querySelector('dialog[open]')){openTool(key);return}
   if((location.hash==='#city'||location.hash==='#details')&&!document.querySelector('dialog[open]')){openBook(location.hash==='#city'?3:4);return}
   const link=location.hash.match(/^#history(?:\/([a-z-]+))?$/)
   if(link&&!document.querySelector('dialog[open]'))read(true,link[1])
@@ -868,3 +1003,6 @@ prepare().catch(err=>{
   status.textContent='The scene could not open. Check that WebGL 2 is available.'
   enter.querySelector('em').textContent='Retry'
 })
+
+
+
