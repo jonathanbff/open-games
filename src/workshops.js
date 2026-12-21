@@ -194,6 +194,31 @@ function chamber(m,w,level,y,tint,paint,rich,style,rnd){
   }
 }
 
+function loggia(m,w,y,level,rich,c){
+  const f=1.27
+  m.box(0,y,f/2,w,.172,f,'timber',oak)
+  for(const s of sides){
+    m.rod([.413*w*s,y-.9,0],[.413*w*s,y-.049,f-.1],.101,'timber',beam,4)
+    m.box(.477*w*s,y+.931,f/2,.106,.115,f,'timber',beam)
+    m.box(.477*w*s,y+.5,f-.071,.126,.986,.124,'timber',oak)
+  }
+  for(let i=1;i<12;i++)m.panel((i-6)*w*.0795,y+.487,f-.043,.108,.89,'timber',oak)
+  m.box(0,y+.947,f-.068,w,.098,.158,'timber',beam)
+  if(!rich)return
+  for(const s of sides){
+    m.box(s*.462*w,y+level*.53,f-.121,.114,level,.124,'timber',oak)
+    m.rod([s*.462*w,y+level-.696,f-.12],[s*(.462*w-.598),y+level-.18,f-.12],.078,'timber',oak,4)
+  }
+  m.box(0,y+level-.161,f-.116,w+.166,.188,.189,'timber',beam)
+  m.box(0,y+level+.017,f*.5,w+.344,.111,f+.589,'shingles',brick,[.146,0,0])
+  // A throw over the rail, threaded behind the top board.
+  for(const [a,b,t] of [[0,.06,c],[.06,.11,chalk],[.11,.16,c],[.16,.18,bone],[.18,1,c]]){
+    m.surface(9,1,(u,v)=>{
+      const r=a+v*(b-a)
+      return [w*(.011+.318*u),y+.278+r*.743+.03*sin(u*9)*(1-r),f+.065+.028*cos(18*u)]
+    },'linen',t)
+  }
+}
 
 
 
