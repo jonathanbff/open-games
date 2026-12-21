@@ -68,4 +68,14 @@ export const coins = [
     reverseCaption: 'John appears on horseback in a rocky landscape. His distinctive hat makes him easy to recognise in the much smaller scene.',
     note: 'This commemorative medal predates the siege of 1453. John VIII died in 1448. His successor Constantine XI was the last Byzantine emperor.'
   }),
+  object('mehmed', met, '1975.1.1264', '461519', {
+    year: 1478,
+    title: 'Portrait medal of Mehmed II',
+    date: 'Model of 1480 · later cast',
+    material: 'Bronze',
+    details: 'Bertoldo di Giovanni · 94 mm · 321.66 g',
+    caption: 'Bertoldo based the sultan’s profile on a medal by Gentile Bellini. Raised folds in the turban catch the light above his face.',
+    reverseCaption: 'A procession of horses pulls a triumphal chariot. The artist borrowed the imagery of ancient Rome to celebrate the Ottoman ruler.',
+    note: 'The design followed the first building campaign at Topkapı. This Italian portrait medal was intended for display as a commemorative gift.'
+  })
 ]
