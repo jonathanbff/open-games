@@ -112,6 +112,14 @@ function start(kind,difficulty=1,cycle=0){
  $('popups').replaceChildren()
  layers('play')
 }
+function menu(id,sub,title,body){
+ if(layer!=='modal')oldLayer=layer
+ page=id
+ $('sheet').innerHTML='<div class="label">'+sub+'</div><h2 id="heading">'+title+'</h2><div class="rule"></div>'+body
+ layers('modal')
+ $('veil').scrollTop=0
+ $('sheet').querySelector('button:not([disabled])')?.focus({preventScroll:true})
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
