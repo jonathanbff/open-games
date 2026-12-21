@@ -103,6 +103,30 @@ function circle(x,y,r,n=24){
     return [x+r*cos(a),y+r*sin(a),cos(a),sin(a)]
   })
 }
+function column({lathe,frame,face}){
+  lathe('dark',0,0,[[.525,-.04],[.525,.18],[.48,.23],[.46,.25],[.46,.32],[.41,.36],[.28,.36]])
+  lathe('trim',0,0,[[.37,.33],[.405,.375],[.42,.415],[.405,.45],[.36,.472],[.36,.52],[.34,.55],[.22,.55]])
+  lathe('stone',0,0,[[.275,.52],[.275,3.82]],12,.77)
+  for(let j=0;j<8;j++){
+    const t=TAU*j/8
+    frame(t,0,0)
+    const r=j%2 ? .085 : .109
+    lathe('trim',0,.269,[[r+.023,.54],[r+.023,.62],[r,.67],[r,3.68],[r+.022,3.73],[r+.022,3.81]],8)
+    // Acanthus lobes splay out from the neck of each shaft.
+    for(const side of [-1,1]){
+      const tip=[side*.073,4.105,.436]
+      const root=[0,3.839,.347],ridge=[0,4.038,.486],edge=[side*.128,3.996,.373]
+      const tri=(p,l)=>face('trim',side>0?p:p.reverse(),null,l)
+      tri([root,edge,ridge],1);tri([edge,tip,ridge],1.15);tri([tip,[0,4.141,.39],ridge],.87)
+      tri([root,[side*.033,3.91,.422],ridge],.84)
+    }
+    lathe('trim',0,.427,[[.033,4.083],[.064,4.124],[.045,4.168]],6)
+  }
+  frame()
+  lathe('trim',0,0,[[.31,3.749],[.4,3.77],[.405,3.823],[.36,3.851],[.344,3.88],[.429,4.13],[.455,4.18],[.48,4.185],[.48,4.227],[.466,4.25],[.513,4.275],[.513,4.355],[.475,4.38],[.01,4.38]],8)
+  for(const y of [1.42,2.98])
+    lathe('dark',0,0,[[.31,y],[.399,y+.027],[.399,y+.065],[.31,y+.092]],8,1.12)
+}
 
 // Radial offsets from the diagonal intrados; built from the back arris
 // across two fluted shoulders and the roll at the centre.
