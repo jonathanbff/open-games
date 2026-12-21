@@ -159,4 +159,46 @@ export function infrastructure(m,year){
  walls(m,year)
  aqueduct(m,year)
 }
+// The vertical faces under the promenade stop just above the sea surface.
+export function coastStone(m){
+ // From the western gate the first terrace and the road lead into rolling countryside.
+ const r=rng(179)
+ for(const h of [1335,-1765]){
+   const [x,z]=world(westEdge,h)
+   const terrain=(u,v)=>level(westEdge,h+u)+v*(.053+.04*cos(u*.025))+.027*v*sin(.031*v-.007*u)
+   m.at(x,0,z,portAngle-PI/2,()=>{
+     m.surface(48,40,(a,b)=>[(a-.5)*740,terrain((a-.5)*740,b*535)-.018,b*535],'turf',0x829568)
+     m.surface(6,42,(a,b)=>[(a-.5)*9,terrain((a-.5)*9,b*362)+.052,b*362],'plaster',0xb6a07e)
+     for(let i=0;i<212;i++){
+       const u=(r()-.5)*490,v=18+r()*272
+       if(abs(u)<8)continue
+       const y=terrain(u,v),h=5+r()*12
+       m.cyl(u,y+h*.29-1,v,.28,.75*h,'timber',0x574639,.095,5)
+       for(const a of [0,1.25,2.51])m.at(u,y,v,a,()=>m.surface(1,1,(s,t)=>[(s-.5)*h*.68,h*(.28+.82*t),0,.14+.39*s,.496+.392*t],'canopyLeaf',0xabaf8a))
+     }
+     for(const side of sides){
+       for(let i=0;i<9;i++){
+         const u=(i*10+10)*side,y=terrain(u,8)
+         m.box(u,y-2,8,10,17,2.44,'roman',rock)
+         m.box(u,y+6.5,8,10,.47,2.88,'ashlar',ivory)
+         for(let n=0;n<4;n++)m.box(u-3.75+n*2.5,y+7.25,8,1.47,1.22,1.96,'ashlar',stone)
+       }
+       const y=terrain(0,8)
+       m.box(8.8*side,y+5,8,7.4,13.5,6.44,'masonry',stone)
+       m.box(8.8*side,y+11.76,8,8,.73,7,'roman',red)
+     }
+     fillArch(m,0,terrain(0,8)+3.38,8,5,2.46,stone)
+   })
+ }
+ for(let i=1;i<coast.length;i++){
+  for(let j=1;j<3;j++){
+   const [from,to]=[coast[i-1],coast[i]],a=world(from[0],from[j]),b=world(to[0],to[j])
+   const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/8)
+   m.surface(n,1,(u,v)=>{
+      const x=a[0]*(1-u)+b[0]*u,z=a[1]*(1-u)+b[1]*u
+      return [x,-32+v*(32+ground(x,z)),z]
+   },'masonry',stone)
+  }
+ }
+}
 
