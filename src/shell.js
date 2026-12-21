@@ -266,6 +266,12 @@ export function shell(m,year){
       box(0,h-.11,0,r*2.901,.242,r*2.901,'stone',cream)
     })
   }
+  function pier(x,h){
+    box(x,h/2,0,1.084,h,1.048,'ashlar',cream)
+    for(const y of [.238,h-.219])box(x,y,0,1.333,.429,1.293,'stone',limestone)
+    box(x,1.01,0,1.183,.087,1.158,'green',ivory)
+    block(x,0,1.331,1.267)
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
