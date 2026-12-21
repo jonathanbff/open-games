@@ -82,3 +82,24 @@ test('The camera anticipates a pillar at sprint speed and returns gradually',()=
   near(focus.arm,4.08,.01)
 })
 
+test('A changing demo target and a moving gate waypoint never whip the lens around',()=>{
+  for(const hz of [20,30,60])for(const reduced of [false,true]){
+    const {game,camera,move}=setup(reduced)
+    const actors=[{kind:'hound',x:2,z:2,hp:34},{kind:'guard',x:-2,z:1,hp:70}]
+    const director={target:null}
+    let yaw=0,speed=0
+    for(let i=0;i<9*hz;i++){
+      const t=i/hz
+      director.target=t<1?actors[i%2]:t<3?actors[0]:t<5?actors[1]:{x:0,z:-15,type:'path'}
+      if(t>5)game.p.z-=2/hz
+      move(game,1/hz,'play',director)
+      const next=arc(camera.rotation.y-yaw)*hz
+      assert.ok(Math.abs(next)<=(reduced?.786:1.021))
+      assert.ok(Math.abs(next-speed)*hz<=(reduced?1.92:2.481))
+      assert.ok(Math.abs(camera.rotation.y)<1.32)
+      speed=next
+      yaw=camera.rotation.y
+    }
+    near(camera.rotation.y,0,.002)
+  }
+})
