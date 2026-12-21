@@ -398,6 +398,22 @@ function waterfront(m,year,horn){
     tower(89,139,false,true)
     box(-261,-.721,72,7,4.28,140,'masonry',sand)
   }
+  function tree(x,z,h,slender=false){
+    solid(x,z,h*.043,h*.043)
+    const texture=(a,b,t,r,w,H,layer)=>{
+      const [u,v,s,d]=layer?[.392,.574,.606,.39]:[.139,.496,.208,.499]
+      at(a,t,b,r,()=>face(1,1,(p,q)=>[(p-.5)*w,q*H,0,u+p*s,v+q*d],'canopyLeaf',0xffffff))
+    }
+    cyl(x,h*.272,z,.021*h,.544*h,'timber',nut,h*.009,8)
+    for(let j=0;j<4;j++){
+      texture(x,z,h*(slender?.082:.281),j*PI*.25,h*(slender?.798:.937),h*(slender?1:.782),!slender)
+      if(!slender){
+        const a=j*1.57+rnd()*.5,X=x+h*.241*sin(a),Z=z+h*.241*cos(a)
+        bar([x,h*.21,z],[X,h*.55,Z],h*.013,nut,5,.038)
+        texture(X,Z,h*.317,a+.81,h*.615,h*.566,true)
+      }
+    }
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
