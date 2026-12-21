@@ -433,5 +433,53 @@ function finish(shader,city=false){
     diffuseColor.rgb*=1.-.73*recess*(1.-smoothstep(.55,3.7,fwidth(uvStone.x)))*(1.-smoothstep(.0,.02,abs(face.y)));
   `:''))
 }
+function districts(add,rand){
+  const blocks=new Map(),trees=new Builder()
+  const get=year=>{if(!blocks.has(year))blocks.set(year,new Builder());return blocks.get(year)}
+  const rooftops=[0xa64931,0xc15d38,0xb35a39,0x874331,0x904c32,0xa9694a,0xb86b40]
+  const walls=[0xe0c99e,0xc4a57c,0xe3d3b6,0xbf9d76]
+  const pick=arr=>arr[Math.floor(rand()*arr.length)]
+  for(let i=0;i<26000;i++){
+    const r=rand(),x=r<.27?rand()*1470-1060:r<.63?rand()*3000-2680:rand()*6800-5480
+    const z=r<.27?rand()*1680-893:r<.63?rand()*3020-1720:rand()*6650-4470
+    const d=coast(x,z)
+    if(d<25)continue
+    const arenaX=.868*(x+324)+.497*(z-310),arenaZ=-.497*(x+324)+.868*(z-310)
+    if(hypot(x,z)<142||hypot(x+635,z-74)<118||abs(arenaX)<88&&abs(arenaZ)<285||
+      abs(x+183)<112&&abs(z)<74||abs(x+125)<175&&abs(z-380)<182||
+      abs(x+1680)<148&&abs(z+886)<143||near(x,z,theodosian)<40||near(x,z,valens)<17||
+      near(x,z,mese)<31||near(x,z,northern)<21) continue
+    let y=height(x,z,d)
+    const head=x> -138&&z< -207&&z> -664&&x<191
+    const radius=12+min(31,hypot(x,z)*.012)
+    const early=hypot(x+92,z+402)<352&&x< -118
+    const n=rand()
+    if((n<.35||head)&&!early){
+      if(n>.12||rand()<.21||head&&abs(x-40)<122)continue
+      const w=(.28+rand()*.45)*radius,h=radius*(.75+rand()*.72)
+      const col=pick([green,0x294239,0x496436,0x596833,0x739046,0x445225])
+      trees.origin(x,z,y)
+      if(rand()<.3)trees.cone(col,0,-2,0,w*.51,h*1.42)
+      else trees.form('shrub',col,0,h*.32,0,w,h*.58,w)
+      continue
+    }
+    const north=near(x,z,pera,true)>0
+    let year=early?-650:north?(rand()<.22?1261:rand()<.5?1557:1849):
+      (x> -747?rand()<.54?203:330:x> -2670?rand()<.55?330:415:x< -4490?1849:rand()<.5?413:537)
+    if(!early&&rand()<.3)year=rand()<.54?1478:1935
+    const w=radius*(.87+rand()),depth=w*(.53+rand()*.4)
+    const orientation=Math.round(sin(x*.003+z*.003)*3)*.23+(rand()-.5)*.11
+    const key=Math.floor(x/36)*1e4+Math.floor(z/36)
+    if(seen.has(key)&&!early)continue
+    seen.add(key)
+    const b=get(year),h=(.37+rand()*.47)*w*(year>=1849?1.5:1)
+    b.origin(x,z,y,orientation,rand()*.62)
+    b.box(pick(walls),0,-12,0,w,h+12,depth)
+    b.roof(year>=1478&&rand()<.42?lead:pick(rooftops),0,h,0,w+2,depth*.31,depth+1.5)
+  }
+  for(const [year,b] of blocks)add(year,b,1e5,true)
+  add(-1e5,trees)
+  seen.clear()
+}
 const seen=new Set()
 
