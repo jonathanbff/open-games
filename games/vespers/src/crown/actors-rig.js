@@ -556,20 +556,9 @@ function mantle(parent,kind) {
   const cowlRows=guide?19:28
   for(let j=0;j<=cowlRows;j++) for(let i=0;i<=cols;i++) {
     const u=i/cols*2-1, f=j/cowlRows
-    const angle=u*(2.73+.211*f)
-    const sx=sin(angle),cz=cos(angle),side=sx*sx
-    const open=smooth(f/.68),back=max(0,cz)
-    const loose=sin(8.25*f+3.32*sx+1.38*sin(4.58*angle+f))
-    const fold=.014*loose+.012*sin(11*angle+3*f)+.006*sin(22*angle-f*7)
-    const hem=.028*sin(2.1*angle-.46)+.019*cos(4.6*angle-.51)+.008*sin(8*angle)
-    const span=guide?.151:.227+.026*sx
-    const x=sx*(.139+span*open+.004*f*f+fold*f*.62)*(1+.101*cz*cz)
-    const y=.647+.007*sin(3.34*angle)-side*(.007+.069*open-.032*sin(Math.PI*f)**4)-.196*f*f*(1-side*(1-f))
-              +hem*f*f+.014*loose-.024*f*back
-    const z=cz*(.135+(.086+.067*back)*sqrt(f)+fold)*(1+.43*side)+.011*f
-            +.023*back*sin(f*10.8+2.91*sx+1.34)*sin(f*Math.PI)
-    const selvage=j===cowlRows-1?.78:1
-    vertex(x,y,z,u,.033+.128*f,selvage*(.82+.116*loose-.12*f**9))
+    const [x,y,z,loose]=collarPoint(u,f,guide)
+    const selvage=j===cowlRows?.53:j===cowlRows-1?.94:1
+    vertex(x,y,z,u,guide?.033+.128*f:.009+.098*f,selvage*(.84+.107*loose-.12*f**9))
     if (i<cols && j<cowlRows) quad(offset+j*(cols+1)+i,offset+(j+1)*(cols+1)+i)
   }
   const g = new T.BufferGeometry()
