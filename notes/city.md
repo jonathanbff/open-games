@@ -35,3 +35,9 @@ One striking detail of the monument changed over time. The globe fell and had to
 
 On the palace side the reconstruction proposes fragmentary porticoes and remnants of walls. Their precise survival is unknown. The small church recalls Christ Chalkites, a foundation near the Chalke rebuilt under John I Tzimiskes. [The Byzantine Legacy’s palace survey](https://www.thebyzantinelegacy.com/great-palace) describes the chapel and its relation to the palace entrance. [A study of Melchior Lorichs’s panorama](https://centaur.reading.ac.uk/17732/1/Lorichs_JSAH.pdf#page=27) discusses problems with locating this structure. Its exterior here draws on contemporary construction traditions. No measured plan of that particular church underlies this model.
 
+## Walking through a milestone
+
+The Milion marked the origin of a network of roads. [Byzantium 1200](https://byzantium1200.com/milion.html) interprets the written accounts as a tetrapylon, four piers linked by arches and capped by a vault. In the model, you can walk through it from either direction. The slab panels suggest the place of inscriptions. They do not reproduce a list of destinations. The reconstruction retains a weathered Milion in 1453 as a hypothesis. The historical references become sparse long before that date.
+
+In the modern scene a broken upright replaces the vaulted passage. Its position has been shifted within the park study. The [municipal symposium on the layers of Istanbul](https://www.maltepe.bel.tr/upload/files/istanbulkatmanlari_bildirilerkitabi.pdf#page=120) and a [Middle East Technical University site inventory](https://etd.lib.metu.edu.tr/upload/12624985/index.pdf#page=307) distinguish the standing marker from the limited foundations recorded during excavation.
+
