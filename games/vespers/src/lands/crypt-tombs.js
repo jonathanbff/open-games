@@ -219,3 +219,89 @@ function sacredCross(g,y,z,r,material){
   g.hoop('gilt',0,y,z+.09,.193*r,.038,18)
   g.orb('opal',0,y,z+.106,.158*r,.158*r,.085)
 }
+export function sanctuary(scene,mats,flames,rand){
+  const g=new Mason()
+  g.frame(0,-35)
+  // Steps and a porphyry ciborium.
+  for(let i=0;i<4;i++){
+    g.box(i%2?'edge':'basalt',0,.066+.137*i,-.736,5.45-.395*i,.138,4.775-.453*i)
+  }
+  g.box('brick',0,-.49,-.736,5.45,.966,4.775)
+  for(const sign of [-1,1]){
+    for(let i=0;i<2;i++){
+      const x=sign*1.626,z=.102-i*1.637
+      g.lathe('basalt',x,z,[[.337,.499],[.337,.753],[.274,.832],[.252,.911],[.195,1.008],[.179,2.979],[.262,3.077],[.26,3.233]],16)
+      for(const h of [.762,.908,2.925,3.104])g.lathe('gilt',x,z,[[.203,h],[.265,h+.016],[.265,h+.066],[.181,h+.078]],14)
+      for(let j=0;j<8;j++){
+        const a=tau*j/8
+        g.rod('bronze',[x+.194*cos(a),.95,z+.194*sin(a)],[x+.182*cos(a),2.937,z+.182*sin(a)],.018)
+      }
+      g.box('edge',x,3.24,z,.661,.16,.661)
+      g.box('gilt',x,3.321,z,.701,.035,.701)
+    }
+    for(const [x,y,z] of [[1.9,.137,1.478],[1.64,.274,1.24],[1.42,.411,.966],[1.11,.548,.758],[1.86,.548,-.523]]){
+      cluster(g,flames,sign*x,y,z,6,rand)
+    }
+    skull(g,sign*1.51,.274,1.341,1.15)
+  }
+  // A tympanum of radial stone ribs and bronze interlace.
+  g.arc('pillar',0,3.316,0,[[1.352,-1.719],[1.352,.217],[1.917,.217],[1.917,-1.719]],0,PI,38)
+  for(const r of [1.361,1.451,1.794,1.908])
+    g.arc('gilt',0,3.316,.226,[[r-.046,0],[r-.026,.067],[r+.022,.067],[r+.053,0]],0,PI,42)
+  for(let i=0;i<25;i++){
+    const a=PI*(i+.5)/25
+    g.hoop('bronze',1.624*cos(a),3.316+1.624*sin(a),.239,.089,.021,10)
+    g.orb('opal',1.624*cos(a),3.316+1.624*sin(a),.249,.055,.055,.046,7)
+  }
+  // Radiant icon, visible down the full nave.
+  const y=2.944
+  g.hoop('bronze',0,y,-.856,1.277,.118,72)
+  g.hoop('awakening',0,y,-.739,1.281,.037,72)
+  filigree(g,0,y,-.822,1.117,32,'gilt')
+  g.hoop('gilt',0,y,-.794,.754,.032,54)
+  for(let j=0;j<64;j++){
+    const a=tau*j/64,r=j%2?.845:.649
+    g.rod(j%2?'gilt':'awakening',[r*cos(a),y+r*sin(a),-.894],[1.333*cos(a),y+1.333*sin(a),-.894],j%2?.009:.015)
+  }
+  sacredCross(g,y,-.636,.91,'gilt')
+
+  g.box('basalt',0,.686,.033,2.341,.328,1.27)
+  g.box('bronze',0,.846,.033,2.43,.083,1.353)
+  g.box('pillar',0,.922,.033,2.514,.112,1.416)
+  g.box('gilt',0,.982,.033,2.52,.036,1.416)
+  for(const side of [-1,1])cluster(g,flames,.981*side,1.006,.36,4,rand)
+
+  // Reliquary with a central lamp, enamel arcades, twisted ribs and a
+  // pyramidal lid. The lens is directly behind the pierced Gothic grille.
+  g.box('bronze',0,1.088,.179,1.464,.16,.725)
+  g.box('gilt',0,1.167,.179,1.481,.05,.754)
+  g.box('basalt',0,1.401,.179,1.373,.459,.672)
+  for(const y of [1.231,1.619])g.box('gilt',0,y,.183,1.46,.052,.748)
+  for(let j=-3;j<=3;j++){
+    const x=j*.192
+    g.arc('gilt',x,1.453,.541,[[.071,-.022],[.071,.034],[.091,.042],[.108,.028],[.108,-.022]],0,PI,9)
+    for(const side of [-1,1])g.rod('gilt',[x+side*.085,1.232,.548],[x+side*.085,1.458,.548],.016)
+    if(abs(j)>1)g.orb('opal',x,1.394,.527,.041,.074,.039)
+  }
+  g.box('bronze',0,1.68,.18,1.51,.099,.779)
+  const base=[[-.746,1.716,.566],[.746,1.716,.566],[.746,1.716,-.206],[-.746,1.716,-.206]]
+  for(let j=0;j<4;j++){
+    const top=[0,2.006,.18]
+    g.face('bronze',[base[j],base[(j+1)%4],top])
+    g.rod('gilt',base[j],top,.021)
+  }
+  g.orb('gilt',0,2.009,.18,.072,.072,.072)
+  for(let j=-9;j<=9;j++){
+    g.orb('gilt',j*.076,1.678,.582,.024,.027,.021,6)
+    g.orb('gilt',j*.076,1.122,.564,.024,.027,.021,6)
+  }
+  g.orb('awakening',0,1.527,.578,.193,.193,.087,18)
+  filigree(g,0,1.527,.618,.227,14,'gilt')
+  g.hoop('bronze',0,1.527,.668,.167,.016,27)
+  for(let j=0;j<4;j++){
+    const a=PI*j/4,u=.158*cos(a),v=.158*sin(a)
+    g.rod('gilt',[-u,1.527-v,.671],[u,1.527+v,.671],.011,5)
+  }
+  flames.push([0,1.535,-34.29,1.22,2],[0,y,-35.411,2.38,3])
+  g.finish(scene,'Reliquary of the deep',mats)
+}
