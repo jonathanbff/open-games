@@ -309,6 +309,65 @@ export function mosque(m){
     m.light(0,4.66,.59,9)
     m.shade(0,0,0,4.5,4.5,.53)
   })
+  // The mahfil at the south-eastern pier has four by three pointed bays.
+  // The others are shallow balconies against the inner faces of the piers.
+  function platform(w,d,n,b,large){
+    const h=large?3.09:2.84,y=h-.961,r=large?.116:.093
+    const pitch=w/n,depth=d/b
+    m.obstacle(0,0,w+.32,d+.32)
+    m.shade(0,0,0,w*.8,d*.89,.67)
+    for(let i=0;i<=n;i++)for(let j=0;j<=b;j++){
+      if(i&&j&&i<n&&j<b)continue
+      const x=-w*.5+i*pitch,z=-d*.5+j*depth
+      column(x,z,y,r)
+      m.shade(x,0,z,r*5.55)
+      if((!i||i===n)&&(!j||j===b)){
+        box(x,h+.417,z,.158,.883,.158,stone)
+        cyl(x,h+.955,z,.079,.188,stone,undefined,.135,8)
+        m.sphere(x,h+1.134,z,.109,.141,.109,stone,undefined,8)
+      }
+    }
+    for(const a of [0,PI/2,PI,-PI/2]){
+      const side=abs(sin(a))>.5,count=side?b:n,l=side?depth:pitch
+      at(0,0,0,a,()=>at(0,0,(side?w:d)*.5,0,()=>{
+        for(let i=0;i<count;i++)at((i+.5-count/2)*l,0,0,0,()=>{
+          arch(l,y,.555,h-.138,.203,stone,warm,stone)
+          rose(-l/2,h-.53,.111,.127,8,gilt)
+          at(0,h+.045,0,0,()=>fret(l-.09,.66,5,.032,stone))
+          border(0,h+.376,0,l,.788,.058,.147,stone)
+          if(!large||a!==PI||i!==0){
+            // Lower pierced barrier and recessed marble end panels.
+            box(0,.309,0,l,.613,.146,stone,grey)
+            border(0,.36,.079,l-.247,.479,.046,.05,stone)
+            at(0,.362,.117,0,()=>rose(0,0,0,.198,8,stone))
+          }
+        })
+        const span=count*l
+        box(0,h-.171,.018,span+.192,.198,.291,stone,grey)
+        box(0,h-.213,.157,span+.217,.058,.047,gilt)
+        box(0,h+.804,.013,span+.166,.113,.195,stone)
+      }))
+    }
+    box(0,.072,0,w+.39,.144,d+.39,stone)
+    function deck(x,z,width,depth){
+      box(x,h-.048,z,width,.128,depth,stone)
+      box(x,h+.027,z,width-.062,.023,depth-.062,'rug')
+    }
+    if(large){
+      const slot=pitch+.21,last=.335
+      deck(-slot/2,0,w+.411-slot,d+.411)
+      deck((w+.411-slot)/2,(d+.411-last)/2,slot,last)
+      // Internal stair from the break in the low rail.
+      for(let j=0;j<15;j++){
+        box(w/2-pitch/2,.2+j*.19,-d/2+.35+.26*j,.99,.181,.275,stone)
+      }
+      for(const s of sides){
+        const x=w/2-pitch/2+s*.453
+        rod([x,1.018,-d/2+.31],[x,3.721,-d/2+3.967],.041,gilt)
+        for(let j=0;j<5;j++)cyl(x,.626+.62*j,-d/2+.347+.85*j,.026,.865,gilt,undefined,.026,7)
+      }
+    }else deck(0,0,w+.411,d+.411)
+  }
   at(10.21,0,-17.726,qibla,()=>platform(6.46,4.526,4,3,true))
   for(const s of sides)for(const t of sides){
     if(s===1&&t===-1)continue
