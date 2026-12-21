@@ -153,5 +153,64 @@ function placeLeg(leg,side,x,y,z,sx,walk,dying) {
   return mix(strideAngle,.255,dying)
 }
 
+// A short, world-anchored ribbon follows the cutting edge. Stored points
+// live for a tenth of a second, independently of frame rate.
+function edgeTrail(root,enemy,king) {
+  const count=16, traces=[], indices=[]
+  const p=new T.BufferAttribute(new Float32Array(count*9),3).setUsage(T.DynamicDrawUsage)
+  const c=new T.BufferAttribute(new Float32Array(count*12),4).setUsage(T.DynamicDrawUsage)
+  const a=new T.Vector3(),b=new T.Vector3(),inv=new T.Matrix4(),line=new T.Vector3()
+  for(let i=0;i<count;i++){
+    traces.push({a:new T.Vector3(),b:new T.Vector3(),age:0})
+    if(i)for(let j=0;j<2;j++){
+      const n=(i-1)*3+j
+      indices.push(n,n+3,n+1,n+3,n+4,n+1)
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',p);g.setAttribute('color',c);g.setIndex(indices)
+  const m=new T.MeshBasicMaterial({
+    transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide,
+    blending:T.AdditiveBlending,toneMapped:false
+  })
+  m.forceSinglePass=true
+  const mesh=new T.Mesh(g,m)
+  mesh.name='Blade edge'
+  mesh.frustumCulled=false
+  mesh.visible=false
+  root.add(mesh)
+  let previous=0,length=0
+  return (weapon,t,phase,active)=>{
+    if(!active || phase<previous){
+      if(length)p.array.fill(0)
+      length=0;mesh.visible=false
+    }
+    previous=phase
+    if(!active)return
+    weapon.joint.updateWorldMatrix(true,false)
+    inv.copy(root.matrixWorld).invert()
+    const trace=traces.pop()
+    trace.a.set(0,weapon.length*.341,0).applyMatrix4(weapon.joint.matrixWorld)
+    trace.b.set(0,weapon.length,0).applyMatrix4(weapon.joint.matrixWorld)
+    trace.age=t
+    traces.unshift(trace)
+    length=min(length+1,count)
+    const fraction=bell(phase,.373,.485,.608,.743)
+    for(let i=0;i<length;i++) {
+      const row=traces[i],f=1-(t-row.age)/(king?.189:.123)
+      if(f<0){length=i;break}
+      a.copy(row.a).applyMatrix4(inv)
+      b.copy(row.b).applyMatrix4(inv)
+      for(let j=0;j<3;j++) {
+        line.lerpVectors(a,b,j===0?0:j===1?.909:1)
+        const alpha=f*f*fraction*(j===0?0:j===1?.182:.693)
+        p.setXYZ(i*3+j,line.x,line.y,line.z)
+        c.setXYZW(i*3+j,enemy?3.2:1.71,enemy?.458:1.17,enemy?.122:.563,alpha)
+      }
+    }
+    g.setDrawRange(0,max(0,length-1)*12)
+    p.needsUpdate=true;c.needsUpdate=true;mesh.visible=length>1
+  }
+}
 
 
