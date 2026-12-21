@@ -199,4 +199,88 @@ function spray(scene,uniforms,random) {
   return {launch,reset,step(time){if(mesh.visible&&time>until)reset()}}
 }
 
+// The two ribbons share the same advancing front: a pool of light on the
+// ground and a broken wall of fire with its own upward velocity.
+function shockwaves(scene,uniforms) {
+  const geometry=new T.InstancedBufferGeometry()
+  const coords=[],idx=[]
+  const segments=128
+  for(let mode=0;mode<2;mode++){
+    for(let i=0;i<=segments;i++){
+      const base=coords.length/3
+      coords.push(i/segments,0,mode,i/segments,1,mode)
+      if(i<segments)idx.push(base,base+2,base+1,base+1,base+2,base+3)
+    }
+  }
+  geometry.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+  geometry.setIndex(idx)
+  const origin=new T.InstancedBufferAttribute(new Float32Array(8*4),4)
+  const radius=new T.InstancedBufferAttribute(new Float32Array(8),1)
+  geometry.setAttribute('origin',origin);geometry.setAttribute('radius',radius)
+  geometry.instanceCount=0
+  const mesh=particles(scene,'Crown shockwave',geometry,uniforms,`
+    uniform float time;
+    attribute vec4 origin;
+    attribute float radius;
+    varying vec4 wave;
+    varying vec2 polar;
+    void main(){
+      float u=(time-origin.w)/.766;
+      if(u<0.||u>=1.){gl_Position=vec4(3.,3.,3.,1.);return;}
+      float t=position.x*6.2831853;
+      vec2 unit=vec2(cos(t),sin(t));
+      float radiusNow=radius*(1.-pow(1.-u,2.8));
+      float edge=2.*position.y-1.;
+      float h=sin(t*13.+u*10.)*.085+.12*sin(t*19.-u*7.)+.16*sin(t*7.);
+      float r=radiusNow+(.044+.16*u)*h;
+      vec3 p=origin.xyz;
+      if(position.z<.5){
+        p.y+=.073;
+        r+=edge*min(radiusNow,.94);
+      }else{
+        p.y+=.049+position.y*(.64+h)*min(1.,radius*.24);
+        r-=.45*position.y;
+      }
+      p.xz+=unit*max(.002,r);
+      polar=unit;
+      wave=vec4(edge,position.z,u,t);
+      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }`,`
+    precision highp sampler3D;
+    uniform sampler3D field;
+    varying vec4 wave;
+    varying vec2 polar;
+    void main(){
+      vec4 f=texture(field,vec3(polar*1.45,wave.x*.326-wave.z*2.3));
+      float d=abs(wave.x+.072*(f.r-.5));
+      float energy;
+      if(wave.y<.5){
+        energy=1.12*exp(-21.*d)+.211*exp(-4.71*d);
+        energy+=.216*exp(-51.*abs(wave.x+.24+.029*f.b));
+        energy*=(1.-smoothstep(.79,1.,d));
+      }else{
+        float h=wave.x*.5+.5;
+        energy=.81*(1.-smoothstep(.0,.79,h+.47*(f.b-.5)))*(.18+f.a*.691);
+      }
+      energy*=smoothstep(.0,.065,wave.z)*(1.-smoothstep(.39,1.,wave.z));
+      gl_FragColor=vec4(4.84,1.723,.156,energy);
+      ${output}
+    }`,9)
+  let head=0,until=-1
+  mesh.visible=false
+  function reset(){head=geometry.instanceCount=0;until=-1;mesh.visible=false}
+  return {
+    reset,
+    launch(x,y,z,size,t){
+      origin.setXYZW(head,x,y,z,t)
+      radius.setX(head,size)
+      geometry.instanceCount=Math.min(8,geometry.instanceCount+1)
+      origin.needsUpdate=radius.needsUpdate=true
+      head=(head+1)%8
+      mesh.visible=true
+      until=t+.77
+    },
+    step(time){if(mesh.visible&&time>until)reset()}
+  }
+}
 
