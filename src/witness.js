@@ -136,6 +136,26 @@ export function witness(api){
      note('Open your diary with Tab or the Diary button. The archive is a modern guide to the evidence.'))
    sound('page')
  }
+ function index(){
+   show('index')
+   for(const [part,panel] of [left,right].entries()){
+     panel.append(label(part?'Memories of the city':'The morning of the siege'),title(part?'Constantinople':'Hagia Sophia'))
+     const list=make('ol',null,'ws-list')
+     chapters.forEach((c,i)=>{
+       if(c.stop.city!==!!part)return
+       const p=book.pages[i],li=make('li'),b=button('',()=>leaf(i))
+       b.className='ws-item';b.dataset.status=p.filed?'filed':p.ink?'drawn':'blank'
+       b.dataset.leaf=c.id
+       b.setAttribute('aria-current',String(i===book.current))
+       b.append(make('span',c.title),make('small',p.filed?'Collected':p.ink?'Find seal':'Sketch'))
+       li.append(b);list.append(li)
+     })
+     panel.append(list)
+   }
+   left.append(actions(button('Replay opening',()=>start(true))))
+   right.append(actions(book.count===size?button(book.bound?'Read ending':'Bind my book',ending,true):
+     button('Continue diary',()=>leaf(book.pages[book.current].filed?book.next():book.current),true)))
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
