@@ -2,6 +2,14 @@
 
 Run `npm ci` and `npm run standalone` to build the offline file. Open **The-Last-Dawn-Sophia.html** in a desktop browser with hardware acceleration and WebGL 2. The file includes the renderer, fonts, art, music, diagrams and historical essays. The links to external references require a connection. Headphones help locate the voices and the sound at the western doors.
 
+## New in the eleventh edition · The Last Witness
+
+Choose **Story mode** to begin an imagined scribe’s diary at prayer in 1453. Listen for the breach and take up your pen. Draw eight places in Hagia Sophia and eight streets and landmarks recalled from before the siege. The [archive guide](notes/witness.md) distinguishes the invented account from the modern sources.
+
+In the walk, **Tab** opens the diary and **Enter** performs the action shown. Tap the on-screen prompt on touch devices. Travel to a viewpoint or reach it on foot. Drag over the parchment to reveal the drawing, or use **Draw automatically**. Add a note, then choose **Find document**. Turn towards the red seal or press **Enter** to line it up. Collect it to see the illustration and historical source. Open a linked construction stage or city event and close it to return to your page.
+
+Choose **Save book** at any time after your first sketch for a printable, offline HTML copy. Bind the finished volume after collecting all 16 documents. Drawings and notes stay in this browser for this site or file. If storage is unavailable, save a copy before closing. **Free walk** keeps your progress and leaves the story. The diary and field journal have independent records.
+
 ## New in the tenth edition · Constantinople in 1453
 
 Choose **1453 · Church & city** and press **Shift + 5** for the market. Look for the woman carrying a clay jar. Walk to the western entrance and pass the families arriving with their belongings. Press **G** to hide or restore the residents and worshippers. **Documented features** leaves these figures out. The [residents and their movements](notes/livingCity.md) are imagined.
@@ -149,7 +157,7 @@ Use a current Node.js release compatible with Vite 8. Install dependencies with 
 
 To rebuild assets, run `node checks/plan.mjs` for the drawings. Run `node checks/bake.mjs 537`, `node checks/bake.mjs 1453` and `node checks/bake.mjs 2026` for the three diffuse fields. Use `node checks/hand.mjs` to rebuild the animated hand from the [MIT-licensed](notes/webxr-hand.txt) reference mesh. The optional `node checks/voices.mjs` rebuilds the synthesized chants and whispers with FFmpeg. Run `node checks/hand.mjs --candle` for the separate grip poses. The spoken prayer and both tours are supplied as separate recordings. The included assets are ready to use.
 
-Desktop WebGL checks used the in-app browser at 1280 × 720. The portable file was served unchanged over local HTTP. Direct opening from disk and touch hardware were outside this browser test.
+Run `npm run test:browser` with Playwright and `CHROME_PATH` available to open both standalone files offline in Chrome. The story test checks all sixteen drawings, links to both tours, resuming progress and opening a downloaded book. The viewport tests include mobile layouts. Physical touch hardware was outside this test.
 
 ## Film production
 
