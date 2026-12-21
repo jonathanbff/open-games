@@ -26,3 +26,11 @@ Roman forces devastated Byzantion after a siege in the 190s. How much Severus re
 
 [Columbia University · Istanbul Documentation Project, the ancient city](https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient) · [The Byzantine Legacy · Hippodrome of Constantinople](https://www.thebyzantinelegacy.com/hippodrome) · [Robert Ousterhout · Origins of Byzantine architecture](https://smarthistory.org/origins-of-byzantine-architecture/)
 
+## 03 · 324–330 · Constantine’s new capital
+
+On the eleventh of May, 330, Constantine dedicated his new city. A column of purple stone rose at the heart of his circular forum.
+
+After 324, Constantine expanded Byzantion westward. Follow the Mese, the colonnaded avenue, from the palace through his forum. His statue once crowned the porphyry column that survives at Çemberlitaş. Farther west the avenue branched towards the city gates.
+
+[The Byzantine Legacy · The column and the dedication ceremony](https://www.thebyzantinelegacy.com/constantine-column) · [History of Istanbul · Transport in Constantinople (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/konstantinopoliste-ulasim-218.pdf#page=1) · [Robert Ousterhout · Origins of Byzantine architecture](https://smarthistory.org/origins-of-byzantine-architecture/)
+
