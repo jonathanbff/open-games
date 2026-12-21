@@ -13,6 +13,7 @@
     "start": "node tools/library.mjs start",
     "test": "node --test checks/*.test.mjs && node tools/library.mjs test",
     "build": "node tools/library.mjs build",
-    "check:public": "node checks/publication.mjs"
+    "check:public": "node checks/publication.mjs",
+    "compare": "node tools/compare.mjs"
   }
 }
