@@ -145,6 +145,16 @@ export function shell(m,year){
     for(let i=1;i<6;i++)box((i/6-.5)*w,(sy+y)/2,z+.081,.036,sy-y,.044,'iron',0x6d6053)
     for(let i=y+.48;i<sy;i+=.501)box(0,i,z+.084,w,.033,.051,'iron',0x695948)
   }
+  // Four dressed edges and a deep return keep the portal legible from the
+  // dark passage as well as from the garden. Only the axial leaf is open.
+  function passage(w,h,depth,xWidth,top,k,c){
+    for(const s of signs){
+      const side=(xWidth-w)/2
+      box(s*(side+w)/2,top/2,0,side,top,depth,k,c)
+      block(s*(side+w)/2,0,side,depth+.454)
+    }
+    box(0,(h+top)/2,0,w,top-h,depth,k,c)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
