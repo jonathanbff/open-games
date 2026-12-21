@@ -58,6 +58,13 @@ export function witness(api){
  let active=false,opening=false,startedAt=null,impactAt=null,ink=null,historyPage=null
  let nearby=-1,action='',marker=false,lastCue='',newIntro=false,bearing=0,elevation=0
  
+ const setLabel=()=>{
+   $('witnessTitle').textContent=active?'Open diary':book.started?(book.bound?'Read diary':'Continue story'):'Story mode'
+   $('witnessSubtitle').textContent=book.started?book.count+' of '+size+' documents':'The Last Witness'
+   $('menuWitness').firstChild.textContent=active?'My diary ':book.started?'Continue story ':'Story mode '
+   $('menuWitness').querySelector('kbd').hidden=!active
+   badge.textContent='Diary · '+book.count+'/'+size
+ }
  function sound(effect){api.sound(effect)}
  function close(){
    ink?.destroy();ink=null
