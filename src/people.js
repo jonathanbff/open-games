@@ -129,3 +129,74 @@ function citizen(seed,pose,k,quality){
  headMesh(head,k,scarf,phase,male&&!monk&&seed%4!==0)
  return {body,head,y,z}
 }
+export function gather(m){
+ const people=[],rnd=rng(610)
+ function add(x,z,pose,k,angle,scale=1){
+   const index=people.length
+   m.shade(x,0,z,.776,pose==='kneel'?.84:.54,1)
+   m.shade(x+.19,0,z+.42,.66,1.05,.48)
+   m.obstacle(x,z,.56,pose==='kneel'?.73:.49)
+   if(pose==='monk'){
+     const d=.525*scale
+     m.flare(x+sin(angle)*d,1.343*scale,z+cos(angle)*d,.76)
+     m.light(x+sin(angle)*d,1.38*scale,z+cos(angle)*d,1.19)
+   }
+   people.push({x,z,pose,k,angle,scale,index})
+ }
+ add(-3.56,27.93,'mother',0,2.17,.997)
+ add(-4.31,28.12,'kneel',3,2.8,.973)
+ add(4.58,25.46,'rest',2,3.47,1.062)
+ add(3.59,25.96,'kneel',0,3.49,.99)
+ add(5.98,26.73,'monk',1,2.63,1.018)
+ add(-7.12,25.85,'monk',1,1.436)
+ add(-8.22,25.61,'prayer',0,2.68,.947)
+ add(-2.27,15.21,'kneel',2,2.93,1.05)
+ add(9.86,15.54,'prayer',0,3.94)
+ add(-11.51,1.36,'kneel',1,2.95)
+ add(10.38,1.21,'mother',0,.78)
+ add(-24.05,8.01,'prayer',1,1.14)
+ add(18.71,-1.25,'rest',2,4,.95)
+ add(-28.42,38.6,'prayer',3,2.59,.95)
+ for(const [x,z,n] of [[-6,16.7,4],[6,13,3],[-9,5,4],[8,-.3,5],[-5,-9,5],[4.95,-14.8,5],[-3,-16,3],[2.8,-18,3],[-12,-13,2],[21,18,3],[-20,-11,2]]){
+   for(let i=0;i<n;i++){
+     const a=i*2.4,r=.79*Math.sqrt(i)
+     add(x+sin(a)*r,z+cos(a)*r,['kneel','rest','prayer','kneel'][i%4],Math.floor(rnd()*4),PI+x*.037+rnd()*.65-.32,.88+rnd()*.187)
+   }
+ }
+ // Fabric bundles tied with cord, set down by arriving families.
+ for(const [x,z] of [[-4.69,28.57],[4.12,26.49],[7.61,14.22],[-6.44,17.96],[8.48,.18],[-3.18,-14.77]]){
+   m.at(x,0,z,rnd()*4,()=>{
+     m.shade(0,0,0,.65,.49)
+     m.obstacle(0,0,.43,.34)
+     m.sphere(0,.133,0,.31,.155,.19,fabric,0x78604c,14)
+     m.sphere(0,.294,0,.089,.059,.068,fabric,0x645143,11)
+     for(const s of signs)m.rod([s*.161,.024,.145],[s*.118,.286,0],.012,'wood',0xe4ca86)
+   })
+ }
+ return function populate(scene,light){
+   const actors=people.map(({x,z,pose,k,angle,scale,index})=>{
+     const group=new T.Group(),neck=new T.Group()
+     const p=citizen(index,pose,k,index<16)
+     light.add(p.body,group);light.add(p.head,neck);group.add(neck);scene.add(group)
+     group.position.set(x,0,z);group.rotation.y=angle;group.scale.setScalar(scale)
+     neck.position.set(0,p.y+.029,p.z)
+     return {group,neck,p,pose,angle,scale,index}
+   })
+   return function animate(t,report){
+     for(const {group,neck,p,pose,angle,scale,index} of actors){
+       const time=t*(.86+.17*sin(index))+index*3.24
+       const delay=report-.21-.65*Math.abs(cos(index*23.))
+       const response=delay>0&&delay<9&&pose!=='monk'&&index%3!==1?
+         T.MathUtils.smoothstep(delay,0,1.48)*(1-T.MathUtils.smoothstep(delay,4.5,8.8)):0
+       const turn=angle>PI?1:-1
+       group.rotation.y=angle+turn*response*.89
+       group.scale.y=scale*(1+.0028*sin(time*1.83))
+       neck.rotation.y=.083*sin(time*.66)+turn*response*1.19
+       if(pose==='mother')neck.rotation.y+=.31
+       neck.rotation.x=(pose==='monk'||pose==='mother'?.39:pose==='kneel'?.42:.18)+.048*sin(time*.81)-response*.31
+       neck.rotation.z=.044*cos(time*.54)
+       neck.position.y=p.y+.029+.005*sin(time*1.67)
+     }
+   }
+ }
+}
