@@ -532,3 +532,153 @@ function ships(scene,rand){
   }
 }
 
+export function buildAtlas(scene){
+  let seed=2026
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const relief=new T.MeshLambertMaterial({vertexColors:true})
+  relief.onBeforeCompile=s=>finish(s)
+  const ground=new T.Mesh(landscape(),relief)
+  ground.receiveShadow=true
+  scene.add(ground)
+  const phases=[],materials=new Map()
+  function add(year,b,to=1e5,city=false){
+    if(typeof b==='function'){const build=b;b=new Builder();build(b)}
+    const key=year+':'+city
+    if(!materials.has(key)){
+      const mat=new T.MeshLambertMaterial({vertexColors:true}),depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
+      const u={value:1}
+      mat.onBeforeCompile=s=>{growth(s,u);finish(s,city)}
+      mat.customProgramCacheKey=()=>city?'buildings':'stone'
+      depth.onBeforeCompile=s=>growth(s,u)
+      materials.set(key,{mat,depth,u})
+    }
+    const {mat,depth,u}=materials.get(key)
+    const mesh=new T.Mesh(b.finish(),mat)
+    mesh.castShadow=true;mesh.receiveShadow=true;mesh.customDepthMaterial=depth
+    scene.add(mesh)
+    phases.push({mesh,year,to,u})
+    return mesh
+  }
+  districts(add,rand)
+  const boats=ships(scene,rand)
+  add(-650,b=>{
+    b.origin(-51,-407,37,.58)
+    b.box(cream,0,-23,0,113,25,87)
+    hall(b,0,-9,75,32,17)
+    for(let i=-4;i<=4;i++)b.round(chalk,i*8,2,16,2,15)
+    b.roof(tile,0,16,0,83,8,49)
+    b.box(stone,0,-14,40,53,18,17)
+    b.origin(-134,-752,1,-.3);b.box(oak,0,-2,0,19,7,160)
+    for(let j=-4;j<=4;j++) b.box(oak,j*33,-2,6,10,7,64)
+  },330)
+  add(203,b=>racecourse(b,false),330)
+  add(330,b=>racecourse(b,true),1453)
+  add(330,b=>{road(b,mese,31,true);road(b,northern,21,false);rampart(b,constantine,false)},413)
+  add(413,b=>{road(b,mese,31,true);road(b,northern,21,false)})
+  add(330,forum,1453)
+  add(1453,b=>{
+    b.origin(-635,74)
+    b.round(stone,0,0,0,13,8);b.round(0x6a4638,0,7,0,4,37)
+    b.origin(-310,324,34,-.52);b.box(sand,0,-27,0,141,28,416)
+  })
+  add(330,palace,1453)
+  const first=add(360,b=>basilica(b,false),413)
+  add(373,conduit)
+  add(390,obelisk)
+  add(390,b=>{
+    trace(docks,47,(x,z,a,d,f)=>{b.origin(x,z,0,a,f*.63);b.box(stone,0,-5,0,d+3,14,31);b.box(chalk,0,8,0,d+3,2,19)})
+    for(let i=0;i<10;i++){
+      const x=-2500+i*55,z=i<8?777:852
+      b.origin(x,z,0);b.box(oak,0,-3,0,14,9,176)
+      hall(b,0,-86,48,40,19)
+    }
+  },1204)
+  add(413,b=>rampart(b,theodosian,true))
+  add(415,b=>rampart(b,shore.slice(2,-2),false))
+  const second=add(415,b=>basilica(b,true),533)
+  add(533,b=>{
+    b.origin(0,0,34,-.54);b.box(cream,0,-3,0,183,3.34,153)
+    b.box(sand,-100,-4,0,94,4.54,129)
+    for(const sign of both){
+      b.box(cream,-103,-2,sign*60,76,12,10)
+      b.roof(tile,-103,10,sign*60,80,4,13)
+      for(let i=0;i<12;i++)b.round(ivory,-65-6*i,0,sign*53,1,10)
+    }
+  },1478)
+  add(536,cistern,537)
+  add(1478,topkapi)
+  add(1557,b=>mosque(b,-1670,-932,-.5,false))
+  add(1617,b=>mosque(b,-166,431,-.51,true))
+  add(1453,b=>{
+    b.origin(-983,-2240)
+    b.round(stone,0,-10,0,24,77)
+    b.round(cream,0,63,0,27,10)
+    b.cone(lead,0,73,0,25,39)
+  })
+  add(1849,bridge)
+
+  const shells=new Map(),fracture={value:0},cut=new T.Plane(v(0,-1,0),500)
+  const skin=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,clippingPlanes:[cut],clipShadows:true})
+  skin.onBeforeCompile=s=>{
+    finish(s)
+    s.uniforms.loss=fracture
+    s.fragmentShader='uniform float loss;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float reach=-sign(loss)*site.z;
+      float damaged=min(min(reach-3.,23.-reach),min(site.y-27.,.78*reach+2.-abs(site.x))) +.46*sin(site.x*3.5+site.y);
+      if(abs(loss)>.001&&damaged>13.*(1.-abs(loss)))discard;
+    `)
+  }
+  function shell(y){
+    if(!shells.has(y)){
+      const group=new T.Group()
+      // Stage the early Ottoman additions. The modern skin stores four
+      // minarets, a finial and later tombs in two separate outer layers.
+      // The location and date of the first minaret remain uncertain.
+      const earlyOttoman=y===1478||y===1557
+      const parts=elevationSkin(y)
+      if(earlyOttoman)parts.pop().dispose()
+      for(const [i,g] of parts.entries()){
+        if(earlyOttoman&&i===parts.length-1){
+          const a=g.getAttribute('position'),index=g.getIndex().array,keep=[]
+          for(let j=0;j<index.length;j+=3){
+            const vertex=index[j],x=a.getX(vertex),z=a.getZ(vertex)
+            if((Math.abs(x)<6&&Math.abs(z)<6)||(z< -28&&Math.abs(x)>27&&(x>0||y===1557))){
+              keep.push(index[j],index[j+1],index[j+2])
+            }
+          }
+          g.setIndex(keep)
+        }
+        const mesh=new T.Mesh(g,skin)
+        mesh.castShadow=mesh.receiveShadow=true
+        group.add(mesh)
+      }
+      group.position.y=34
+      group.scale.setScalar(1.45)
+      group.rotation.y=-PI/2-.54
+      scene.add(group)
+      shells.set(y,group)
+    }
+    return shells.get(y)
+  }
+  return function update(event,time){
+    const year=event.year,p=ease((time-.25)/4.4)
+    for(const item of phases){
+      item.mesh.visible=year>=item.year&&year<item.to
+      item.u.value=year===item.year?p:1
+    }
+    if(event.kind==='fire'){
+      const mesh=year===404?first:second
+      mesh.scale.y=1-.78*ease((time-1.9)/2.7)
+      mesh.position.y=(1-mesh.scale.y)*34
+    }else for(const mesh of [first,second]){mesh.scale.y=1;mesh.position.y=0}
+    const era=year>=1617?2026:year>=1478?year:year>=562?1453:537
+    for(const [k,group] of shells)group.visible=k===era&&year>=533
+    if(year>=533){
+      shell(era).visible=true
+      fracture.value=event.kind==='collapse'?(year===989?-1:1)*ease((time-1.3)/1.7):0
+      cut.constant=34+1.45*(year===533?39*p:year===536?40:year===537?38+19*p:year===562?39+24*p:100)
+    }
+    boats(year,time)
+  }
+}
