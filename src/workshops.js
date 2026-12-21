@@ -113,6 +113,33 @@ function shutter(m,x,y,w,h,c,amount){
   }
 }
 
+// A simple draped awning for streets with canvas shade. The same ties
+// support both the striped roof and its hanging selvage.
+function shelter(m,x,w,y,d,dye,rich){
+  const steps=rich?10:4
+  const point=(u,v,t=0)=>[
+    x+(u-.5)*w,
+    y-.52*v-.12*sin(v*PI)-.121*sin(u*PI)*v+.031*sin(26*u)*v-t,
+    .056+v*d+.019*sin(18*u)*t
+  ]
+  m.surface(steps*2,3,(u,v)=>point(u,v),'linen',dye)
+  for(const [a,b,c] of [[0,.137,dye],[.137,.166,bone],[.166,.201,dye]]){
+    m.surface(steps*2,1,(u,v)=>point(u,1,a+v*(b-a)),'linen',c)
+  }
+  if(rich){
+    for(const edge of [.054,.919]){
+      m.surface(2,3,(u,v)=>{
+        const p=point(edge+.026*u,v);p[1]+=.014;return p
+      },'linen',bone)
+    }
+  }
+  for(const s of sides){
+    const post=x+s*w*.49
+    m.rod([post,y-.86,.03],[post,y-.537,d+.026],.053,'timber',oak,5)
+    m.rod([post,y-.023,.049],[post,y-.534,d+.038],.019,'linen',bone,4)
+  }
+  m.rod([x-w*.504,y-.53,d-.035],[x+w*.504,y-.53,d-.035],.041,'timber',beam,5)
+}
 
 
 
