@@ -1,8 +1,9 @@
+import {cityName} from './peninsula.js'
 import {drawCity} from './citymap.js'
 import {cityPlaces,outdoor} from './district.js'
 import {years,eraName,yearLabel} from './chronology.js'
 import {museum} from './museum.js'
-import {walker} from './walk'
+import {walker,trailStart} from './walk'
 import {Acoustics} from './sound'
 import {devotion,facingIcon} from './devotion.js'
 import {create} from './scene'
@@ -24,10 +25,10 @@ let frameHandle,inspecting=false,noticeTimer
 let lighting=0,ev=0
 // Each preset varies incident daylight and oil-lamp output independently of the camera.
 const presets=[['First light',1,1],['By candlelight',.09,1.27],['Morning light',1.76,.84]]
-function notice(message){
+function notice(message,duration=1650){
   $('notice').textContent=message;$('notice').classList.add('show')
   clearTimeout(noticeTimer)
-  noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),1650)
+  noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),duration)
 }
 function adjustLight(index,exposure){
   lighting=index;ev=Math.max(-1.5,Math.min(1.5,exposure))
@@ -64,6 +65,10 @@ let service=true,people=true,sunMinutes=58,pendingPlace=null,chapterOrigin=false
 let year=1453,rich=true,liturgy=true,relocated=false
 const furnished=()=>year===537?rich:year===2026||service
 const modeName=()=>eraName(year)+(year===2026?'':furnished()?(service?' · Imagined liturgy':' · Furnished'):' · Study')
+const locationName=()=>{
+  const p=player?.p
+  return p&&outdoor(p)?yearLabel(year)+' · '+(cityName(p.x,p.z,year)||(year===2026?'Istanbul':'Constantinople')):modeName()
+}
 const eraKeys=['Z','X','F']
 const names=()=>places.map(([name],i)=>year===537?({4:'Marble floor',7:'South gallery',8:'East bay'})[i]||name:year===2026&&i===3?'Mihrab':name)
 function eraKey(e){
@@ -110,13 +115,13 @@ function changeEra(next,style,showPeople=people){
   if(game?.m.wicks.length&&lit.size)game.light.U.wick.value.copy(game.m.wicks[[...lit].at(-1)])
   world.ariaLabel='Hagia Sophia · '+modeName()
   refreshMenu()
-  if(running&&(changed||style==null))notice(modeName()+(relocated?' · Moved to clear floor':''))
+  if(running&&(changed||style==null))notice(locationName()+(relocated?' · Moved to open ground':''))
 }
 function chooseMode(isService,showPeople=people){changeEra(1453,isService,showPeople)}
 function toggleStyle(){
   if(year===2026){if(running)notice('Today · Mosque furnishings');return}
   changeEra(year,!furnished())
-  if(running)notice(modeName()+(relocated?' · Moved to clear floor':''))
+  if(running)notice(locationName()+(relocated?' · Moved to open ground':''))
 }
 function openControls(){
   refreshMenu()
@@ -154,11 +159,12 @@ function refreshMenu(){
     'The architecture of the first church. The lost dome profile and early ornament are estimates.'):service?
     '29 May 1453. The people, service and portable icons are an imagined gathering at dawn.':
     'Study surviving architecture and mosaic subjects. Geometry, colors and light are approximations.'
-  $('modeNote').textContent+=' The district is an interpretation.'
+  $('modeNote').textContent+=' The city is an interpretation.'
   const stops=panels('destinations')
   names().forEach((name,i)=>{stops[i].lastChild.textContent=name})
   for(const i of [9,10])stops[i].lastChild.textContent=(i===9?'Service':'Icons & prayer')+(service?'':' · 1453')
   stops[11].lastChild.textContent=year===537?'Door arch':'Lunette'
+  $('autoWalk').lastChild.textContent=player&&trailStart(player.p)>=0?' Walk to harbour':' Start route at Hagia Sophia'
   $('play').textContent=paused?'Resume':'Enter'
   $('mute').innerHTML=(sound.muted?'Enable sound':'Mute sound')+' <kbd>U</kbd>'
   $('showPeople').innerHTML=(!service?'People in liturgy':people?'Hide people':'Show people')+' <kbd>G</kbd>'
@@ -266,8 +272,23 @@ for(const [i,y] of years.entries())addControl('timeSwitch',yearLabel(y),eraKeys[
   changeEra(y);dialog.close();begin()
 })
 for(const [i,label] of ['Documented','Liturgy'].entries())addControl('choice',label,i?'V':'',()=>changeEra(year,!!i))
+const cityKey=i=>i===0?'O':i<9?'⇧'+(i+1):''
+let guiding=false,walkRequested=false
+function followPath(){
+  if(player?.following){player.follow(false);notice('Walking paused · Space to continue');return}
+  if(!player||trailStart(player.p)<0){notice('Join the gold trail or choose Follow route on the map · K',2900);return}
+  if(!guiding)toggleRoute(true)
+  if(player.follow(true))notice('Walking to the harbour · Space to stop · Shift to run',3500)
+}
+function toggleRoute(enabled=!guiding){
+  guiding=enabled
+  game?.light.city.guide(enabled)
+  $('routeKey').setAttribute('aria-pressed',String(enabled))
+  $('routeKey').lastChild.textContent=enabled?' Hide walking route':' Show walking route'
+  if(running)notice(enabled?'Gold markers to the harbour · K for map':'Route hidden')
+}
 function streetKey(e){
-  const dest=e.code==='KeyO'?0:e.shiftKey&&/^Digit[1-6]$/.test(e.code)?Number(e.code.at(-1))-1:-1
+  const dest=e.code==='KeyO'?0:e.shiftKey&&/^Digit[1-9]$/.test(e.code)?Number(e.code.at(-1))-1:-1
   if(dest<0&&e.code!=='KeyK')return false
   e.stopPropagation();e.preventDefault()
   if(!e.repeat){
@@ -277,8 +298,14 @@ function streetKey(e){
   }
   return true
 }
-for(const [i,stop] of cityPlaces.entries())addControl('cityStops',stop[0],i?'⇧'+(i+1):'O',()=>visit(stop))
-$('seeCity').onclick=()=>openBook(3)
+for(const [i,stop] of cityPlaces.entries())addControl('cityStops',stop[0],cityKey(i),()=>visit(stop))
+$('explore').onclick=$('seeCity').onclick=()=>openBook(3)
+$('routeKey').onclick=()=>toggleRoute()
+$('autoWalk').onclick=()=>{
+  walkRequested=true;toggleRoute(true)
+  if(!player||trailStart(player.p)<0){const a=[...cityPlaces[0]];a[4]=-.04;a[5]=Math.PI;visit(a)}
+  else {dialog.close();begin()}
+}
 for(const [i,[name]] of places.entries())addControl('destinations',name,String(i+1),()=>visit(i))
 addControl('destinations','Service','R',()=>visit(3,true,'service',1453))
 addControl('destinations','Icons & prayer','J',()=>visit(1,true,'icons',1453))
@@ -387,7 +414,7 @@ function openBook(showMap){
 function changePage(showMap){
   mapPage=showMap
   guidebook.classList.toggle('wide',!!showMap)
-  $('bookTitle').textContent=showMap?yearLabel(year)+(showMap===3?' · District':showMap===2?' · Section':' · Floor plan'):'Commands'
+  $('bookTitle').textContent=showMap?yearLabel(year)+(showMap===3?' · City map':showMap===2?' · Section':' · Floor plan'):'Commands'
   $('charts').hidden=!showMap
   $('charts').textContent=showMap===3||showMap===2?'Floor plan':'Section'
   $('plan').hidden=$('location').hidden=showMap===2
@@ -399,10 +426,12 @@ function changePage(showMap){
     point.style.display=''
     lastChart=null
     const p=player?.p||{x:0,z:112,yaw:0}
-    mapStops=drawCity($('plan'),point,p,game?.m.bounds.city?.bounds,year,dest=>{
-      guidebook.close();document.body.classList.remove('reading');visit(dest)
+    mapStops=drawCity($('plan'),point,p,game?.m.bounds.city?.bounds,year,(dest,route=false)=>{
+      guidebook.close();document.body.classList.remove('reading')
+      if(route){walkRequested=true;toggleRoute(true);dest=[...dest];dest[4]=-.07;dest[5]=Math.PI}
+      visit(dest)
     })
-    $('location').textContent='Red marks your position. Select a number or a place name to travel.'
+    $('location').textContent='Q changes era · Space starts or stops walking along the route · Tab hides the markers'
     $('dismiss').focus()
     return
   }
@@ -422,7 +451,7 @@ function changePage(showMap){
       g.setAttribute('tabindex',here?-1:0)
       g.style.pointerEvents=here?'none':'auto'
     }
-    $('location').textContent=(outdoor(p)?'Outdoors · K for district map':p.angle!=null?'Ramp':level?'Gallery':'Ground floor')+' · '+yearLabel(year)+' · Select a number to visit that position.'
+    $('location').textContent=(outdoor(p)?'Outdoors · K for city map':p.angle!=null?'Ramp':level?'Gallery':'Ground floor')+' · '+yearLabel(year)+' · Select a number to visit that position.'
     $('dismiss').focus()
   }else{filter();query.focus()}
 }
@@ -439,8 +468,9 @@ const actions=[
   ['Experience','1453 · Documented features','architecture evidence',()=>chooseMode(false)],
   ['Experience','1453 · Imagined liturgy','worship',()=>chooseMode(true,true)],
   ['Experience', 'Toggle worshippers','hide show people congregation',()=>chooseMode(true,!service||!people),'G'],
-  ['City','District map','outdoor city streets',null,'K'],
-  ...cityPlaces.map(([name,,,,,,alias],i)=>['City',name,alias,()=>place(player,cityPlaces[i]),i?'⇧'+(i+1):'O']),
+  ['City','City map','outdoor city streets peninsula',null,'K'],
+  ['City','Toggle walking route','follow gold markers harbour harbor',()=>toggleRoute(),'Tab'],
+  ...cityPlaces.map(([name,,,,,,alias],i)=>['City',name,alias,()=>place(player,cityPlaces[i]),cityKey(i)]),
   ['Visit','Imagined service','mass prayer clergy',()=>{chooseMode(true,true);place(player,special.service)},'R'],
   ['Visit','Icons & prayer · 1453','light candle beeswax painted icons Virgin Christ panel Hodegetria Jesus prayer pray Orthodox',()=>{chooseMode(true);place(player,special.icons)},'J'],
   ['Visit','Lunette','emperor portal',()=>place(player,special.door),'B'],
@@ -513,7 +543,7 @@ guidebook.addEventListener('keydown',e=>{
     else changePage(dest)
     return
   }
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  if(!mapPage&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
     e.preventDefault()
     const buttons=[query,...list.querySelectorAll('button')],i=buttons.indexOf(document.activeElement)
     buttons[(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
@@ -529,11 +559,13 @@ guidebook.addEventListener('click',e=>{
 function launch(){
   if(!ready||running)return
   game.setMode(service,people,player,year,rich)
+  game.light.city.guide(guiding)
   if(pendingPlace!==null){place(player,pendingPlace);pendingPlace=null}
   wanted=false;running=true;status.textContent='';veil.classList.add('away');veil.inert=true
   last=performance.now();frames=seconds=0
-  notice(modeName()+(relocated?' · Moved to clear floor':paused?'':matchMedia('(pointer:coarse)').matches?' · Two fingers for controls':outdoor(player.p)?' · Shift + W to enter · K map':' · Q to switch · P for controls'))
+  notice(locationName()+(relocated?' · Moved to open ground':paused?'':matchMedia('(pointer:coarse)').matches?' · Two fingers for controls':outdoor(player.p)?guiding?' · Follow gold markers · Tab to hide':' · Shift to run · K map':' · Q to switch · P for controls'))
   relocated=false
+  if(walkRequested){walkRequested=false;followPath()}
   frameHandle=requestAnimationFrame(loop)
 }
 function requestLook(){
@@ -616,6 +648,7 @@ window.addEventListener('keydown',e=>{
   if(!running){
     if(e.key==='Enter'&&document.activeElement===document.body)begin()
     if(e.code==='KeyP')openControls()
+    if(e.code==='KeyK')openBook(3)
     if(e.code==='KeyT'||e.code==='KeyN')read(e.code==='KeyT')
     return
   }
@@ -623,6 +656,8 @@ window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return
   if(measure&&measure.key(e.key))return
   if(streetKey(e)||eraKey(e))return
+  if(e.code==='Space'&&outdoor(player.p)){e.preventDefault();if(!e.repeat)followPath();return}
+  if(e.code==='Tab'){e.preventDefault();if(!e.repeat)toggleRoute();return}
   if(e.repeat&&!e.code.startsWith('Arrow')){e.preventDefault();return}
   if(e.key==='/'||['Slash','Backquote','KeyM','KeyH'].includes(e.code)){
     e.preventDefault();openBook(e.code==='KeyH'?2:e.code==='KeyM'?1:0);return
@@ -700,6 +735,7 @@ function endTouch(e){
 world.addEventListener('touchend',endTouch)
 world.addEventListener('touchcancel',endTouch)
 
+let checkpoint='',markedAt=0,markX=0,markZ=0
 function loop(now){
   if(!running)return
   const elapsed=(now-last)*.001,dt=Math.max(.001,Math.min(.09,elapsed))
@@ -709,8 +745,21 @@ function loop(now){
     camera.fov+=Math.sign(desired-camera.fov)*Math.min(Math.abs(desired-camera.fov),dt*222)
     camera.updateProjectionMatrix()
   }
+  const onTour=player.following
   player.step(dt)
   const {p}=player
+  if(onTour&&!player.following){
+    const [,x,,z]=cityPlaces[8]
+    notice(Math.hypot(x-p.x,z-p.z)<.1?locationName()+' · End of walk':'Free walk · Space to rejoin')
+  }
+  if(guiding&&outdoor(p)&&t-markedAt>.6){
+    const area=cityName(p.x,p.z,year)
+    if(area&&area!==checkpoint&&Math.hypot(p.x-markX,p.z-markZ)>30){
+      if(checkpoint&&Math.hypot(p.x-markX,p.z-markZ)<880&&onTour)notice(yearLabel(year)+' · '+area,2550)
+      checkpoint=area;markX=p.x;markZ=p.z
+    }
+    markedAt=t
+  }
   if(service&&!outdoor(p)&&entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
   interaction()
   if(prayer.active&&entered>=0&&boom<0)entered=Math.max(entered+dt,t-5.85)
@@ -748,6 +797,7 @@ async function prepare(){
 }
 // A direct link opens the city room, with no autoplay or forced pointer lock.
 function openHistoryLink(){
+  if(location.hash==='#city'&&!document.querySelector('dialog[open]')){openBook(3);return}
   const link=location.hash.match(/^#history(?:\/([a-z-]+))?$/)
   if(link&&!document.querySelector('dialog[open]'))read(true,link[1])
 }
