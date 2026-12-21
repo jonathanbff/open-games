@@ -17,6 +17,12 @@ export function square(m,year){
     round(n,()=>m.obstacle(0,.47*r,2*r*Math.tan(PI/n),r*1.06))
     m.shade(0,0,0,1.14*r,1.14*r,.57)
   }
+  function dome(x,y,z,r,h,k='lead',n=24,tint=k==='lead'?pewter:clayTile){
+    sheet(n,9,(u,t)=>{
+      const b=TAU*u,a=t*PI/2,d=r*cos(a)
+      return [x+d*sin(b),y+h*sin(a),z+d*cos(b),u*r,t*h]
+    },k,tint)
+  }
   function cornice(y,w,d,k=cut){
     for(const [off,h,p] of [[-.34,.16,.05],[-.13,.27,.19],[.08,.17,.4]])
       box(0,y+off,0,w+2*p,h,d+2*p,k)
