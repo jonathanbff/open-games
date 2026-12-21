@@ -6,6 +6,24 @@ const casting=0x7b8978,high=0x988e70,patina=0x547268,shade=0x364744,dark=0x17262
 const edge=0xc3aa70,leaf=0xf0db9b
 
 export function bronzeHorse(m){
+  // Cross-sections are [x, y, z, half-width, half-depth, inclination].
+  // Interpolate a continuous surface through the anatomical landmarks.
+  function form(rows,color=casting,n=12,sub=2,ridge=null){
+    let row
+    m.surface(n,(rows.length-1)*sub,(u,t,i,j)=>{
+      if(!i){
+        const k=Math.min(rows.length-2,Math.floor(j/sub)), f=j/sub-k
+        const a=rows[Math.max(0,k-1)],b=rows[k],c=rows[k+1],d=rows[Math.min(rows.length-1,k+2)]
+        row=[0,1,2,3,4,5].map(k=>{
+          const A=a[k]||0,B=b[k]||0,C=c[k]||0,D=d[k]||0
+          return B+f*.5*(C-A+f*(2*A-5*B+4*C-D+f*(3*(B-C)+D-A)))
+        })
+      }
+      const [x,y,z,w,h,tilt]=row,r=u*TAU,f=ridge?ridge(r,t):1
+      const a=sin(r)*f*Math.max(w,.003),b=cos(r)*f*Math.max(h,.003)
+      return [x+a,y+b*sin(tilt),z+b*cos(tilt)]
+    },'metal',color)
+  }
   function boss(x,y,z,w,h,d,c=casting,t=0,n=9){
     m.sphere(x,y,z,w,h,d,'metal',c,n,[t,0,0])
   }
