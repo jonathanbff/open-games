@@ -1,0 +1,33 @@
+import {PI,TAU,sin,cos,rng} from './model.js'
+
+// The x axis follows the Mese towards the west. Keep the visitor on the
+// same horizontal datum across changing historical pavement levels.
+export function forum(m,year){
+ const now=year===2026,early=year===537,late=!early&&!now
+ const rng1=rng(785+year),pick=arr=>arr[Math.floor(arr.length*rng1())]
+ const sides=[-1,1],cream=0xffedd2,chalk=0xf4e8d6,limestone=0xd5baa0,base=0x967962
+ const pale=0xfff9ec,brick=0xb16846,clay=0xb75335,lead=0x606870,metal=0x433635,dark=0x291f1a
+ const iron=0x393c39,wood=0x946442,oak=0x71462f,gilt=0xdeaa55
+ const at=m.at.bind(m),b=m.box.bind(m),c=m.cyl.bind(m),rod=m.rod.bind(m)
+ const p=m.panel.bind(m),bounds=m.obstacle.bind(m),ring=m.ring.bind(m)
+ const skin=m.skin.bind(m),f=m.surface.bind(m),ball=m.sphere.bind(m)
+ const foot=(x,z,w,d)=>{
+   bounds(x,z,w,d)
+   m.shade(x,.029,z,w*.61,d*.61,.82)
+ }
+ const terrace=(x,z,w,d,h,color,k='flags')=>b(x,h-.09,z,w,.18,d,k,color)
+ const disk=(r,y,k,col)=>c(0,y-.073,0,r,.146,k,col,r,106)
+ const circuit=(n,r,fn,stagger=0)=>{
+   for(let i=0;i<n;i++){
+     const a=(i+stagger)*TAU/n
+     at(r*sin(a),0,r*cos(a),a,()=>fn(i,a))
+   }
+ }
+
+
+
+ column()
+ if(now)today()
+ else antiquity()
+}
+
