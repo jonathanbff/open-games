@@ -328,6 +328,58 @@ export function streets(m,year){
     row(x,176.77,0,n,10.101,false)
     row(x,189.427,PI,n,13.548,false)
   }
+  function parkedCar(x,z,a,c,taxi=false){
+    at(x,0,z,a,()=>{
+      block(0,0,1.929,4.457)
+      shade(0,0,1.63,3.186)
+      const black=0x181a1b,alloy=0xa7adaf
+      // Rings of bodywork follow the belt line up to the glazed cabin.
+      const section=([y,w,z0,z1,ch],j)=>{
+        const p=[[-w+ch,z0],[w-ch,z0],[w,z0+ch],[w,z1-ch],[w-ch,z1],[-w+ch,z1],[-w,z1-ch],[-w,z0+ch]][j%8]
+        return [p[0],y,p[1]]
+      }
+      const waist=[.943,.861,-1.901,1.922,.159],glass=[.997,.847,-1.725,1.271,.119]
+      const crown=[1.46,.692,-1.032,.538,.186]
+      function strip(rows,k,color){
+        for(let i=0;i<8;i++)face(1,rows.length-1,(u,v,p,j)=>section(rows[j],i+p),k,color)
+      }
+      strip([[.192,.806,-2.078,2.042,.174],[.373,.899,-2.222,2.197,.153],[.718,.921,-2.162,2.168,.197],waist,glass],'plain',c)
+      strip([glass,crown],'pane',0x516066)
+      strip([crown,[1.529,.559,-.939,.422,.124]],'plain',c)
+      box(0,1.513,-.265,1.083,.032,1.337,'plain',c)
+      box(0,.244,0,1.722,.151,4.02,'iron',black)
+      for(const s of leftRight){
+        for(const j of s<0?[7,6]:[2,3])rod(section(glass,j),section(crown,j),.046,'plain',c,5)
+        box(s*.776,1.228,-.324,.071,.493,.116,'iron',black,[0,0,s*.307])
+        box(.913*s,.997,.652,.217,.149,.219,'plain',c)
+        box(.926*s,.561,.039,.025,.074,3.89,'plain',taxi?0x2c557e:alloy)
+        for(const t of leftRight){
+          const b=1.367*t
+          at(.871*s,.337,b,s*PI/2,()=>{
+            rod([0,0,-.135],[0,0,.128],.339,'plain',black,14)
+            for(const [r,d,col] of [[.34,.13,black],[.225,.135,alloy],[.173,.139,0x35363a]]){
+              face(14,1,(u,v)=>[r*cos(u*TAU)*v,r*sin(u*TAU)*v,d],'plain',col)
+            }
+            for(let j=0;j<5;j++)rod([.03*cos(j*TAU/5),.03*sin(j*TAU/5),.153],[.19*cos(j*TAU/5),.19*sin(j*TAU/5),.153],.036,'plain',alloy,4)
+          })
+        }
+        box(s*.566,.706,2.132,.367,.17,.079,'plain',0xffefce)
+        box(s*.599,.753,-2.111,.374,.154,.099,'plain',0xa03028)
+        box(s*.899,.864,.022,.038,.04,.209,'iron',black)
+        box(s*.899,.864,-1.116,.038,.04,.209,'iron',black)
+      }
+      box(0,.622,2.171,.78,.201,.047,'iron',black)
+      for(const t of leftRight)box(0,.437,t*2.21,.459,.106,.026,'plain',cream)
+      if(taxi){
+        box(0,1.601,.037,.452,.159,.224,'plain',0xffc93e)
+        for(const s of leftRight)at(0,1.597,0,s>0?0:PI,()=>{
+          const glyphs=['02 17','61 18 35','06 24 48','20 03 35 58 86','14 47']
+          const pt=(n,i)=>[(i-2)*.081+((n%3)-1)*.031,(1-Math.floor(n/3))*.046,.156]
+          glyphs.forEach((letter,i)=>letter.split(' ').forEach(([a,b])=>rod(pt(a,i),pt(b,i),.007,'plain',dark,4)))
+        })
+      }
+    })
+  }
   if(now){
     for(const [x,z,a,c,taxi] of [
       [-116.56,-24,0,0xf2b72c,true],[-116.49,-17,0,0xc6c8ca],[-123.68,15,PI,0x425062],
