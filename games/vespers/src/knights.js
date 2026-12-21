@@ -199,6 +199,76 @@ function bone(parent,x,y,z,name) {
   return {joint,surface,loft,band,stud,studs,finish}
 }
 
+function greatHelm(body,guide) {
+  const k=bone(body,0,.618,-.014,'Great helm')
+  const steel=guide?[.44,.45,.45]:[.69,.68,.651]
+  // Coif seen through the eye-slit and at the nape.
+  k.loft(mail,dark,[[.22,.102,.125],[.11,.108,.119],[.013,.116,.121],[-.038,.13,.133]],28)
+  k.loft(iron,steel,[
+    [.315,.0001,.0001],[.313,.07,.077],[.306,.102,.117],
+    [.301,.112,.126],[.296,.114,.128],[.275,.115,.129],
+    [.214,.12,.136],[.190,.122,.14],[.187,.121,.14,0,0,0,.62],
+    [.185,.114,.131,0,0,0,.35]
+  ],40)
+  k.loft(iron,steel,[
+    [.188,.121,.14],[.165,.123,.14]
+  ],28,-2.2,2.2)
+  k.loft(iron,black,[[.199,.116,.134],[.157,.115,.13]],24)
+  k.loft(iron,steel,[
+    [.168,.116,.133,0,0,0,.45],[.166,.123,.142],[.164,.124,.142],
+    [.124,.125,.144,0,-.002],[.063,.127,.144,0,-.005],
+    [.031,.128,.145,0,-.007],[.023,.13,.147,0,-.008],
+    [.014,.13,.148,0,-.008,0,.6],[.011,.124,.142,0,-.008,0,.25],
+    [.009,.108,.124,0,-.008,0,.2]
+  ],40)
+  k.band(iron,edge,.295,.116,.13,.009,0,0,0,40)
+  k.band(iron,dark,.262,.118,.132,.012,0,0,0,40)
+  k.band(brass,white,.267,.119,.133,.004,0,0,0,40)
+  k.band(iron,dark,.199,.124,.141,.022,0,0,0,40)
+  k.band(iron,edge,.19,.125,.142,.006,0,0,0,40)
+  k.band(iron,edge,.028,.132,.149,.008,0,-.008,0,40)
+  k.band(iron,dark,.045,.131,.148,.018,0,-.007,0,40)
+  // Rolled iron seams and vertical join plates.
+  for (const side of [-1,1]) {
+    const front=side===-1
+    const widths=front?[.021,.017,.011,.012,.011,.015,.023]:[.014,.009,.009,.011,.01,.011,.014]
+    const ys=[.295,.264,.21,.189,.166,.064,.027]
+    const zs=[.132,.135,.142,.145,.145,.147,.151]
+    k.surface(front?brass:iron,front?white:edge,6,6,(j,u)=>{
+      const dx=(u*2-1)*widths[j]*side
+      return [dx,ys[j],side*(zs[j]+.003*min(u*9,(1-u)*9,1)-dx*dx*3.2)-(j>4?.007:0),u===0||u===1?.36:1]
+    })
+    for (const j of [1,2,5]) k.stud(0,ys[j],side*(zs[j]+.003)-(j===5?.007:0),.0042,front?iron:brass)
+    k.loft(iron,dark,[[.263,.119,.135],[.208,.123,.14],[.129,.127,.146],[.055,.129,.147]],3,side*1.49,side*1.49+.071)
+    for (const y of [.087,.147,.235]) k.stud(side*(.132-y*.044),y,.004,.0045,iron,edge)
+    for(let row=0;row<4;row++) for(let i=0;i<4;i++) {
+      const a=side*(.225+i*.152+(row%2)*.065)
+      k.stud(.125*sin(a),.08+row*.018,-.145*cos(a)-.003,.0048,iron,black)
+    }
+  }
+  k.studs(.28,.115,.129,14,.0034,0,0,0,iron,edge)
+  k.studs(.2,.124,.141,16,.0042,0,0,0,brass)
+  k.studs(.045,.131,.148,18,.0043,0,-.007,0,iron,edge)
+  // Small hammer-set peens along the lower plate join.
+  for (const u of [-.42,-.22,.22,.42]) {
+    k.stud(.124*sin(u),.152,.143*cos(u)-.001,.0037,iron,edge)
+    k.stud(.129*sin(u),.064,.145*cos(u)-.005,.0035,iron,edge)
+  }
+  const helmet=k.finish()
+  const g=helmet.children[0].geometry, p=g.attributes.position
+  for(let i=0;i<p.count;i++) {
+    // A raised dome over the brow band, with a rolled skirt at the nape.
+    const y=p.getY(i)
+    const crown=smooth((y-.182)/.141)
+    const taper=1-.061*smooth((y-.082)/.15)-.172*crown
+    const radial=min(1,(p.getX(i)**2+p.getZ(i)**2)/.016)
+    p.setX(i,p.getX(i)*taper)
+    p.setZ(i,p.getZ(i)*taper-.012*crown)
+    p.setY(i,y+crown*(.013-.035*radial))
+  }
+  g.computeVertexNormals()
+  return helmet
+}
 
 
 
