@@ -61,6 +61,18 @@ export function justinian(m,rich=true){
     m.cyl(x,y+.108,z,.073,.009,'fire',undefined,.073,8)
     m.flare(x,y+.163,z,size)
   }
+  function lampTree(x,y,z){
+    m.skin(x,y,z,[[.18,0],[.216,.081],[.11,.157],[.058,.25],[.026,1.36]],silverwork,silver,10)
+    for(const [n,r,h] of [[6,.376,.433],[3,.239,.856]]){
+      orbit(n,a=>{
+        const dx=r*cos(a),dz=r*sin(a)
+        rod([x,y+h-.127,z],[x+dx,y+h,z+dz],.022,silverwork,silver,5)
+        cup(x+dx,y+h,z+dz,.93)
+      })
+    }
+    cup(x,y+1.31,z,.94)
+    m.light(x,y+.88,z,6.1)
+  }
 
   bema()
   screen()
