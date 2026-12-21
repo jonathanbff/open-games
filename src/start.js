@@ -1,3 +1,4 @@
+import {years,eraName,yearLabel} from './chronology.js'
 import {museum} from './museum.js'
 import {walker} from './walk'
 import {Acoustics} from './sound'
@@ -5,6 +6,10 @@ import {create} from './scene'
 import {Vector3} from 'three'
 import {places,place,matches,special} from './places.js'
 import {canticles} from './canticles.js'
+import planEarly from '../notes/plan-537.svg?raw'
+import planModern from '../notes/plan-2026.svg?raw'
+import earlySection from '../notes/section-537.svg?raw'
+import modernSection from '../notes/section-2026.svg?raw'
 import floorPlan from '../notes/plan.svg?raw'
 import cutaway from '../notes/section.svg?raw'
 
@@ -29,7 +34,9 @@ function adjustLight(index,exposure){
 function nextChant(){if(!service){notice('Chants are part of the imagined liturgy');return}sound.next();notice(canticles[sound.cue].name)}
 function toggleSound(){$('sound').click();notice(sound.muted?'Sound off':'Sound on')}
 let quality='auto',seconds=0,frames=0,measure
-const lit=new Set(),sound=new Acoustics(),screenTouches=new Map()
+const candles={537:new Set(),1453:new Set(),2026:new Set()}
+let lit=candles[1453]
+const sound=new Acoustics(),screenTouches=new Map()
 const status=$('message'),direction=new Vector3(),fromEye=new Vector3()
 
 // The title art remains visible while the GPU warms up. It is retired on entry.
@@ -50,52 +57,96 @@ function title(time){
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(title)
 const sunStudy=$('sunStudy')
 let service=true,people=true,sunMinutes=58,pendingPlace=null,chapterOrigin=false,fromControls=false
-const modeName=()=>service?'Imagined liturgy':'Documented features'
+let year=1453,rich=true,liturgy=true,relocated=false
+const furnished=()=>year===537?rich:service
+const modeName=()=>eraName(year)+(year===2026?'':furnished()?(service?' · Imagined liturgy':' · Furnished'):' · Study')
+const eraKeys=['Z','X','F']
+const names=()=>places.map(([name],i)=>year===537?({4:'Marble floor',7:'South gallery',8:'East bay'})[i]||name:year===2026&&i===3?'Mihrab':name)
+function eraKey(e){
+  const i=eraKeys.indexOf(e.code.slice(3))
+  if(e.code!=='KeyQ'&&(i<0||!e.code.startsWith('Key')))return false
+  e.preventDefault();e.stopPropagation()
+  if(!e.repeat)changeEra(i<0?years[(years.indexOf(year)+(e.shiftKey?2:1))%3]:years[i])
+  return true
+}
 function addControl(parent,label,key,handler){
   const b=document.createElement('button')
   if(key){const badge=document.createElement('kbd');badge.textContent=key;b.append(badge)}
   b.append(label);b.onclick=handler;$(parent).append(b)
   return b
 }
-function chooseMode(isService,showPeople=people){
-  const changed=service!==isService
-  service=isService;people=showPeople
-  if(changed){
+function changeEra(next,style,showPeople=people){
+  const before=service,changed=next!==year
+  year=next
+  if(style!=null){
+    if(year===1453)liturgy=style
+    if(year===537)rich=style
+  }
+  service=year===1453&&liturgy
+  people=showPeople
+  sound.era=year
+  if(before!==service){
     sound.mode(service)
-    if(!service&&lighting===1)adjustLight(0,ev)
     if(service){entered=-1;boom=-1}
   }
-  game?.setMode(service,people,player)
+  if(!furnished()&&lighting===1)adjustLight(0,ev)
+  lit=candles[year]
+  nearest=-1;hint.style.opacity=0
+  relocated=game?.setMode(service,people,player,year,rich)>0
+  if(game?.m.wicks.length&&lit.size)game.light.U.wick.value.copy(game.m.wicks[[...lit].at(-1)])
+  world.ariaLabel='Hagia Sophia · '+modeName()
   refreshMenu()
+  if(running&&(changed||style==null))notice(modeName()+(relocated?' · Moved to clear floor':''))
+}
+function chooseMode(isService,showPeople=people){changeEra(1453,isService,showPeople)}
+function toggleStyle(){
+  if(year===2026){if(running)notice('Today · Mosque furnishings');return}
+  changeEra(year,!furnished())
+  if(running)notice(modeName()+(relocated?' · Moved to clear floor':''))
 }
 function openControls(){
   refreshMenu()
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
 }
-function visit(i,mode=service,id=''){
-  const target=special[id]||i
-  chooseMode(mode,mode&&id?true:people)
-  if(ready)place(player,target)
-  else pendingPlace=target
+function visit(i,mode,id='',next=year){
+  const target=special[id]??i
+  changeEra(next,mode,mode&&id&&next===1453?true:people)
+  if(target!=null){
+    relocated=false
+    if(ready)place(player,target)
+    else pendingPlace=target
+  }else if(!paused)pendingPlace=1
   if(dialog.open)dialog.close()
   begin()
 }
 function panels(elt){return [...$(elt).children]}
 function refreshMenu(){
-  panels('choice').forEach((b,i)=>b.setAttribute('aria-pressed',Number(service)===i))
+  panels('timeSwitch').forEach((b,i)=>b.setAttribute('aria-pressed',years[i]===year))
+  $('choice').hidden=year===2026
+  panels('choice').forEach((b,i)=>{
+    b.setAttribute('aria-pressed',Number(furnished())===i)
+    b.lastChild.textContent=(year===537?['Study','Furnished']:['Documented','Liturgy'])[i]
+  })
   panels('lighting').forEach((b,i)=>{
     b.setAttribute('aria-pressed',lighting===i)
-    b.disabled=!service&&i===1
+    b.disabled=!furnished()&&i===1
   })
-  $('modeNote').textContent=service?
-    'A possible gathering at dawn. The service, voices and portable furnishings are conjectural.':
-    'Study documented architecture and mosaic subjects. Geometry, colors and light are approximations.'
+  $('modeNote').textContent=year===2026?
+    'The mosque with its permanent fittings. Temporary restoration works and visitor barriers are omitted.':
+    year===537?(rich?
+    'An inferred lower dome and silver sanctuary. The furnishings draw on a description from 563.':
+    'The architecture of the first church. The lost dome profile and early ornament are estimates.'):service?
+    '29 May 1453. The people, service and portable icons are an imagined gathering at dawn.':
+    'Study surviving architecture and mosaic subjects. Geometry, colors and light are approximations.'
   const stops=panels('destinations')
-  for(const i of [9,10])stops[i].lastChild.textContent=(i===9?'Service':'Icons')+(service?'':' · Liturgy')
-  $('play').textContent=paused?'Resume':'Enter church'
+  names().forEach((name,i)=>{stops[i].lastChild.textContent=name})
+  for(const i of [9,10])stops[i].lastChild.textContent=(i===9?'Service':'Icons')+(service?'':' · 1453')
+  stops[11].lastChild.textContent=year===537?'Door arch':'Lunette'
+  $('play').textContent=paused?'Resume':'Enter'
   $('mute').innerHTML=(sound.muted?'Enable sound':'Mute sound')+' <kbd>U</kbd>'
   $('showPeople').innerHTML=(!service?'People in liturgy':people?'Hide people':'Show people')+' <kbd>G</kbd>'
+  $('voices').parentElement.hidden=$('showPeople').hidden=year!==1453
   $('showPeople').disabled=$('voices').disabled=$('nextVoice').disabled=!service
   const i=canticles.filter(x=>sound.phase+.12>=x.start).length-1
   $('voices').value=String(Math.max(0,i))
@@ -145,7 +196,7 @@ function openSun(){
   sunFromMenu=dialog.open
   if(sunFromMenu)dialog.close()
   if(running)pause()
-  game.setMode(service,people,player)
+  game.setMode(service,people,player,year,rich)
   player.step(0)
   document.body.classList.add('observing')
   sunStudy.showModal()
@@ -195,11 +246,14 @@ dialog.addEventListener('click',e=>{
   const b=dialog.getBoundingClientRect()
   if(e.target===dialog&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))dialog.close()
 })
-for(const [i,label] of ['Documented','Liturgy'].entries())addControl('choice',label,'',()=>chooseMode(!!i))
+for(const [i,y] of years.entries())addControl('timeSwitch',yearLabel(y),eraKeys[i],()=>{
+  changeEra(y);dialog.close();begin()
+})
+for(const [i,label] of ['Documented','Liturgy'].entries())addControl('choice',label,i?'V':'',()=>changeEra(year,!!i))
 for(const [i,[name]] of places.entries())addControl('destinations',name,String(i+1),()=>visit(i))
-addControl('destinations','Service','R',()=>visit(3,true,'service'))
-addControl('destinations','Icons','J',()=>visit(1,true,'icons'))
-addControl('destinations','Lunette','B',()=>visit(0,service,'door'))
+addControl('destinations','Service','R',()=>visit(3,true,'service',1453))
+addControl('destinations','Icons','J',()=>visit(1,true,'icons',1453))
+addControl('destinations','Lunette','B',()=>visit(0,undefined,'door'))
 for(const [i,[name]] of presets.entries())addControl('lighting',name,'',()=>{adjustLight(i,ev);refreshMenu()})
 for(const [i,track] of canticles.entries())$('voices').add(new Option(track.name,String(i)))
 $('voices').onchange=e=>{sound.chant(Number(e.target.value));refreshMenu()}
@@ -215,14 +269,16 @@ $('darken').onclick=()=>{adjustLight(lighting,ev-.25);refreshMenu()}
 $('brighten').onclick=()=>{adjustLight(lighting,ev+.25);refreshMenu()}
 $('resetLight').onclick=()=>{adjustLight(0,0);moveSun(58)}
 $('service').onclick=()=>{chooseMode(true,true);begin()}
-$('study').onclick=()=>{chooseMode(false);begin()}
+$('first').onclick=()=>{changeEra(537,true);begin()}
+$('today').onclick=()=>{changeEra(2026);begin()}
 dialog.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||['SELECT','INPUT'].includes(e.target.tagName))return
+  if(eraKey(e)){dialog.close();begin();return}
   if(e.code==='KeyP'||e.code==='Escape'&&paused){e.preventDefault();e.stopPropagation();dialog.close();begin()}
   else if(/^Digit[1-9]$/.test(e.code)){e.preventDefault();e.stopPropagation();visit(Number(e.code.slice(-1))-1)}
   else if(e.code==='KeyN'||e.code==='KeyT'){e.preventDefault();read(e.code==='KeyT')}
   else if(e.code==='KeyY'){e.preventDefault();openSun()}
-  else if(e.code==='KeyV'){chooseMode(!service)}
+  else if(e.code==='KeyV')toggleStyle()
   else if(e.code==='KeyL'||e.code==='BracketLeft'||e.code==='BracketRight'||e.code==='Digit0'){
     lightKey(e.code);refreshMenu()
   }
@@ -253,12 +309,22 @@ document.addEventListener('fullscreenchange',()=>{
 // Optional reference pages. The command line only selects from named actions.
 const guidebook=$('book'),query=$('query'),list=$('options')
 let resumeAfterBook=false,fromInfo=false,mapPage=false
-$('plan').innerHTML=floorPlan
-$('sectionDrawing').innerHTML=cutaway
+const diagrams={537:[planEarly,earlySection],1453:[floorPlan,cutaway],2026:[planModern,modernSection]}
+let mapStops=[],lastChart
+function drawPlan(){
+ if(lastChart!==year){
+   lastChart=year
+   $('plan').innerHTML=diagrams[year][0]
+   $('sectionDrawing').innerHTML=diagrams[year][1]
+   const svg=$('plan').querySelector('svg')
+   mapStops=makeStops(svg)
+   svg.appendChild(point)
+ }
+ for(const extra of $('plan').querySelectorAll('.additional'))extra.style.display=furnished()||year===2026?'':'none'
+}
 const point=document.createElementNS('http://www.w3.org/2000/svg','g')
 point.innerHTML='<circle r="10" fill="#aa291c" stroke="white" stroke-width="3"/><path d="M0 -26L-8 -12H8Z" fill="#aa291c"/>'
-const chart=$('plan').querySelector('svg')
-const mapStops=places.map(([name,x,y,z],i)=>{
+const makeStops=chart=>places.map(([name,x,y,z],i)=>{
   const g=document.createElementNS(chart.namespaceURI,'g')
   g.setAttribute('class','destination')
   g.setAttribute('transform','translate('+((y?1022:377)+x*7.22)+' '+(524+z*7.22)+')')
@@ -278,7 +344,6 @@ const mapStops=places.map(([name,x,y,z],i)=>{
   return g
 })
 point.setAttribute('pointer-events','none')
-chart.appendChild(point)
 function inspect(state){inspecting=state}
 function openBook(showMap){
   resumeAfterBook=running
@@ -292,7 +357,7 @@ function openBook(showMap){
 function changePage(showMap){
   mapPage=showMap
   guidebook.classList.toggle('wide',!!showMap)
-  $('bookTitle').textContent=showMap===2?'Section':showMap?'Floor plan':'Commands'
+  $('bookTitle').textContent=showMap?yearLabel(year)+(showMap===2?' · Section':' · Floor plan'):'Commands'
   $('charts').hidden=!showMap
   $('charts').textContent=showMap===2?'Floor plan':'Section'
   $('plan').hidden=$('location').hidden=showMap===2
@@ -301,18 +366,21 @@ function changePage(showMap){
   $('pages').hidden=!showMap;$('commands').hidden=showMap
   query.value=''
   if(showMap){
+    drawPlan()
     const p=player?.p||{x:0,y:0,z:39.27,yaw:0}
     const level=p.y>6
     point.setAttribute('transform','translate('+((level?1022:377)+p.x*7.22)+' '+(524+p.z*7.22)+') rotate('+(-p.yaw*180/Math.PI)+')')
     for(const [i,g] of mapStops.entries()){
       const [,x,y,z]=places[i]
+      g.setAttribute('aria-label','Visit '+names()[i])
+      g.querySelector('title').textContent=names()[i]
       const here=Math.hypot(p.x-x,p.z-z,p.y-y)<2.9
       g.setAttribute('opacity',here?0:1)
       g.setAttribute('aria-hidden',here)
       g.setAttribute('tabindex',here?-1:0)
       g.style.pointerEvents=here?'none':'auto'
     }
-    $('location').textContent=(p.angle!=null?'Ramp':level?'Gallery':'Ground floor')+'   ·   Select a numbered viewpoint to visit it'
+    $('location').textContent=(p.angle!=null?'Ramp':level?'Gallery':'Ground floor')+' · '+yearLabel(year)+' · Select a number to visit that position.'
     $('dismiss').focus()
   }else{filter();query.focus()}
 }
@@ -323,8 +391,11 @@ function closeBook(enterScene=false){
   else if(fromInfo)dialog.showModal()
 }
 const actions=[
-  ['Experience','Documented features','architecture evidence',()=>chooseMode(false)],
-  ['Experience','Imagined liturgy','worship',()=>chooseMode(true,true)],
+  ...years.map((y,i)=>['Switch era here',eraName(y),'time year '+y+' '+(y===2026?'today mosque modern':''),()=>changeEra(y),eraKeys[i]]),
+  ['Switch era here','Next era','cycle time',()=>changeEra(years[(years.indexOf(year)+1)%3]),'Q'],
+  ['Experience','Toggle furnishings','study liturgy',toggleStyle,'V'],
+  ['Experience','1453 · Documented features','architecture evidence',()=>chooseMode(false)],
+  ['Experience','1453 · Imagined liturgy','worship',()=>chooseMode(true,true)],
   ['Experience', 'Toggle worshippers','hide show people congregation',()=>chooseMode(true,!service||!people),'G'],
   ['Visit','Imagined service','mass prayer clergy',()=>{chooseMode(true,true);place(player,special.service)},'R'],
   ['Visit','Painted icons','Virgin Christ panel Hodegetria',()=>{chooseMode(true,true);place(player,special.icons)},'J'],
@@ -338,7 +409,7 @@ const actions=[
   ['Options','Section','height diagram chart',null,'H'],
   ['Options','Toggle sound','mute unmute audio',toggleSound,'U'],
   ['Options','Reset lighting','reset exposure',()=>{adjustLight(0,0);moveSun(58)},'0'],
-  ...presets.map(([name],i)=>['Lighting',name,'lighting '+name,()=>{if(i===1)chooseMode(true);adjustLight(i,ev)},i===0?'L':'']),
+  ...presets.map(([name],i)=>['Lighting',name,'lighting '+name,()=>{if(i===1)changeEra(year===537?537:1453,true);adjustLight(i,ev)},i===0?'L':'']),
   ...[['High','high'],['Adaptive','auto'],['Performance','low']].map(([name,q])=>
     ['Rendering',name,'quality '+q,()=>{$('quality').value=quality=q;game.light.resize(q,1)}])
 ]
@@ -361,7 +432,10 @@ function filter(){
   const lookup=query.value.trim()
   const single=lookup.length===1&&actions.some(action=>action[4]===lookup.toUpperCase())
   for(const a of actions){
-    const [cat,label,aliases,,key]=a
+    let [cat,label,aliases,,key]=a
+    if(cat==='Visit'&&/^[1-9]$/.test(key)){label=names()[+key-1];if(year===537)aliases=''}
+    if(year===537&&key==='B')label='Door arch'
+    if(year===2026&&key==='V')continue
     if(single ? lookup.toUpperCase()!==key : !matches([label,aliases,cat,key].join(' '),lookup))continue
     if(prev!==cat){
       group=document.createElement('section')
@@ -409,11 +483,12 @@ guidebook.addEventListener('click',e=>{
 
 function launch(){
   if(!ready||running)return
-  game.setMode(service,people,player)
+  game.setMode(service,people,player,year,rich)
   if(pendingPlace!==null){place(player,pendingPlace);pendingPlace=null}
   wanted=false;running=true;status.textContent='';veil.classList.add('away');veil.inert=true
   last=performance.now();frames=seconds=0
-  if(!paused)notice(modeName()+(matchMedia('(pointer:coarse)').matches?'   ·   Tap with two fingers for controls':'   ·   WASD to walk   ·   P for controls'))
+  notice(modeName()+(relocated?' · Moved to clear floor':paused?'':matchMedia('(pointer:coarse)').matches?' · Two fingers for controls':' · Q to switch · P for controls'))
+  relocated=false
   frameHandle=requestAnimationFrame(loop)
 }
 function requestLook(){
@@ -446,7 +521,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',()=>{player?.stop();pressed=false;if(running&&!measure)pause()})
 window.addEventListener('resize',()=>{if(ready)game.light.resize(quality);if(sunStudy.open)game.light.draw(t,.01)})
 function ignite(){
-  if(!service||!running||nearest<0||lit.has(nearest))return
+  if(!running||!game.m.wicks.length||nearest<0||lit.has(nearest))return
   const p=game.m.wicks[nearest]
   game.ignite(nearest);game.light.U.wick.value.copy(p)
   lit.add(nearest);litAt=t;nearest=-1;hint.style.opacity=0
@@ -454,7 +529,7 @@ function ignite(){
 }
 function interaction(){
  const {camera,m,light}=game
- if(!service){nearest=-1;hint.style.opacity=0;return}
+ if(!m.wicks.length){nearest=-1;hint.style.opacity=0;return}
  let max=1.97,best=-1
  camera.getWorldDirection(direction)
  for(let i=0;i<m.wicks.length;i++){
@@ -472,7 +547,7 @@ function interaction(){
  if(lit.size)light.U.power.value=Math.min(1,(t-litAt)*5)*(.22+.035*Math.sin(14*t)+.37*Math.exp(-3.7*(t-litAt)))
 }
 function lightKey(code){
-  if(code==='KeyL')adjustLight((lighting+(!service&&lighting===0?2:1))%presets.length,ev)
+  if(code==='KeyL')adjustLight((lighting+(!furnished()&&lighting===0?2:1))%presets.length,ev)
   else if(code==='Digit0'){moveSun(58);adjustLight(0,0)}
   else if(code==='BracketLeft'||code==='BracketRight')adjustLight(lighting,ev+(code==='BracketLeft'?-.25:.25))
   else return false
@@ -489,17 +564,17 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pause();openControls();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return
   if(measure&&measure.key(e.key))return
+  if(eraKey(e))return
   if(e.repeat&&!e.code.startsWith('Arrow')){e.preventDefault();return}
   if(e.key==='/'||['Slash','Backquote','KeyM','KeyH'].includes(e.code)){
     e.preventDefault();openBook(e.code==='KeyH'?2:e.code==='KeyM'?1:0);return
   }
   if(/^[1-9]$/.test(e.key)){place(player,Number(e.key)-1);return}
   if(e.code==='KeyN'||e.code==='KeyT'){read(e.code==='KeyT');return}
-  if(e.code==='KeyV'||e.code==='KeyG'){
-    if(!service&&e.code==='KeyG'){notice('V   ·   Switch to the imagined liturgy to show people');return}
-    const toggle=e.code==='KeyV'
-    chooseMode(toggle?!service:true,toggle?people:!service||!people)
-    notice(toggle?modeName():people?'People visible':'People hidden');return
+  if(e.code==='KeyV'){toggleStyle();return}
+  if(e.code==='KeyG'){
+    if(!service){notice('Worshippers appear in the 1453 liturgy');return}
+    chooseMode(true,!people);notice(people?'People visible':'People hidden');return
   }
   if(e.code==='KeyJ'||e.code==='KeyR'||e.code==='KeyB'){
     if(e.code!=='KeyB')chooseMode(true,true)
@@ -608,4 +683,3 @@ prepare().catch(err=>{
   status.textContent='The scene could not open. Check that WebGL 2 is available.'
   enter.querySelector('em').textContent='Retry'
 })
-
