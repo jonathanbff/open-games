@@ -38,6 +38,9 @@ export class KeepSound extends AbbeyAudio{
   this.noise=c.createBuffer(1,48000,24000)
   const a=this.noise.getChannelData(0)
   for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+  this.foley={rings:this.rings,boots:this.boots}
+  for(const kind of ['hiss','block','parry','plate'])
+   this.foley[kind]=Array.from({length:3},()=>steel(c,kind))
   this.clock=c.currentTime+.05
  }
  reset(){
