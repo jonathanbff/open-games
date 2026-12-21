@@ -205,6 +205,14 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
   const reset=()=>{Object.assign(target,{a:0,e:0,k:1});invalidate()}
   const rotate=delta=>{target.a+=delta;invalidate()}
   const zoom=factor=>{target.k=clamp(target.k*factor,.53,2.35);invalidate()}
+  function resize(){
+    width=max(1,canvas.clientWidth);height=max(1,canvas.clientHeight)
+    ratio=min(filmScale||devicePixelRatio,2,2240/max(width,height))
+    renderer.setPixelRatio(ratio);renderer.setSize(width,height,false)
+    labels.resize(width,height,ratio)
+    camera.aspect=width/height
+    invalidate()
+  }
   function seek(seconds){time=max(0,seconds);external=true}
   function pause(value){paused=value;prior=0;invalidate()}
   // Hold the new camera and advance only the reference model to its final
