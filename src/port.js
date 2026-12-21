@@ -280,6 +280,44 @@ function waterfront(m,year,horn){
       box(0,11.94,z,17.97,.51,3.57,'roman',clay)
     }
   }
+  function granary(x,z,w,h,angle=0){
+    at(x,0,z,angle,()=>{
+      solid(0,0,w,18)
+      box(0,h/2,0,w,h,18,'roman',plaster)
+      box(0,.73,0,w+.31,1.46,18.42,'masonry',bone)
+      box(0,h-.42,0,w+.49,.77,18.37,'ashlar',ash)
+      roof(w,18,h,3.78,pick([clay,0xba573b,0xa14c32]))
+      const count=Math.floor(w/6),step=w/count
+      for(let j=0;j<count;j++){
+        const u=(j-(count-1)/2)*step
+        for(const s of signs){
+          const face=9*s
+          box(u-step*.48,h*.47,face,.64,h*.94,.89,'ashlar',bone)
+          panel(u,h-2.17,face+s*.033,2.4,1.67,'plain',ink)
+          for(let j=-1;j<=1;j++)beam(u+j*.7,h-2.1,face+s*.104,.083,1.82,.138,nut)
+        }
+        panel(u,2.34,9.23,4.2,4.68,'plain',ink)
+        for(const s of signs){
+          beam(u+s*.872,1.97,9.32,1.703,3.94,.118,nut)
+          for(const y of [.39,3.35])beam(u+s*.871,y,9.421,1.741,.154,.067,tar)
+          if(abs(x)<60||abs(z)<55)bar([u+s*.15,.471,9.492],[u+s*1.58,3.28,9.492],.078,oak,5)
+        }
+        beam(u,4.135,9.397,4.26,.39,.524,tar)
+        const p=u-step*.5
+        cyl(p,2.47,12.7,.37,4.94,'ashlar',bone,.307,9)
+        box(p,4.7,12.7,.81,.406,.81,'ashlar',chalk)
+        solid(p,12.7,.73,.73)
+        arch(u,4.91,12.71,.5*step,.65,bone,11)
+      }
+      solid(w/2,12.7,.73,.73)
+      cyl(w*.5,2.47,12.7,.37,4.94,'ashlar',ash,.307,9)
+      box(0,8.83,12.7,w+.92,.34,.93,'ashlar',bone)
+      face(1,1,(u,v)=>[(u-.5)*(w+1.13),8.95+1.19*v,13.735-v*4.927],'shingles',clay)
+      for(const s of signs)for(let i=-1;i<=1;i++){
+        panel(s*(w*.5+.01),h-2.296,i*5.25,2.38,1.87,'plain',ink,s*PI*.5)
+      }
+    })
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
