@@ -14,6 +14,11 @@ export function trials({render,size,ink,button,bar,status}){
     render(n,false,poster,true)
     plate.drawImage(canvas,0,0)
  }
+ function write(n,id,poster=false){
+    ink.drawImage(src,0,0)
+    graphics(ink,path(n,poster),poster,{pt:id%2===1,cta:callToPlay})
+    if(n<333&&!poster)titleHook(ink,n/60,id)
+ }
  const board=[
     ...[0,76,220].flatMap(n=>variants.map(k=>[n,k])),
     [603,0],[603,1],[2455,0],[2455,1],[2540,0],[2540,1],
