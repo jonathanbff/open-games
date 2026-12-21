@@ -30,6 +30,9 @@ const sequence = [
   ['second-church', 415, '415', 'sophia', 'church', -1, 9.73,
     'Lambs in marble',
     'In 415, the Great Church opened again. Fragments of its entrance still survive, carved with a procession of lambs.'],
+  ['nika', 532, 'January 532', 'hippodrome', 'fire', 0, 12.49,
+    'The Nika uprising',
+    'In January 532, rival racing factions joined forces in the Hippodrome. As the uprising spread, the second Hagia Sophia burned.'],
 ]
 
 const bibliography = {
