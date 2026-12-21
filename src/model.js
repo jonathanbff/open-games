@@ -87,5 +87,15 @@ export class Model {
     this.put(new T.LatheGeometry(rings.map(p=>new T.Vector2(...p)),n),k,c,x,y,z)
   }
   surface(n,m,f,k,c){this.put(grid(n,m,f),k,c)}
+  // Convert the static parts to indexed meshes. Attributes are also used by the offline light baker.
+  finish(visit){
+    for(const [name,a] of this.parts){
+      const g=new T.BufferGeometry()
+      for(const [key,source,size] of [['position','positions',3],['normal','normal',3],['uv','uv',2],['tint','col',4]])
+        g.setAttribute(key,new T.Float32BufferAttribute(a[source],size))
+      g.setIndex(a.index)
+      visit(g,name);this.parts.delete(name)
+    }
+  }
 }
 
