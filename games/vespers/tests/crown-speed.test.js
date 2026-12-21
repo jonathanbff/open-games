@@ -42,6 +42,17 @@ test('Holding Quick links three distinct cuts and releasing just before recovery
   assert.deepEqual(events.filter(([e])=>e==='swing').map(([,line])=>line),['right','left','high'])
 })
 
+test('A shield tap after impact takes over during recovery and cancels a held chain',()=>{
+  const {weapon,g,tick,events}=session()
+  weapon.press()
+  for(let i=0;i<17;i++)tick()
+  tick({block:true})
+  for(let i=0;i<3;i++)tick()
+  assert.equal(g.p.action,'block')
+  assert.ok(g.parryTime>0)
+  for(let i=0;i<52;i++)tick()
+  assert.equal(events.filter(([e])=>e==='swing').length,1)
+})
 
 
 
