@@ -40,6 +40,48 @@ export function editor({film,model,canvas,status,button,point,setup,draw,light})
    })
    ink.restore()
  }
+ function frame(n){
+  const j=shots.findLastIndex(s=>s<=n)
+  const count=shots[j+1]-shots[j],u=(n-shots[j])/count,v=smooth(u),t=n/30,d=count/30
+  const shot=(year,path,lens=70,vertical=92,hour=58)=>{
+    if(year!==room){setup(year,hour);room=year}
+    point(path,tall?vertical:lens)
+    draw(t+4)
+    ink.drawImage(canvas,0,0,W,H)
+  }
+  const card=(a,b,kind)=>caption(a,tall?b:[b.join(' ')],u,d,kind)
+  if(j===0){
+    shot(1453,[0,1.652+.012*Math.cos(t*18),39.32-u*6.73,.094+ .242*v,0],71,88)
+    card('P O V',['You’re a history nerd','rebuilding Hagia Sophia.'],'hook')
+  }else if(j===1){
+    building??=evolution(model,true)
+    building.shot(u<.144?0:u<.395?1:u<.642?2:3,.41+.735*v,1.045-.61*v,(tall?1.07:1.01)+v*(tall?.34:.09),W,H)
+    ink.drawImage(model,0,0)
+    card('532 – 537',['I started with','the floor plan.'])
+  }else if(j===2){
+    shot(537,[3.68-1.08*u,1.65-.014*Math.cos(17.9*t),6.1-5.6*u,.23+.19*v,.375+.145*u],76,96)
+    card('537  ·  CONSTANTINOPLE',['Then I built','Justinian’s church.'])
+  }else if(j===3||j===4){
+    const a=(n-345)/120
+    shot(j===3?537:1453,[0,1.65,0,1.56,.42-.84*a],66,80)
+    if(j===3)card('537  ·  FIRST DOME',['In 558, the dome','collapsed.'])
+    else card('1453  ·  LATER DOME',['They rebuilt it','higher in 562.'])
+  }else if(j===5){
+    shot(1453,[-2.84+1.16*u,1.65+.013*Math.sin(t*17.4),-12.4-4.41*u, .14-.094*v,-.31+.117*v],68,85)
+    card('29 MAY 1453  ·  IMAGINED',['I pictured the last','morning of Byzantium.'],'upper')
+  }else if(j===6){
+    shot(2026,[-5.62+2.75*u,1.65+.012*Math.sin(t*18),4-2.85*u, .43-.29*v,-.81+.545*v],74,91)
+    card('TODAY  ·  ISTANBUL',['Then I walked into','the mosque.'])
+  }else if(j<10){
+    const era=[537,1453,2026][j-7]
+    shot(era,[0,1.65,26,tall?.395:.35,0],76,92)
+    card('SAME SPOT  ·  THREE ERAS',[labelsForFilm(era)],'jump')
+  }else{
+    shot(1453,[0,13.65,33.9-.67*u,.237+.341*v,0],71,88)
+    card('THE LAST DAWN',['Which era would','you visit?'])
+  }
+  if(n>878){ink.fillStyle='rgba(0,0,0,'+smooth((n-878)/21)+')';ink.fillRect(0,0,W,H)}
+ }
  function labelsForFilm(era){return era===2026?'Today':String(era)}
  button('Proof',()=>exportCut(true))
  button('Render movie',()=>exportCut(false))
