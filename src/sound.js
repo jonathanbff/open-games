@@ -1,3 +1,4 @@
+import {outdoor} from './district.js'
 import {rng,sin,cos} from './model'
 import {canticles,duration} from './canticles.js'
 const load=file=>fetch(window.dawnFiles?.[file+'.mp3']??'./'+file+'.mp3').then(r=>r.arrayBuffer())
@@ -73,6 +74,24 @@ export class Acoustics{
     this.outside=spatial(-11,6,49,29,1.45)
     this.city=gain(this.outside,.12)
     play(hiss(10,(t,n,l,d)=>d*(.41+.17*sin(2.52*t)+.23*sin(1.26*t))+l*.052),this.city,1,1,true)
+    // Exterior buses stay dry. Above the square gulls pass on each side of
+    // the head. Only the court and park fountains have local water sound.
+    const air=this.avenue=gain(master,0)
+    play(hiss(12,(t,n,l,d)=>d*(.36+.16*sin(t*1.57))+l*.027),air,.91,.89,true)
+    const spray=this.spray=gain(air,0)
+    play(hiss(7,(t,n,l,d)=>l*.59+n*.077+2*d),spray,.34,1.15,true)
+    for(const [x,z,delay] of [[-87,136,2.2],[117,-77,10.6]]){
+      const bird=ctx.createPanner()
+      bird.positionX.value=x;bird.positionY.value=27;bird.positionZ.value=z
+      bird.refDistance=92;bird.connect(air)
+      let phase=0
+      play(hiss(21+delay,(t,n,l)=>{
+        const dt=t-delay,k=Math.floor(dt/.57),v=dt/.57-k
+        if(k<0||k>2)return 0
+        phase+=6.283*(934-157*k+185*sin(4.01*v)+8*sin(51*v))/ctx.sampleRate
+        return (.72*sin(phase)+.27*sin(2*phase)+.13*l)*sin(3.14159*v)**3
+      }),bird,.023,x<0?1:.85,true)
+    }
     this.whispers=[]
     this.singers=[-1,1].map(s=>gain(spatial(s*7.8,1.7,-15.2,19,2.04),.355))
     voices.then(async data=>{
@@ -131,9 +150,9 @@ export class Acoustics{
   pause(){this.ctx?.suspend()}
   step(ramp,p){
     if(!this.started)return
-    const soft=this.era===2026&&!ramp&&p.y===0&&p.z<34.78
+    const soft=this.era===2026&&!outdoor(p)&&!ramp&&p.y===0&&p.z<34.78
     this.play(this.foot,this.stepGain,(soft?.29:1)*(.77+Math.random()*.23),(soft?.64:.82)+Math.random()*.21)
-    if(ramp)this.play(this.grit,this.stepGain,.34)
+    if(ramp||outdoor(p))this.play(this.grit,this.stepGain,ramp?.34:.18)
   }
   catchFlame(){
     if(this.started)this.play(this.grit,this.stepGain,.23,.72)
@@ -157,9 +176,17 @@ export class Acoustics{
     }else{
       ear.setPosition(p.x,p.y+1.65,p.z);ear.setOrientation(-sin(p.yaw),0,-cos(p.yaw),0,1,0)
     }
+    const outside=outdoor(p)
+    const far=outside?Math.min(1,Math.hypot(p.x,Math.max(0,p.z-44.73))/12):0
+    const a=outside?.55+.45*far:Math.max(0,.55-.073*Math.hypot(p.x,p.z-44.73))
+    const modern=this.era===2026
+    const water=Math.hypot(p.x-(modern?103:-4.7),p.z-(modern?34:68.5))
+    this.avenue.gain.setTargetAtTime(a,t,.29)
+    this.spray.gain.setTargetAtTime(Math.min(1,Math.max(0,((modern?37:13)-water)/(modern?24:9))),t,.2)
+    this.theater.gain.setTargetAtTime(this.historical?0:(1-a)**2,t,.18)
     const ramp=Math.max(0,Math.min(1,(-p.x-31)*.39))
     const open=Math.min(1,Math.max(.25,(41-p.z)*.14))
-    this.room.gain.setTargetAtTime((1-ramp)*open*.78,t,.46)
-    this.stairs.gain.setTargetAtTime((1-open+ramp)*.47,t,.33)
+    this.room.gain.setTargetAtTime((1-ramp)*open*.78*(1-a),t,.46)
+    this.stairs.gain.setTargetAtTime((1-open+ramp)*.47*(1-a),t,.33)
   }
 }
