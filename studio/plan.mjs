@@ -14,5 +14,9 @@ export function matched(a,text){
   const terms=normal(a.tags).split(/ +/).filter(Boolean)
   return [...words].filter(word=>terms.some(t=>t.endsWith('*')?word.startsWith(t.slice(0,-1)):word===t))
 }
+export function selectTeam(text,ids=null){
+  if(ids)for(const id of ids)if(!team.some(a=>a.id===id))throw Error('No role named '+id+'. Use list to see available roles.')
+  return team.filter(a=>fixed(a.id)||(ids?ids.includes(a.id):matched(a,text).length))
+}
 
 
