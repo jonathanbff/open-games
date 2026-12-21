@@ -38,4 +38,14 @@ export const coins = [
     reverseCaption: 'The larger seated emperor is Theodosius II. Beside him sits the much smaller Valentinian III. Look for CONOB along the lower edge.',
     note: 'The year 413 refers to the land walls. The museum gives a broader date range for this coin.'
   }),
+  object('justinian', cma, '1968.55', '1968.55', {
+    year: 537,
+    title: 'Solidus of Justinian I',
+    date: 'c. 545–565 CE',
+    material: 'Gold',
+    details: 'Constantinople · 20 mm · 4.5 g',
+    caption: 'A tiny cross surmounts the orb beside Justinian’s face. This gold portrait was struck after the dedication of Hagia Sophia in 537.',
+    reverseCaption: 'A winged angel carries a tall cross and an orb. Look between the letters of CONOB and the angel’s feet for the thin line of ground.',
+    note: 'The museum dates the coin to the later years of Justinian’s reign. The range spans the failure of the first dome and its rebuilding.'
+  }),
 ]
