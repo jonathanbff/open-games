@@ -128,3 +128,41 @@ assert.equal(devotionalPose(9.3,true).bow,0)
 assert.equal(devotionalPose(12,false).bow,0)
 assert(today.flames.length>320)
 console.log('Four clear icon approaches, ritual order, reduced motion and electric lamps checked.')
+
+import {wristKey} from '../src/handMotion.js'
+import {devotion} from '../src/devotion.js'
+const handBytes=readFileSync('public/gesture.bin')
+const vertices=handBytes.readUInt32LE(0),elementCount=handBytes.readUInt32LE(4)
+assert(vertices>4000&&elementCount>27000)
+assert.equal(handBytes.length,8+vertices*25*4+2*elementCount)
+assert(readFileSync('public/invocation.mp3').length>80000)
+let lastHand=wristKey(0)
+for(let i=1;i<=830;i++){
+ const frame=wristKey(i*.01)
+ assert(frame.every(Number.isFinite))
+ assert(Math.hypot(...frame.slice(1,4).map((v,n)=>v-lastHand[n+1]))<6)
+ assert(frame[7]>=0&&frame[7]<=1)
+ lastHand=frame
+}
+const [brow,heart,right,left]=[1.83,3.3,4.78,6.54].map(wristKey)
+assert(brow[2]>140&&heart[2]<-110&&right[1]>190&&left[1]<-190)
+for(const key of [brow,heart,right,left])assert.equal(key[7],1)
+const fakePanel={querySelector:()=>({}),classList:{add(){},remove(){},toggle(){},contains(){}},dataset:{},setAttribute(){}}
+const fakeSound={begun:0,ended:0,beginPrayer(){this.begun++},endPrayer(){this.ended++}}
+let reduced=false
+globalThis.matchMedia=()=>({get matches(){return reduced}})
+const test=devotion(fakePanel,fakeSound)
+test.start(0,pilgrim,0,false)
+test.start(0,pilgrim,0,false)
+assert.equal(fakeSound.begun,1)
+fakeSound.prayerTime=4.78
+test.update(0,pilgrim,2,{})
+assert.equal(test.handTime,4.78)
+assert.equal(fakePanel.dataset.step,3)
+reduced=true
+test.update(0,pilgrim,3,{})
+assert.equal(test.handTime,null)
+test.update(-1,pilgrim,4,{})
+assert(!test.active&&!fakeSound.praying&&fakeSound.ended===1)
+delete globalThis.matchMedia
+console.log('Prayer mesh, movement continuity, right-to-left reach, voice clock, reduced motion and exit verified.')
