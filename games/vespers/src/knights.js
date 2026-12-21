@@ -477,6 +477,124 @@ function leg(root,s,guide) {
   return {thigh:thigh.joint,shin:shin.joint,boot:boot.finish()}
 }
 
+// The marks on the hem, pleats and contact shadows live in rest coordinates,
+// so the weave follows the material rather than swimming over the surface.
+function mantle(parent,guide) {
+  const cols=guide?48:78, rows=guide?38:62
+  const pos=[],uv=[],rgb=[],indices=[],rest=[]
+  const noise=randomGrid(guide?891:612)
+  const vertex=(x,y,z,u,t,ao) => {
+    pos.push(x,y,z);uv.push((u+1)/2,t);rgb.push(ao,ao,ao)
+  }
+  const quad=(a,b)=>indices.push(a,b,a+1,b,b+1,a+1)
+  for (let j=0;j<=rows;j++) {
+    const t=j/rows
+    const shoulder=smooth(t*10),flare=smooth((t-.43)*1.59)
+    const width=.321+.023*shoulder-.089*smooth((t-.13)*2.63)+.121*flare
+    for (let i=0;i<=cols;i++) {
+      const u=i/cols*2-1, e=abs(u), taper=e*e
+      const k=1-smooth(t*3)
+      const tendril=sin(u*8.3+3.1*t)+.41*sin(u*6.4-t*5)
+      const pleat=u*15.4+1.24*tendril+.84*sin(5.3*u+2.6*t)+.66*sin(11*t-3*u+.36)
+      const ripple=cos(pleat)+.38*cos(pleat*1.86+.44)+.14*sin(pleat*3.31-.6)
+      const amp=.008+.017*shoulder+.014*flare
+      const torn=.017*sin(31*u)+.023*cos(11*u+2)+.025*noise(59*u,11)
+      const x=u*width+.009*sin(pleat*1.9)*t+.013*u*sin(t*12+u*3)
+      const y=.627-1.285*t-.06*taper*k+(.061*taper+.027*ripple+torn)*t**5+.011*sin(6*u+7*t)
+      const z=.188+.043*shoulder+.032*t+.024*flare-(.098-.05*flare)*taper
+               +amp*ripple+.009*sin(11*t+5*u)+.023*k*taper
+               -.074*(1-smooth(t*6.6))*(1-taper)
+      // Deep, stationary occlusion in the valleys. Nearby folds move together.
+      const ao=(.816+.13*min(1,ripple))*(.46+.54*smooth((t-.108)*10))*(1-.27*e**9)
+      vertex(x,y,z,u,t,ao)
+      rest.push(x,y,z,u,t,t*t,taper,ripple,pleat)
+      if(i<cols && j<rows) quad(j*(cols+1)+i,(j+1)*(cols+1)+i)
+    }
+  }
+  // A loose, bias-cut shoulder mantle wraps round the tops of the pauldrons.
+  // Its low point hangs to one side beneath the resting weight of the hood.
+  const offset=pos.length/3
+  const cowlRows=guide?19:28
+  for(let j=0;j<=cowlRows;j++) for(let i=0;i<=cols;i++) {
+    const u=i/cols*2-1, f=j/cowlRows
+    const angle=u*(2.73+.211*f)
+    const sx=sin(angle),cz=cos(angle),side=sx*sx
+    const open=smooth(f/.68),back=max(0,cz)
+    const loose=sin(8.25*f+3.32*sx+1.38*sin(4.58*angle+f))
+    const fold=.014*loose+.012*sin(11*angle+3*f)+.006*sin(22*angle-f*7)
+    const hem=.028*sin(2.1*angle-.46)+.019*cos(4.6*angle-.51)+.008*sin(8*angle)
+    const x=sx*(.139+.251*open+.009*f*f+fold*f*.62)*(1+.101*cz*cz)
+    const y=.647+.007*sin(3.34*angle)-side*(.003+.049*open-.022*sin(Math.PI*f)**4)-.196*f*f*(1-side*(1-f))
+              +hem*f*f+.014*loose-.024*f*back
+    const z=cz*(.135+(.086+.067*back)*sqrt(f)+fold)*(1+.43*side)+.011*f
+            +.023*back*sin(f*10.8+2.91*sx+1.34)*sin(f*Math.PI)
+    const selvage=j===cowlRows-1?.78:1
+    vertex(x,y,z,u,.033+.128*f,selvage*(.82+.116*loose-.12*f**9))
+    if (i<cols && j<cowlRows) quad(offset+j*(cols+1)+i,offset+(j+1)*(cols+1)+i)
+  }
+  const g = new T.BufferGeometry()
+  const positions=new T.Float32BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage)
+  g.setAttribute('position',positions)
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  g.attributes.normal.setUsage(T.DynamicDrawUsage)
+  g.boundingSphere=new T.Sphere(new T.Vector3(0,0,.25),1.15)
+  const mesh=new T.Mesh(g,mantleMaterial(guide))
+  mesh.name='Processional mantle'
+  mesh.castShadow=mesh.receiveShadow=true
+  parent.add(mesh)
+  const a=positions.array, normal=g.attributes.normal
+  const stride=(cols+1)*3
+  // Finite differences avoid a full indexed-normal rebuild and leave the
+  // static neck roll alone.
+  function updateNormals() {
+    const n=normal.array
+    let p=0
+    for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++,p+=3) {
+      const l=i?p-3:p, r=i===cols?p:p+3
+      const t=j?p-stride:p, b=j===rows?p:p+stride
+      const ux=a[r]-a[l], uy=a[r+1]-a[l+1], uz=a[r+2]-a[l+2]
+      const vx=a[b]-a[t], vy=a[b+1]-a[t+1], vz=a[b+2]-a[t+2]
+      const x=vy*uz-vz*uy, y=vz*ux-vx*uz, z=vx*uy-vy*ux
+      const inv=1/sqrt(x*x+y*y+z*z+1e-24)
+      n[p]=x*inv
+      n[p+1]=y*inv
+      n[p+2]=z*inv
+    }
+    normal.needsUpdate=true
+  }
+  let drag=0,dragSpeed=0
+  const initialPhase=guide?.7:2.3
+  return function update(dt,time,phase,walk,run,turn,left,right,arms,bow) {
+    const wind=sin(time*.89+initialPhase), gust=sin(time*1.43+.7)
+    const target=.065*wind + .04*gust-.18*Math.tanh(turn*.75)
+    dragSpeed+=(34*(target-drag)-9*dragSpeed)*dt
+    drag+=dragSpeed*dt
+    const wave=phase-.76
+    const liftL=max(0,-arms[0].upper.rotation.x),liftR=max(0,-arms[1].upper.rotation.x)
+    for(let index=0,k=0;index<rest.length;index+=9,k+=3) {
+      const x=rest[index],y=rest[index+1],z=rest[index+2]
+      const u=rest[index+3],t=rest[index+4],q=rest[index+5],e=rest[index+6]
+      const ripple=rest[index+7],pleat=rest[index+8]
+      const flap=sin(t*9.1-time*3.25+u*4.4+.6*ripple)
+      const lift=sin(phase*2-5*t+u*3)
+      const swing=sin(wave-t*2.9)
+      const draft=(.016+.024*walk+.018*run)*flap
+      const fall=t*q
+      const push=max(left*sat(.72-u*1.55),right*sat(.72+u*1.55))
+      const loose=.012*wind*sin(pleat+t*3)
+      const elbow=(u>0?liftR:liftL)*smooth((e-.29)*1.5)*min(.35,1.19*t)*smooth((.71-t)*3.8)
+      a[k]=x+q*(drag+.027*flap+.06*swing*walk)+t*loose
+      a[k+1]=y+q*(.021*flap+.032*walk+.028*run+.017*lift*walk+.11*abs(drag)-.062*bow)
+      a[k+2]=z+q*(draft+.043*walk+.097*run+loose-.217*bow)+fall*(.043*gust+.033*lift*walk)
+                      +q*push*.63*(1-.82*e)+elbow
+    }
+    positions.needsUpdate=true
+    updateNormals()
+  }
+}
 
 
 
