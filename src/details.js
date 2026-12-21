@@ -17,3 +17,20 @@ export function framing(stop,aspect){
  if(!lens)return 73
  return Math.min(87,Math.atan(Math.tan(lens*Math.PI/360)*Math.max(1,1/aspect))*360/Math.PI)
 }
+export function detailPage(plan,visit){
+ const grid=document.createElement('div')
+ grid.className='detailsGrid'
+ const buttons=details.map((item,i)=>{
+   const [title,,,,,,,{id,location}]=item
+   const button=document.createElement('button'),img=new Image()
+   const file='art/detail-'+id+'.jpg'
+   img.src=window.dawnFiles?.[file]??'./'+file;img.alt=''
+   button.innerHTML='<span><small>'+location+'</small><strong>'+title+'</strong></span><kbd>'+(i+1)+'</kbd>'
+   button.prepend(img)
+   button.onclick=()=>visit(item)
+   grid.appendChild(button)
+   return button
+ })
+ plan.replaceChildren(grid)
+ return buttons
+}
