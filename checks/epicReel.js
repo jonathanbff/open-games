@@ -11,6 +11,35 @@ const {camera,light}=game
 await loadFonts()
 let hour,width,height,last=-1,mode=1453,spool,abort=false
 const indoor={p:{x:0,y:0,z:26,angle:null},stop(){}}
+function draw(n,year,i,N,poster,small){
+ const s=path(n,poster),{pt,fov,taper,sun,day,oil,ex}=s
+ const change=s.j!==last||mode!==year
+ last=s.j
+ if(mode!==year){
+   game.setMode(year===1453,true,year===1453?null:indoor,year,true)
+   mode=year
+ }
+ if(sun!==hour){light.setSun(sun,true);hour=sun}
+ light.setLight(day,oil,ex)
+ const [x,y,z,pitch,yaw,roll]=pt
+ camera.position.set(x,y,z);camera.rotation.set(pitch,yaw,roll,'YXZ')
+ camera.fov=fov;camera.updateProjectionMatrix()
+ if(taper>=0)leanToStand(camera,shrines[0],{yaw,pitch},taper)
+ if(s.iris&&N>1){
+   const a=2*Math.PI*i/N,dx=s.iris*Math.cos(a),dy=s.iris*Math.sin(a)
+   camera.translateX(dx);camera.translateY(dy)
+   const e=camera.projectionMatrix.elements
+   e[8]-=dx*e[0]/s.focus;e[9]-=dy*e[5]/s.focus
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+ }
+ if(change&&s.outdoor)for(let j=0;j<(small?14:18);j++)light.city.prepare(camera)
+ const t=n/fps+3
+ game.animate(t,-1,t)
+ light.draw(t,change?10:1/(fps*N),null,taper<0?undefined:{age:taper,index:0,lit:0})
+ ink.globalAlpha=1/(1+i)
+ ink.drawImage(source,0,0,width,height)
+ ink.globalAlpha=1
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
