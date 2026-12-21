@@ -1,0 +1,48 @@
+uniform sampler2D zBuffer,shadowMapSun;
+uniform mat4 viewInv,sunSpace;
+uniform vec3 eye,sun;
+uniform float steps;
+varying vec2 uv0;
+float rnd(vec2 p){return fract(52.982*fract(.06711056*p.x+.00583715*p.y));}
+vec3 positionAt(vec2 uv){
+  vec4 p=viewInv*vec4(uv*2.-1.,texture2D(zBuffer,uv).r*2.-1.,1.);
+  return p.xyz/p.w;
+}
+// Short screen-space hemisphere gathers under ledges, folds and small objects.
+float ambient(vec3 p,float range){
+  vec3 normal=normalize(cross(dFdx(p),dFdy(p)));
+  if(range>40.||steps<30.)return 1.;
+  if(dot(normal,eye-p)<0.)normal=-normal;
+  float occlusion=0.;
+  vec2 px=1./vec2(textureSize(zBuffer,0));
+  float angle=rnd(gl_FragCoord.xy)*6.28;
+  float reach=clamp(138./range,5.,56.);
+  for(int i=0;i<10;i++){
+    float f=(float(i)+1.)*.1;
+    vec2 offset=vec2(sin(angle),cos(angle))*(1.+reach*f*f);
+    vec3 d=positionAt(clamp(uv0+offset*px,.001,.999))-p;
+    float len=length(d);
+    occlusion+=max(0.,dot(d,normal)/(len+.0001)-.14)*(1.-smoothstep(.05,.54,len));
+    angle+=2.39996;
+  }
+  return max(.43,1.-occlusion*.219);
+}
+void main(){
+  float depth=texture2D(zBuffer,uv0).x;
+  vec4 end=viewInv*vec4(uv0*2.-1.,depth*2.-1.,1.);
+  vec3 delta=end.xyz/end.w-eye;
+  float distanceEye=min(length(delta),98.);
+  vec3 ray=normalize(delta);
+  vec3 raySun=(sunSpace*vec4(ray,0.)).xyz*.5;
+  vec3 start=(sunSpace*vec4(eye,1.)).xyz*.5+.5;
+  float sum=0.,jitter=rnd(gl_FragCoord.xy);
+  for(int i=0;i<48;i++){
+    if(float(i)>=steps)break;
+    float s=(float(i)+jitter)*distanceEye/steps;
+    vec3 pt=start+s*raySun;
+    float d=texture2D(shadowMapSun,pt.xy).r;
+    sum+=step(pt.z,d)*exp(-s*.016);
+  }
+  float phase=pow(max(0.,dot(ray,sun)),6.);
+  gl_FragColor=vec4(sum*distanceEye/steps*(.017+phase*.066),distanceEye,ambient(eye+delta,distanceEye),1.);
+}
