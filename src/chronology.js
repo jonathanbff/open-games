@@ -1,3 +1,4 @@
+import {crossThreshold,outsideHall} from './access.js'
 import {PI,TAU,cos,sin} from './model.js'
 import {occupied,outdoor} from './district.js'
 import {ws,world,portW,portS} from './peninsula.js'
@@ -7,6 +8,7 @@ export const eraName=year=>year===537?'537 · Justinian’s church':year===1453?
 export const yearLabel=year=>year===2026?'Today':String(year)
 export function visibleIn(name,year){
  const slot=name.split('/').at(-1)
+ if(slot==='closed')return year!==1453
  if(slot==='first')return year===537
  if(slot==='later')return year!==537
  if(slot==='middle')return year===1453
@@ -18,6 +20,7 @@ export function visibleIn(name,year){
 // The last free point is remembered for a round trip without walking.
 export function clearAt(p,bounds){
  if(p.angle!=null)return true
+ if(bounds.indoors&&outsideHall(p))return false
  if(bounds.city&&outdoor(p)){
    const {x,z}=p
    return (!bounds.city.dry||bounds.city.dry(x,z))&&!bounds.city(x,z).some(b=>occupied(p,b))
@@ -32,6 +35,7 @@ export function clearAt(p,bounds){
  })
 }
 export function settle(player,bounds){
+ if(crossThreshold(player,bounds))return 1
  const p=player.p,back=player.anchor
  if(back&&back.y===p.y&&Math.hypot(back.lastX-p.x,back.lastZ-p.z)<.02&&p.angle==null){
     p.x=back.x;p.z=back.z
