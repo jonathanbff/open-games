@@ -18,6 +18,16 @@ export function streets(m,year){
   const shade=(x,z,w,d)=>m.shade(x,0,z,w,d,.75)
   const front=(x,y,z,w,h,c,k='plain')=>panel(x,y,z,w,h,k,c)
 
+  // A raised ridge, four sloping tile fields and deep timber eaves. The
+  // diagonal hip varies from a full hipped roof almost to a gable.
+  function roof(w,d,y,r,c,hip){
+    const b=w/2,f=d/2,B=b*(1-hip)
+    for(const s of leftRight){
+      face(1,1,(u,t)=>[(2*u-1)*(b+(B-b)*t),y+t*r,s*f*(1-t)],'shingles',c)
+      face(1,1,(u,t)=>[s*(b+(B-b)*t),y+t*r,(2*u-1)*f*(1-t)],'shingles',c)
+    }
+    if(B>.1)rod([-B,y+r,0],[B,y+r,0],.098,'shingles',c,5)
+  }
 
 
 
