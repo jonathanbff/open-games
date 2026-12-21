@@ -10,6 +10,26 @@ import {coinRig} from './featureCoin.js'
 import {titles} from './featureTitles.js'
 import {callToPlay} from './trialTitles.js'
 
+function path(n){
+ const t=n/60
+ let s={t,day:1,oil:1.29,ex:1.169,sun:112,year:1453,into:0,mix:0,taper:-1,N:2,shutter:.62}
+ if(t<8.2){
+    // Eye position fixed, same optics on both sides of each transition.
+    const a=ease(t/8.2)
+    Object.assign(s,{j:31,fov:100-9*a,pt:[0,1.66,24.8,.489-.073*a,0,0]})
+    if(t<4.2)Object.assign(s,{year:2026,into:537,mix:ease((t-2.345)/.89)})
+    else Object.assign(s,{year:537,into:1453,mix:ease((t-5.04)/1.02)})
+ }else if(t<26.25){s.j=t<16.25?32:t<21.75?33:34}
+ else if(t<32.25){
+    const u=(t-26.25)/6
+    Object.assign(s,{j:35,year:-1,into:1453,mix:ease((t-28.42)/.96),pt:[.8-.75*u,1.585,-12.1-4.8*u,.138-.014*u,.048*(1-u),0],fov:77-9*u,oil:1.45,sun:103,day:.89,ex:1.17})
+ }else{
+   const pick=(a,b,start,len)=>{const v=Math.min(.99998,(t-start)/len);return epic((a+(b-a)*v)*60)}
+   let p=t<35.85?pick(8.2,12.25,32.25,3.6):t<37.9?pick(20.25,21.25,35.85,2.05):t<40.25?pick(12.25,14.25,37.9,2.35):epic(n)
+   return {...p,N:Math.min(p.N,3),j:p.j+50,t}
+ }
+ return s
+}
 const $=s=>document.getElementById(s)
 const film=$('film'),source=$('world'),status=$('status'),bar=$('bar')
 const ink=film.getContext('2d',{alpha:false})
