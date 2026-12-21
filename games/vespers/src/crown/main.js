@@ -232,6 +232,14 @@ function shortcut(code){
  if(code==='KeyV'){toggle();return true}
  return false
 }
+function savePhoto(){
+ canvas.toBlob(b=>{
+  if(!b)return
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(b);a.download='Ashen-Crown-'+game.zone+'.png';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000)
+ })
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
