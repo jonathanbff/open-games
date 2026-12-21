@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {morning,solarWeights} from './sun.js'
 import {pavement} from './pavement.js'
 import {v,sun,G} from './model'
 import fragmentShader from './stone.frag?raw'
@@ -53,12 +54,25 @@ export async function renderHall(m,scene,camera,canvas){
   const loader=new T.TextureLoader()
   const maps={}
   const raw=fetch(window.dawnFiles?.['transport.bin']??'./transport.bin').then(r=>r.arrayBuffer())
-  await Promise.all(['stone','finery','icons','deesis','faces','saints','inlay','donors','linens'].map(async name=>{
+  await Promise.all(['stone','finery','icons','deesis','faces','saints','inlay','donors','linens','portable','lunette'].map(async name=>{
     const map=await loader.loadAsync(window.dawnFiles?.['art/'+name+'.jpg']??'./art/'+name+'.jpg')
     map.anisotropy=4;maps[name+'Map']=u(map)
   }))
-  const probes=new T.Data3DTexture(new Uint8Array(await raw),84,60,92)
-  probes.format=T.RGFormat;probes.minFilter=probes.magFilter=T.LinearFilter;probes.needsUpdate=true
+  // Stack three panels in a single sampler. The WebGL 2 minimum is 16
+  // fragment texture units, including the reflection and light maps.
+  const panels=document.createElement('canvas')
+  const donor=maps.donorsMap.value.image,lunette=maps.lunetteMap.value.image
+  panels.width=Math.max(donor.width,lunette.width)
+  const row=Math.max(donor.height/2,lunette.height)
+  panels.height=row*3
+  const brush=panels.getContext('2d')
+  brush.drawImage(donor,0,0,panels.width,row*2)
+  brush.drawImage(lunette,0,row*2,panels.width,row)
+  maps.donorsMap.value=new T.CanvasTexture(panels)
+  maps.donorsMap.value.anisotropy=4
+  delete maps.lunetteMap
+  const probes=new T.Data3DTexture(new Uint8Array(await raw),84,60,184)
+  probes.format=T.RGBAFormat;probes.minFilter=probes.magFilter=T.LinearFilter;probes.needsUpdate=true
   const target=(depth=false,dim=2,half=true)=>new T.WebGLRenderTarget(dim,dim,{type:half?T.HalfFloatType:T.UnsignedByteType,
     depthBuffer:depth,depthTexture:depth?new T.DepthTexture(dim,dim,T.UnsignedIntType):null})
   const shade=target(true,Math.min(4096,renderer.capabilities.maxTextureSize),false)
@@ -67,14 +81,14 @@ export async function renderHall(m,scene,camera,canvas){
   mirror.texture.generateMipmaps=true;mirror.texture.minFilter=T.LinearMipmapLinearFilter
   const sunCam=new T.OrthographicCamera(-58,58,42,-42,.1,198)
   sunCam.position.copy(sun).multiplyScalar(93).add(v(0,24,0));sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
-  const U={...maps,daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(contactTexture(m)),time:u(0),
-    sun:u(sun),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
+  const U={...maps,solarA:u(new T.Vector2()),solarB:u(new T.Vector4()),study:u(0),daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(null),time:u(0),
+    sun:u(sun.clone()),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
     sunSpace:u(new T.Matrix4().multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)),
     mirrorSpace:u(new T.Matrix4()),mirror:u(0),deck:u(0),reflectionMap:u(null),picture:u(hdr.texture),zBuffer:u(hdr.depthTexture),
     shafts:u(air.texture),glare:u(glare.texture),halo:u(halo.texture),viewInv:u(new T.Matrix4()),eye:u(camera.position),steps:u(42),
     exposure:u(.94),src:u(null),threshold:u(0),spread:u(1)}
   const marble=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:U,side:T.DoubleSide})
-  const stage=new T.Group();scene.add(stage)
+  const stage=new T.Group(),ceremonial=new T.Group();scene.add(stage,ceremonial)
   const windows=[],floor=[],balcony=[]
   function add(model,group=stage){
     model.finish((g,name)=>{
@@ -82,7 +96,8 @@ export async function renderHall(m,scene,camera,canvas){
       if(name.startsWith('window'))windows.push(mesh)
       if(name.startsWith('paving'))floor.push(mesh)
       if(name.startsWith('gallery'))balcony.push(mesh)
-      group.add(mesh)
+      const parent=name.startsWith('hypothesis')?ceremonial:group
+      parent.add(mesh)
     })
   }
   add(m)
@@ -93,7 +108,20 @@ export async function renderHall(m,scene,camera,canvas){
   screen.add(card)
   const full=(material,output)=>{card.material=material;renderer.setRenderTarget(output);renderer.render(screen,flat)}
   const depth=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
-  function shadows(){
+  const env=new T.WebGLCubeRenderTarget(384,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+  const eyeProbe=new T.CubeCamera(.12,119,env)
+  eyeProbe.position.set(0,8.9,0)
+  let sparks,study=false,minutes=58
+  function shadows(capture=true){
+    const visible=sparks.visible
+    sparks.visible=false
+    U.sun.value.copy(morning(minutes))
+    const weights=solarWeights(minutes)
+    U.solarA.value.fromArray(weights)
+    U.solarB.value.fromArray(weights,2)
+    sunCam.position.copy(U.sun.value).multiplyScalar(93).add(v(0,24,0))
+    sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
+    U.sunSpace.value.multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)
     for(const mesh of windows)mesh.visible=false
     scene.overrideMaterial=depth;renderer.setRenderTarget(shade);renderer.render(scene,sunCam)
     scene.overrideMaterial=null
@@ -101,11 +129,12 @@ export async function renderHall(m,scene,camera,canvas){
     renderer.setRenderTarget(null)
     // Capture the real arches, bright windows and lamps in HDR once. Box
     // projection in the shader adjusts the reflection for each surface.
-    const env=new T.WebGLCubeRenderTarget(384,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
-    const eye=new T.CubeCamera(.12,119,env)
-    eye.position.set(0,8.9,0)
-    eye.update(renderer,scene)
-    U.hallMap.value=env.texture
+    if(capture){
+      U.hallMap.value=null;U.mirror.value=0
+      eyeProbe.update(renderer,scene)
+      U.hallMap.value=env.texture
+    }
+    sparks.visible=visible;if(capture)frame=0
   }
   const bounceCam=camera.clone()
   let scale=1,quality='auto',frame=0
@@ -125,20 +154,32 @@ export async function renderHall(m,scene,camera,canvas){
   }
   let day=1,oil=1,exposure=1
   function setLight(d,o,e){day=d;oil=o;exposure=e}
-  const direct=m.lights.map(([x,y,z,p])=>({x,y,z,p,score:0}))
+  let direct=[]
+  function switchRoom(room,show,particles){
+    sparks=particles
+    study=!show
+    U.study.value=study?1:0
+    U.oilLevel.value=study?0:oil
+    for(const lamp of U.nearby.value)lamp.set(0,0,0,0)
+    room.map??=contactTexture(room)
+    U.contactMap.value=room.map
+    direct=room.lights.map(([x,y,z,p])=>({x,y,z,p,score:0}))
+    shadows()
+  }
+  function setSun(time,capture=true){minutes=time;shadows(capture)}
   const forward=v(),up=v()
   function draw(t,dt){
     const eye=camera.position
     U.time.value=t
     const ease=1-Math.exp(-dt*3.14)
     U.daylight.value+=(day-U.daylight.value)*ease
-    U.oilLevel.value+=(oil-U.oilLevel.value)*ease
+    U.oilLevel.value+=((study?0:oil)-U.oilLevel.value)*ease
     const level=eye.y>10?12:0
     U.deck.value=level
     U.exposure.value+=((eye.z>34||eye.x< -33?1.28:1.05)*exposure-U.exposure.value)*(1-Math.exp(-dt*1.14))
     for(const pt of direct)pt.score=pt.p/(.6+(pt.x-eye.x)**2+(pt.y-eye.y)**2+(pt.z-eye.z)**2)
     direct.sort((a,b)=>b.score-a.score)
-    for(let i=0;i<6;i++){
+    for(let i=0;i<Math.min(6,direct.length);i++){
       const pt=direct[i]
       U.nearby.value[i].set(pt.x,pt.y,pt.z,pt.p*.076*Math.min(1,pt.score*80))
     }
@@ -168,5 +209,5 @@ export async function renderHall(m,scene,camera,canvas){
     full(finishPass,null)
     frame++
   }
-  return {renderer,add,U,draw,setLight,resize,shadows,get scale(){return scale}}
+  return {renderer,add,U,draw,setLight,resize,shadows,switchRoom,ceremonial,setSun,get scale(){return scale}}
 }

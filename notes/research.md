@@ -1,0 +1,263 @@
+# Hagia Sophia in time
+
+## How to read the reconstruction
+
+**Documented features** focuses on the surviving building and subjects attested by surviving mosaics. Even here, the rhythm of the bays, surface patterns, colors, missing tesserae and the amount of light are modeling choices. The removal of portable furnishings makes the architecture easier to study. A clear nave in this view makes no claim about how crowded or empty the church was on 29 May 1453.
+
+**Imagined liturgy** adds a service, families, portable panels, lamps, and sanctuary furnishings. A service taking place at precisely this hour cannot be verified. The figures, their gestures, the chant, the interruption and the response to it are original interpretations.
+
+**Construction history** illustrates how the structure works and how it changed. Construction stages with the same date range explain parts of the building. Their order and the shapes of work in progress are inferred. The exterior sequence reaches the present. The walkable interior retains its late Byzantine setting.
+
+## Reading the evidence
+
+### A disputed service and a place of refuge
+
+[The Cambridge History of Christianity](https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1) records a public proclamation of union with Rome here on 12 December 1452. Opposition to union matters for the story of the cathedral’s final months.
+
+[Marios Philippides, writing in Greek, Roman, and Byzantine Studies 52 (2012), pp. 714–737](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia), compares Leonard of Chios’s story of a final gathering with other reports on pp. 720–25. He argues that the ceremonial narrative is a literary construction. Caution is warranted even if one finds Leonard credible. A report of activity on the eve of the conquest cannot establish the time, participants, sequence or music of a dawn service.
+
+Doukas places the rush for shelter after news that the defenses had failed. See his account, section 39.18, quoted and discussed on pp. 723–24 of the same article. He describes crowds on both levels and in the courtyard. He wrote from outside the city. [Philippides and Hanak, p. 46](https://api.pageplace.de/preview/DT0400.9781317016090_A29962533/preview-9781317016090_A29962533.pdf#page=71) discuss the surviving Greek histories and their relationship to witnesses. [Boyar and Fleet, p. 10](https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10) quote his account of the people taken captive.
+
+### The fabric of the church
+
+[The Byzantine Legacy](https://www.thebyzantinelegacy.com/hagia-sophia) gives an interior height of 55.60 metres and a dome span of 31.87 metres. The digital building regularizes the shape. The same source describes the lost atrium and four corner ramps. The interior offers a single winding route at the northwest corner.
+
+[The study of the first dome](https://www.sciencedirect.com/science/article/pii/S0267726108001280) considers alternative structural reconstructions. The familiar six-metre difference in height comes from interpreting medieval descriptions. The original crown has not survived. [The later damage history](https://www.sciencedirect.com/science/article/pii/S0360132306000758) distinguishes western losses in 989 from eastern losses in 1346. Both affect how we read the building visible today.
+
+The [Omphalion study by Silvia Pedone](https://iris.uniroma1.it/handle/11573/542624) supplies the approximately 5.65-metre side length. The plan of interlocking disks is a digital approximation. [Majeska’s study](https://www.jstor.org/stable/1291426) discusses the green bands that crossed the pavement.
+
+### Images and furnishings
+
+An icon could be a monumental mosaic, a painted panel, a pendant or an image in another medium. [Sarah Brooks at the Met](https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium) explains devotional use and the gesture of the Hodegetria. The panel of this type in the imagined service is an invented work. The famous icon associated with the Hodegon Monastery cannot be placed at this particular stand.
+
+Photographs of the [Imperial Door, apse and donor mosaics](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) and [Deësis](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) document the surviving images. The model renders their subjects in newly created textures. It does not preserve original inscriptions or the surviving boundary of every loss. The identity of the kneeling emperor at the Imperial Door remains open. The lost Christ at the crown of the dome presents a different challenge. The subject is recorded, but a detailed portrait is conjectural.
+
+[Paul the Silentiary’s poem of 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) survives in the translation by Cyril Mango. Lines 682–719 describe the sanctuary screen. The altar canopy follows from line 720, with lighting described later in the poem. These details supply comparisons for what a church could contain. They leave nearly nine centuries of changes before 1453. The [modern Orthodox outline of the Divine Liturgy](https://www.oca.org/cdn/PDFs/evangelization/pamphlets/divine-liturgy-bw.pdf#page=2) explains the Eucharist and chant types for readers unfamiliar with the rite. It cannot settle a late Byzantine ceremonial question.
+
+### Hearing and seeing the space
+
+[The study of daylight and orientation](https://susi.usi.ch/rerodoc/278106/files/Manipolare_la_luce.pdf#page=34) gives a longitudinal axis approximately 33.5° south of geographic east. The model uses a simplified solar calculation for the late spring date. Clouds, historical glazing, intervening buildings and the exact transparency of the air cannot be recovered.
+
+[Cappella Romana’s historical notes](https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/) describe solo and group singing in the rites of Constantinople. [UNESCO](https://ich.unesco.org/en/RL/byzantine-chant-01508) describes the living vocal tradition. The in-game voices are synthesized studies. Their syllables and melody should not be used as a Greek liturgical text or a reading of medieval notation. The [Stanford acoustics project](https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years) informs the duration of reverberation. Its measurements reflect a different interior and period. No recording by that ensemble or measured impulse response from that project is used here.
+
+### The monument today
+
+The museum opening in 1935 followed a 1934 decision. See the [Turkish ministry’s museum-era account](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) for the opening, and [UNESCO’s statement](https://whc.unesco.org/en/news/2197) for the change of use in 2020. The [ministry’s conservation report in Turkish](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html) describes work on the dome and minarets. The exterior model omits temporary scaffolding. It is an architectural study, independent of current visitor access.
+
+## Construction chapters
+
+### 1 · 532 · The third church
+
+Two churches had already stood on this site. The first opened in 360 and burned in 404. Its successor, dedicated in 415, fell to fire during the Nika revolt of 532. Justinian commissioned a new cathedral almost immediately. The model begins with its footprint. Remains of the earlier entrance still lie west of the building.
+
+[The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
+### 2 · 532–537 · Four great piers
+
+Anthemios of Tralles and Isidore of Miletus set out four massive piers around a central square. Trace their positions against the slender columns that divide the nave from the side aisles. Those columns carry arcades and galleries. The main dome relies on the much heavier piers. This stage isolates their arrangement during construction.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm)
+
+### 3 · 532–537 · From square to circle
+
+Four arches span the piers. Between them, curved triangles of masonry called pendentives form a circular seat for the dome. Half-domes stretch the church east and west, each opening onto smaller curved spaces. These construction stages explain how the parts fit together. The order in which the builders closed individual vaults remains uncertain.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
+### 4 · 537 · The first dome
+
+The cathedral opened on 27 December 537, less than six years after the fire. Worshippers approached from a colonnaded courtyard on the west. Inside, colored marbles met gold vaults. The first dome probably rose about six metres less than its successor. Its exact curve remains a matter of debate, so this silhouette shows one possible solution.
+
+[The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37) · [Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
+### 5 · 562 · A higher crown
+
+Damage from earthquakes in 557 preceded a partial collapse in 558. Isidore the Younger, a nephew of the original architect, directed the reconstruction. Workers rebuilt the dome with a higher profile and altered its supports. The church reopened in 562. Soon afterwards the poet Paul the Silentiary described its gold vaults and the lamps that hung beneath them.
+
+[Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm)
+
+### 6 · 1453 · A cathedral repaired
+
+The western arch and part of the dome fell in 989. The Armenian architect Trdat helped rebuild them. Latin clergy took over the cathedral after the sack of 1204. Byzantine worship returned in 1261. Another collapse damaged the east in 1346. By May 1453, centuries of building and repair had given the Great Church its late Byzantine form.
+
+[Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
+### 7 · c. 1600 · The Ottoman mosque
+
+After the conquest of Constantinople on 29 May 1453, Mehmed II converted Hagia Sophia into a mosque. A prayer niche marked the direction of Mecca. Minarets rose in stages. In the sixteenth century, the architect Sinan strengthened the building and designed the tomb of Selim II. The familiar skyline took generations to form.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
+
+### 8 · Today · A living monument
+
+The Fossati brothers restored the mosque in 1847–49. Hagia Sophia opened as a museum in 1935 and returned to use as a mosque in 2020. It forms part of the Historic Areas of Istanbul, inscribed on the World Heritage List in 1985. The model shows the permanent building in simplified form. Conservation continues on the dome and minarets.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [UNESCO · Historic Areas of Istanbul](https://whc.unesco.org/en/list/356) · [UNESCO · Change of status in 2020](https://whc.unesco.org/en/news/2197) · [Turkish Ministry of Culture and Tourism · Conservation works (Turkish)](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html)
+
+## Inside the Great Church
+
+### People at the doors
+
+29 May 1453 · View 2 · Nave
+
+What brought people to the Great Church that morning? The Greek historian Doukas describes news of a breach reaching the inhabitants of Constantinople. People sought shelter in Hagia Sophia. In his telling the crowd filled the nave, galleries and courtyard. They shut the doors and waited, some hoping that divine intervention would save the city. Many of those inside were taken captive when the church fell.
+
+Doukas wrote after the event and was outside the city during the siege. His account gives us the places people occupied and something of their hopes. It cannot tell us who stood beside a particular column or how many had arrived at first light. The families and their movements in the imagined scene are inventions.
+
+[Marios Philippides · Tears of the Great Church, pp. 720–25](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia) · [Philippides and Hanak · The siege and its sources](https://api.pageplace.de/preview/DT0400.9781317016090_A29962533/preview-9781317016090_A29962533.pdf#page=71) · [Ebru Boyar and Kate Fleet · A Social History of Ottoman Istanbul, p. 10](https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10)
+
+### Was there a last service?
+
+28–29 May 1453 · View 4 · Sanctuary
+
+On 12 December 1452, clergy proclaimed the union of the Greek and Latin churches in Hagia Sophia. Many people in Constantinople opposed union with Rome. Doukas reports that some worshippers subsequently avoided their cathedral.
+
+Leonard of Chios, a Latin archbishop who lived through the siege, describes a final gathering before the city fell. His account inspired the familiar story of an emperor attending a last service with Greeks and Latins. Historian Marios Philippides questions that narrative, arguing that later retellings depend on Leonard. Doukas describes people seeking sanctuary without mentioning a service then.
+
+The evidence cannot establish a Divine Liturgy at dawn. The imagined gathering here draws on Byzantine forms of prayer without claiming to recover the order of that morning.
+
+[The Cambridge History of Christianity · Byzantium and the West](https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1) · [Marios Philippides · Tears of the Great Church, pp. 720–25](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia)
+
+### The emperor who bows
+
+c. 900 · View 1 · Imperial Door
+
+Stand back in the inner narthex, the entrance hall, and look above the tallest of the nine doorways. Christ sits on a throne. On one side a crowned figure bends low, arms extended. Two smaller portraits flank Christ, traditionally identified as the Virgin and an archangel.
+
+The emperor has no identifying inscription. One interpretation connects him to Leo VI and the controversy over his fourth marriage. Another reads the figure as an image of imperial humility that could stand for many rulers.
+
+The Byzantine Book of Ceremonies describes emperors making a deep gesture of reverence at this threshold. For a ruler on his way into church, the image overhead offered a model for what his own body was about to do.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
+
+### The ring of light
+
+562–1453 · View 3 · Dome
+
+From the center of the nave, trace a rib of the dome down to one of the forty window bays. Light enters just where the roof seems to need the most support. Follow the masonry between the windows downward and four curved triangles appear. These pendentives carry the eye from the round dome to the square formed by four great arches.
+
+The model uses a span of 31.87 metres and a height of 55.60 metres above the floor. Rebuilding and deformation have left the real dome less regular than this ideal circle.
+
+Byzantine accounts and later descriptions associate Christ Pantokrator, Christ as ruler of all, with the dome. The exact appearance of that lost image remains uncertain.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
+
+### The Virgin and Child
+
+c. 867 · View 4 · Sanctuary
+
+Look above the windows at the eastern end of the nave. The Virgin sits on a throne in a field of gold, holding Christ on her lap. The curved surface gives both figures a commanding place above the sanctuary.
+
+The patriarch Photios preached on an image of the Virgin and Child in 867. Scholars connect that sermon with this mosaic. An inscription around the apse celebrated the return of sacred images after Byzantine Iconoclasm, the long dispute over whether such images belonged in worship.
+
+The inscription makes a claim about restoration. Historians still ask whether a comparable figure ever occupied this particular surface before the controversy. Even a public declaration in mosaic needs to be read in context.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117)
+
+### A pattern underfoot
+
+Byzantine period · View 5 · Omphalion
+
+On the southeast side of the nave a square of multicolored stone interrupts the broad pale slabs. The Omphalion, also called the Omphalos, measures about 5.65 metres on each side. A large disk anchors the design. Smaller circles of different sizes fit around it, with intricate geometric work in the gaps. Craftspeople cut stone into shapes to make the pattern, a technique called opus sectile.
+
+Look across the nave for four long bands of green marble. Scholars have related these lines to the movement and stopping places of processions. They offer a way to imagine where a group might pause in such a large, open space.
+
+The model approximates the spacing, colors and individual cuts of the pavement.
+
+[Silvia Pedone · The marble Omphalos of Saint Sophia](https://iris.uniroma1.it/handle/11573/542624) · [UNESCO · The Omphalos pavement, 2020 mission, p. 10](https://whc.unesco.org/document/188386#page=10) · [George Majeska · The green marble bands on the floor](https://www.jstor.org/stable/1291426)
+
+### Beyond the sanctuary screen
+
+563–1453 · View 4 · Sanctuary
+
+The Byzantine Divine Liturgy centers on the Eucharist, the offering of bread and wine and the receiving of communion. The clergy served at an altar in the eastern sanctuary. A barrier marked the boundary between that space and the congregation.
+
+In 563 the poet Paul the Silentiary described a screen with twelve silver-clad columns and three doors. He also described a canopy above the altar and images of Christ, angels, prophets, apostles and the Virgin. His poem lets us picture the church in Justinian’s time.
+
+Nearly nine centuries separate Paul from the siege. The screen, individual icons and vestments in the imagined service offer one possible arrangement. Their exact appearance and placement in May 1453 remain unknown.
+
+[Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) · [Templon · Sanctuary screens in the Orthodox Church, p. 56](https://velimezisicons.gr/wp-content/uploads/2021/01/TEMPLON_book_low.pdf#page=56) · [Orthodox Church in America · The Divine Liturgy today](https://www.oca.org/cdn/PDFs/evangelization/pamphlets/divine-liturgy-bw.pdf#page=2) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117)
+
+### The route upstairs
+
+Sixth century onward · View 6 · Ramp
+
+Turn left when facing the Imperial Door and follow the narthex toward the northwest corner. The ramp there offers a gradual ascent to the west gallery. The building originally had four corner ramps. The model condenses the climb into one winding route with an estimated slope.
+
+Above the entrance hall, turn toward the apse. From here the lower arcades disappear behind the balustrade and the canopy of the dome comes into view. Continue along the south gallery to reach the imperial portraits.
+
+Ceremonial use once shaped who could go where. Parts of the south gallery had close connections to the imperial court. The freedom to wander between all these places is a privilege of this reconstruction.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/)
+
+### The Deësis
+
+Often dated c. 1261 · View 8 · Deësis
+
+In the south gallery, the Virgin and John the Baptist turn toward Christ from either side. The Greek word Deësis means a plea. The two figures ask Christ for mercy on behalf of humanity. Their bowed heads direct attention inward. Christ faces the person looking at the image.
+
+Notice how changes of color around the eyes and cheeks give weight to the faces. The mosaicists worked with small pieces of glass and stone called tesserae. From several steps away, individual pieces merge into delicate transitions between light and shadow.
+
+Many scholars associate this mosaic with the Byzantine recovery of Constantinople in 1261. Its precise date remains open. Much of the lower portion is lost.
+
+[Smarthistory · The Deësis mosaic in the south gallery](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305)
+
+### The imperial gifts
+
+11th–12th centuries · View 9 · Imperial donors
+
+Two imperial couples appear at the eastern end of the south gallery. In one panel, Constantine IX and Zoe offer a purse and a document to Christ. Look at the place occupied by the emperor. Scholars think an earlier version showed Romanos III, Zoe’s first husband. Mosaicists changed the portrait and inscription after her marriage to Constantine.
+
+In the second panel, John II Komnenos and Irene stand beside the Virgin and Child. The repeated gifts show how rulers wished their support of the church to be remembered.
+
+The digital panels follow the surviving compositions. Their faces, inscriptions and individual tesserae have been recreated. Consult the photographic references for the original lettering and details of the alterations.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305)
+
+### Where dawn enters
+
+Light and orientation · View 7 · West gallery
+
+On a church plan, the apse is often described as east. Here the building’s axis points about 33.5 degrees south of geographical east. In late spring the sun rises north of east. Looking toward the sanctuary, expect the first direct light to come from the left.
+
+The church also had its own night lighting. Paul the Silentiary describes chains, pierced disks holding glass vessels, and individual oil lamps hanging at different heights beside the aisles. The gold above them would have caught points of light as people moved.
+
+The model lets you compare daylight with the warmth of lamps. Weather, glazing, fuel supplies and the position of each flame on the last morning are unknown.
+
+[Light as an Aesthetic Constituent in the Architecture of Hagia Sophia](https://susi.usi.ch/rerodoc/278106/files/Manipolare_la_luce.pdf#page=34) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
+### The space between voices
+
+Music and acoustics · View 2 · Nave
+
+Listen for a single line of chant and the voices answering it. The cathedral tradition of Constantinople included psalms introduced by a soloist and refrains sung by groups. Byzantine chant is fundamentally vocal. Several singers can follow one melody, drawing a syllable out over many notes.
+
+Stanford researchers studied the long decay of sound inside Hagia Sophia. Under the conditions they measured, a sound could linger for roughly eleven seconds. A crowd, textiles and changes to the building would all affect what a listener heard.
+
+The voices here are synthesized. The phrases suggest the sounds of prayer and their reverberation. They do not reproduce a complete Greek text, a surviving musical manuscript or a known performance in 1453.
+
+[Cappella Romana · Chant in the traditions of Constantinople](https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/) · [UNESCO · Byzantine chant](https://ich.unesco.org/en/RL/byzantine-chant-01508) · [Stanford University · Reconstructing the sound of the Great Church](https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years)
+
+### A second direction of prayer
+
+1453–today · View 7 · West gallery
+
+After Mehmed II converted the church into a mosque, a mihrab marked the direction of prayer toward Mecca. Ottoman builders added minarets, buttresses, tombs and other buildings over centuries. Some Christian images remained visible for generations. The great calligraphic roundels familiar from modern photographs belong to the nineteenth-century restoration by the Fossati brothers.
+
+In the twentieth century, conservators uncovered and studied Byzantine mosaics, including those in the south gallery. The museum opened in 1935. Since 2020 Hagia Sophia has again served as a mosque.
+
+The exterior study follows these changes up to the present. The walkable interior keeps its Byzantine setting so that objects from distant centuries do not appear together by accident.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [UNESCO · Change of status in 2020](https://whc.unesco.org/en/news/2197)
+
+### Four painted icons
+
+An imagined arrangement · View 2 · Nave
+
+The first pair of small shrines faces people entering the nave. On the left, the Virgin gestures toward her child. This image type, the Hodegetria, takes its name from an icon once kept at the Hodegon Monastery in Constantinople. Opposite her, Christ blesses the viewer and holds a closed Gospel book.
+
+For a Byzantine worshipper, an icon could address a deeply personal need. Someone seeking healing could direct a prayer to the figure represented.
+
+Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.
+
+[The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium](https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium) · [Templon · Sanctuary screens in the Orthodox Church, p. 56](https://velimezisicons.gr/wp-content/uploads/2021/01/TEMPLON_book_low.pdf#page=56)

@@ -10,8 +10,14 @@ export const places=[
   ['Deësis',20,12,3.2,.234,Math.PI,'south gallery mosaic'],
   ['Imperial donors',25,12,-29.18,.214,0,'zoe komnenos irene john constantine east mosaics']
 ]
+export const special={
+  icons:['Painted icons',-3.7,0,23,-.1,.38],
+  service:['Service',0,0,-17.6,.125,0],
+  door:['Imperial Door mosaic',0,0,42.63,.808,0],
+  apse:['Apse',.2,0,-20,.77,0]
+}
 export function place(player,i){
-  const [,x,y,z,pitch,yaw]=places[i]
+  const [,x,y,z,pitch,yaw]=typeof i==='number'?places[i]:i
   player.stop()
   Object.assign(player.p,{x,y,z,pitch,yaw,angle:null})
 }

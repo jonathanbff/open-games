@@ -1,7 +1,7 @@
 uniform sampler2D zBuffer,shadowMapSun;
 uniform mat4 viewInv,sunSpace;
 uniform vec3 eye,sun;
-uniform float steps;
+uniform float steps,time;
 varying vec2 uv0;
 float rnd(vec2 p){return fract(52.982*fract(.06711056*p.x+.00583715*p.y));}
 vec3 positionAt(vec2 uv){
@@ -41,8 +41,11 @@ void main(){
     float s=(float(i)+jitter)*distanceEye/steps;
     vec3 pt=start+s*raySun;
     float d=texture2D(shadowMapSun,pt.xy).r;
-    sum+=step(pt.z,d)*exp(-s*.016);
+    // Large, slow eddies of dust break up the beam without screen-space sprites.
+    vec3 w=eye+s*ray;
+    float wisps=.79+.21*sin(.67*w.y+.29*w.z+sin(w.x*.48+time*.098)+.6*sin(w.y*2.14-time*.19));
+    sum+=step(pt.z,d)*exp(-s*.014)*wisps;
   }
   float phase=pow(max(0.,dot(ray,sun)),6.);
-  gl_FragColor=vec4(sum*distanceEye/steps*(.017+phase*.066),distanceEye,ambient(eye+delta,distanceEye),1.);
+  gl_FragColor=vec4(sum*distanceEye/steps*(.024+phase*.086)*smoothstep(.005,.104,sun.y),distanceEye,ambient(eye+delta,distanceEye),1.);
 }

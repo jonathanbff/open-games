@@ -4,6 +4,7 @@ const load=file=>fetch(window.dawnFiles?.[file+'.mp3']??'./'+file+'.mp3').then(r
 const voices=Promise.all([load('chant'),load('response'),load('prayer')])
 export class Acoustics{
   muted=false
+  historical=false
   started=false
   cue=0
   activeVoices=[]
@@ -17,6 +18,7 @@ export class Acoustics{
     const comp=ctx.createDynamicsCompressor()
     comp.threshold.value=-12;comp.ratio.value=3.1;comp.connect(ctx.destination)
     const master=this.master=gain(comp,this.muted?0:.81)
+    const theater=this.theater=gain(master,this.historical?0:1)
     const random=rng(1453)
     function space(length,delay){
       const ir=ctx.createBuffer(2,ctx.sampleRate*length,ctx.sampleRate)
@@ -34,12 +36,13 @@ export class Acoustics{
     }
     const nave=space(10.6,.052),passage=space(1.49,.012)
     const room=this.room=gain(nave,.65),stairs=this.stairs=gain(passage,0)
+    const sung=this.sung=gain(room,this.historical?0:1),side=this.side=gain(stairs,this.historical?0:1)
     const spatial=(x,y,z,ref,amount)=>{
       const p=ctx.createPanner()
       p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z
       p.refDistance=ref;p.rolloffFactor=.84;p.panningModel='equalpower'
-      p.connect(master)
-      const wet=gain(room,amount);wet.connect(stairs);p.connect(wet)
+      p.connect(theater)
+      const wet=gain(sung,amount);wet.connect(side);p.connect(wet)
       return p
     }
     function hiss(seconds,fn){
@@ -109,6 +112,18 @@ export class Acoustics{
     const i=canticles.findIndex(c=>c.start>t+.12)
     this.chant(i<0?0:i)
   }
+  mode(service){
+    this.historical=!service
+    if(!this.ctx)return
+    for(const bus of [this.theater,this.sung,this.side]){
+      bus.gain.cancelScheduledValues(this.ctx.currentTime)
+      bus.gain.setValueAtTime(service?1:0,this.ctx.currentTime)
+    }
+    if(service)this.chant(this.cue)
+  }
+  get phase(){
+    return this.origin==null?canticles[this.cue].start:Math.max(0,this.ctx.currentTime-this.origin)%duration
+  }
   mute(s){
     this.muted=s
     if(this.master)this.master.gain.setTargetAtTime(s?0:.81,this.ctx.currentTime,.07)
@@ -123,7 +138,7 @@ export class Acoustics{
     if(this.started)this.play(this.grit,this.stepGain,.23,.72)
   }
   interrupt(){
-    if(!this.started)return
+    if(!this.started||this.historical)return
     this.play(this.report,this.outside,.7)
     const now=this.ctx.currentTime
     for(const node of [...this.singers,this.city,...this.whispers]){

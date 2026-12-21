@@ -1,0 +1,112 @@
+import {evolution} from './evolution.js'
+import {entries,eras,sources} from './history.js'
+const $=id=>document.getElementById(id)
+const el=(tag,copy,cls)=>{
+  const n=document.createElement(tag)
+  if(copy)n.textContent=copy
+  if(cls)n.className=cls
+  return n
+}
+const button=(name,fn,cls)=>{
+  const b=el('button',name,cls);b.onclick=fn;return b
+}
+const sourceList=(item,compact)=>{
+  const box=el(compact?'details':'section',null,'references')
+  box.append(el(compact?'summary':'h3','Sources · '+item.sources.length))
+  for(const key of item.sources){
+    const {title,url}=sources[key]
+    const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+    box.appendChild(a)
+  }
+  return box
+}
+const stages=['Footprint','Piers','Vaults','537','562','1453','c. 1600','Today']
+export function museum(onExit,onVisit){
+  const dialog=$('museum'),canvas=$('exterior')
+  let mode=0,index=0,chapter=0,model,timer
+  const stop=()=>{clearInterval(timer);timer=null;$('autoplay').textContent='▶ Play'}
+  function enter(place,service,id){
+    stop();dialog.close();onVisit(place,service,id)
+  }
+  function stage(i,automatic=false){
+    if(!automatic)stop()
+    index=(i+eras.length)%eras.length
+    const data=eras[index],panel=$('era')
+    model.show(index)
+    const nav=el('div',null,'paging')
+    const prev=button('←',()=>stage(index-1)),next=button('→',()=>stage(index+1))
+    prev.ariaLabel='Previous stage';next.ariaLabel='Next stage'
+    nav.append(prev,el('small','0'+(index+1)+'  /  08'),next)
+    panel.replaceChildren(nav,el('h3',data.year+'   ·   Model study'),el('h2',data.title),el('p',data.body))
+    panel.append(button('Explore the Byzantine interior  →',()=>enter(1,false),'visit'),sourceList(data,true))
+    panel.scrollTop=0
+    for(const [j,b] of [...$('stages').children].entries())b.setAttribute('aria-pressed',index===j)
+    $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
+    if(index===7)stop()
+  }
+  function note(i){
+    chapter=(i+entries.length)%entries.length
+    const data=entries[chapter],page=$('page')
+    const n=el('div',null,'paging')
+    const prev=button('←',()=>note(chapter-1)),next=button('→',()=>note(chapter+1))
+    prev.ariaLabel='Previous note';next.ariaLabel='Next note'
+    n.append(prev,el('small',String(chapter+1).padStart(2,'0')+' / '+entries.length),next)
+    page.replaceChildren(n,el('h3',data.year),el('h2',data.title))
+    for(const p of data.body.split('\n\n'))page.appendChild(el('p',p))
+    const scene=['service','chant','sanctuary','icons'].includes(data.id)
+    page.append(button(scene?'Visit the imagined liturgy  →':'See the documented features  →',()=>enter(data.place,scene,data.id),'visit'),sourceList(data,false))
+    page.scrollTop=0
+    for(const [j,b] of [...$('library').children].entries())b.setAttribute('aria-pressed',chapter===j)
+    $('library').children[chapter].scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+  function open(construction,topic){
+    mode=construction
+    if(!dialog.open)dialog.showModal()
+    $('museumTitle').textContent=mode?'Construction history':'Historical notes'
+    $('museumSwap').textContent=mode?'Historical notes':'Construction history'
+    $('modelView').hidden=!mode;$('notesView').hidden=!!mode
+    if(mode){
+      model??=evolution(canvas)
+      model.resize();stage(index)
+    }else{
+      stop()
+      note(topic?Math.max(0,entries.findIndex(x=>x.id===topic)):chapter)
+    }
+  }
+  function close(){stop();dialog.close();onExit()}
+  for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
+  for(const [j,{title}] of entries.entries()){
+    const b=button(title,()=>note(j))
+    b.prepend(el('small',String(j+1).padStart(2,'0')))
+    $('library').appendChild(b)
+  }
+  $('museumSwap').onclick=()=>open(!mode)
+  $('exitMuseum').onclick=close
+  $('autoplay').onclick=()=>{
+    if(timer){stop();return}
+    if(index===eras.length-1)stage(0)
+    timer=setInterval(()=>stage(index+1,true),5200)
+    $('autoplay').textContent='Ⅱ Pause'
+  }
+  $('zoomIn').onclick=()=>model.zoom(1.22)
+  $('zoomOut').onclick=()=>model.zoom(1/1.22)
+  $('homeOrbit').onclick=()=>model.reset()
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
+  dialog.addEventListener('keydown',e=>{
+    e.stopPropagation()
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      const d=e.key==='ArrowRight'?1:-1;e.preventDefault()
+      if(mode)stage(index+d)
+      else note(chapter+d)
+    }
+    if(e.code==='KeyT'||e.code==='KeyN'){
+      if((e.code==='KeyT')===!!mode)close()
+      else open(!mode)
+    }
+    if(import.meta.env.DEV&&mode&&e.code==='KeyK'&&location.search.includes('survey')){
+      model.capture(blob=>fetch('/__capture',{method:'POST',headers:{'X-View':'stage'+index},body:blob}))
+    }
+  })
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  return open
+}

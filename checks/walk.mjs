@@ -5,10 +5,10 @@ import {dress} from '../src/furnish.js'
 import {gather} from '../src/people.js'
 import {move,spawn} from '../src/walk.js'
 const m=new Model();basilica(m);dress(m);gather(m)
-import {places,place,matches} from '../src/places.js'
-for(const [i,[name,x,y,z]] of places.entries()){
+import {places,place,matches,special} from '../src/places.js'
+for(const [i,[name,x,y,z]] of [...places,...Object.values(special)].entries()){ 
  const target=spawn()
- place({p:target,stop(){}},i)
+ place({p:target,stop(){}},i<places.length?i:Object.values(special)[i-places.length])
  assert.deepEqual([target.x,target.y,target.z],[x,y,z])
  for(const b of m.bounds){
    if(b.y>y+1.72||b.y+b.height<=y)continue
@@ -18,7 +18,7 @@ for(const [i,[name,x,y,z]] of places.entries()){
 }
 assert(matches('Deësis','/go deesis'))
 assert(matches('Imperial donors','go to donors'))
-console.log('All nine visit points clear of architecture, lamps and worshippers.')
+console.log('All thirteen visit points clear of architecture, lamps and worshippers.')
 let p=spawn()
 function go(x,z){
  const dx=x-p.x,dz=z-p.z,n=Math.ceil(Math.hypot(dx,dz)*25)
@@ -42,3 +42,34 @@ go(20,5);go(28.5,5);go(28.5,39.12);go(rampX+rampR,39.12)
 spiral(false);go(-29,39.25);assert.equal(p.y,0)
 console.log('Nave, north aisle, both ramp directions, gallery crossing and Deësis approach verified.')
 
+import {readFileSync} from 'node:fs'
+import {entries,eras,sources} from '../src/history.js'
+import {morning,sunKeys,solarWeights} from '../src/sun.js'
+const research=readFileSync('notes/research.md','utf8')
+const references=new Set()
+assert.equal(eras.length,8)
+assert.equal(new Set(entries.map(x=>x.id)).size,14)
+for(const entry of [...eras,...entries]){
+ assert(entry.sources.length)
+ for(const key of entry.sources){
+   assert(sources[key]?.url&&research.includes(sources[key].url),key)
+   references.add(key)
+ }
+}
+for(const e of entries)assert(places[e.place],e.title)
+console.log(entries.length,'notes,',eras.length,'exterior stages and',references.size,'cited references checked.')
+for(let t=5;t<=285;t++){
+ const sun=morning(t),weights=solarWeights(t)
+ assert(Math.abs(sun.length()-1)<1e-6&&sun.y>morning(t-1).y)
+ assert(weights.every(x=>x>=0&&x<=1))
+ assert(Math.abs(weights.reduce((total,w,i)=>total+w*sunKeys[i],0)-t)<1e-6)
+}
+const volume=readFileSync('public/transport.bin')
+const samples=84*60*92
+assert.equal(volume.length,samples*8)
+for(let i=0;i<8;i++){
+ let total=0
+ for(let j=0;j<samples;j++)total+=volume[(i>>2)*4*samples+j*4+i%4]
+ assert(total>0)
+}
+console.log('Six sun positions, interpolated directions, sky and lamp probes verified.')

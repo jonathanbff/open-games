@@ -1,12 +1,14 @@
 precision highp sampler3D;
 uniform sampler3D transport;
 uniform samplerCube hallMap;
-uniform sampler2D linensMap,omphalosMap,donorsMap,inlayMap;
+uniform sampler2D portableMap,linensMap,omphalosMap,donorsMap,inlayMap;
 uniform sampler2D stoneMap,fineryMap,iconsMap,saintsMap,facesMap,deesisMap,reflectionMap,shadowMapSun,contactMap;
 uniform mat4 sunSpace,mirrorSpace;
 uniform vec3 sun,wick;
+uniform vec2 solarA;
+uniform vec4 solarB;
 uniform vec4 nearby[6];
-uniform float time,power,mirror,deck,daylight,oilLevel;
+uniform float time,power,mirror,deck,daylight,oilLevel,study;
 varying vec3 P,N;
 varying vec4 shade;
 varying vec2 U;
@@ -43,6 +45,7 @@ vec3 ggx(vec3 n,vec3 l,vec3 v,vec3 f0,float rough){
 void main(){
   if(mirror<0.&&P.y<deck-.01)discard;
   vec3 v=normalize(cameraPosition-P);
+  float lowSun=1.-smoothstep(.025,.43,sun.y);
   vec3 n=normalize(N);
   if(dot(n,v)<0.)n=-n;
   float kind=floor(shade.a+.1);
@@ -69,7 +72,7 @@ void main(){
     float rim=smoothstep(0.,.19,min(min(U.x,1.-U.x),min(U.y,1.-U.y)));
     s*=(.48+.52*rim)*glass;
     float glow=pow(max(0.,dot(-v,sun)),110.);
-    gl_FragColor=vec4(daylight*(vec3(1.93,2.95,4.65)*s+vec3(12.,9.,5.)*glow)*(.45+.55*lead)*(.52+.98*stains)*mix(vec3(.75,.95,1.),vec3(1.1,.92,.71),.46*hash(pane+33.)),1.);
+    gl_FragColor=vec4(daylight*(vec3(1.93,2.95,4.65)*s+vec3(14.,9.,4.)*glow)*(.45+.55*lead)*(.52+.98*stains)*mix(vec3(.75,.95,1.),vec3(1.1,.92,.71),.46*hash(pane+33.)),1.);
     return;
   }
   if(kind==15.){gl_FragColor=vec4(vec3(8.,2.6,.4)*oilLevel,1.);return;}
@@ -132,7 +135,8 @@ void main(){
       float soot=1.-smoothstep(0.,1.8,abs(P.y-28.5));
       a*=1.-.19*soot;
     }
-    else if(kind>=24.)a*=texture2D(donorsMap,vec2(.002+.996*U.x,(25.-kind+.009+.979*U.y)*.5)).rgb;
+    else if(kind>=24.)a*=texture2D(donorsMap,vec2(.002+.996*U.x,(26.-kind+.009+.979*U.y)/3.)).rgb;
+    else if(kind==11.)a*=texture2D(donorsMap,vec2(.004+.992*U.x,(.006+.986*U.y)/3.)).rgb;
     else if(kind==6.){
       a*=texture2D(fineryMap,tile(vec2(fract(U.x),U.y*.33),2.)).rgb;
     }else if(kind==23.)a*=texture2D(saintsMap,U).rgb;
@@ -141,7 +145,7 @@ void main(){
       vec3 icon=texture2D(iconsMap,tile(clamp(U,.004,.996),kind-8.)).rgb;
       // Blend the outer field of the curved apse into irregular gold. The
       // last column of the figure's atlas must not streak around the conch.
-      if(kind==8.&&P.z< -33.&&P.y>17.)icon=mix(icon,gold,smoothstep(.36,.497,abs(U.x-.5)));
+      if(kind==8.&&P.z< -33.&&P.y>17.)icon=mix(icon,gold,max(smoothstep(.36,.497,abs(U.x-.5)),smoothstep(.986,1.045,U.y)));
       a*=icon;
     }
     float isGold=smoothstep(.22,.72,a.r-a.b);
@@ -155,12 +159,20 @@ void main(){
     metal=.4*isGold;
     glint=pow(max(0.,dot(facet,normalize(v+normalize(vec3(-.66,-.6,-.3))))),56.)*isGold;
     n=normalize(mix(n,facet,.25+.75*fade));
+  }else if(kind==32.){
+    // Tempera, laid over a gilded wooden board with subtly uneven bole.
+    a*=texture2D(portableMap,tile(vec2(fract(U.x),U.y),floor(U.x))).rgb;
+    float leaf=smoothstep(.23,.54,a.r-a.b);
+    metal=.42*leaf;rough=.55-leaf*.217+.14*(stains-.5);
+    n=normalize(n+.023*vec3(small-.5,noise(P.xy*110.)-.5,0.));
   }else if(kind==30.){
     a*=texture2D(linensMap,tile(U,3.)).rgb;
     rough=.55;
   }else if(kind==31.){
     a*=texture2D(linensMap,tile(vec2(.02+.108*U.y,fract(U.x*4.)),2.)).rgb;
     rough=.69;
+  }else if(kind==33.){
+    a*=vec3(.98,.88,.81)*(.89+.19*stains);rough=.68;
   }else if(kind>=26.){
     vec2 q=kind==28.?repeatTile(xy*1.1):U;
     a*=texture2D(inlayMap,tile(q,kind-26.)).rgb;
@@ -196,21 +208,28 @@ void main(){
   a=pow(max(vec3(0.),a),vec3(2.12))*(.82+.34*stains);
   vec3 f0=mix(vec3(.036),a,metal);
   vec3 probe=(P+vec3(45.,2.,46.)+n*.57)/vec3(84.,60.,92.);
-  vec2 energy=texture(transport,probe).rg;energy=energy*energy*1.285;
-  float sky=energy.x/.65*daylight;
+  // Interpolate bounced sunlight between six separately traced sun positions.
+  probe.z=.5*clamp(probe.z,.005435,.994565);
+  vec4 base=texture(transport,probe),later=texture(transport,probe+vec3(0.,0.,.5));
+  vec2 energy=base.rg*base.rg*1.285;
+  float rebound=(dot(base.ba*base.ba,solarA)+dot(later*later,solarB))*1.285/.65;
+  rebound*=daylight*smoothstep(.008,.113,sun.y);
+  float sky=energy.x/.65*daylight*(.79+.21*smoothstep(.01,.18,sun.y));
   float oil=energy.y*.049*oilLevel;
   float flicker=1.+.045*sin(time*6.3+P.x*2.)+.04*cos(time*10.4-P.z);
   vec3 diffuse=vec3(.353,.474,.63)*sky+vec3(.018,.018,.021);
+  diffuse+=mix(vec3(.5,.57,.64),vec3(.73,.46,.209),lowSun)*rebound;
   diffuse+=flame*oil*1.26*flicker;
+  diffuse+=study*vec3(.049,.057,.073)*(.72+.3*n.y);
   vec3 radiance=diffuse*a*(1.-metal*.32);
-  float lit=shadow(P+n*.025)*daylight;
+  float lit=shadow(P+n*.025)*daylight*smoothstep(.008,.113,sun.y);
   float nl=max(0.,dot(n,sun));
-  radiance+=vec3(2.32,2.29,2.34)*nl*lit*(a+ggx(n,sun,v,f0,rough));
+  radiance+=mix(vec3(2.69,2.8,3.),vec3(3.12,2.02,1.05),lowSun)*nl*lit*(a+ggx(n,sun,v,f0,rough));
   // Broad reflected light from the clerestory and the upper tiers.
   vec3 ref=reflect(-v,n);
   float spec=pow(.5+.5*dot(ref,normalize(vec3(-.6,.45,-.5))),12.)+.09;
   radiance+=fresnel(f0,dot(n,v))*spec*sky*vec3(.43,.65,1.);
-  if(!floorMat&&rough<.62&&kind!=17.&&kind!=18.&&P.x> -33.){
+  if(!floorMat&&rough<.62&&kind!=17.&&kind!=18.&&kind!=33.&&P.x> -33.){
     // Correct parallax inside the main volume to keep the brightest features
     // of the clerestory moving over bronze and marble as the viewer turns.
     vec3 roomP=clamp(P,vec3(-32.9,.1,-42.),vec3(32.9,55.,43.9));
@@ -233,8 +252,9 @@ void main(){
       l*=inversesqrt(max(d,.001));
       float light=source.w*oilLevel/(d+.038)*(1.-smoothstep(12.,30.,d))*flicker;
       if(kind==18.)light*=.184;
+      if(kind==33.)light*=.65;
       float incidence=dot(n,l);
-      float wrap=(kind==17.||kind==18.||kind==30.)?.42:.12;
+      float wrap=(kind==17.||kind==18.||kind==30.||kind==33.)?.42:.12;
       radiance+=flame*light*(max(0.,(incidence+wrap)/(1.+wrap))*a+max(0.,incidence)*ggx(n,l,v,f0,max(rough,.255)));
     }
   }
@@ -249,6 +269,15 @@ void main(){
   if(kind==11.)radiance+=a*.14;
   if(kind>=30.||(kind>=16.&&kind<=18.))radiance+=a*(vec3(.067,.068,.076)+vec3(.26,.2,.14)*sky);
   if(kind==22.)radiance+=vec3(.04,.035,.03)*min(1.,sky*1.6);
+  if(kind==17.||kind==33.){
+    // Broad, warm skin response in shade and a soft grazing highlight.
+    vec3 wrap=normalize(vec3(-.47,.44,-.18)+.58*v);
+    float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
+    float soft=.52+.41*dot(wrap,n)+.22*edge;
+    radiance+=vec3(.132,.11,.094)*a*soft*(.35+min(1.,sky+oil));
+    radiance+=vec3(.0055,.0031,.0018)*edge*sky;
+  }
+  if(kind==32.)radiance+=a*vec3(.18,.12,.07);
   if(kind==12.)radiance+=a*.22;
   if(kind==23.&&P.y<5.)radiance+=a*.24;
   if(kind==8.&&P.y>17.&&P.z< -33.)radiance+=a*.23;

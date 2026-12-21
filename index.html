@@ -19,37 +19,76 @@
   <button id="sound" aria-label="Mute sound" title="Mute sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M15.5 8.7q3 3.3 0 6.6M18.5 5.6q6 6.4 0 12.8"/></svg></button>
   <button id="expand" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
  </div>
+ <div id="brand">Hagia Sophia</div>
  <section id="hero">
   <div class="crest"><i></i><img src="./seal.svg" alt=""><i></i></div>
   <h1>The Last Dawn</h1>
   <div class="dateline">Constantinople <b></b> May 29, 1453</div>
-  <button id="enter"><span></span><em>Enter</em><span></span></button>
+  <nav id="choose" aria-label="Select a reconstruction">
+   <button id="study" class="path"><svg viewBox="0 0 36 36"><path d="M3 31h30M5 28h26M8 28V17h20v11m-23 0V16h26v12M10 16C10 4 26 4 26 16M18 7V2m-2 2h4M13 28v-4a5 5 0 0 1 10 0v4M10 13h16"/></svg><span>Documented features<small>Architecture and surviving mosaics</small></span></button>
+   <button id="service" class="path"><svg viewBox="0 0 36 36"><path d="M18 2c1 4-5 6-5 11a5 5 0 1 0 10 0q0-4-5-11Zm0 16v3m-4-1h8v10h-8zM8 30h20m-18 3h16M5 12l3 1M7 6l3 2m21 4-3 1m1-7-3 2"/></svg><span>Imagined liturgy<small>Worshippers, painted icons and chant</small></span></button>
+  </nav>
+  <button id="enter"><span></span><em>Resume</em><span></span></button>
   <p id="message" role="status"></p>
  </section>
  <footer>
   <button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h.6m3 0h.6m3 0h.6m3 0h.6M5 12h.6m3 0h.6m3 0h.6m3 0h.6M8 15h8"/></svg> Controls</button>
-  <span><svg viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 1 1 18 0v3M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2Zm18 0a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2Z"/></svg> Headphones recommended</span>
+  <button id="build" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Construction history</button>
   <button id="story" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg> Historical notes</button>
  </footer>
 </main>
-<dialog id="info"><button id="close" aria-label="Close">×</button><img src="./seal.svg" alt="">
- <section id="keys"><h2>Controls</h2><dl>
- <dt>Walk</dt><dd>W A S D</dd><dt>Look around</dt><dd>Mouse or arrows</dd><dt>Walk faster</dt><dd>Shift</dd>
- <dt>Light a candle</dt><dd>E or click near a stand</dd><dt>Inspect detail</dt><dd>Hold I</dd>
- <dt>Visit a location</dt><dd>1 – 9</dd><dt>Next chant · Mute</dt><dd>C · U</dd>
- <dt>Lighting · Reset</dt><dd>L · 0</dd><dt>Exposure</dt><dd>[ &nbsp; ]</dd>
- <dt>Floor plan · Section</dt><dd>M · H</dd><dt>Commands</dt><dd>/</dd>
- <dt>Pause</dt><dd>Esc or P</dd></dl>
- <p>On a touch screen, drag on the left to walk and on the right to look. Tap near a candle stand to light a taper. Tap with two fingers to pause.</p>
- <button class="link" id="seeCommands">View commands and locations</button><br><label for="quality">Rendering</label><select id="quality"><option value="auto">Adaptive</option><option value="high">High</option><option value="low">Performance</option></select>
+<dialog id="info" aria-labelledby="controlTitle">
+ <header><h2 id="controlTitle">Controls</h2><button id="play">Enter church</button><button id="close" aria-label="Close">×</button></header>
+ <section id="keys">
+ <div class="sections">
+  <div class="controlColumn">
+    <h3>Explore <kbd>V</kbd></h3><div id="choice" title="V to switch reconstructions"></div>
+    <p id="modeNote"></p>
+    <h3>Viewpoints</h3><div id="destinations"></div>
+    <div id="shortcuts">
+      <button id="seePlan"><kbd>M</kbd> Floor plan</button><button id="seeSection"><kbd>H</kbd> Section</button>
+      <button id="seeCommands"><kbd>/</kbd> Commands</button><button id="seeHistory"><kbd>N</kbd> Notes</button>
+    </div>
+  </div>
+  <div class="controlColumn">
+    <h3>Light &amp; sound <kbd>L</kbd></h3>
+    <div id="lighting"></div>
+    <label class="slider" for="solar">Sunrise <output id="minutes"></output></label>
+    <input type="range" id="solar" min="5" max="285" step="1" value="58" aria-label="Minutes after sunrise">
+    <div id="exposure"><button id="darken" aria-label="Lower exposure" title="Lower exposure [">−</button><span id="ev"></span><button id="brighten" aria-label="Raise exposure" title="Raise exposure ]">+</button><button id="resetLight">Reset <kbd>0</kbd></button></div>
+    <button id="previewSun" disabled>Watch the sun move <kbd>Y</kbd></button>
+    <div class="rows"><button id="mute"></button><button id="showPeople"></button></div>
+    <div class="rows"><select id="voices" aria-label="Choose chant"></select><button id="nextVoice">Next <kbd>C</kbd></button></div>
+    <div class="rows"><label for="quality">Rendering</label><select id="quality"><option value="auto">Adaptive</option><option value="high">High</option><option value="low">Performance</option></select></div>
+    <button id="toTimeline">Construction history <kbd>T</kbd></button>
+  </div>
+ </div>
+ <dl class="movement">
+  <div><dt>Walk</dt><dd>W A S D</dd></div><div><dt>Look</dt><dd>Mouse / arrows</dd></div>
+  <div><dt>Faster</dt><dd>Shift</dd></div><div><dt>Inspect</dt><dd>Hold I</dd></div>
+  <div><dt>Light taper</dt><dd>E / click</dd></div><div><dt>Menu</dt><dd>Esc / P</dd></div>
+ </dl>
+ <p class="touchTip">On touch screens, drag left to walk and right to look. Tap with two fingers for controls.</p>
  </section>
- <section id="history"><h2>Hagia Sophia</h2>
- <h3>Constantinople · May 29, 1453</h3>
- <p>At first light, on the last day of the siege, people sought shelter in the Great Church. For nearly nine centuries its marble pavement had held the footsteps of worshippers, emperors and pilgrims.</p>
- <p>Enter through the western narthex. The mosaic above the Imperial Door shows an emperor kneeling before Christ. Beyond it, the Virgin and Child look down from the eastern apse.</p>
- <p>At the far left end of the entrance hall, a stone ramp winds up to the galleries. Follow the west gallery across to the south to find the Deësis. At the eastern end, look for the mosaics of Zoe and Constantine IX, and of John II and Irene.</p><button class="link" id="seePlan">View the two-level floor plan</button>
- <p class="aside">Surviving architecture and mosaics informed this reconstruction. The furnishings, reconstructed imagery, synthesized chants and encounters are interpretations.</p>
+</dialog>
+<dialog id="sunStudy" aria-label="Sunlight study">
+ <button id="timePlay">▶ Play</button>
+ <label for="timeOfDay">After sunrise <output id="elapsedSun"></output></label>
+ <input type="range" id="timeOfDay" aria-label="Time since sunrise in minutes" min="5" max="285" value="58">
+ <button id="finishSun">Done</button>
+</dialog>
+<dialog id="museum" aria-labelledby="museumTitle">
+ <header><h2 id="museumTitle">Historical notes</h2><button id="museumSwap"></button><button id="exitMuseum" aria-label="Close">×</button></header>
+ <section id="modelView">
+  <div id="maquette">
+   <canvas id="exterior" aria-label="Rotatable model of Hagia Sophia"></canvas>
+   <div id="orbiter"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="homeOrbit">Reset view</button></div>
+   <p id="gesture">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Shift-drag to pan</p>
+  </div>
+  <article id="era"></article>
+  <nav id="periods" aria-label="Stages of construction"><button id="autoplay">▶ Play</button><div id="stages"></div></nav>
  </section>
+ <section id="notesView"><nav id="library" aria-label="Chapters"></nav><article id="page"></article></section>
 </dialog>
 <dialog id="book" aria-labelledby="bookTitle">
  <header><h2 id="bookTitle">Commands</h2><button id="charts">Section</button><button id="switchPage">Floor plan</button><button id="dismiss" aria-label="Close">×</button></header>

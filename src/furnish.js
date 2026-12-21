@@ -188,6 +188,50 @@ export function dress(m){
     box(0,1.76,-7.04,3.94,.29,2.16,'cloth',0x922f28);cross(0,2.58,-7.04,1.05)
     m.light(0,2.46,-6.05,8)
   })
+  // Conjectural devotional furnishings, kept out of the architectural study.
+  // Shallow raised lips and a slightly recessed gesso ground on the boards.
+  function shrine(x,z,a,k){
+    at(x,0,z,a,()=>{
+      m.obstacle(0,0,1.01,.64);m.shade(0,0,0,1.04,.84,.92)
+      box(0,.06,0,1.11,.121,.77,'stone',0xbdab98)
+      box(0,.176,0,.972,.13,.65,'green')
+      for(const s of signs){
+        for(const q of signs){
+          const bx=s*.369,bz=q*.198
+          m.skin(bx,0,bz,[[.091,.19],[.114,.26],[.076,.319],[.06,.64],[.078,.71],[.112,.766]],'purple',0xfff2ed,18)
+          for(const h of [.31,.683])ring(bx,h,bz,.083,.015,brass)
+        }
+        box(s*.448,1.392,-.1,.054,1.25,.118,'fret')
+        m.cyl(s*.447,1.4,.014,.043,1.18,'green')
+        for(const y of [.84,1.93])m.cyl(s*.447,y,.014,.055,.095,brass)
+      }
+      box(0,.777,0,1.061,.114,.74,'cipollino')
+      box(0,1.385,-.094,.847,1.113,.119,'wood')
+      m.surface(1,1,(u,t)=>[(u-.5)*.751,.89+.986*t,-.027,k+.003+.994*u,.004+.992*t],'panelIcon')
+      for(const s of signs){
+        for(const [d,w,k] of [[.389,.034,brass],[.412,.021,'wood'],[.372,.009,brass]]){
+          box(s*d,1.385,-.019,w,1.06,.025,k)
+          box(0,1.385+s*(d+.117),-.019,.796,w,.025,k)
+        }
+        for(let i=0;i<=12;i++)m.sphere(s*.388,.898+.081*i,-.002,.008,.008,.007,'stone',pale,5)
+      }
+      box(0,1.983,-.085,1.034,.081,.354,'stone')
+      m.surface(28,1,(u,t)=>[(.427+.08*t)*cos(PI*u),1.99+(.234+.074*t)*sin(PI*u),.046,u*3,t],'band')
+      for(const r of [.431,.501])for(let j=0;j<28;j++){
+        const edge=t=>[r*cos(t*PI/28),1.99+(r-.192)*sin(t*PI/28),.046]
+        rod(edge(j),edge(j+1),.013,brass)
+      }
+      cross(0,2.377,.046,.18)
+      for(const s of signs){
+        const bx=s*.341
+        m.skin(bx,.821,.208,[[.086,0],[.075,.038],[.032,.06],[.021,.121],[.073,.162],[.079,.185],[.013,.192]],brass)
+        taper(bx,1.014,.208,.015,s<0?.153:.221)
+        m.light(bx,1.23,.208,.57)
+      }
+    })
+  }
+  shrine(-4.4,21.3,.38,0);shrine(4.4,21.3,-.38,1)
+  shrine(-7.6,-9.7,.51,2);shrine(7.6,-9.7,-.51,3)
   // East end of the south gallery. The floor inlay belongs to the pavement shader.
   for(const s of signs) candles(25+5.21*s,-33.62,.95,.32,12,G)
 }

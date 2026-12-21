@@ -1,0 +1,152 @@
+[hidden],main:not(.pause) #enter,main.pause #choose{display:none!important}
+#brand{position:absolute;left:3.3vw;top:calc(clamp(18px,4vh,42px) + 10px);font:500 clamp(14px,1.2vw,20px) var(--serif);color:#f9e3bd;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 6px black}
+#choose{display:flex;gap:16px;margin-top:clamp(36px,7.5vh,110px)}
+#choose .path{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:1.05em;font:500 clamp(16px,1.21vw,22px) var(--serif);padding:1.04em 1.45em;min-width:18.7em;background:linear-gradient(170deg,#251f18d6,#0f0e0de0);border:1px solid #dcb985a1;box-shadow:0 5px 36px #0b07084d;backdrop-filter:blur(12px);letter-spacing:.045em}
+#choose .path:hover{background:#483321f2;box-shadow:0 3px 32px #e8aa482a;border-color:#efcc91}
+#choose .path svg{width:2em;height:2em;color:var(--gold);stroke-width:1.45}
+#choose .path small{display:block;margin-top:.42em;letter-spacing:.018em;font:450 max(11.5px,.675em) 'Manrope Variable',sans-serif;color:#d6caba}
+#info,#museum{--line:#d4b67b3b;--tint:#d4b67b0d;--active:#d4b67b23;--paper:#181717;--ink:#f7e8cc;scrollbar-color:#745435 #121213;scrollbar-width:thin;touch-action:auto;font-size:13px;outline:none}
+#info button,#museum button{outline-offset:0}
+#info button:hover,#museum button:hover,#info select:hover{color:#fff4e0;background-color:var(--active)}
+#info button:disabled,#info select:disabled{opacity:.36;cursor:default;background:none}
+#info header,#museum header{display:flex;align-items:center;gap:12px;padding:14px 24px 14px 30px;border-bottom:1px solid var(--line);background:#121212;position:sticky;top:0;z-index:2}
+#info header h2,#museum header h2{color:var(--ink);text-align:left;margin:0;font-size:clamp(19px,2vw,27px);line-height:1.2;flex:1;letter-spacing:.07em}
+#info #close,#museum #exitMuseum{position:static;line-height:1;font-size:27px;color:var(--gold);width:37px;height:37px}
+#info #play,#museumSwap,#museum .visit,#autoplay{border:1px solid #e9be7873;color:var(--gold);letter-spacing:.045em;padding:7px 17px;background-color:var(--tint)}
+dialog#info{max-width:94vw;width:880px;max-height:94dvh;padding:0;background:linear-gradient(148deg,#1d1b19fc,#101112fa);line-height:1.55}
+#keys{padding:0 30px 14px}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.controlColumn{min-width:0}
+#info h3,#museum h3,#museum summary{text-align:left;font:600 11px/1.4 'Manrope Variable',sans-serif;text-transform:uppercase;color:var(--gold);letter-spacing:.21em;margin:20px 0 10px}
+#info #modeNote{line-height:1.65;margin:10px 0 0;min-height:3.3em;color:#cfbfac}
+#choice,#lighting,#destinations,#shortcuts,.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#lighting{grid-template-columns:1fr 1.17fr 1.17fr}
+#keys button,#keys select{min-height:35px;padding:6px 8px;border:1px solid var(--line);font-size:13px}
+#keys select{float:none;width:100%}
+#keys [aria-pressed=true],#museum #library [aria-pressed=true]{color:var(--gold);background-color:var(--active);border-color:#e8bf7da3}
+#keys kbd{font:500 12px/1.6 'Manrope Variable',sans-serif;color:#d6b581;border-radius:3px;display:inline-block;text-align:center;min-width:21px;background:#0808087a;margin:0 2px}
+#keys #destinations{gap:0 12px}
+#keys #destinations button,#keys #shortcuts button{text-align:left;display:flex;align-items:center;gap:9px}
+#keys #destinations button{border:none;border-top:1px solid #ede3c916;padding:4px 0;min-height:30px}
+#keys #shortcuts{margin-top:11px}
+.slider,#exposure{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slider{margin:24px 0 4px}
+#minutes,#ev{font-variant-numeric:tabular-nums;color:var(--gold)}
+#solar{width:100%;margin:3px 0 16px;cursor:pointer;accent-color:#d1ac69}
+#keys #exposure button{min-width:39px}
+#keys #darken,#keys #brighten{font-size:18px;line-height:1}
+#ev{width:63px;text-align:center}
+#resetLight{margin-left:auto}
+#keys .rows{margin-top:17px;align-items:center}
+#keys .rows+.rows{margin-top:10px}
+#keys .rows:has(#voices){grid-template-columns:1fr 87px}
+#keys #toTimeline{margin-top:20px;width:100%;color:var(--gold)}
+#keys dl.movement{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line);margin:20px 0 2px;font-size:12px}
+.movement dt,.movement dd{text-align:center}
+@media(hover:hover) and (pointer:fine){.touchTip{display:none}}
+dialog#museum{margin:0;padding:0;border:0;width:100vw;height:100dvh;max-height:none;max-width:none;background:#151516;overflow:hidden}
+#museum[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#museum header{padding:20px 3vw}
+#modelView,#notesView{display:grid;min-height:0}
+#modelView{grid-template-columns:1fr clamp(338px,30vw,470px);grid-template-rows:minmax(0,1fr) auto}
+#maquette{position:relative;overflow:hidden;min-width:0}
+#exterior{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#exterior:active{cursor:grabbing}
+#orbiter{position:absolute;top:19px;right:19px;display:flex;gap:5px}
+#orbiter button,.paging button{min-width:38px;line-height:1;height:38px;font-size:19px;color:var(--gold);border:1px solid var(--line);background:#141414c7}
+#orbiter #homeOrbit{font-size:12px;padding:0 13px}
+#maquette #gesture{margin:0;position:absolute;bottom:1.6em;left:0;width:100%;text-align:center;color:#dbd3c6;font-size:12px;letter-spacing:.04em;text-shadow:0 0 4px #141414;pointer-events:none}
+#era,#page,#library{overflow-y:auto;scrollbar-width:thin;touch-action:pan-y}
+#era,#page{user-select:text;background:linear-gradient(145deg,#201e1c,#151516 84%);padding:clamp(22px,2.5vw,50px);border-left:1px solid var(--line)}
+#museum .paging{display:flex;align-items:center;gap:16px;margin-bottom:clamp(24px,4.4vh,60px)}
+.paging small{color:#d4bc97;font-size:12px;letter-spacing:.18em}
+#museum article h2{font-size:clamp(22px,2.16vw,36px);line-height:1.25;letter-spacing:.025em;text-align:left;color:var(--ink);margin:.45em 0}
+#museum article p{font:400 clamp(16px,1.25vw,20px)/1.58 Georgia,serif;color:#dbd2c4;margin:1em 0}
+#museum .visit{margin:6px 0;min-height:43px}
+#museum .references{margin-top:25px;border-top:1px solid var(--line)}
+.references summary{cursor:pointer}
+#museum a{display:block;text-decoration:none;color:#d8c4a2;padding:.64em 0;border-bottom:1px solid #d3b78618;font:400 13px/1.6 'Manrope Variable',sans-serif}
+#museum a:hover{text-decoration:underline;color:white}
+#periods{grid-column:1/-1;border-top:1px solid var(--line);display:flex;gap:2.5vw;align-items:center;padding:21px 3vw 23px;background:#121212}
+#autoplay{min-width:91px;white-space:nowrap}
+#stages{flex:1;display:flex;position:relative;overflow:auto;touch-action:pan-x;scrollbar-width:thin}
+#stages button{position:relative;min-width:81px;flex:1;padding:26px 0 5px;letter-spacing:.045em;font-size:13px;color:#c2b7a9}
+#stages button:before{content:'';height:1px;background:#826c4c;position:absolute;left:0;right:0;top:11px}
+#stages button:first-child:before{left:50%}
+#stages button:last-child:before{right:50%}
+#stages button:after{content:'';position:absolute;width:7px;height:7px;background:#29221a;box-shadow:0 0 0 3px #121212;left:50%;top:11px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #a58961}
+#stages [aria-pressed=true]:after{background:#f9d193;box-shadow:0 0 0 3px #121212,0 0 0 4px #d3a765}
+#stages button[aria-pressed=true]{color:#ffdfa7}
+#notesView{grid-template-columns:clamp(275px,24vw,392px) 1fr}
+#library{padding:16px 0}
+#library button{display:flex;width:100%;text-align:left;gap:15px;align-items:baseline;color:#d2cdc4;border-left:2px solid transparent;font-size:14px;padding:13px 2.25vw}
+#library small{color:#ccab79;font-size:11px;letter-spacing:.12em}
+#museum #page{padding:clamp(28px,5vh,75px) max(5vw,calc((100% - 740px)/2)) 60px}
+#museum #page p{font-size:clamp(18px,1.55vw,22px);line-height:1.7}
+#museum #page h2{font-size:clamp(27px,3vw,46px)}
+@media(max-width:870px){
+  .sections{gap:21px}#keys{padding:0 18px 14px}#keys button,#keys select{font-size:12px}
+  #museum header{padding:14px 2vw}
+  #periods{padding:13px 16px}
+}
+@media(max-width:748px){
+  .sections{grid-template-columns:1fr;gap:8px}
+  #info header,#museum header{padding:11px 12px;gap:6px}
+  #info #play,#museumSwap,#autoplay{font-size:12px;padding:7px 9px;letter-spacing:0}
+  #keys dl.movement{display:grid;grid-template-columns:repeat(3,1fr)}
+  #modelView{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto minmax(0,.9fr)}
+  #era{grid-row:3;padding:19px 23px}
+  #periods{grid-row:2;padding:7px 8px;gap:10px}
+  #autoplay{min-width:72px}
+  #stages button{font-size:12px;min-width:68px}
+  #museum .paging{float:right;gap:8px;margin:0 0 10px 10px}
+  #museum article h2{clear:both}
+  #orbiter{top:8px;right:8px}#maquette #gesture{display:none}
+  #notesView{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #library{display:flex;padding:0;overflow:auto;touch-action:pan-x}
+  #library button{min-width:max-content;padding:10px 15px;gap:6px}
+  #museum #page{padding:24px}
+  #choose .path{min-width:17em;font-size:14px;padding:1em 1.25em}
+  #brand{left:6vw}
+}
+@media(max-width:630px) and (min-height:495px){
+  #choose{flex-direction:column;gap:10px;margin-top:5vh}
+  #choose .path{font-size:15px}
+  #veil #hero{top:49%}
+  #veil footer{gap:6px;font-size:11px;left:3vw;right:3vw;letter-spacing:.02em}
+  #veil footer button{flex:1;flex-direction:column;line-height:1.25;gap:5px}
+}
+@media(max-height:570px){
+  #choose{margin-top:17px}#choose .path{font-size:13px;padding:8px 15px}
+  #museum header{padding:5px 12px}
+  #periods{padding:4px 10px}
+  #maquette #gesture{display:none}
+  #veil #tools{top:10px}
+  #brand{top:19px}
+}
+@media(max-height:494px) and (max-width:748px){
+  #modelView{grid-template-columns:1fr 260px;grid-template-rows:minmax(0,1fr) auto}
+  #era{grid-row:auto;grid-column:2}
+  #choose{gap:5px}#choose .path small{display:none}#choose .path{min-width:auto;font-size:12px}
+  #veil footer button{font-size:11px;gap:4px}
+}
+body.observing #veil,body.observing #notice{opacity:0;visibility:hidden;transition:none}
+#sunStudy[open]{position:fixed;inset:auto 0 4%;margin:auto;max-width:min(690px,94vw);width:100%;color:#f7ebd8;background:#121212e0;display:flex;gap:16px;align-items:center;padding:14px 18px;font-size:13px;backdrop-filter:blur(14px)}
+#sunStudy::backdrop{background:transparent;backdrop-filter:none}
+#sunStudy button{padding:6px 16px;min-width:83px;border:1px solid #dfc79082}
+#sunStudy button:hover{background:#eac17822;color:#ffdfaa}
+#sunStudy label{color:#d7c5aa;font-size:12px;min-width:78px}
+#sunStudy output{display:block;color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
+#timeOfDay{flex:1;min-width:65px;accent-color:var(--gold);cursor:pointer}
+#keys #previewSun{margin-top:13px;color:var(--gold);width:100%}
+#keys h3 kbd{float:right;margin:0;line-height:1.26;text-indent:.18em}
+@media(max-width:585px){
+ #sunStudy[open]{padding:10px 11px;gap:10px;display:grid;grid-template-columns:auto 1fr auto}
+ #sunStudy label{text-align:center}
+ #timeOfDay{width:100%;grid-column:1/-1;grid-row:1}
+ #notice{white-space:normal;width:94%;text-align:center}
+}
+#plan .destination{cursor:pointer;outline:none}
+#plan .destination circle{fill:#254654;stroke:#fffdf8;stroke-width:2}
+#plan .destination:is(:focus-visible,:hover) circle{fill:#923718;stroke:#c9a869;stroke-width:3}
+#plan .destination text{font:bold 15px Arial;fill:white}
