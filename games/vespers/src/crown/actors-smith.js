@@ -33,6 +33,14 @@ function ring(b,mat,tint,x,y,z,rx,ry,width,n=24) {
     return [x+rx*sin(a),y+ry*cos(a),z,width]
   }),6)
 }
+function flare(parent,name,color) {
+  const mat=new T.MeshBasicMaterial({color,side:T.DoubleSide})
+  mat.color.multiplyScalar(3)
+  const mesh=new T.Mesh(new T.SphereGeometry(1,10,7),mat)
+  mesh.name=name
+  parent.add(mesh)
+  return mesh
+}
 
 
 
