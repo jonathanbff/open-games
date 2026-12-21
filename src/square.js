@@ -351,6 +351,36 @@ export function square(m,year){
       }
     })
   }
+  function antiquity(){
+    westernApproach()
+    imperial();milion()
+    if(!late){
+      palace()
+      portico(76.69,-37,0,2)
+      portico(115.47,-37,0,2)
+      portico(123,35,-PI/2,14)
+      portico(64,82,PI,8)
+      portico(108,82,PI,7)
+      portico(115,76,-PI/2,2)
+    }else{
+      portico(123,48,-PI/2,10)
+      portico(64,82,PI,8)
+      portico(109,82,PI,7)
+      chalkites()
+      remains(75,-44,15)
+      remains(123,-26,12,-PI/2)
+      for(const x of [86.4,92.8,99.2,105.6]){
+        const h=rand()*5+1
+        block(x,-32.96,2.59,2.59)
+        box(x,.27,-32.96,2.59,.54,2.59,iv,grey)
+        cyl(x,h/2+.564,-32.96,1,h,cut,grey,.91,18)
+      }
+      for(let i=0;i<14;i++)at(79+rand()*36,0,-37+rand()*5,rand()*PI,()=>{
+        const h=.229+rand()*.52;block(0,0,1.9,1.204)
+        box(0,h/2-.083,0,1.9,h,1.204,i%2?cut:'masonry',grey,[.137,0,-.092])
+      })
+    }
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
