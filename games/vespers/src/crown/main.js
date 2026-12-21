@@ -216,6 +216,22 @@ function action(id){
   menu('story','Keepsake',title,'<p>'+words+'</p>'+wayback)
  }
 }
+function shortcut(code){
+ if(!ready)return
+ if(code==='Escape'){
+  if(layer==='play')pause()
+  else if(layer==='modal')back()
+  return true
+ }
+ if(code==='KeyP'){show('perf',$('perf').hidden);return true}
+ if(layer==='modal'&&page==='journal'&&code==='KeyM'){back();return true}
+ if(layer!=='play')return false
+ if(code==='KeyC'){record=true;return true}
+ if(code==='KeyH'){hidden=!hidden;show('hud',!hidden);return true}
+ if(code==='KeyM'&&!director){journalFrom='play';journal();return true}
+ if(code==='KeyV'){toggle();return true}
+ return false
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
