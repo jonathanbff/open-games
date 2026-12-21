@@ -409,6 +409,69 @@ export function streets(m,year){
   }else{
     for(const [x,z,a] of [[-72,-27,.08],[-72.38,49,PI],[-123.614,118,0],[134.778,66,PI],[23,144.369,PI/2],[89,-80.44,PI/2]])cart(x,z,a)
   }
+  // Freestanding stalls set back from the route along the south side of the
+  // market street. The contemporary carts carry stacks of sesame rings.
+  function stall(x,z,turn,paint){
+    at(x,0,z,turn,()=>{
+      const w=now?2.224:3.303,d=now?1.412:2.37,post=now?.036:.061
+      const b=now?.806:1.438,r=now?.411:.916
+      const top=now?2.141:2.527,edge=now?.177:.235
+      const rail=now?0x9d1f20:walnut
+      block(0,0,b*2+post*2,r*2+.24)
+      shade(0,0,w*.812,d*.936)
+      for(const s of leftRight){
+        for(const t of leftRight){
+          const foot=now?.993:0
+          box(s*b,(top+foot)*.5,t*r,post*2,top-foot,post*2,now?'plain':'timber',rail)
+          if(!now)rod([b*s,top-.615,r*t],[(b-.575)*s,top-.141,r*t],.052,'timber',timber,4)
+        }
+        box(0,top-.071,r*s,2*b+.151,.101,.096,now?'plain':'timber',rail)
+        box(s*b,top-.072,0,.09,.091,d,now?'plain':'timber',rail)
+        const count=now?11:3
+        for(let i=0;i<count;i++){
+          const c=i%2?cream:paint
+          face(1,3,(u,v)=>[w*((i+u)/count-.5),top+.506*(1-v)-.061*sin(PI*v),s*v*d/2],'linen',c)
+          face(now?4:6,1,(u,v)=>[w*((i+u)/count-.5),top-v*(edge+.051*sin(PI*u)),s*d/2],'linen',c)
+        }
+        face(2,1,(u,v)=>[s*w/2,top+v*.506*(1-Math.abs(2*u-1)),d*(u-.5)],'linen',paint)
+      }
+      if(now){
+        box(0,.675,0,1.751,.657,.844,'plain',rail)
+        box(0,1.014,0,1.87,.087,1.027,'plain',cream)
+        box(0,.404,0,1.758,.046,.883,'brass')
+        for(const s of leftRight){
+          at(0,0,0,s===1?0:PI,()=>{
+            front(0,.692,.425,1.603,.45,0xf8b85c)
+            front(0,.692,.43,1.566,.418,0xb52d29)
+            m.ring(0,.692,.455,.157,.015,'brass',undefined,12,true)
+            for(const t of leftRight){
+              const x=.573*t
+              m.ring(x,.265,.467,.228,.038,'iron',dark,12,true)
+              for(let j=0;j<5;j++){
+                const a=PI*j/5
+                rod([x-.228*sin(a),.265-.228*cos(a),.466],[x+.228*sin(a),.265+.228*cos(a),.466],.012,'iron',cream,4)
+              }
+            }
+          })
+          for(let i=-2;i<=2;i++){
+            const x=.302*i
+            for(let j=0;j<2+((i+2)%2);j++){
+              m.ring(x+.023*cos(i+j),1.092+.061*j,s*.182+.026*sin(j+i),.109,.037,'plaster',j%2?0xc78234:0xb2652b,9)
+            }
+          }
+        }
+      }else{
+        market(0,.379)
+        for(const s of leftRight){
+          jar(s*1.238,-.241,1.146,pick(tiles))
+          box(.605*s,.357,-.681,.926,.711,.583,'timber',timber)
+        }
+        for(let j=0;j<3;j++){
+          box(-.615,.763+j*.111,-.697,.787,.109,.533,'linen',j===1?cream:paint)
+        }
+      }
+    })
+  }
   stall(32.3,144.64,-.041,now?0xc02926:0x9d462f)
   stall(-24.7,144.572,.085,now?0xa4181c:0xc8a171)
   if(!now){
