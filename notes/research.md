@@ -238,3 +238,15 @@ The voices here are synthesized. The phrases suggest the sounds of prayer and th
 
 [Cappella Romana · Chant in the traditions of Constantinople](https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/) · [UNESCO · Byzantine chant](https://ich.unesco.org/en/RL/byzantine-chant-01508) · [Stanford University · Reconstructing the sound of the Great Church](https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years)
 
+### A second direction of prayer
+
+1453–today · View 7 · West gallery
+
+After Mehmed II converted the church into a mosque, a mihrab marked the direction of prayer toward Mecca. Ottoman builders added minarets, buttresses, tombs and other buildings over centuries. Some Christian images remained visible for generations. The great calligraphic roundels familiar from modern photographs belong to the nineteenth-century restoration by the Fossati brothers.
+
+In the twentieth century, conservators uncovered and studied Byzantine mosaics, including those in the south gallery. The museum opened in 1935. Since 2020 Hagia Sophia has again served as a mosque.
+
+The exterior study follows these changes up to the present. The walkable interior keeps its Byzantine setting so that objects from distant centuries do not appear together by accident.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [UNESCO · Change of status in 2020](https://whc.unesco.org/en/news/2197)
+
