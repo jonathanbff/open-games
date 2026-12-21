@@ -127,6 +127,7 @@ export function basilica(m){
       const p=hood(.91+.18*u,t,R-.08-.28*sin(u*PI))
       p[1]-=.18*t;p[3]=t*8;p[4]=u;return p
     },'band')
+    m.hypothesis=true
     sheet(8,8,(u,t)=>{
       const p=hood(u,.772+.228*t,R-.21);p[1]-=.21
       const a=angle*i
@@ -134,8 +135,13 @@ export function basilica(m){
       p[4]=.5+(-sin(a)*p[0]+cos(a)*p[2])/11.15
       return p
     },'christ')
+    m.hypothesis=false
   })
-  for(const [y,r,t,k] of [[crown,R,.207,'stone'],[40.21,R,.093,'brass'],[43.2,R,.15,'brass'],[54.66,5.46,.135,'brass']])m.ring(0,y,0,r,t,k,undefined,128)
+  for(const [y,r,t,k] of [[crown,R,.207,'stone'],[40.21,R,.093,'brass'],[43.2,R,.15,'brass'],[54.66,5.46,.135,'brass']]){
+    m.hypothesis=y>54
+    m.ring(0,y,0,r,t,k,undefined,128)
+    m.hypothesis=false
+  }
   // Spherical triangles are cut by the two vertical planes of the crossing.
   for(let j=0;j<4;j++)at(0,0,0,j*PI/2,()=>{
     function sail(u,t,lift=0){
@@ -143,9 +149,11 @@ export function basilica(m){
       return [(rad-lift)*cos(phi),H+R*t,-(rad-lift)*sin(phi),u,t]
     }
     sheet(28,32,(u,t)=>sail(u,t),'gold')
+    m.hypothesis=j>=2
     sheet(18,20,(u,t)=>{
       let p=sail(.5+(u-.5)*(.94-.51*t),.42+t*.52,.084);p[3]=u;p[4]=t;return p
     },'angel')
+    m.hypothesis=false
     at(0,0,-R,0,()=>arch(H,R,1.1,.66,'band',R,0,'gold',56))
   })
   const perimeter=[]
@@ -179,7 +187,9 @@ export function basilica(m){
       for(let i=-3;i<=3;i++)at(i*4,0,-.34,0,()=>{
         arch(26.62,1.49,1.068,.21,'band',1.71)
         for(const s of signs)box(s*1.515,25.56,.524,.18,2.19,.075,'band')
+        m.hypothesis=true
         sheet(1,1,(u,t)=>[1.72*(u-.5),24.79+3.51*t,.541,(i+3+u)/8,t],'saint')
+        m.hypothesis=false
       })
       for(let i=-5;i<=5;i++)at(i*2.36,0,-.33,0,()=>windowBay(2.36,29.28,3.28,.79,33,'gold',.95,base))
       for(let i=-2;i<=2;i++)at(3.57*i,0,-.33,0,()=>windowBay(3.57,33.32,4.84-abs(i)*.73,1.14,38.38-abs(i)*.65,'gold',.95,33))
@@ -202,8 +212,10 @@ export function basilica(m){
           const w=sin(a)**2>.5?4.25:5.17
           at(0,0,w===4.25?2.59:2.13,0,()=>{
             panels(w,11.5);panels(w,11.4,G)
+            m.hypothesis=true
             if(w===5.17)sheet(1,1,(u,t)=>[(u-.5)*2.96,13.18+t*8.2,.195,(u+(side===1?2:7))/8,t],'saint')
             if(w===4.25){panel(0,17.95,.185,3.34,4.47,end>0?'christ':'virgin')}
+            m.hypothesis=false
           })
         })
       })
@@ -286,7 +298,7 @@ export function basilica(m){
               }))
               sheet(54,26,(u,t)=>{
                 const a=PI*(u-.5),f=t*PI/2
-                return [b*sin(a)*cos(f),17.54+6.48*sin(f),-b*cos(a)*cos(f),.5+sin(a)*cos(f)*.69,.021+.973*t]
+                return [b*sin(a)*cos(f),17.54+6.48*sin(f),-b*cos(a)*cos(f),.5+sin(a)*cos(f)*.733,.002+1.088*t]
               },'virgin')
             })
           }else{
@@ -468,10 +480,12 @@ function ramp(m){
     m.box(-33-w/2,f+2,40.71,w+.24,4.2,.34,'brick')
     m.box(-35.06,f+2,37.99,f?3.16:4.3,4.2,.34,'brick')
     m.box(-33-w/2,f+4.21,39.35,w,.43,2.95,'brick')
+    m.hypothesis=true
     m.at(-33.1,f,40.78,PI/2,()=>{
       m.box(0,1.72,.29,.35,.12,.47,'brass')
       m.flare(0,1.85,.39,1.4);m.light(0,1.89,.46,2.6)
     })
+    m.hypothesis=false
   }
   m.cyl(cx,8.9,cz,2.49,18.5,'brick',undefined,2.49,64)
   for(const y of [0,5.91])m.surface(140,1,(u,t)=>[cx-(r-1.27+2.61*t)*sin(u*arc),G*u+y,cz+(r-1.27+2.61*t)*cos(u*arc),u*30,t],'brick')
@@ -494,6 +508,7 @@ function ramp(m){
   m.box(cx+r,G+4.11,cz+2.4,2.65,.3,5.1,'brick')
   m.box(cx,18.26,cz,10,.36,10,'stone')
   m.box(cx+4.91,9.2,cz+.6,.31,7.65,9.73,'brick')
+  m.hypothesis=true
   for(let i=0;i<=11;i++){
     const a=i*arc/11
     m.at(cx-2.72*sin(a),12*i/11+.23,cz+2.72*cos(a),-a,()=>{
@@ -503,4 +518,5 @@ function ramp(m){
       m.flare(0,1.26,.05,1.6);m.light(0,1.32,.14,2.44)
     })
   }
+  m.hypothesis=false
 }
