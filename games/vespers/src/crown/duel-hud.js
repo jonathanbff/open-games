@@ -49,3 +49,63 @@ export function readDuel(g){
 
 const $=id=>document.getElementById(id)
 function text(node,value){if(node.textContent!==value)node.textContent=value}
+export function makeDuelHud(stage){
+  const root=$('duel'),dial=$('lines'),speech=$('duelStatus')
+  const arms=lines.map((key,i)=>{
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g')
+    g.setAttribute('transform','rotate('+((i-1)*90)+' 60 60)')
+    g.innerHTML='<path class="point" d="M60 16 65 29 60 41 55 29Z"/><path class="fuller" d="M60 21V36"/><path class="threat" d="M51 9 60 4 69 9 60 13Z"/>'
+    dial.append(g)
+    return g
+  })
+  let feedback='',duration=0
+  return {
+    reset(){root.hidden=true;duration=0},
+    event(type){
+      const message={counter:'Counterstrike',guard:'Deflected',parry:'Perfect block',riposte:'Riposte',block:'Blocked'}
+      if(message[type]){feedback=message[type];duration=.56}
+    },
+    update(g,dt,preview,directed){
+      duration=Math.max(0,duration-dt)
+      const p=g.p
+      if(g.practice){
+        const meter=$('drillEnergy')
+        meter.classList.toggle('low',p.stamina<20)
+        meter.firstElementChild.style.transform='scaleX('+Math.max(0,p.stamina/100)+')'
+        let note=''
+        if(!directed){
+          if(duration>0)note=feedback
+          else if(g.riposteTime>0)note='Riposte'
+          else if(p.action==='block')note='Guard'
+          else if(p.stamina<12)note='Recover stamina'
+          else if(p.action==='idle'&&readDuel(g).defense)note=g.parryCooldown>0?'Block now':'Parry now'
+        }
+        text($('exchange'),note)
+      }
+      root.hidden=!directed||preview||p.hp<=0||!(g.practice||g.lock||p.engaged||p.action==='prepare'||p.action==='attack'||p.action==='block')
+      if(root.hidden)return
+      const d=readDuel(g)
+      const side=g.practice&&!stage.focus.visor
+      root.classList.toggle('aside',side)
+      if(!side&&!stage.focus.visor&&d.foe){
+        const aim=stage.project(d.foe,d.foe.kind==='king'?1.65:1.22)
+        const x=aim?Math.min(.88,Math.max(.12,aim[0])):.5
+        const y=aim?Math.min(.71,Math.max(.24,aim[1])):.5
+        root.style.left=x*100+'%';root.style.top=y*100+'%'
+      }else{root.style.left='';root.style.top=''}
+      for(let i=0;i<4;i++){
+        const key=lines[i],el=arms[i]
+        el.classList.toggle('mine',key===d.own)
+        el.classList.toggle('incoming',key===d.incoming)
+      }
+      if(root.dataset.signal!==d.signal)root.dataset.signal=d.signal
+      const draw=p.action==='prepare'?p.charge:0
+      $('pull').style.strokeDashoffset=String(100-100*draw)
+      $('reserve').style.transform='scaleX('+Math.max(0,p.stamina/100)+')'
+      text($('lineName'),names[d.own])
+      const response=(duration>0&&!d.signal)?feedback:d.result
+      text(speech,response&&d.hint?response+' · '+d.hint:response)
+      speech.hidden=!speech.textContent
+    }
+  }
+}
