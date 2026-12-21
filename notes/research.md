@@ -130,3 +130,15 @@ The Byzantine Book of Ceremonies describes emperors making a deep gesture of rev
 
 [Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
 
+### The ring of light
+
+562–1453 · View 3 · Dome
+
+From the center of the nave, trace a rib of the dome down to one of the forty window bays. Light enters just where the roof seems to need the most support. Follow the masonry between the windows downward and four curved triangles appear. These pendentives carry the eye from the round dome to the square formed by four great arches.
+
+The model uses a span of 31.87 metres and a height of 55.60 metres above the floor. Rebuilding and deformation have left the real dome less regular than this ideal circle.
+
+Byzantine accounts and later descriptions associate Christ Pantokrator, Christ as ruler of all, with the dome. The exact appearance of that lost image remains uncertain.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
+
