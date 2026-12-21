@@ -56,5 +56,13 @@ test('Lock and unlock preserve the view and keep the duel framed',()=>{
   }
 })
 
+test('Sweeping the boom catches thin doors and round pillars regardless of stride',()=>{
+  const p={x:0,z:0}
+  near(boomLimit(p,0,4,[{x:0,z:2,w:5,d:.04}],.2),1.78/4)
+  near(boomLimit(p,4,0,[{x:2,z:0,r:.31}],.2),1.49/4)
+  near(boomLimit(p,0,4,[{x:.97,z:2,r:.31}],.2),1)
+  near(boomLimit({x:12,z:0},4,0,[],.2),.2)
+  near(boomLimit({x:0,z:-75},0,-4,[],.2),.2)
+})
 
 
