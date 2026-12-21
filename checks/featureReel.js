@@ -105,6 +105,24 @@ function mapClip(t){
  city.render(t*1000+1)
  ink.drawImage(atlas,0,0,width,height)
 }
+function render(n,small){
+ const s=path(n),N=small?1:s.N
+ if(s.j===32)return building(n,small)
+ if(s.j===33)return mapClip(s.t)
+ if(s.j===34){
+    const bg=ink.createRadialGradient(width*.56,height*.47,0,width*.5,height*.48,height*.54)
+    bg.addColorStop(0,'#886139');bg.addColorStop(.45,'#231e1c');bg.addColorStop(.88,'#080e16');bg.addColorStop(1,'#04080d')
+    ink.fillStyle=bg;ink.fillRect(0,0,width,height)
+    ink.drawImage(coin(s.t,width,height),0,0)
+    return
+ }
+ function layers(year){
+    for(let i=0;i<N;i++)draw(n+(i+.5)*s.shutter/N,year,i,N,false,small)
+ }
+ if(s.mix<1)layers(s.year)
+ if(s.mix>0&&s.mix<1)dissolve(ink,s,()=>layers(s.into))
+ else if(s.mix===1)layers(s.into)
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
