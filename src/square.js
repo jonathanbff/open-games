@@ -274,6 +274,55 @@ export function square(m,year){
       })
     })
   }
+  function chalkites(){
+    // Tenth-century foundation near the old Chalke. The octagonal drum and
+    // flanking roofs are an inference from surviving churches of the period.
+    at(107,0,-9,0,()=>{
+      const clay=0xc2ad95
+      box(0,4.4,0,13.15,8.8,18.41,'roman',clay)
+      block(0,0,13.15,18.41)
+      for(const y of [.78,3.72,4,7.06,8.67])box(0,y,0,13.47,.195,18.63,cut,grey)
+      for(const s of both)at(6.6*s,0,0,s*PI/2,()=>{
+        for(let j=-2;j<=2;j++)at(j*3.54,0,0,0,()=>{
+          box(-1.55,4.36,.215,.47,8.63,.543,'roman',clay)
+          block(-1.55,.215,.47,.543)
+          aperture(0,5.42,.1,1.173,2.166)
+          box(0,2.01,.094,2.34,2.866,.168,'masonry')
+          box(0,2,.196,2.02,2.57,.056,'roman',clay)
+        })
+      })
+      for(const j of [-1,0,1])at(j*4.28,0,9.75,0,()=>{
+        for(const s of both){
+          box(s*1.468,2.51,.79,.932,5.05,1.87,'roman',clay)
+          block(s*1.468,.79,.932,1.87)
+          column(s*1.472,1.901,.309,4.42)
+        }
+        at(0,0,.916,0,()=>arch(1.067,4.42,4.04,2.32,6,12,'roman',cut))
+        box(0,2.17,-.477,2.039,4.34,.131,'timber',oak)
+        box(0,6.128,.868,4.31,.338,2.727,'shingles',clayTile)
+        aperture(0,7.151,-.464,1,1.43)
+        const d=j===0?3.026:2.142
+        cyl(0,3.847,-19.072,d,7.69,'roman',clay,d,10)
+        block(0,-19.072-d*.5,1.89*d,d)
+        dome(0,7.683,-19.072,d+.182,d*.7,'shingles',14)
+      })
+      box(0,8.873,0,13.98,.376,19.082,'shingles',clayTile)
+      for(const k of both){
+        box(k*3.31,9.798,0,7.161,.438,19.407,'shingles',clayTile,[0,0,-k*.278])
+        box(0,10.082,k*3.31,13.915,.442,7.16,'shingles',clayTile,[k*.278,0,0])
+      }
+      cyl(0,12,0,4.374,4.473,'roman',clay,4.374,12)
+      for(const y of [10.807,13.93])cyl(0,y,0,4.479,.273,cut,grey,4.479,12)
+      at(0,0,0,PI/12,()=>round(12,()=>{
+        aperture(0,12.375,4.235,.82,2.318)
+        box(1.117,12.336,4.264,.29,3.24,.288,cut,grey)
+      }))
+      dome(0,14.102,0,4.551,3.574,'lead')
+      round(12,()=>sheet(1,12,(u,t)=>[(u-.5)*.139,14.113+3.601*sin(t*PI/2),4.583*cos(t*PI/2)],'lead',grey))
+      box(0,18.374,0,.127,1.581,.134,'metal',bronze)
+      box(0,18.536,0,1.073,.128,.134,'metal',bronze)
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
