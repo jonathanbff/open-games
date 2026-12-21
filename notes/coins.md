@@ -18,3 +18,9 @@ The Cleveland Museum of Art dates this gold solidus from Constantinople to 408�
 
 [Cleveland Museum of Art, 1968.54.a · obverse](https://www.clevelandart.org/art/1968.54.a) · [1968.54.b · reverse](https://www.clevelandart.org/art/1968.54.b)
 
+## The first dome · 537
+
+The solidus of Justinian I dates to approximately 545–565 CE. This Constantinople issue weighs 4.5 g and measures 20 mm. Both the emperor and the winged figure on the reverse carry an orb. The probable date range begins several years after the dedication of Hagia Sophia.
+
+[Cleveland Museum of Art, 1968.55.a · obverse](https://www.clevelandart.org/art/1968.55.a) · [1968.55.b · reverse](https://www.clevelandart.org/art/1968.55.b)
+
