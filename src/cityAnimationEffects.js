@@ -42,4 +42,37 @@ export function strait(scene){
   return (time,fog)=>{clock.value=time;near.value=fog.near;far.value=fog.far;haze.value.copy(fog.color)}
 }
 
+function vaporMaterial(fire){
+  const material=new T.ShaderMaterial({
+    uniforms:{burn:{value:fire?1:0},size:{value:1},seconds:{value:0},mineral:{value:0}},
+    transparent:true,depthWrite:false,blending:T.NormalBlending,
+    vertexShader:`attribute float alpha;attribute float radius;varying float opacity,seed;
+      uniform float size;
+      void main(){
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=max(1.,radius*size/max(1.,-mv.z));
+        opacity=alpha;
+        seed=position.z+position.x*.014;
+      }`,
+    fragmentShader:`varying float opacity,seed;uniform float burn,seconds,mineral;
+      void main(){
+        vec2 d=(gl_PointCoord-.5)*2.;
+        float f=dot(d,d);
+        if(burn>.5){
+          float v=1.-gl_PointCoord.y;
+          float x=d.x+v*(.13*sin(seconds*9.+seed+v*10.)+.09*sin(seconds*16.+seed+v*18.)+.19*v);
+          float tip=abs(x)/max(.015,.46*(1.-v)*smoothstep(0.,.21,v));
+          float glow=smoothstep(.0,.13,v)*(1.-smoothstep(.58,1.,v));
+          vec3 c=mix(vec3(1.,.24,.025),vec3(1.,.92,.38),max(0.,1.-tip-v*.85));
+          gl_FragColor=vec4(c,opacity*glow*(1.-smoothstep(.46,1.,tip)));
+        }else{
+          if(f>1.)discard;
+          vec3 tint=mix(vec3(.11,.089,.078),vec3(.8,.72,.61),mineral);
+          gl_FragColor=vec4(tint,opacity*pow(1.-f,2.));
+        }
+      }`
+  })
+  return material
+}
 
