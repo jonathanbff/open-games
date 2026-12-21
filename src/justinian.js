@@ -419,6 +419,29 @@ export function justinian(m,rich=true){
     cup(x,y,z,1.34)
     m.light(x,y+.219,z,2.47)
   }
+  function tapers(x,z,h,y=0){
+    at(x,y,z,0,()=>{
+      const r=.364
+      m.obstacle(0,0,.633,.633)
+      m.shade(0,0,0,.713,.71)
+      m.skin(0,0,0,[[.268,.001],[.27,.042],[.218,.083],[.202,.126],[.112,.189],
+        [.054,.29],[.051,h-.229],[.109,h-.159],[.181,h-.096],[r,h-.067],[r,h+.045],[r-.025,h+.045],[r-.035,h]],gold,gilt,20)
+      m.sphere(0,h*.571,0,.105,.091,.105,silverwork,silver,9)
+      m.cyl(0,h,0,r-.027,.015,'skin',0xb88752,r-.027,20)
+      for(let i=0;i<12;i++){
+        const a=i*2.4,f=r*Math.sqrt(i/14),bx=f*sin(a),bz=f*cos(a)
+        const length=i===0?.493:.098+.299*rnd(),w=i===0?.034:.019+.012*rnd()
+        const wax=rnd()<.36?0xe7b159:0xffe0a2
+        m.cyl(bx,h+length/2,bz,w,length,'skin',wax,w*.89,10)
+        m.cyl(bx,h+length+.013,bz,.004,.034,'metal',undefined,.003,5)
+        const k=rnd()*TAU,dx=bx+cos(k)*w*.91,dz=bz+sin(k)*w*.91
+        rod([dx,h+length,dz],[dx,h+length*(.58+.31*rnd()),dz],.006,'skin',wax,5,.003)
+        if(i===0)m.wicks.push(m.point(bx,h+length+.054,bz))
+        else m.flare(bx,h+length+.057,bz,.771+.204*rnd())
+      }
+      m.light(0,h+.311,0,7.743)
+    })
+  }
 
   bema()
   screen()
