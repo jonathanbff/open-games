@@ -173,6 +173,29 @@ function waterfront(m,year,horn){
       bar(p,[x+.178*s*h,y+.64*h,z],.033*h,c,5)
     }
   }
+  function shipment(x,z,c=0){
+    at(x,.025,z,rnd()*.163-.08,()=>{
+      const w=1.61,d=1.095
+      solid(0,0,w,d)
+      for(const s of signs){
+        beam(0,.076,s*.39,w,.148,.112,nut)
+        beam(0,.374,s*.511,w,.185,.052,pine)
+        beam(s*.766,.387,0,.074,.247,d,nut)
+        for(const t of signs)beam(s*.745,.25,t*.472,.074,.51,.07,nut)
+      }
+      if(c===0){
+        for(let i=-1;i<=1;i++)for(const s of signs)jar(i*.487,.086,s*.236,.93+.21*rnd())
+      }else{
+        for(let i=0;i<3;i++)for(let j=0;j<2;j++){
+          const x=.434*(j*2-1)*(1-.51*i/2),y=.278+.289*i
+          const paint=pick([0xba9974,0xcca677,0x947053,0xcbb492])
+          m.sphere(x,y,0,.405,.218,.5,'linen',paint,8)
+          m.sphere(x,y,.457,.087,.073,.111,'linen',paint,5)
+          bar([x-.23,y+.17,.036],[x+.23,y+.17,.036],.018,nut,4)
+        }
+      }
+    })
+  }
   function coil(x,z){
     for(let i=0;i<6;i++){
       m.ring(x,.061+(i>3?.047:0),z,.236+.041*(i%4),.024,'linen',rope,12)
