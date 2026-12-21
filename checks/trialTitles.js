@@ -28,4 +28,18 @@ function font(c,px,w=800,space=-1.45,face='Manrope Variable'){
  c.font=w+' '+px+'px "'+face+'"'
  c.letterSpacing=space+'px';c.textAlign='center';c.textBaseline='alphabetic'
 }
+function type(c,words,px,gilded,limit=855){
+ font(c,px)
+ const m=c.measureText(words)
+ const y=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)*.5
+ const scale=Math.min(1,limit/m.width)
+ c.save();c.scale(scale,1)
+ const color=c.createLinearGradient(0,-px*.43,0,px*.47)
+ for(const [v,col] of [[0,'#fff0bd'],[.37,'#ffdf95'],[.86,'#ffc66b'],[1,'#ffce80']])color.addColorStop(v,col)
+ c.shadowColor='#04030ad9';c.shadowBlur=12*c.canvas.width/W;c.shadowOffsetY=5*c.canvas.width/W
+ c.lineWidth=px*.052;c.lineJoin='round';c.strokeStyle='#0507116e';c.strokeText(words,0,y)
+ c.shadowBlur=3*c.canvas.width/W;c.shadowOffsetY=0
+ c.fillStyle=gilded?color:'#fffaf0';c.fillText(words,0,y)
+ c.restore()
+}
 
