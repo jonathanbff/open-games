@@ -88,3 +88,9 @@ After the conquest of Constantinople on 29 May 1453, Mehmed II converted Hagia S
 
 [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
 
+### 8 · Today · A living monument
+
+The Fossati brothers restored the mosque in 1847–49. Hagia Sophia opened as a museum in 1935 and returned to use as a mosque in 2020. It forms part of the Historic Areas of Istanbul, inscribed on the World Heritage List in 1985. The model shows the permanent building in simplified form. Conservation continues on the dome and minarets.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [UNESCO · Historic Areas of Istanbul](https://whc.unesco.org/en/list/356) · [UNESCO · Change of status in 2020](https://whc.unesco.org/en/news/2197) · [Turkish Ministry of Culture and Tourism · Conservation works (Turkish)](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html)
+
