@@ -29,6 +29,16 @@ export function titles(c,t,pt,cover){
     }
     c.rotate(Math.PI/4);c.fillStyle=sun;c.fillRect(-6,-6,12,12);c.restore()
  }
+ function command(key,words,y=354){
+    c.save();c.font='760 37px "Manrope Variable"';c.letterSpacing='3px'
+    const wid=Math.min(c.measureText(words).width,670)
+    const left=X-(wid+89)/2
+    c.fillStyle='#091119d8';c.strokeStyle='#f6cd84';c.lineWidth=2.4
+    c.beginPath();c.roundRect(left,y-29,61,58,10);c.fill();c.stroke()
+    label(key,left+30.5,y+1,39,sun,54)
+    label(words,X+45,y,37,milk,wid,3,false,760)
+    c.restore()
+ }
  const church=lang('HAGIA SOPHIA','SANTA SOFIA')
  if(cover){
     shade(1248,604,.91)
