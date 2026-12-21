@@ -245,5 +245,32 @@ function scabbardGrip(b,king) {
   ellipse(b,iron,velvet,0,start-.012,-.033,.015,.018,.009,7,4)
 }
 
+function sword(b,kind) {
+  const hero=kind==='hero',light=kind==='hound'
+  const L=hero?1.032:light?.786:.959
+  for(const d of [-1,1]) {
+    wire(b,brass,gold,[[0,.11,0,.037],[.053*d,.108,0,.025],[.121*d,.101,0,.016],[.171*d,.136,0,.012],[.178*d,.172,0,.003]],8)
+    wire(b,iron,edge,[[0,.117,0,.024],[.098*d,.104,0,.013],[.137*d,.088,0,.008],[.146*d,.069,0,.0015]],6)
+    ellipse(b,brass,gold,.158*d,.125,0,.017,.017,.019,7,4)
+  }
+  ellipse(b,brass,gold,0,.112,0,.044,.049,.031)
+  for(const d of [-1,1])ellipse(b,iron,hero?velvet:soot,0,.112,d*.026,.024,.031,.013,8,5)
+  // Both bevels, the hollow fuller and the cutting edges share a taper.
+  const levels=[.135,.161,.212,.271,.746,.887,1]
+  const widths=[.037,.039,.032,.034,.024,.019,.0003]
+  const shape=[[-1,.0004,2.97],[-.71,.0051,1.5],[-.38,.008,.87],[-.337,.006,.48],[0,.005,.52],[.337,.006,.48],[.38,.008,.87],[.71,.0051,1.5],[1,.0004,2.97]]
+  for(const d of [-1,1]){
+    b.surface(iron,hero?edge:white,8,6,(j,u,v)=>{
+      const t=levels[j],w=widths[j]*(light?1.32:1)
+      const [a,z,k]=shape[Math.round(8*u)]
+      return [a*w+(light?.118*t**3:0),.14+(L-.14)*(t-.135)/.865,z*d*(1-.93*t**6),k]
+    })
+    for(let i=0;i<7;i++) {
+      const y=.175+i*.041,x=light?.118*(y/L)**3:0
+      wire(b,brass,gold,[[x-.007,y,.006*d,.0017],[x+.006,y+.011,.006*d,.0015],[x-.004,y+.02,.006*d,.0016]],4)
+    }
+  }
+  return L
+}
 
 
