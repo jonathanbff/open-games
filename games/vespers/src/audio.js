@@ -294,6 +294,21 @@ export class AbbeyAudio {
     this.foot(guide,level,where,guide?gap:0,person.run);
   }
 
+  foot(guide,level,where,gap,run) {
+    const c=this.ctx;
+    const out=guide ? this.guideBus : this.playerBus;
+    const at=c.currentTime+.003+gap/343;
+    level*=rand(.9,1.06);
+    const panner=pan(c,out,where);
+    for(let i=0;i<2;i++) {
+      const bank=i ? this.rings : this.boots;
+      const source=c.createBufferSource();
+      source.buffer=bank[Math.floor(Math.random()*bank.length)];
+      source.playbackRate.value=rand(.92,1.06)*(guide ? 1.055 : 1)*(1+.073*run);
+      this.play(source,gain(c,panner,level*(i ? .151 : .41)),at+(i ? rand(.014,.047) : 0));
+    }
+  }
+
   sing(t,row) {
     const c=this.ctx;
     for(let voice=0;voice<4;voice++) {
@@ -362,5 +377,16 @@ export class AbbeyAudio {
     this.step(this.player,dt,distanceWalked,speed,gap);
     this.step(this.guide,dt,guideDistanceWalked,guideSpeed,gap);
     this.score();
+  }
+
+  score() {
+    if(!this.ctx || this.paused)return;
+    const now=this.ctx.currentTime;
+    if(now+.39>=this.nextPhrase) {
+      const start=Math.max(now+.015,this.nextPhrase);
+      const row=score[this.phrase++%score.length];
+      this.sing(start,row);
+      this.nextPhrase=start+row[0];
+    }
   }
 }
