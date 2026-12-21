@@ -1,0 +1,82 @@
+import {openWorld,lands} from './world.js'
+import {AbbeyAudio} from '../audio.js'
+import {atmosphere} from './sound.js'
+import {pace} from './trail.js'
+import {MathUtils} from 'three'
+
+const $=id=>document.getElementById(id)
+const canvas=$('view')
+const {clamp}=MathUtils
+const {max,min}=Math
+const audio=new AbbeyAudio(),keys=new Set()
+const coarse=matchMedia('(pointer:coarse)').matches
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+let world,soundscape,ready=false,auto=false,clean=false,started=false,ended=false,paused=false
+let prev=0,noticeUntil=0,moveX=0,moveZ=0,pointer=null,joystick=null
+let dragX=0,dragY=0,lastLook=-5,capture=false
+let settings=0,scale=1,frames=0,span=0,slow=0,fast=0,grace=2
+let curtain
+const gallery=() => !$('gallery').hidden
+const land=()=>lands[world.index]
+const controls=()=>paused?'pauseScreen':ended?'ending':gallery()?'gallery':'hud'
+function resize(){
+  const w=innerWidth,h=innerHeight
+  const target=settings===2?740000:settings===1?4000000:coarse?1230000:2100000
+  const ratio=min(devicePixelRatio||1,settings===2?1:2,Math.sqrt(target/(w*h)))*(settings===0?scale:1)
+  world.resize(max(2,Math.round(w*ratio)),max(2,Math.round(h*ratio)),settings===1||(settings===0&&scale===1))
+  grace=1.45
+  slow=fast=0
+}
+
+function showNotice(text,duration=2.3) {
+  $('announcement').textContent=text
+  $('announcement').classList.add('show')
+  noticeUntil=world.time+duration
+}
+function clearInput(){
+  pointer=null;joystick=null
+  moveZ=moveX=0
+  $('pad').firstElementChild.style.transform=''
+  keys.clear()
+}
+function unlock(){
+  if(!ready)return
+  audio.unlock()
+  if(!soundscape)soundscape=atmosphere(audio,world.index)
+}
+function hideUI(value){
+  clean=value
+  $('hud').classList.toggle('clean',value)
+  $('hud').inert=value||controls()!=='hud'
+}
+function journeys(){
+  if(gallery())overlay(world.since>4.5?'ending':'hud')
+  else overlay('gallery')
+}
+function present(){
+  $('loading').classList.add('ready')
+  curtain=setTimeout(()=>$('loading').hidden=true,700)
+  ready=true
+  prev=performance.now()
+}
+function fail(error){
+  console.error(error)
+  $('loading').classList.remove('ready')
+  $('loading').hidden=false
+  $('loadText').textContent='Unable to enter. Open the full game with WebGL 2 enabled.'
+}
+function light(){
+  if(world.light())audio.chime(world.index+1)
+}
+function guide(){
+  if(!world.route.lit)setGuide(!auto)
+}
+
+async function start(){
+  world=await openWorld(canvas,reduced)
+  inputs()
+  const index=lands.findIndex(l=>l.id===location.hash.slice(1))
+  enter(max(0,index))
+  requestAnimationFrame(tick)
+}
+start().catch(fail)
