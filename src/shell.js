@@ -449,6 +449,24 @@ export function shell(m,year){
       for(const [h,r] of [[11.586,.232],[11.983,.16],[12.238,.086]])m.sphere(0,h,0,r,r,r,'brass',gilt,11)
     })
   }
+  function forecourt(){
+    // The lost atrium is absent from the present-day visit. A flush
+    // limestone apron continues out to the paved paths of the square.
+    box(0,.004,55.143,68.51,.012,10.51,'flags',0xded7c9)
+    box(0,.004,74.651,17.036,.012,28.516,'flags',0xe5dfd3)
+    box(18.953,.004,64.952,20.87,.012,9.108,'flags',0xe1d8c8)
+    for(const s of signs){
+      box(s*8.415,.011,74.651,.198,.018,28.516,'stone',0x958576)
+      box(s*6.273,.011,74.651,.109,.018,28.516,'stone',limestone)
+      box(s*21.344,.011,60.339,25.652,.018,.145,'stone',0x948777)
+    }
+    for(let j=0;j<6;j++){
+      const z=62.126+4.911*j
+      box(0,.012,z,16.921,.016,.106,'stone',0xb7ae9d)
+    }
+    for(let j=0;j<11;j++)box(0,.007,88.998+.193*j,17.035-.779*j,.013,.193,'flags',0xd8cfc0)
+    sadirvan()
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
