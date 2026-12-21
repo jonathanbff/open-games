@@ -270,6 +270,85 @@ function greatHelm(body,guide) {
   return helmet
 }
 
+function breastplate(root,guide) {
+  const b=bone(root,0,.934,0,'Harness')
+  const plate=guide?[.37,.39,.4]:[.64,.67,.68]
+  b.loft(mail,white,[
+    [.678,.097,.107,0,-.012],[.601,.122,.123,0,-.012],[.558,.177,.147],
+    [.525,.242,.135],[.407,.223,.14],[.188,.185,.136],
+    [0,.194,.15]
+  ],28)
+  // Shift and repeat the mail atlas over smaller panels on the skirt.
+  for (let j=0;j<4;j++) for(let i=0;i<2;i++) {
+    const start=j*Math.PI/2, end=start+Math.PI/2, y=-i*.111
+    b.loft(mail,shade(.82),[
+      [y,.206+i*.014,.16+i*.009,0,0,.018*i],
+      [y-.111,.22+i*.014,.169+i*.009,0,0,.018*(i+1)]
+    ],9,start,end)
+  }
+  b.band(hide,dark,-.221,.238,.181,.018,0,0,.036,36)
+  b.loft(iron,plate,[
+    [.559,.161,.139],[.535,.208,.157],[.462,.225,.177,0,-.005],
+    [.34,.21,.173,0,-.012],[.257,.189,.159],[.246,.176,.148,0,0,0,.37]
+  ],28)
+  for(let i=0;i<3;i++) {
+    const y=.28-i*.052
+    b.loft(iron,shade(.92-.08*i,plate),[
+      [y,.182,.147,0,0,.025,.53],[y-.051,.191,.161,0,0,.024],
+      [y-.058,.191,.16,0,0,.024,.87],[y-.061,.185,.156,0,0,.024,.3]
+    ],24)
+  }
+  for (const side of [-1,1]) {
+    // Tassets covering the upper leg at the front.
+    for(let i=0;i<3;i++) {
+      const y=.064-i*.07
+      const x=side*(.098+.008*i)
+      b.loft(iron,plate,[
+        [y,.088,.047,x,-.127,0,.5],[y-.053,.099,.057,x,-.135],
+        [y-.078,.099,.059,x,-.135],[y-.086,.095,.051,x,-.135,0,.3]
+      ],14)
+      b.stud(x+side*.072,y-.06,-.174,.005)
+    }
+    b.stud(side*.17,.484,-.107,.017,brass)
+    b.stud(side*.17,.484,-.119,.009,iron,edge)
+  }
+  b.band(hide,white,.074,.206,.173,.076,0,0,.007,28)
+  b.band(hide,dark,.108,.207,.174,.007,0,0,.007,28)
+  b.band(hide,dark,.039,.207,.174,.007,0,0,.007,28)
+  b.studs(.076,.206,.174,16,.006,0,0,.007)
+  b.band(brass,white,.068,.054,.018,.078,0,-.173,0,8)
+  b.band(hide,dark,.068,.04,.013,.057,0,-.183,0,8)
+  // Leather purse, folded lip and buckle.
+  b.loft(hide,[.82,.72,.66],[
+    [.066,.047,.069,-.205],[.044,.068,.096,-.208],
+    [-.044,.066,.085,-.217],[-.099,.062,.069,-.219],[-.11,.002,.002,-.219]
+  ],12)
+  b.band(hide,white,.02,.073,.096,.069,-.215,0,0,14)
+  b.stud(-.289,.001,.013,.011)
+  const body=b.finish()
+  const geo=body.children[0].geometry
+  const attr=geo.attributes.position.setUsage(T.DynamicDrawUsage)
+  const affected=[]
+  for(let i=0;i<attr.count;i++) {
+    const x=attr.getX(i), y=attr.getY(i), z=attr.getZ(i)
+    if(y<0 && (y<-.106 || abs(x)<.216 || abs(z)>.11)) {
+      const left=smooth((.052-x)/.104)
+      affected.push({i,x,y,z,left})
+    }
+  }
+  const drape=(a,b)=>{
+    // Keep the tassets above the upper thigh, and let the flared rear links
+    // slide past each other under the mantle.
+    for(const v of affected) {
+      const angle=a*v.left+b*(1-v.left)
+      const depth=angle*(v.z<0?1:.71)
+      attr.setZ(v.i,v.z+(v.y-.049)*depth)
+      attr.setY(v.i,v.y*(1-depth*depth*.33))
+    }
+    attr.needsUpdate=true
+  }
+  return {body,drape}
+}
 
 
 const LEG=.452
