@@ -10,3 +10,9 @@ Published dimensions vary. [The Byzantine Legacy’s Hippodrome survey](https://
 
 The four main entrances, the open lanes through the starting stalls and the gap across the centre are design choices that keep the walks connected. The shape of the central barrier itself remains debated. The account of a wall by the crusader Robert de Clari and the findings from the 1927 excavations are difficult to reconcile. The model proposes a low divider in 537 with passages to cross the track, and broken sections in 1453.
 
+## Three points that hold the view together
+
+* [The Obelisk of Theodosius](https://www.thebyzantinelegacy.com/theodosius-obelisk) was erected here in 390. The surviving red granite shaft and pyramidion rise nearly twenty metres above four bronze supports. The carved court scenes are suggested in low relief. The small strokes on the shaft and pedestal indicate the positions and textures of inscriptions. They are decorative studies and carry no translatable text.
+* [The Serpent Column](https://www.thebyzantinelegacy.com/serpent-column) came from Delphi. Look up to see three heads in the Byzantine views. The circumstances and precise dates of their loss are uncertain. The bronze coils survive. The model places the column midway between the two obelisks. Its appearance at this point in 537 is a hypothesis.
+* [The Masonry Obelisk](https://www.thebyzantinelegacy.com/masonry-obelisk) stands 72.5 metres from the Egyptian obelisk in the model. The roughly 32-metre tower had an outer skin of metal. Its origin is uncertain. The 537 version assumes an early date and bronze facing. After the losses associated with the Fourth Crusade in 1204, the masonry stands exposed.
+
