@@ -93,7 +93,7 @@ function layers(which){
 function home(){
  director=null;hidden=false
  game.restore()
- stage.reset();audio.reset()
+ stage.reset();audio.reset();duel.reset()
  $('continue').hidden=!session
  $('begin').classList.toggle('primary',!session)
  $('begin').textContent=session?'New journey':'Begin journey'
