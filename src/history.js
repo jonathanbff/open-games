@@ -231,4 +231,13 @@ Above the entrance hall, turn toward the apse. From here the lower arcades disap
 Ceremonial use once shaped who could go where. Parts of the south gallery had close connections to the imperial court. The freedom to wander between all these places is a privilege of this reconstruction.`,
     sources: ['fabric','arch','icons']
   },
+  {
+    id: 'deesis', place: 7, year: 'Often dated c. 1261', title: 'The Deësis',
+    body: `In the south gallery, the Virgin and John the Baptist turn toward Christ from either side. The Greek word Deësis means a plea. The two figures ask Christ for mercy on behalf of humanity. Their bowed heads direct attention inward. Christ faces the person looking at the image.
+
+Notice how changes of color around the eyes and cheeks give weight to the faces. The mosaicists worked with small pieces of glass and stone called tesserae. From several steps away, individual pieces merge into delicate transitions between light and shadow.
+
+Many scholars associate this mosaic with the Byzantine recovery of Constantinople in 1261. Its precise date remains open. Much of the lower portion is lost.`,
+    sources: ['deesis','herbst','hawkins']
+  },
 ]
