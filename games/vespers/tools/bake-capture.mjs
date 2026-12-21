@@ -43,15 +43,20 @@ function fit(name,d,m){
   const cut=name==='forehand'||name==='returning'
   if(cut){
     const back=name==='returning'
-    const axis=d.yawArm-m.yawArm
-    const bearing=1.32*tanh(.61*axis+1.16*dx)
-    const tilt=1.78*dy+.32*(d.tilt-m.tilt)
+    // Match each take to a diagonal cut. Rotate both the measured hand
+    // path and forearm variation together about the point of contact.
+    const angle=back?.217:.755,C=cos(angle),S=sin(angle)
+    const sx=C*dx-S*dy,sy=S*dx+C*dy
+    const a=d.yawArm-m.yawArm,b=d.tilt-m.tilt
+    const bearing=1.03*tanh(1.48*sx+.56*(C*a-S*b))
+    const tilt=.028+.669*tanh(2.3*sy+.398*(S*a+C*b))
     const reach=clip(1-(dz*1.52)**2,0,1)
-    r=[.183+.87*dx,.409+.87*dy,-.772+.77*dz]
+    r=[.183+.68*sx,.409+.77*sy,-.772+.48*dz]
     l=[-.435+.43*(lx+.3),.248+.41*(ly-.32),-.217+.49*(lz+.27)]
-    spine=[-.162+.83*(pitch-m.pitch),.304+.78*(yaw-m.yaw),.025+.56*(roll-m.roll)]
+    spine=[-.162+.83*(pitch-m.pitch),.304+.65*(yaw-m.yaw),.025+.56*(roll-m.roll)]
     weight=[-.088*reach,.045*reach+(.979-height)*.55]
-    weapon=[bearing,tilt,(back?-.25:.33)+.31*(roll-m.roll)]
+    weapon=[bearing,tilt,-.36]
+    d={...d,ey:d.ey+.72*(sy-dy)}
     shield=1.34+.18*d.leftAxis
   }else if(name==='overhead'){
     // The line between both hands measures the rotation of the long grip.
@@ -64,14 +69,28 @@ function fit(name,d,m){
     spine=[-.205+.56*(pitch-m.pitch)+.36*low,.302+.73*(m.yaw-yaw)-.51*low,.035+.25*(roll-m.roll)]
     weight=[-.104*clip(1-2.5*dz,0,1),.077-.103*dy]
     const sweep=.61*(d.axis-m.axis)+.56*lift
-    weapon=[-.85*dx+.39*dy,sweep<0?.732*tanh(sweep/.732):sweep,1.51+.18*roll]
+    weapon=[-.85*dx+.39*dy,sweep<0?.732*tanh(sweep/.732):.89*sweep,-PI/2]
     shield=1.29+.12*d.leftAxis
+  }else if(name==='thrust'){
+    // This portion of the left-hand reach extends straight out and back.
+    // Mirror onto the sword arm, preserving the measured shoulder turn,
+    // reach and hand recovery. Fit the low guard and point to the weapon.
+    const travel=clip((.027-lz)/.594,0,1)
+    const retract=1-travel
+    r=[.157+.156*retract-.62*(lx-m.lx),.365+.362*(ly-m.ly),-.841+.882*(lz-m.lz)]
+    l=[-.331-.44*x,.369+.59*y,-.192+.96*z]
+    spine=[-.068+.53*(pitch-m.pitch)-.154*travel,.056-.832*yaw,-.723*roll]
+    weight=[-.143*travel,.02+.053*travel+.49*(m.height-height)]
+    weapon=[-.096-.14*retract+.162*(d.leftAxis-m.leftAxis),.041+.179*retract,-.78-.56*roll]
+    shield=1.04+.285*travel
+    d={...d,ex:-d.fx,ey:d.fy,ez:d.fz,fx:-d.ex,fy:d.ey,fz:d.ez,
+       hp:d.hp-m.hp,hy:m.hy-d.hy,hr:-d.hr}
   }else if(name==='block'){
     r=[.337+.38*x,.283+.49*y,-.392+.29*z]
     l=[-.158+.81*lx,.004+.737*ly,-.142+.952*lz]
     spine=[pitch-.101,yaw-.015,roll*.53]
     weight=[.115*(lz+.2),.056+.83*(.87-height)]
-    weapon=[.384+.21*x,.642+.43*(ly-.35)+.15*d.tilt,.349+.34*roll]
+    weapon=[.384+.21*x,.642+.43*(ly-.35)+.15*d.tilt,-.56+.34*roll]
     shield=.092+.51*(lz+.43)+.21*(d.leftAxis-m.leftAxis)
   }else if(name==='rest'||name==='ward'){
     const alert=name==='ward'
@@ -79,7 +98,7 @@ function fit(name,d,m){
     l=alert?[-.326+.46*lx,.146+.607*ly,-.215+.55*lz]:[-.413+.67*lx,.042+.69*ly,-.018+.665*lz]
     spine=alert?[-.044+.29*pitch,-.173+.25*yaw,.56*roll]:[pitch-.173,yaw-.156,roll+.105]
     weight=alert?[.06*(z+.3),.024+.42*(.893-height)]:[.3*dz,.993-height]
-    weapon=alert?[.375+.37*x,.003+.4*y,.388+.38*roll]:[.558+.61*x,-.615+1.54*dy,.486+.55*roll]
+    weapon=alert?[.375+.37*x,.003+.4*y,-.35+.38*roll]:[.558+.61*x,-.615+1.54*dy,-.25+.55*roll]
     shield=alert?.74+.51*(lz+.25):.971+.59*(lz+.4)
   }else if(name==='walk'||name==='run'){
     // Additive gait in the axes of the held equipment, centred below.
@@ -91,7 +110,7 @@ function fit(name,d,m){
     l=[-.221+.54*lx,.371+.48*ly,-.232+.62*lz]
     spine=[-.112+.51*pitch,-.067+.51*yaw,.55*roll]
     weight=[.16*z,.036+.67*((name==='slip'?1.014:.91)-height)]
-    weapon=[.524+.7*x,.1+.77*y,.464+.2*roll]
+    weapon=[.524+.7*x,.1+.77*y,-.46+.2*roll]
     shield=.625+.3*d.leftAxis
   }else if(name==='flinch'||name==='duck'){
     const duck=name==='duck'
@@ -99,7 +118,7 @@ function fit(name,d,m){
     l=duck?[-.288+.43*lx,.157+.49*ly,-.09+.47*lz]:[-.35+.48*lx,.052+.53*ly,-.108+.47*lz]
     spine=duck?[.36*pitch,.24*yaw,.25*roll]:[.243+.65*pitch,-.62*yaw,.55*roll]
     weight=duck?[.09*z,.033+.237*(.937-height)]:[.06+.13*z,.043+.39*(.883-height)]
-    weapon=[.704+.64*x,duck?-.37+.55*y:-.36+.61*y,.341+.22*roll]
+    weapon=[.704+.64*x,duck?-.37+.55*y:-.36+.61*y,-.34+.22*roll]
     shield=.945+.32*lx
   }else if(name==='drink'||name==='reach'){
     const drink=name==='drink'
@@ -107,7 +126,7 @@ function fit(name,d,m){
     l=drink?[-.027-.69*x,.042+.92*y,-.175+.74*z]:[-.078+.821*lx,.232+.62*ly,-.233+.796*lz]
     spine=drink?[pitch+.032,.12-yaw,.76*roll]:[pitch-.237,.78*yaw-.14,.76*roll]
     weight=drink?[.053*z,.03+1.057-height]:[.09*lz,.036+.06*ly]
-    weapon=drink?[.716-.83*lx,-.336+.5*ly,.237+.34*roll]:[.264+.72*x,.484+.46*lz,.713+.52*roll]
+    weapon=drink?[.716-.83*lx,-.336+.5*ly,-.237+.34*roll]:[.264+.72*x,.484+.46*lz,-.713+.52*roll]
     shield=drink?1.244+.6*y:1.19+.24*ly
   }else if(name==='fall'){
     r=[.279+1.01*x,.282+.56*y,.299+.65*z]
