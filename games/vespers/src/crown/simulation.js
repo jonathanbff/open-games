@@ -360,6 +360,7 @@ export class Campaign{
    }
    if(guarded&&a.stamina>=15){
     a.stamina-=15;this.staminaDelay=.7
+    if(from.action==='attack')from.blocked=true
     shove(a,bearing(from,a),force*.49)
     this.emit('block',a)
     return
@@ -375,7 +376,7 @@ export class Campaign{
    this.emit('hit',a,dmg)
   }
   this.hitStop=max(this.hitStop,stagger?.024:.012)
-  a.hp=max(0,a.hp-dmg)
+  if(!this.practice)a.hp=max(0,a.hp-dmg)
   a.flash=.16
   shove(a,bearing(from,a),force*(king?.16:1))
   if(a.hp===0){
