@@ -93,6 +93,16 @@ function activate(){
     showNotice('Light the three vigils',2.8)
   }
 }
+function lightVigil(){
+  if(!ready||ended||paused||!route.light())return
+  ignition=t
+  audio.chime(route.litCount)
+  updateProgress()
+  showNotice(vigils[route.litCount-1],2.5)
+  $('bottom').classList.remove('lighting')
+  $('bottom').classList.add('ritual')
+  if(route.litCount===3)setAuto(false)
+}
 function clearInput(){
   pointer=null;joystick=null
   moveZ=moveX=0
