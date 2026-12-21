@@ -579,7 +579,7 @@ export class Campaign{
   }
   const active=[p,...this.stage.filter(a=>!a.hidden&&!a.absent)]
   for(const a of active){
-   a.oldX=a.x;a.oldZ=a.z;a.turnRate=0
+   a.oldX=a.x;a.oldZ=a.z
    advance(a,dt)
   }
   if(p.hp>0)this.control(dt,i)
@@ -593,7 +593,7 @@ export class Campaign{
    if(a.hp<=0)continue
    for(let k=j+1;k<active.length;k++){
     const b=active[k],d=distance(a,b),space=a.r+b.r+.14
-    if(b.hp<=0||d>=space||a.action==='dodge')continue
+    if(b.hp<=0||d>=space)continue
     const x=d>0?(a.x-b.x)/d:1,z=d>0?(a.z-b.z)/d:0
     const force=(space-d)*.51
     a.x+=x*force;a.z+=z*force;b.x-=x*force;b.z-=z*force
