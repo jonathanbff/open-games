@@ -73,6 +73,20 @@ export function justinian(m,rich=true){
     cup(x,y+1.31,z,.94)
     m.light(x,y+.88,z,6.1)
   }
+  function pluteus(w,h=1.14){
+    const y=.5*h
+    box(0,y,0,w,h,.142,silverwork,silver)
+    for(const s of pair){
+      box(0,y+s*(y-.066),0,w,.126,.236,silverwork,silver)
+      box(0,y+s*(y-.131),0,w,.028,.253,gold,gilt)
+      box(s*(w/2-.104),y,0,.14,h,.19,silverwork,silver)
+      for(const t of pair){
+        rod([s*(w*.47-.033),y,.079],[0,y+t*h*.4,.079],.037,silverwork,silver,6)
+        rod([s*(w*.43-.03),y,.084],[0,y+t*h*.348,.084],.014,gold,gilt,5)
+      }
+    }
+    medallion(0,y,.083,.299)
+  }
 
   bema()
   screen()
