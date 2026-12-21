@@ -284,3 +284,35 @@ function shockwaves(scene,uniforms) {
   }
 }
 
+export function combat(scene,uniforms,random) {
+  const names=['spark','hit','heal','ignite','death','nova']
+  const pool=spray(scene,uniforms,random),waves=shockwaves(scene,uniforms)
+  const light=new T.PointLight(0xffa349,0,5,1.78)
+  light.name='Siege · Impact flash'
+  scene.add(light)
+  let pulse=0,duration=.15,until=-1,priority=-1
+  return {
+    reset(){pool.reset();waves.reset();until=-1;light.intensity=0},
+    launch(name,x,y,z,size,time){
+      const kind=names.indexOf(name)
+      if(kind<0)return
+      pool.launch(kind,x,y,z,size,time)
+      if(kind===5)waves.launch(x,y,z,size,time)
+      if(time>=until||kind>=priority){
+        priority=kind
+        pulse=[2.85,2.23,2.94,9.98,1.3,17.05][kind]*Math.min(1.41,size)
+        duration=[.122,.138,.76,.523,.19,.646][kind]
+        light.color.setHex([0xffb559,0xff5523,0x70ffba,0xff9529,0xf56a2e,0xffbd50][kind])
+        light.position.set(x,y+(kind===5?1.02:.163),z)
+        light.distance=kind===5?size*1.43:4.26
+        until=time+duration
+      }
+    },
+    step(t){
+      pool.step(t)
+      waves.step(t)
+      const v=(until-t)/duration
+      light.intensity=pulse*Math.max(0,v)*Math.max(0,v)
+    }
+  }
+}
