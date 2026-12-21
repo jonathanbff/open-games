@@ -5,6 +5,7 @@ import {Champion} from './champion.js'
 import {KeepSound} from './sound.js'
 import {controls} from './inputs.js'
 import {makeHud,drawMap} from './hud.js'
+import {makeDuelHud} from './duel-hud.js'
 
 const $=id=>document.getElementById(id)
 const canvas=$('game')
@@ -18,8 +19,8 @@ if(!validSave(session))session=null
 let win=store.get('victories',[]),best=store.get('wave',0)
 let settings=store.get('settings',{graphics:0,audio:true})
 audio.setMuted(!settings.audio)
-let stage,game,poses,input,hud,director,layer='load',page,oldLayer,hidden=false,record=false
-let practiceRate=1
+let stage,game,poses,input,hud,duel,director,layer='load',page,oldLayer,hidden=false,record=false
+let practiceRate=1,directed=false,hits=0
 let accum=0,last=0,num=0,sample=0,slow=0,fast=0,scale=1,changed=0,ready=false
 const coarse=matchMedia('(pointer:coarse)').matches
 const show=(id,v)=>$(id).hidden=!v
@@ -103,10 +104,48 @@ function home(){
  show('drill',false)
  layers('title')
 }
+function label(id,caption){
+ $(id).title=caption
+ $(id).setAttribute('aria-label',caption)
+}
+function setStyle(on){
+ directed=on
+ input.weapon.setQuick(!directed)
+ duel.reset()
+ for(const id of ['quick','directed'])$(id).setAttribute('aria-pressed',String((id==='directed')===on))
+ show('directionKeys',directed)
+ $('attackWord').textContent=directed?'Draw & release':'Strike'
+ $('styleHint').textContent=directed?'Quick':'Directional'
+}
+function changeStyle(on){
+ if(on===directed||director)return
+ input.clear()
+ game.queued=0
+ if(game.buffer){delete game.buffer.line;delete game.buffer.attack}
+ if(game.p.action==='prepare')game.buffer={...game.buffer,block:true}
+ setStyle(on)
+ if(!game.practice&&layer==='play')hud.note(on?'Directional':'Quick',on?'Aim · Hold to draw · Release to strike':'Hold to chain strikes',1.35)
+}
 function speed(rate){
  practiceRate=rate
- $('slower').textContent=rate===1?'Half speed':'Full speed'
+ label('slower',rate===1?'Half speed':'Full speed')
+ $('slower').textContent=rate===1?'1×':'½×'
  $('slower').setAttribute('aria-pressed',String(rate!==1))
+}
+function setView(visor){
+ const k=stage.focus
+ k.visor=visor;k.yaw=game.p.yaw;k.aim=0;k.pitch=.15
+ label('drillView',visor?'Side view (X)':'First person (X)')
+ $('drillView').setAttribute('aria-pressed',String(visor))
+ $('visorbtn').setAttribute('aria-pressed',String(visor))
+}
+function switchView(){
+ if(layer!=='play'||director)return
+ setView(!stage.focus.visor)
+ if(!game.practice){
+  settings.visor=stage.focus.visor
+  store.set('settings',settings)
+ }
 }
 function practice(solo=false,rate=1,visor=false){
  director=null;hidden=false
@@ -169,6 +208,17 @@ function options(){
  '<div class="settings">'+tag('quality','Graphics · '+['Auto','High','Performance'][settings.graphics])+tag('sound','Sound · '+(audio.muted?'Off':'On'))+'</div>'+
  '<div class="facts">Red is health. Green is stamina. A full gold bar powers Radiance.</div>'+tag('style','Combat · '+(directed?'Directional':'Quick'))+tag('lesson','Techniques')+tag('back','Return','primary')+
  '<div class="capture-credit">The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</div>')
+}
+let lessonFrom=''
+function techniques(){
+ lessonFrom=layer==='play'?'drill':'settings'
+ menu('lesson','Sword practice','Combat techniques',
+  '<div class="lessons">'+
+  '<div><strong>Quick</strong>Press J or click to strike immediately. Hold to chain two cuts and an overhead blow. Tap K as the sword passes your opponent to guard through the recovery.</div>'+
+  '<div><strong>Guard and riposte</strong>Hold K or right click to block. Tap just before impact for a perfect block. Release guard and strike to riposte. Lower your shield to regain stamina.</div>'+
+  '<div><strong>Directional · Z</strong>Aim with 1–4 for left, high, right or thrust. While locked on, use the mouse or arrows. On touch, swipe on Strike. Hold to draw, change line to feint and release to attack.</div>'+
+  '<div><strong>Read the guard</strong>Gold is your line. Match the red line to save stamina. A green shield signals a parry. To counter, choose the opposite line and strike on the green sword. Pair left with right and high with thrust.</div></div>'+
+  tag('back',lessonFrom==='drill'?'Resume practice':'Back to controls','primary'))
 }
 function journal(){
  const r=game.run
