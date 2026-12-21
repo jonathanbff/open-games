@@ -82,6 +82,12 @@ export function tour(display,model){
    playing=false;cancelAnimationFrame(handle);voice.pause()
    toggle.textContent=position>=duration-.08?'Replay tour':showing?'Resume':'Play tour'
  }
+ function go(t,active=true){
+   startCue=null
+   if(voice.src)voice.currentTime=t
+   sync(t,active)
+   if(!playing)toggle.textContent=position>=duration-.08?'Replay tour':'Play tour'
+ }
  function tick(){
    if(!playing)return
    if(!voice.seeking&&voice.readyState>=2)sync(voice.currentTime)
