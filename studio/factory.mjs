@@ -53,6 +53,41 @@ export function runJob(input,spawn=spawnSync){
   if(result.error)throw result.error
   if(result.status!==0)throw Error('Codex did not finish successfully ('+(result.signal||result.status)+').')
 }
+function main([cmd='help',...args]){
+  if(cmd==='list')return team.forEach(a=>console.log(a.id.padEnd(14)+a.name.padEnd(24)+a.brief))
+  if(cmd==='studio'||cmd==='check'||cmd==='sync'){
+    sync(cmd==='sync')
+    const output=renderStudio()
+    const name='Agent-Studio.html'
+    if(cmd==='check'){
+      if(!fs.existsSync(name)||fs.readFileSync(name,'utf8')!==output)throw Error('Agent Studio is stale. Run npm run studio.')
+    }else fs.writeFileSync(name,output)
+    console.log(team.length+' profiles checked · context paths and edit boundaries verified · '+name)
+    return
+  }
+  if(cmd==='create'){
+    const [id,slug,...words]=args
+    const a=team.find(r=>r.id===id)
+    if(!a||!slug)throw Error('Use create ROLE SHORT_NAME "Assignment". See list for roles.')
+    const {title,toml}=agentConfig(a,slug,words.join(' '))
+    fs.mkdirSync(agents,{recursive:true})
+    const file=agents+'/'+title+'.toml'
+    fs.writeFileSync(file,toml,{flag:'wx'})
+    console.log('Created '+file+'. Ask Codex to use '+title+' in this project.')
+    return
+  }
+  if(cmd==='plan'||cmd==='run'){
+    let ids
+    if(args[0]?.startsWith('--roles='))ids=args.shift().slice(8).split(',').filter(Boolean)
+    const text=args.join(' '),roles=selectTeam(text,ids)
+    const plan=brief(text,roles)
+    if(cmd==='plan')return process.stdout.write(plan)
+    sync()
+    return runJob(plan)
+  }
+  if(cmd!=='help')throw Error('Unknown action. Try npm run team -- help')
+  console.log('npm run team -- list | check | sync | studio\nnpm run team -- create city docks "Review vessel spacing at both quays"\nnpm run team -- plan [--roles=city,light] "Describe your task"\nnpm run team -- run [--roles=city,light] "Describe your task"\nOnly run starts a Codex session and can change project files.')
+}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   try{main(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
 }
