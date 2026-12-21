@@ -143,7 +143,8 @@ function options(){
  const binds='<div class="keys">'+pairs.map(([k,v])=>'<div>'+k+' <kbd>'+v+'</kbd></div>').join('')+'</div>'
  menu('settings','The Ashen Crown','Controls',binds+
  '<div class="settings">'+tag('quality','Graphics · '+['Auto','High','Performance'][settings.graphics])+tag('sound','Sound · '+(audio.muted?'Off':'On'))+'</div>'+
- '<div class="facts">Red is health. Green is stamina. A full gold bar powers Radiance.</div>'+tag('back','Return','primary'))
+ '<div class="facts">Red is health. Green is stamina. A full gold bar powers Radiance.</div>'+tag('back','Return','primary')+
+ '<div class="capture-credit">The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</div>')
 }
 function journal(){
  const r=game.run
