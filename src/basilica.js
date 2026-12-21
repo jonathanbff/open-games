@@ -102,6 +102,18 @@ export function basilica(m){
       }
     })
   }
+  function rail(w){
+    box(0,G+.49,0,w,.91,.27,'stone',iv)
+    for(const y of [G+.1,G+.99])box(0,y,0,w,.11,.41,'stone',charcoal)
+    box(0,G+.56,0,w,.42,.29,'green')
+    box(0,G+.56,0,w,.358,.304,'fret')
+    for(let j=0;j<3;j++){
+      const x=(j-1)*w/3
+      box(x+w/6,G+.535,0,.097,.86,.32,'stone',iv)
+      if(j===1)for(const s of signs)panel(x,G+.55,.173*s,.57,.57,'roundel')
+    }
+    m.obstacle(0,0,w,.4,G)
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
