@@ -23,3 +23,7 @@ The following photographs by Myrabella are available under [CC0](https://creativ
 - [Zoe and Constantine IX](https://commons.wikimedia.org/wiki/File:Empress_Zoe_mosaic_Hagia_Sophia.jpg)
 - [John II Komnenos and Irene](https://commons.wikimedia.org/wiki/File:Comnenus_mosaics_Hagia_Sophia.jpg)
 - [Imperial Door lunette](https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Imperial_Gate_mosaic.jpg)
+
+## Dawn sky
+
+[Qwantani Dawn Pure Sky](https://polyhaven.com/a/qwantani_dawn_puresky) from Poly Haven, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The source HDR sky was compressed with a cubic transfer curve. The renderer rotates the panorama to the sun and adds clouds, hills and atmospheric scattering.
