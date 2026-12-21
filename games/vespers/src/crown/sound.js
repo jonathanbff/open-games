@@ -77,20 +77,28 @@ export class KeepSound extends AbbeyAudio{
   const k=1/(1+.145*distance(p,a))
   const note=(f,to,len,v,delay=0,q=0,wet=false)=>this.tone(f,to,len,k*v,side,delay,q,wet)
   if(['parry','block','hit','hurt'].includes(type)){
-   const bright=type==='parry'||type==='block'
-   note(140,31,.43,.26);note(1520,97,.23,.33,0,.72)
-   const pitch=(bright?940:505)*(1+Math.random()*.11)
-   for(const [h,amp] of [[1,.116],[1.42,.068],[2.57,.04],[3.59,.028]]){
-    note(pitch*h,pitch*h*.986,bright?1.68:.48,amp,.007,0,true)
-   }
-   if(type==='hurt')note(172,68,.55,.36,0,2)
-   if(type==='parry')note(790,1660,.69,.16,.034,1.6,true)
-  }else if(type==='swing'||type==='dodge'||type==='windup'){
-   const wind=type==='windup'
-   const lead=a===p&&type==='swing'?a.period*.48-.124:0
-   note(270,wind?1240:2500,.42,.19,lead,1.08)
-   note(1510,174,.43,.13,wind?.18:lead+.059,1.25)
-   if(wind)note(440,588,.44,.036,.1,0,true)
+   const shield=type==='parry'||type==='block'
+   const pitch=(a.kind==='king'?.83:1)*(.965+.07*Math.random())
+   const pan=type==='block'?-.092:side
+   this.sample(shield?type:'plate',k*(shield?1.52:1.21),pan,pitch)
+   this.sample('rings',k*(shield?.49:.76),pan,pitch*.94,.016)
+  }else if(type==='swing'||type==='windup'){
+   // Enemies emit windup at the start and swing at contact. The hero
+   // emits only swing at the start. Never play a second pass at contact.
+   if(type==='swing'&&a!==p)return
+   const rate=(a.kind==='king'?.77:a.kind==='hound'?1.2:1)*(.96+.08*Math.random())
+   const contact=a.period*(a===p?.48:.64)
+   const delay=Math.max(0,contact-hissPeak/rate-.019)
+   const blade=this.sample('hiss',k*(a.kind==='king'?1.82:1.27),side,rate,delay)
+   this.cuts.set(a,{blade,at:this.ctx.currentTime+delay})
+   this.sample('rings',.41*k,side,rate,.024)
+  }else if(type==='dodge'){
+   this.sample('rings',.58*k,side,.92)
+  }else if(type==='death'&&a.kind!=='king'){
+   const fall=a.period*.55
+   this.sample('boots',1.18*k,side,.71,fall)
+   this.sample('plate',.59*k,side,.76,fall+.064)
+   this.sample('rings',.69*k,side,.82,fall+.08)
   }else if(type==='gate'){
    for(let j=0;j<11;j++)note(1470-j*66,72,.53,.29,j*.164,.69,true)
    note(97,34,2.28,.156)
