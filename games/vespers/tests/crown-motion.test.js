@@ -95,9 +95,11 @@ test('the guard closes with one measured step and lands on phase .64', () => {
   Object.assign(guard, {x: 0, z: game.p.z - 1.88, hidden: false, alert: true, cooldown: 0})
   game.step(dt)
   assert.equal(guard.action, 'attack')
+  assert.equal(guard.period, 1.15)
   const contacts = []
   game.emit = type => { if (type === 'hurt') contacts.push(guard.phase) }
-  for (let i = 0; i < 80; i++) game.step(dt)
+  // Measure only the committed step. Once free, the guard can strafe.
+  for (let i = 1; i < Math.ceil(1.15 / dt); i++) game.step(dt)
   assert.equal(contacts.length, 1)
   assert.ok(contacts[0] >= .64 && contacts[0] < .64 + dt / guard.period)
   assert.ok(Math.abs(guard.distance - .35) < .001)
