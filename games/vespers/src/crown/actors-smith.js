@@ -189,6 +189,50 @@ export function regalia(body,kind) {
   b.finish()
 }
 
+export function shield(parent,kind) {
+  const guard=kind==='guard'
+  const b=bone(parent,0,0,0,guard?'Cinder escutcheon':'Pilgrim buckler')
+  const size=guard?.299:.276
+  const outline=(a,r,z)=>{
+    let x=sin(a),y=cos(a)
+    if(guard){
+      x*=1.027+.383*y
+      y=y>0?min(.856,y*1.56)*1.32:y*1.577
+    }
+    return [size*x*r,size*y*r,z-.052*(1-r*r)]
+  }
+  for(const f of [-1,1]) {
+    b.surface(f<0?iron:hide,f<0?(guard?[.191,.158,.119]:[.233,.055,.044]):shade(.561),48,6,
+      (j,u,v)=>outline(u*TAU,v,.018*f))
+  }
+  for(const [r,t,bump] of [[1,iron,.018],[.922,brass,.009],[.84,brass,.0035]]){
+    wire(b,t,t===brass?gold:edge,Array.from({length:49},(_,i)=>[
+      ...outline(i*TAU/48,r,r===1?0:-.021),bump]),7)
+  }
+  for(let i=0;i<20;i++){
+    const a=TAU*i/20
+    b.stud(...outline(a,.882,-.019),.006,brass,gold)
+    b.stud(...outline(a,.879,.016),.005,iron,white)
+  }
+  for(const f of [-1,1]){
+    const z=f===-1?-.068:-.03
+    ring(b,brass,gold,0,0,z,.111,.111,.008)
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8
+      const edge=i%2?.573:.782
+      b.surface(brass,shade(i%2?.77:1.11,gold),2,3,(j,u,v)=>{
+        const r=.267+(edge-.267)*v
+        return outline(a+(u-.5)*(.313-.313*v),r,f*(.022+(u===.5?.009:0)))
+      })
+    }
+  }
+  ellipse(b,iron,edge,0,0,-.075,.093,.093,.069,18,10)
+  ring(b,brass,gold,0,0,-.127,.064,.064,.006)
+  ellipse(b,brass,gold,0,0,-.145,.026,.026,.013)
+  for(const y of [-.087,.075])wire(b,hide,shade(.86),[[-.067,y,.004,.016],[0,y,.07,.016],[.067,y,.004,.016]])
+  wire(b,hide,white,[[0,-.105,.047,.018],[0,.107,.047,.018]])
+  return b.finish()
+}
 
 
 
