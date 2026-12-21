@@ -165,4 +165,41 @@ function arcade(detailed){
   return g
 }
 
+// A pendentive rises from each round arch to a shallow, eight-metre cupola.
+// The circular oculus is a genuine hole through the vault and metal grille.
+function cupola(open){
+  const g=new Mason()
+  const n=32
+  const square=i=>{
+    const t=tau*i/n,d=3.75/Math.max(abs(cos(t)),abs(sin(t)))
+    const across=Math.min(abs(d*cos(t)),abs(d*sin(t)))
+    return [d*cos(t),spring+Math.sqrt(3.75**2-across**2),d*sin(t)]
+  }
+  const ring=(r,h,i)=>[r*cos(tau*i/n),h,r*sin(tau*i/n)]
+  const levels=open?[[3.51,7.165],[2.68,7.75],[1.63,8.183],[1.5,8.217]]:[[3.51,7.165],[2.68,7.75],[1.63,8.183],[.89,8.32],[.002,8.36]]
+  for(let i=0;i<n;i++){
+    let a=square(i),b=square(i+1)
+    for(const [r,h] of levels){
+      const c=ring(r,h,i+1),d=ring(r,h,i)
+      const p=[a,b,c,d]
+      g.face('brick',p,1,p.map(([x,y,z])=>[x,z+.316*y]))
+      a=d;b=c
+    }
+  }
+  g.lathe('edge',0,0,[[3.587,7.23],[3.406,7.052],[3.426,7.194]],32)
+  if(open){
+    g.lathe('basalt',0,0,[[1.628,8.36],[1.604,8.012],[1.472,8.012],[1.44,8.065],[1.44,8.42]],32)
+    for(const axis of [0,PI/2]){
+      g.frame(0,0,axis)
+      for(let i=-2;i<=2;i++){
+        const x=i*.55,l=Math.sqrt(1.5**2-x*x)
+        g.box('bronze',x,8.135,0,.079,.071,l*2)
+      }
+    }
+    g.frame()
+    const disc=Array.from({length:n},(_,i)=>ring(1.52,8.414,i))
+    g.face('sky',disc,1)
+  }
+  return g
+}
 
