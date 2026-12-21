@@ -178,3 +178,11 @@ The fall of the city ended Byzantine imperial rule in Constantinople. The mosque
 
 [Ebru Boyar and Kate Fleet · A Social History of Ottoman Istanbul, p. 10](https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html)
 
+## 22 · 1460–1478 · Courts above the strait
+
+On the headland of ancient Byzantion, Mehmed built a palace of linked courtyards. We know it today as Topkapı.
+
+The first Ottoman palace after the conquest stood further inland. Mehmed’s New Palace occupied the point above the strait. Gates led through a succession of courts to service buildings, council chambers and private residences. Later rulers enlarged the complex.
+
+[National Palaces of Türkiye · Topkapı Palace](https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en) · [Archnet · The Old and New Palaces](https://www.archnet.org/sites/10498)
+
