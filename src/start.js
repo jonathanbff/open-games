@@ -125,6 +125,12 @@ const actions=[
   ...[['High','high'],['Adaptive','auto'],['Performance','low']].map(([name,q])=>
     ['Rendering',name,'quality '+q,()=>{$('quality').value=quality=q;game.light.resize(q,1)}])
 ]
+function runAction(a){
+  if(!a)return
+  if(!a[3]){changePage(a[4]==='H'?2:1);return}
+  if(!ready){status.textContent='Preparing the cathedral…';return}
+  a[3]();closeBook(true)
+}
 query.addEventListener('input',filter)
 $('search').onsubmit=e=>{e.preventDefault();list.querySelector('button')?.click()}
 $('dismiss').onclick=()=>closeBook()
