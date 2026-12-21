@@ -1,0 +1,242 @@
+import { sources as shared } from './history.js'
+
+// The label dates the evidence. Year is an ordering key for the model, including
+// broad periods. A cue in seconds links to a matching passage in the building tour.
+const sequence = [
+]
+
+const bibliography = {
+  ...shared,
+  ancient: {
+    title: 'Columbia University · Istanbul Documentation Project, the ancient city',
+    url: 'https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient'
+  },
+  excavations: {
+    title: 'History of Istanbul · Excavations on the historic peninsula (Turkish)',
+    url: 'https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kazilari-marmaray-metro-projeleri-ve-arkeolojik-kurtarma-kazilarinin-sehir-tarihine-katkilari-15.pdf#page=2'
+  },
+  origins: {
+    title: 'Robert Ousterhout · Origins of Byzantine architecture',
+    url: 'https://smarthistory.org/origins-of-byzantine-architecture/'
+  },
+  arena: {
+    title: 'The Byzantine Legacy · Hippodrome of Constantinople',
+    url: 'https://www.thebyzantinelegacy.com/hippodrome'
+  },
+  column: {
+    title: 'The Byzantine Legacy · The column and the dedication ceremony',
+    url: 'https://www.thebyzantinelegacy.com/constantine-column'
+  },
+  roads: {
+    title: 'History of Istanbul · Transport in Constantinople (Turkish)',
+    url: 'https://istanbultarihi.ist/assets/uploads/pdf/konstantinopoliste-ulasim-218.pdf#page=1'
+  },
+  aqueduct: {
+    title: 'The Byzantine Legacy · The aqueduct of Valens',
+    url: 'https://www.thebyzantinelegacy.com/valens-aqueduct'
+  },
+  network: {
+    title: 'University of Edinburgh · Mapping the water supply of Constantinople',
+    url: 'https://www.pure.ed.ac.uk/ws/portalfiles/portal/54252366/A_GIS_based_assessment_of_the_Byzantine_water_supply_system_of_Constantinople_manuscript.pdf#page=2'
+  },
+  ships: {
+    title: 'Institute of Nautical Archaeology · Yenikapı shipwrecks',
+    url: 'https://nauticalarch.org/projects/yenikapi-byzantine-shipwrecks-project/'
+  },
+  earlyChurch: {
+    title: 'Cambridge University Press · The first two churches, p. 25',
+    url: 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25'
+  },
+  walls: {
+    title: 'The Byzantine Legacy · The Theodosian land walls',
+    url: 'https://www.thebyzantinelegacy.com/theodosian-walls'
+  },
+  lambs: {
+    title: 'The Decline and Afterlife of the Roman Entablature · Figs. 35–37',
+    url: 'https://www.academia.edu/37190433/The_Decline_and_Afterlife_of_the_Roman_Entablature_The_Collection_of_the_Archaeological_Museum_Istanbul_and_other_Byzantine_Epistyles_and_Cornices_from_Constantinople'
+  },
+  portico: {
+    title: 'Turkish Journal of Archaeology and Ethnography · Excavating the entrance',
+    url: 'https://taed.ktb.gov.tr/Eklenti/102400%2C82turk-arkeolojii-ve-etnografya-dergisieng82pdf.pdf?0=#page=11'
+  },
+  revolt: {
+    title: 'De Imperatoribus Romanis · Justinian and the Nika revolt',
+    url: 'https://roman-emperors.sites.luc.edu/justinia.htm'
+  },
+  cistern: {
+    title: 'The Byzantine Legacy · Basilica Cistern, sections and column details',
+    url: 'https://www.thebyzantinelegacy.com/basilica-cistern'
+  },
+  justinian: {
+    title: 'History of Istanbul · The dedication, collapse and reopening (Turkish)',
+    url: 'https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4'
+  },
+  trdat: {
+    title: 'Journal of the Society of Architectural Historians · The architect Trdat',
+    url: 'https://online.ucpress.edu/jsah/article/62/3/294/59553/The-Architect-Trdat-Building-Practices-and-Cross'
+  },
+  reopening: {
+    title: 'University of Copenhagen · Reconsidering the date of the repairs',
+    url: 'https://cimagl.saxo.ku.dk/download/89/89engberg101-106.pdf#page=2'
+  },
+  coast: {
+    title: 'The Byzantine Legacy · Sea walls of Constantinople',
+    url: 'https://www.thebyzantinelegacy.com/sea-walls'
+  },
+  galata: {
+    title: 'The Byzantine Legacy · Byzantine and Genoese Galata',
+    url: 'https://www.thebyzantinelegacy.com/galata'
+  },
+  recovery: {
+    title: 'Smarthistory · Late Byzantine church architecture',
+    url: 'https://smarthistory.org/late-byzantine-church-architecture/'
+  },
+  appeal: {
+    title: 'Foundation of the Hellenic World · Financing repairs in 1350',
+    url: 'https://www.ime.gr/chronos/10/en/o/oc/oc2c.html'
+  },
+  damage: {
+    title: 'Interparliamentary Assembly on Orthodoxy · Hagia Sophia, p. 32',
+    url: 'https://eiao.org/wp-content/uploads/2022/11/HAGIA-SOPHIA-EN.pdf#page=32'
+  },
+  palace: {
+    title: 'National Palaces of Türkiye · Topkapı Palace',
+    url: 'https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en'
+  },
+  courts: {
+    title: 'Archnet · The Old and New Palaces',
+    url: 'https://www.archnet.org/sites/10498'
+  },
+  sinan: {
+    title: 'Archnet · The Süleymaniye complex',
+    url: 'https://www.archnet.org/sites/2024'
+  },
+  bridge: {
+    title: 'History of Istanbul · Chronology, October 1845 (Turkish)',
+    url: 'https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=20'
+  },
+  copies: {
+    title: 'Dumbarton Oaks · Byzantine Institute mosaic records',
+    url: 'https://museum.doaks.org/objects-1/info/109106'
+  },
+  institute: {
+    title: 'Harvard Library · Byzantine Institute fieldwork records',
+    url: 'https://hollisarchives.lib.harvard.edu/catalog/dca00003'
+  }
+}
+
+const notes = {
+  byzantion: [
+    'From this promontory, sailors could turn north towards the Black Sea or west into a sheltered inlet. Ancient tradition links the Greek settlement to Megara. Its precise founding year is uncertain. Excavations at Yenikapı show that people lived on the peninsula thousands of years earlier.',
+    'ancient', 'excavations', 'ships'
+  ],
+  arena: [
+    'Roman forces devastated Byzantion after a siege in the 190s. How much Severus rebuilt here is disputed. Constantine gave the racecourse its monumental form in the fourth century. A passage from the Great Palace brought him to his box above the track.',
+    'ancient', 'arena', 'origins'
+  ],
+  constantine: [
+    'After 324, Constantine expanded Byzantion westward. Follow the Mese, the colonnaded avenue, from the palace through his forum. His statue once crowned the porphyry column that survives at Çemberlitaş. Farther west the avenue branched towards the city gates.',
+    'column', 'roads', 'origins'
+  ],
+  'great-church': [
+    'Constantius II, Constantine’s son, was emperor at the dedication. The Great Church shared a precinct with the neighbouring church of Hagia Eirene, or Holy Peace. The ground plan and roof of the first cathedral remain uncertain.',
+    'fabric', 'earlyChurch'
+  ],
+  valens: [
+    'A gently sloping channel carried water between two hills. Around 373 the new supply fed a monumental fountain at the site of the later Forum of Theodosius. Over time, engineers extended the network far into Thrace.',
+    'aqueduct', 'network'
+  ],
+  theodosius: [
+    'Theodosius I gave the city a commercial harbour on its southern shore. Silt gradually left little room for large ships. At modern Yenikapı, rail excavations uncovered dozens of wrecks, including merchant vessels and long, narrow galleys from later centuries.',
+    'ships', 'excavations'
+  ],
+  exile: [
+    'The bishop’s supporters opposed his removal by the imperial court. Accounts link the fire to the upheaval in June 404. The proximity of church, Senate and palace put several centres of power within a short walk of one another.',
+    'earlyChurch', 'fabric'
+  ],
+  'land-walls': [
+    'Under Theodosius II, the prefect Anthemius oversaw a line of towers roughly a kilometre and a half west of Constantine’s wall. The first phase was complete around 413. Repairs after earthquakes, especially in 447, helped shape the defences that survive.',
+    'walls'
+  ],
+  'second-church': [
+    'Theodosius II inaugurated the rebuilt church on 10 October 415. Excavations west of the present entrance in 1935 revealed parts of a monumental portico. Scholars read the lambs as the Apostles. The remains leave much of the building’s layout open to interpretation.',
+    'earlyChurch', 'portico', 'lambs'
+  ],
+  nika: [
+    'The Blues and Greens usually supported opposing chariot teams. Their shared cry of “Nika”, meaning “Win!”, gave the revolt its name. Justinian survived the challenge to his throne and commissioned a third church on the burnt site.',
+    'revolt', 'arena', 'met'
+  ],
+  piers: [
+    'Anthemius of Tralles and Isidore of Miletus designed the new church. Look for the curved triangles called pendentives above the four piers. Half domes extend the nave to east and west. Slender columns support the galleries along the sides.',
+    'vaults', 'procopius', 'met'
+  ],
+  'basilica-cistern': [
+    'The cistern takes its name from a public building that stood above it. Twelve rows of twenty-eight columns carry brick vaults. Two column bases reuse carved heads of Medusa. The reservoir is associated with Justinian’s reign, though its exact completion date is uncertain.',
+    'cistern'
+  ],
+  dedication: [
+    'On 27 December 537, visitors entered a church of coloured marble and gold. Procopius compared the dome to something suspended from heaven. Its original curve is lost, and the great portraits in mosaic came centuries later.',
+    'procopius', 'early', 'justinian'
+  ],
+  'east-fall': [
+    'The earthquake of December 557 damaged the church. In May 558, part of the eastern structure fell. The outline of the missing masonry is an interpretation. Written descriptions and the surviving walls give more evidence for the failure than for its precise shape.',
+    'justinian', 'first', 'fabric'
+  ],
+  'higher-dome': [
+    'Isidore the Younger, nephew of the original designer, raised the crown by roughly six metres. The rebuilt profile helps explain the height of the nave today, about 56 metres. Paul the Silentiary described the renewed church and its lamps in a poem.',
+    'fabric', 'paul', 'justinian'
+  ],
+  apse: [
+    'In 843 the Church restored the veneration of icons after periods of opposition known as Iconoclasm. A sermon by Patriarch Photios in 867 helps date the mosaic in the apse. Across the nave, the seated figures were visible high above the altar.',
+    'icons', 'iconType'
+  ],
+  'west-fall': [
+    'The arch fell on the side facing the entrance. Trdat also designed the cathedral at Ani, in the Armenian kingdom. The traditional reopening date of 994 rests on a disputed reading of a manuscript that names the day and month but omits the year.',
+    'trdat', 'reopening', 'structure'
+  ],
+  'fourth-crusade': [
+    'The crusaders attacked the sea walls along the Golden Horn. The Byzantine writer Niketas Choniates describes the plunder of the altar and church furnishings. Latin clergy took over the cathedral during the occupation.',
+    'coast', 'sack', 'recovery'
+  ],
+  recovery: [
+    'The forces of the Empire of Nicaea recovered Constantinople for Michael VIII Palaiologos. Some scholars associate the Deësis in the south gallery with his reign. In this mosaic, Mary and John the Baptist turn towards Christ to plead for humanity. Its date remains debated.',
+    'recovery', 'deesis', 'union'
+  ],
+  'second-east-fall': [
+    'Earthquakes had weakened the eastern end. As the empire struggled to pay for repairs, Genoese merchants across the Golden Horn fortified Galata and built its great tower in 1348. In 1350, the grand duke of Moscow sent a donation for Hagia Sophia.',
+    'damage', 'appeal', 'galata'
+  ],
+  conquest: [
+    'The fall of the city ended Byzantine imperial rule in Constantinople. The mosque’s prayer niche, or mihrab, points towards Mecca, slightly off the axis of the nave. Successive Ottoman rulers added the minarets that frame the building today.',
+    'capture', 'arch', 'museum'
+  ],
+  topkapi: [
+    'The first Ottoman palace after the conquest stood further inland. Mehmed’s New Palace occupied the point above the strait. Gates led through a succession of courts to service buildings, council chambers and private residences. Later rulers enlarged the complex.',
+    'palace', 'courts'
+  ],
+  suleymaniye: [
+    'The mosque opened in 1557. Work continued on buildings around it, including a hospital, a guest house and schools. Sinan also worked on Hagia Sophia, strengthening the older building as new imperial mosques transformed the skyline.',
+    'sinan', 'museum'
+  ],
+  sultanahmet: [
+    'Sedefkâr Mehmed Ağa set four half domes around the central dome of the Blue Mosque. Compare the two great half domes of Hagia Sophia. The long space beside the mosque, now Sultanahmet Square, preserves the line of the Hippodrome.',
+    'sultan', 'arena', 'arch'
+  ],
+  fossati: [
+    'The first Galata Bridge opened in 1845. Between 1847 and 1849, Sultan Abdülmecid commissioned Gaspare and Giuseppe Fossati to restore Hagia Sophia. The great circular inscriptions by Mustafa İzzet Efendi date to this campaign.',
+    'bridge', 'arch', 'medallions'
+  ],
+  museum: [
+    'The museum admitted visitors on 1 February 1935. Thomas Whittemore and the Byzantine Institute had secured permission to uncover the mosaics in 1931. Photographs and painted copies recorded details as conservators revealed successive layers of decoration.',
+    'museum', 'institute', 'copies'
+  ],
+  istanbul: [
+    'In 1985 UNESCO inscribed the Historic Areas of Istanbul, including the district of Hagia Sophia, the Süleymaniye quarter and the land walls. Since July 2020 the building has served again as a mosque. Conservation continues across its Byzantine and Ottoman fabric.',
+    'unesco', 'mosque', 'care'
+  ]
+}
+
+export const cityEvents = sequence.map(([id, year, date, focus, kind, stage, cue, title, caption]) => {
+  const [note, ...keys] = notes[id]
+  return { id, year, date, focus, kind, stage, cue, title, caption, note, sources: keys.map(key => bibliography[key]) }
+})
