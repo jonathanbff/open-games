@@ -43,4 +43,21 @@ export class Trail{
     this.lit=true
     return true
   }
+  update(dt,walk=0,strafe=0,guided=false){
+    if(dt<=0)return
+    const k=1-exp(-dt*10)
+    const final=blend(this.progress,26,31.95)
+    const drive=this.lit?0:guided?pace:walk
+    const drift=this.lit?0:guided?clamp((-.19-this.offset)*2.4,-.98,.98):strafe
+    this.forward=clamp(this.forward+(drive-this.forward)*k,-sqrt(10*this.progress),sqrt(10*this.remaining))
+    this.side+=(drift-this.side)*k
+    const yaw=tangent(this.chapter,this.progress)
+    const s=this.progress=clamp(this.progress+this.forward*dt*cos(yaw),0,length)
+    // The path narrows near the shrine. Give the guide room to stand at its left.
+    this.offset=clamp(this.offset+this.side*dt,-1.43+1.34*final,1.43-.61*final)
+    const follow=s+3.18-2.88*blend(s,25.4,32)
+    const lane=.67-1.87*blend(s,21.7,28.9)
+    stride(this.player,dt,centre(this.chapter,s)+this.offset,-s,yaw,this.lit)
+    stride(this.guide,dt,centre(this.chapter,follow)+lane,-follow,tangent(this.chapter,follow),s>29.5)
+  }
 }
