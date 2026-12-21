@@ -40,5 +40,29 @@ function palette(source,pool) {
   }
 }
 
+function buildLights(scene,target){
+  const sun=new T.DirectionalLight(0x76edff,7.95)
+  sun.castShadow=true
+  sun.target.position.set(0,2.5,-19.5)
+  sun.position.set(-28,30.5,-26.5)
+  sun.shadow.mapSize.set(2048,2048)
+  Object.assign(sun.shadow.camera,{left:-34,right:34,bottom:-24,top:24,near:.5,far:84})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.bias=-.000157
+  sun.shadow.normalBias=.022
+  const dome=new T.HemisphereLight(0x9ac2db,0x3f9aa8,.428)
+  const fill=new T.DirectionalLight(0x8bbdef,.257)
+  fill.position.set(4,6,3)
+  scene.add(sun,sun.target,dome,fill)
+  const light=(r,power)=>new T.PointLight(0xff8127,power,r,1.85)
+  const lamps=Array.from({length:4},()=>light(7.26,0))
+  const heart=light(9.7,3.46)
+  heart.position.copy(target)
+  heart.position.z+=1.351
+  const high=light(6.2,4.6)
+  high.position.set(0,3.484,-34.31)
+  scene.add(heart,high,...lamps)
+  return {sun,lamps,heart,high}
+}
 
 
