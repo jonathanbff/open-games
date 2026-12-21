@@ -210,3 +210,11 @@ The first Galata Bridge opened in 1845. Between 1847 and 1849, Sultan Abdülmeci
 
 [History of Istanbul · Chronology, October 1845 (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=20) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Emily Neumeier · The calligraphic arts, fig. 3.2 and pp. 98–124](https://academic.oup.com/edinburgh-scholarship-online/book/58259/chapter-abstract/484248855)
 
+## 26 · 1935 · The museum opens
+
+In 1935, Hagia Sophia opened as a museum. Conservators were uncovering tiny glass tiles that brought faces back into the light.
+
+The museum admitted visitors on 1 February 1935. Thomas Whittemore and the Byzantine Institute had secured permission to uncover the mosaics in 1931. Photographs and painted copies recorded details as conservators revealed successive layers of decoration.
+
+[Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [Harvard Library · Byzantine Institute fieldwork records](https://hollisarchives.lib.harvard.edu/catalog/dca00003) · [Dumbarton Oaks · Byzantine Institute mosaic records](https://museum.doaks.org/objects-1/info/109106)
+
