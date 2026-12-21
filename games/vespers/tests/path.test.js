@@ -64,6 +64,21 @@ test('unlit stations block traversal, with the guide waiting opposite the taper'
   near(p.progress, p.length)
 })
 
+test('can light in motion only inside the approach to the next altar', () => {
+  const p = new Procession()
+  for (let i = 0; i < 3; i++) {
+    for (let frame = 0; frame < 2000 && !p.canLight; frame++) {
+      assert.ok(p.remaining > 1.65)
+      assert.equal(p.light(), false)
+      p.update(1 / 60, 2.25)
+    }
+    assert.ok(p.remaining > 1.60 && p.remaining <= 1.65)
+    assert.ok(p.player.speed > 2)
+    assert.ok(p.light())
+    assert.equal(p.litCount, i + 1)
+    assert.equal(p.canLight, false)
+  }
+})
 
 
 
