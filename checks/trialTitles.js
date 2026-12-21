@@ -42,4 +42,14 @@ function type(c,words,px,gilded,limit=855){
  c.fillStyle=gilded?color:'#fffaf0';c.fillText(words,0,y)
  c.restore()
 }
+function rule(c,length,gap){
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1)
+  const col=c.createLinearGradient(gap,0,gap+length,0)
+  col.addColorStop(0,'#ffe3a4');col.addColorStop(1,'#ffbf4f00')
+  c.fillStyle=col;c.fillRect(gap,-1.23,length,2.46)
+  c.fillStyle='#ffdf94';c.translate(gap,0);c.rotate(Math.PI/4)
+  c.fillRect(-4,-4,8,8);c.restore()
+ }
+}
 
