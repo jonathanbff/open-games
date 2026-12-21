@@ -37,4 +37,15 @@ export const leaves = [
     url: sources.floors.url,
     stage: 0, event: null
   },
+  {
+    id: '1453-apse',
+    title: 'Where the gold begins',
+    clue: 'Approach the sanctuary screen. Look above the eastern windows.',
+    entry: 'A little of the morning falls across the Child’s knee. I have no gold to lay down. I leave the page bare around him and let the light do it.',
+    document: 'A sermon in 867',
+    extract: 'Patriarch Photios preached about an image of the Virgin and Child in 867. Many scholars associate his sermon with this mosaic. The identification remains open to debate.',
+    source: 'Smarthistory · The apse mosaic',
+    url: sources.icons.url,
+    stage: 4, event: 'east-fall'
+  },
 ]
