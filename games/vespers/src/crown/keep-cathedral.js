@@ -74,6 +74,54 @@ function stoneCross(r,x,z,yaw,s) {
   for(const a of [-1,1])g.oval(m.dark,0,1.489*s,a*.095*s,.11*s,.11*s,.039*s)
 }
 
+// Stone wardens flank the eastern choir. The mantle folds are fluted around
+// the figure, with broad primary feathers and a two-handed ceremonial sword.
+function guardian(r,x,z,yaw,k,royal) {
+  const {g,m}=r
+  const ivory=royal?0xe2dcd1:0xaaa999,metal=royal?m.gold:m.dark,rock=m.trim
+  g.frame(x,0,z,yaw)
+  r.block(x,z,1.04*k,1.04*k)
+  const plinth=(mat,w,y,h)=>g.box(mat,0,y*k,0,w*k,h*k,w*k)
+  plinth(m.dark,1,.116,.232)
+  plinth(rock,.939,.276,.113)
+  plinth(m.stone,.798,.534,.433)
+  plinth(rock,1,.789,.103)
+  const point=(x,y,z,r)=>[k*x,k*y,k*z,k*r]
+  const shape=(mat,x,y,z,w,h,d,c=ivory)=>g.oval(mat,x*k,y*k,z*k,w*k,h*k,d*k,c,1,10,7)
+  g.grid(rock,52,10,(u,v)=>{
+    const a=tau*u,q=.047*sin(12*a+v*2.623)
+    const rad=.223+.213*(1-v)**2+q
+    return [sin(a)*rad*k,(.854+1.12*v)*k,(cos(a)*rad*.77-.137*(1-v))*k,u*2,v,.792+q*3]
+  },ivory)
+  shape(rock,0,2,0,.327,.42,.239)
+  shape(m.dark,0,2.516,.014,.195,.245,.186)
+  shape(rock,0,2.504,.14,.129,.179,.119)
+  shape(rock,0,2.516,.249,.026,.049,.037)
+  shape(m.dark,0,2.435,.242,.062,.012,.018)
+  g.tube(rock,Array.from({length:13},(_,i)=>point(.211*cos(i*PI/12),2.478+.234*sin(i*PI/12),.135,.065)),8)
+  for(const s of sides){
+    shape(m.dark,s*.058,2.538,.247,.034,.012,.01)
+    shape(rock,s*.291,2.159,0,.183,.169,.208)
+    shape(rock,s*.143,.935,.191,.112,.092,.191)
+    g.tube(rock,[point(s*.307,2.121,0,.131),point(s*.336,1.831,.101,.113),point(s*.075,1.901,.324,.076)],9)
+    shape(rock,s*.052,1.901,.316,.081,.068,.082)
+    if(!royal)for(let i=0;i<10;i++) {
+      const h=1-i/10
+      g.tube(rock,[point(s*.151,1.959,-.067,.125),point(s*(.416+.024*i),2.006-.05*i,-.172,.121),
+        point(s*(.866-.019*i),2.536-.138*i,-.23,.073),point(s*(1.081-.037*i),1.924+1.06*h,-.259,.005)],7,ivory,.8+i*.016)
+    }
+  }
+  g.tube(metal,[point(0,2.102,.337,.044),point(0,1.776,.337,.041)],7)
+  g.tube(metal,[point(-.207,1.796,.337,.026),point(0,1.761,.337,.038),point(.207,1.796,.337,.026)],6)
+  g.tube(rock,[point(0,1.747,.337,.087),point(0,1.025,.337,.041),point(0,.951,.337,.002)],4)
+  if(royal){
+    g.lathe(metal,0,2.682*k,0,[[.234*k,0],[.235*k,.074*k]],12)
+    for(let i=0;i<8;i++){
+      const a=tau*i/8
+      g.tube(metal,[point(.193*sin(a),2.711,.193*cos(a),.061),point(.276*sin(a),2.911,.276*cos(a),.007)],5)
+    }
+  }
+}
 
 
 
