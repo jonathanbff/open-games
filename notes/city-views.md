@@ -26,3 +26,19 @@ Constantinople · 330
 
 Looking along the Mese into the forum. The imperial canopy, clothes, crowd and route are artistic choices. The column is the surviving point of reference.
 
+## Across the valley
+
+Late fourth century
+
+![Across the valley](../public/art/view-aqueduct.jpg)
+
+The long arch bridge carried water between hills. The market and houses are imagined.
+
+## The southern harbour
+
+Byzantine waterfront
+
+![The southern harbour](../public/art/view-harbour.jpg)
+
+A busy working port in the centuries after its foundation. The excavated ships, ropes and cargoes offer clues to everyday trade.
+
