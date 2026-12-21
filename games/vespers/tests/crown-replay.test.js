@@ -41,3 +41,9 @@ test('A missed relic can be collected after killing the king and unlocks the bel
  assert.equal(g.ending,2)
  assert.equal(g.mode,'won')
 })
+test('Malformed saves are rejected before restoring loadout or positioning the hero',()=>{
+ const {run}=new Campaign()
+ for(const patch of [{gifts:[4]},{time:-1},{lit:[1,1]},{zone:2,gifts:[]},{relics:[8]},{kills:[-1]}]){
+   assert.equal(validSave({...run,...patch}),false)
+ }
+})
