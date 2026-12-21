@@ -8,7 +8,7 @@ uniform vec3 sun,wick;
 uniform vec2 solarA;
 uniform vec4 solarB;
 uniform vec4 nearby[6];
-uniform float epoch,time,power,mirror,deck,daylight,oilLevel,study;
+uniform float inside,epoch,time,power,mirror,deck,daylight,oilLevel,study;
 varying vec3 P,N;
 varying vec4 shade;
 varying vec2 U;
@@ -48,6 +48,11 @@ void main(){
   float lowSun=1.-smoothstep(.025,.43,sun.y);
   vec3 n=normalize(N);
   if(dot(n,v)<0.)n=-n;
+  if(inside<.5){
+    vec3 d=P-cameraPosition;
+    vec3 p=cameraPosition+d*((44.73-cameraPosition.z)/d.z);
+    if(P.z>44.732||abs(p.x)>2.055||p.y>5.39||p.y<-.015)discard;
+  }
   float kind=floor(shade.a+.1);
   vec3 a=shade.rgb;
   float rough=.58,metal=0.,ao=1.,glint=0.;
