@@ -411,5 +411,27 @@ function growth(shader,u){
     transformed.y=mix(rise.x-2.,position.y,built);
   `)
 }
+// Architectural grain, window recesses in the smaller residential blocks,
+// and irregular joints in masonry. The pattern fades before it aliases.
+function finish(shader,city=false){
+  shader.vertexShader='varying vec3 site,face;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n site=position; face=normal;')
+  shader.fragmentShader=`
+    varying vec3 site,face;
+    float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+  `+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 uvStone=abs(face.y)>.62?site.xz:vec2(dot(site.xz,vec2(face.z,-face.x)),site.y);
+    float fade=1.-smoothstep(.18,1.25,fwidth(uvStone.x)+fwidth(uvStone.y));
+    vec2 p=uvStone*vec2(.54,1.18);
+    p.x+=.5*mod(floor(p.y),2.);
+    vec2 d=.5-abs(fract(p)-.5);
+    diffuseColor.rgb*=1.+.064*(hash(floor(uvStone*.3))-.5)+fade*(.124*(hash(floor(p))-.5)-.19*(1.-smoothstep(.008,.075,min(d.x,d.y))));
+    @WINDOWS
+  `.replace('@WINDOWS',city?`
+    vec2 grid=abs(fract(uvStone/vec2(5.3,5.))-.5);
+    float recess=(1.-smoothstep(.105,.18,grid.x))*(1.-smoothstep(.18,.27,grid.y));
+    diffuseColor.rgb*=1.-.73*recess*(1.-smoothstep(.55,3.7,fwidth(uvStone.x)))*(1.-smoothstep(.0,.02,abs(face.y)));
+  `:''))
+}
 const seen=new Set()
 
