@@ -564,6 +564,40 @@ export function hippodrome(m,year){
     })
   }
 
+  function fountain(){
+    // The eight-column German Fountain at the head of the present square.
+    at(-124,0,-7.92,0,()=>{
+      const patina=0x365d56
+      stop(0,0,10.63,10.63)
+      for(let i=0;i<6;i++)cyl(0,.075+i*.158,0,5.76-i*.247,.158,stone,iv,5.76-i*.247,8)
+      cyl(0,2.011,0,2.277,2.155,stone,iv,2.24,8)
+      cyl(0,3.128,0,2.443,.291,cut,cream,2.443,8)
+      skin(0,3.267,0,[[2.23,0],[2.123,.271],[1.676,.61],[1.113,.85],[.63,.975],[.161,1.04]],'metal',patina,24)
+      skin(0,6.83,0,[[4.64,0],[4.62,.33],[4.17,.664],[3.92,1.361],[3.41,2.13],[2.91,2.65],[2.23,3.16],[1.446,3.455],[.7,3.605],[0,3.62]],'metal',patina,32)
+      sheet(32,9,(u,v)=>[4.15*cos(v*PI*.5)*sin(u*TAU),6.81+3.27*sin(v*PI*.5),4.15*cos(v*PI*.5)*cos(u*TAU)],'gold',gilt)
+      cyl(0,10.839,0,.08,1.161,'brass',gilt,.028,8)
+      for(let j=0;j<3;j++)orb(0,10.538+.319*j,0,.237-.055*j,.214-.042*j,.237-.055*j,'brass',gilt,8)
+      around(8,j=>{
+        pillar(0,.942,4.032,3.981,.229,'green',11)
+        at(0,0,0,PI/8,()=>{
+          vault(0,4.882,3.724,3.079,1.926,.575,true,stone,13)
+          box(0,6.869,3.84,3.56,.187,1.19,cut,white)
+          box(0,6.681,4.085,3.21,.09,.19,'brass',gilt)
+          box(0,1.755,3.73,2.891,1.69,.353,stone,iv)
+          box(0,2.637,3.73,3.122,.177,.53,stone,white)
+          box(0,1.823,3.924,1.723,1.062,.089,'green',white)
+          for(const side of both)box(side*.951,1.817,3.941,.063,1.177,.069,'brass',gilt)
+          if(j!==3){
+            box(0,1.219,4.163,1.761,.372,.786,stone,iv)
+            box(0,1.414,4.2,1.48,.029,.541,'pool',0xa8c8c4)
+            rod([0,1.8,3.941],[0,1.8,4.253],.067,'brass',gilt)
+            rod([0,1.8,4.253],[0,1.711,4.253],.067,'brass',gilt)
+          }
+          orb(0,6.365,4.038,.19,.197,.069,'brass',gilt,7)
+        })
+      })
+    })
+  }
 
   track()
   if(late)wornTrack()
