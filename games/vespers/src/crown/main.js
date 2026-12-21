@@ -236,7 +236,7 @@ function shortcut(code){
  if(layer!=='play')return false
  if(code==='KeyC'){record=true;return true}
  if(code==='KeyH'){hidden=!hidden;show('hud',!hidden);return true}
- if(code==='KeyM'&&!director){journalFrom='play';journal();return true}
+ if(code==='KeyM'&&!director&&!game.practice){journalFrom='play';journal();return true}
  if(code==='KeyV'){toggle();return true}
  return false
 }
