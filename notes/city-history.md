@@ -146,3 +146,11 @@ The arch fell on the side facing the entrance. Trdat also designed the cathedral
 
 [Journal of the Society of Architectural Historians · The architect Trdat](https://online.ucpress.edu/jsah/article/62/3/294/59553/The-Architect-Trdat-Building-Practices-and-Cross) · [University of Copenhagen · Reconsidering the date of the repairs](https://cimagl.saxo.ku.dk/download/89/89engberg101-106.pdf#page=2) · [Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758)
 
+## 18 · April 1204 · The sack of Constantinople
+
+In April 1204, the Fourth Crusade took Constantinople. Crusaders stripped precious metal from the sanctuary of Hagia Sophia.
+
+The crusaders attacked the sea walls along the Golden Horn. The Byzantine writer Niketas Choniates describes the plunder of the altar and church furnishings. Latin clergy took over the cathedral during the occupation.
+
+[The Byzantine Legacy · Sea walls of Constantinople](https://www.thebyzantinelegacy.com/sea-walls) · [Niketas Choniates · The sack of Constantinople in 1204](https://sourcebooks.web.fordham.edu/source/choniates1.asp) · [Smarthistory · Late Byzantine church architecture](https://smarthistory.org/late-byzantine-church-architecture/)
+
