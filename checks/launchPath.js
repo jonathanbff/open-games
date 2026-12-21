@@ -74,5 +74,17 @@ export function path(n,poster=false){
  }
  return {pt,fov,sun,ex,day,oil,year,into,mix,tilt,taper,N,iris,focus,j,t,u}
 }
+export function storyPath(n){
+ const t=n/60
+ if(n<90)return {...path(n*.9),j:20,year:2026,into:1453,mix:.5+.21*sin(t*3.2),t}
+ if(n<330){
+    const u=(n-90)/240
+    const year=n<180?537:n<270?2026:1453
+    const pt=[0,1.76,23.4,.396+.164*u,0,0]
+    return {...path(221),j:21,pt,year,into:0,mix:0,fov:99-9*u,t}
+ }
+ if(n<390)return {...path(1032+(n-330)*1.71),j:22,t}
+ return {...path(435+(n-390)*.68),j:23,t}
+}
 export const proof=[0,13,40,74,87,115,127,137,166,185,211,241,250,263,306,343,385,402,420,437,478,531,544,570,597,602,631,655,663,688,713,722,751,778,781,812,843,866,872,910,936,973,994,1006,1059,1088,1138,1142,1169,1193,1205,1232,1257,1279,1350,1409,1422,1439]
 
