@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {skies,aerialPass} from './cityLight.js'
 import {cityEvents} from './cityHistory.js'
 import {buildAtlas,ease} from './cityAnimationAtlas.js'
 import {atmosphere,strait} from './cityAnimationEffects.js'
@@ -9,9 +10,9 @@ const v=(x,y,z)=>new T.Vector3(x,y,z)
 // Each station has a framing target, nominal camera distance, azimuth and
 // elevation. Camera movement is local to the model viewer, never the walk.
 const views={
-  '-650':[-56,48,-356,1560,1.09,.67],
+  '-650':[-84,48,-409,1290,1.03,.54],
   203:[-320,54,298,915,-.94,.72],
-  330:[-591,65,76,817,-.81,.59],
+  330:[-635,69,73,455,-.98,.49],
   360:[-11,52,4,306,-.79,.54],
   373:[-2216,70,-602,1166,-.96,.37],
   390:[-2185,8,954,1112,.68,.73],
@@ -193,15 +194,28 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
   sun.castShadow=true
   sun.shadow.mapSize.setScalar(min(2048,renderer.capabilities.maxTextureSize))
   sun.shadow.bias=-.00019
-  const rim=new T.DirectionalLight(0xfff2e4,.94)
+  const fill=new T.HemisphereLight(0xb4d4ff,0xa67d63,1.34)
+  const axis=new T.Vector3()
+  const pass=aerialPass(renderer,scene,camera)
+  const rim=new T.DirectionalLight(0xfef3e7,.36)
   rim.position.set(1,.65,.72)
-  scene.add(sun,sun.target,rim,new T.HemisphereLight(0xd9e8ff,0xb99c83,1.49))
+  scene.add(sun,sun.target,rim,fill)
   const update=buildAtlas(scene),water=strait(scene),effects=atmosphere(scene)
   const labels=cartography(canvas,camera,()=>{dirty=true}),reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let width=0,height=0,ratio=1,origin=null,view=null,chapter=null,comparison=null
   let time=0,prior=0,paused=false,external=false,dirty=true,lastShadow=-1000,frame=-1
   const offset={a:0,e:0,k:1},target={...offset}
   const invalidate=()=>{dirty=true}
+  function sky(index){
+    const [,dx,dy,dz,col,power,sky,intensity,haze,ev]=skies[index]
+    axis.set(dx,dy,dz).normalize()
+    sun.color.set(col);sun.intensity=power
+    fill.color.set(sky);fill.intensity=intensity
+    renderer.toneMappingExposure=ev
+    scene.background.set(haze);scene.fog.color.set(haze)
+    invalidate()
+  }
+  sky(0)
   const reset=()=>{Object.assign(target,{a:0,e:0,k:1});invalidate()}
   const rotate=delta=>{target.a+=delta;invalidate()}
   const zoom=factor=>{target.k=clamp(target.k*factor,.53,2.35);invalidate()}
@@ -255,20 +269,20 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
     camera.lookAt(x,y,z)
     camera.near=max(1,dist*.019);camera.far=max(7000,dist*5.6)
     camera.updateProjectionMatrix();camera.updateMatrixWorld()
-    scene.fog.near=dist*.94;scene.fog.far=max(1420,dist*2.32)
+    scene.fog.near=dist*.8;scene.fog.far=max(1360,dist*2.85)
     const radius=max(159,range*.77)
-    if(dirty||t<5&&Math.abs(t-lastShadow)>.085||t>=5&&lastShadow<5||t<lastShadow){
+    if(dirty||t<7&&Math.abs(t-lastShadow)>.09||t>=7&&lastShadow<7||t<lastShadow){
       lastShadow=t
-      sun.target.position.set(x,0,z)
-      sun.position.set(x-radius*1.5,radius*1.2,z-radius*.86)
+      sun.target.position.set(x,36,z)
+      sun.position.copy(sun.target.position).addScaledVector(axis,radius*2.1)
       Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:1,far:radius*4.4})
       sun.shadow.camera.updateProjectionMatrix()
-      sun.shadow.normalBias=.00087*radius
+      sun.shadow.normalBias=.00042*radius
       renderer.shadowMap.needsUpdate=true
     }
     const display=comparison||chapter,sceneTime=comparison?5.7:t
-    update(display,sceneTime);water(t,scene.fog);effects(display,sceneTime,height*ratio*1.25)
-    renderer.render(scene,camera)
+    update(display,sceneTime);water(t,scene.fog,axis);effects(display,sceneTime,height*ratio*1.25)
+    pass.draw(axis)
     labels.render(display,yaw,t)
     dirty=false
   }
@@ -320,8 +334,8 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
     const resources=new Set()
     scene.traverse(o=>{for(const key of ['geometry','material','customDepthMaterial'])if(o[key])resources.add(o[key])})
     for(const r of resources)r.dispose()
-    sun.shadow.dispose();renderer.dispose()
+    sun.shadow.dispose();pass.dispose();renderer.dispose()
   }
   resize()
-  return {show,render,resize,dispose,reset,rotate,zoom,pause,seek,compare}
+  return {show,sky,render,resize,dispose,reset,rotate,zoom,pause,seek,compare}
 }
