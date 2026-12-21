@@ -15,6 +15,11 @@ let frameHandle,inspecting=false,noticeTimer
 let lighting=0,ev=0
 // Each preset varies incident daylight and oil-lamp output independently of the camera.
 const presets=[['First light',1,1],['By candlelight',.09,1.27],['Morning light',1.76,.84]]
+function notice(message){
+  $('notice').textContent=message;$('notice').classList.add('show')
+  clearTimeout(noticeTimer)
+  noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),1650)
+}
 function nextChant(){sound.next();notice(canticles[sound.cue].name)}
 function toggleSound(){$('sound').click();notice(sound.muted?'Sound off':'Sound on')}
 let quality='auto',seconds=0,frames=0,measure
