@@ -12,6 +12,30 @@ function stop(key, title, plate, prompt, evidence, options = {}) {
 }
 
 export const walks = [
+  {
+    id: '537', year: 537, label: '537', title: 'Justinian’s church',
+    stops: [
+      stop('gold', 'A church of light', 'view-works',
+        'Start in the shadows of the entrance. Follow the light from a carved capital up to the vault. Where do your eyes come to rest without a face looking back?',
+        'The cathedral opened in December 537. Surviving leaves, crosses and geometric motifs suggest how its lost vaults might have looked.',
+        { caption: 'Illustration of the building works' }),
+      stop('firstdome', 'The first dome', 'section',
+        'Stand under the crown and follow one rib to the windows. Stay here and switch to 1453 to see how much higher the roof rises.',
+        'Part of the roof fell in 558. Accounts describe a rise of twenty Byzantine feet in the rebuilding. The exact curve of the first dome is still debated.'),
+      stop('ambo', 'The reader’s stair', 'plan',
+        'Find the staircase facing the doors. Picture a reader climbing above a crowd, then descending on the other side toward the sanctuary.',
+        'Falling masonry destroyed the first reading platform, the ambo. The model borrows its two stairs from Paul the Silentiary’s poem about the replacement.',
+        { place: special.ambo, style: true }),
+      stop('sanctuary', 'A screen of silver', 'plan',
+        'Look through the central opening of the screen. The altar lies beyond it. Walk sideways and watch the columns close that view.',
+        'Procopius admired the sanctuary’s silver. A poem of 563 describes twelve silver-clad supports and three doors. The arrangement at the dedication is uncertain.',
+        { style: true, extraSource: 'procopius' }),
+      stop('light', 'Lamps above the aisles', 'section',
+        'From the gallery, trace the chains down to their lamps. Think of those small flames reflected in the gold after the last daylight faded.',
+        'Paul describes pierced disks carrying glass vessels at different heights. The number of lamps overhead and the position of each flame are estimates.',
+        { style: true })
+    ]
+  },
 ]
 
 export const stops = walks.flatMap(walk => walk.stops.map(item => {
