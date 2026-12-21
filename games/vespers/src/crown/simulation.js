@@ -152,6 +152,31 @@ export class Campaign{
   this.run.lit=[0,1]
   this.wave=0;this.nextWave()
  }
+ nextWave(){
+  this.wave++
+  this.countdown=0
+  this.bossRage=false
+  const n=this.wave,royal=n%4===0
+  const layout=royal?[['king',0,-6],['hound',-4,-5],['hound',4,-5]]:
+    [['guard',-2,-6],['hound',4,-4],['guard',-5,2],['hound',5,3],['guard',2,-5]].slice(0,Math.min(5,2+Math.floor(n/2)))
+  this.regions[0]=layout.map(([kind,x,z],i)=>{
+   const a=fighter(kind,x,z,100*n+i)
+   if(distance(a,this.p)<4)a.z=a.z<0?6:-6
+   a.maxHp=Math.round(a.hp*(.8+.085*n)*[.77,1,1.23][this.run.difficulty])
+   a.hp=a.maxHp;a.alert=true;a.hidden=royal&&i!==0
+   a.cooldown=1.12;a.zone=0
+   this.emit('summon',a)
+   return a
+  })
+  this.enemies=this.stage
+  this.lock=null
+  if(n>1){
+   this.p.hp=min(this.p.hp+38,this.p.maxHp)
+   this.p.flasks=min(this.p.maxFlasks,this.p.flasks+1)
+   this.p.power+=.075
+  }
+  this.emit('wave',this.p,n)
+ }
  get stage(){return this.regions[this.zone]}
  get location(){return Math.min(this.zone,Math.max(0,Math.round(-this.p.z/32)))}
  get boss(){return this.siege&&this.stage[0]?.kind==='king'?this.stage[0]:this.regions[2][0]}
