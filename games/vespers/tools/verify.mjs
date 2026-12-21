@@ -3,10 +3,11 @@ import fs from 'node:fs/promises'
 import vm from 'node:vm'
 
 // The standalone file should load over file:// with network access off.
-const html=await fs.readFile('Vespers.html','utf8')
+const filename=process.argv[2]||'Vespers.html'
+const html=await fs.readFile(filename,'utf8')
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
 assert.equal(scripts.length,1)
-new vm.Script(scripts[0][1],{filename:'Vespers.html'})
+new vm.Script(scripts[0][1],{filename})
 assert.doesNotMatch(html,/<(?:script|img|link)\b[^>]*?(?:src|href)="(?!data:)/i)
 const css=html.match(/<style>([\s\S]*?)<\/style>/i)[1]
 for(const match of css.matchAll(/url\(["']?([^"')]+)/g))assert.match(match[1],/^data:/)
