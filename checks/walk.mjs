@@ -148,12 +148,12 @@ const [brow,heart,right,left]=[1.83,3.3,4.78,6.54].map(wristKey)
 assert(brow[2]>140&&heart[2]<-110&&right[1]>190&&left[1]<-190)
 for(const key of [brow,heart,right,left])assert.equal(key[7],1)
 const fakePanel={querySelector:()=>({}),classList:{add(){},remove(){},toggle(){},contains(){}},dataset:{},setAttribute(){}}
-const fakeSound={begun:0,ended:0,beginPrayer(){this.begun++},endPrayer(){this.ended++}}
+const fakeSound={begun:0,ended:0,beginPrayer(delay){this.begun++;this.delay=delay},endPrayer(){this.ended++}}
 let reduced=false
 globalThis.matchMedia=()=>({get matches(){return reduced}})
 const test=devotion(fakePanel,fakeSound)
-test.start(0,pilgrim,0,false)
-test.start(0,pilgrim,0,false)
+test.start(0,pilgrim,0,false,true)
+test.start(0,pilgrim,0,false,true)
 assert.equal(fakeSound.begun,1)
 fakeSound.prayerTime=4.78
 test.update(0,pilgrim,2,{})
@@ -164,5 +164,45 @@ test.update(0,pilgrim,3,{})
 assert.equal(test.handTime,null)
 test.update(-1,pilgrim,4,{})
 assert(!test.active&&!fakeSound.praying&&fakeSound.ended===1)
+import {PRAYER,SEATED,FLAME,taperPose,tray,source,socket} from '../src/offering.js'
+import {PerspectiveCamera,Vector3} from 'three'
+assert(readFileSync('public/grip.bin').length>300000)
+const handCamera=new PerspectiveCamera(73,.46,.03,100)
+const sample=t=>{fakeSound.prayerTime=t;test.update(0,pilgrim,t,handCamera)}
+reduced=false
+test.start(0,pilgrim,0,false)
+assert.equal(fakeSound.delay,PRAYER)
+sample(2.42)
+assert(taperPose(2.42).foot.distanceTo(new Vector3(...tray))<1e-7)
+for(let t=2.42;t<SEATED;t+=.02){
+  const a=taperPose(t)
+  assert(Math.abs(a.grip.distanceTo(a.foot)-.119)<.00001)
+  assert(a.curl>.9999)
+  assert(taperPose(t+.01).wick.distanceTo(a.wick)<.016)
+}
+assert.equal(taperPose(FLAME).power,0)
+for(let t=FLAME;t<FLAME+.4;t+=.02)assert(taperPose(t).wick.distanceTo(new Vector3(...source))<.006)
+sample(5)
+assert(!test.hasCandle(0))
+test.leave()
+assert(!test.hasCandle(0)&&test.offering.index===-1)
+test.start(0,pilgrim,0,false)
+sample(SEATED)
+assert(test.hasCandle(0)&&!test.hasCandle(1))
+assert(taperPose(SEATED).foot.distanceTo(new Vector3(...socket))<1e-7)
+assert.equal(test.handTime,undefined)
+sample(PRAYER+1.54)
+assert.equal(test.offering.index,-1)
+assert(Math.abs(test.handTime-1.54)<.0001)
+test.leave()
+test.start(0,pilgrim,0,false)
+assert.equal(fakeSound.delay,0)
+test.leave()
+reduced=true
+test.start(1,pilgrim,0,false)
+assert.equal(fakeSound.delay,0)
+assert(test.hasCandle(1))
+test.leave()
 delete globalThis.matchMedia
+console.log('Beeswax grip, flame transfer, placement, cancellation and prayer handover checked.')
 console.log('Prayer mesh, movement continuity, right-to-left reach, voice clock, reduced motion and exit verified.')
