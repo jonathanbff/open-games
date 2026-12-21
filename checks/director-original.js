@@ -8,6 +8,13 @@ export function editor({film,model,canvas,status,button,point,setup,draw,light})
  const ink=film.getContext('2d',{alpha:false})
  let tall,W,H,room,building,spool
  const font=(size,fine)=>fine?'500 '+size+'px Cinzel':'675 '+size+'px "Manrope Variable"'
+ function line(copy,y,size,max,fine=false,spacing=0,col='#fff9ed'){
+   ink.font=font(size,fine)
+   ink.letterSpacing=spacing+'px'
+   const w=ink.measureText(copy).width
+   if(w>max)ink.font=font(size*max/w,fine)
+   ink.fillStyle=col;ink.fillText(copy,W*.5,y)
+ }
  function labelsForFilm(era){return era===2026?'Today':String(era)}
  button('Proof',()=>exportCut(true))
  button('Render movie',()=>exportCut(false))
