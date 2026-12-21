@@ -169,4 +169,15 @@ export const leaves = [
     url: sources.waterHistory.url,
     stage: null, event: 'valens'
   },
+  {
+    id: 'city-outer-gate',
+    title: 'The way home',
+    clue: 'Cross the orchards at the western edge. Look through the land gate.',
+    entry: 'Whenever I came home through the two walls, I watched for the first glimpse of the dome. I leave a space here for you to draw what you see.',
+    document: 'Two lines of defence',
+    extract: 'A moat, an outer wall and a taller inner wall guarded the western approach. A terrace separated the walls. The model combines features of several gates and leaves a passage open for the walk.',
+    source: 'The Byzantine Legacy · Theodosian Walls',
+    url: 'https://www.thebyzantinelegacy.com/theodosian-walls',
+    stage: null, event: 'land-walls'
+  }
 ]
