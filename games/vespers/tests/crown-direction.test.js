@@ -251,6 +251,24 @@ test('a held directional guard prevents recovery and matching the blow saves sta
   }
 })
 
+test('a sparring partner signals all four lines before the active counter window', () => {
+  const game = new Campaign()
+  game.startPractice()
+  const foe = game.lock
+  const seen = new Set()
+  for (let frame = 0; frame < 60 * 15 && seen.size < 4; frame++) {
+    game.step(dt)
+    if (foe.action !== 'attack' || foe.phase !== 0) continue
+    assert.equal(foe.line, lines[foe.combo])
+    assert.equal(game.counterLine, null)
+    const line = foe.line
+    until(game, () => game.counterLine)
+    assert.equal(foe.line, line)
+    assert.equal(game.counterLine, opposite[line])
+    seen.add(line)
+  }
+  assert.equal(seen.size, 4)
+})
 
 
 
