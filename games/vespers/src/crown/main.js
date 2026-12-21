@@ -143,6 +143,15 @@ function options(){
  '<div class="settings">'+tag('quality','Graphics · '+['Auto','High','Performance'][settings.graphics])+tag('sound','Sound · '+(audio.muted?'Off':'On'))+'</div>'+
  '<div class="facts">Red is health. Green is stamina. A full gold bar powers Radiance.</div>'+tag('back','Return','primary'))
 }
+function journal(){
+ const r=game.run
+ menu('journal',game.siege?'Wave '+game.wave:'Map &amp; journal',names[game.location],
+  '<div class="facts">'+game.objective+'</div><canvas id="mapCanvas" width="640" height="640" aria-label="Current courtyard map"></canvas>'+
+  facts(['Ivory · You','Red · Enemy',...(!game.siege?['Gold · Goal','Blue · Relic']:[])])+
+  (!game.siege?'<div class="journal">'+stories.map(([name],i)=>r.relics.includes(i)?tag('story'+i,name):'<button disabled>Unfound</button>').join('')+'</div>':'')+
+  (r.gifts.length?facts(r.gifts.map(i=>gifts[i][0])):'')+tag('back','Return','primary'))
+ drawMap($('mapCanvas'),game)
+}
 function report(){
  const r=game.run
  return facts([textTime(r.time),r.kills.length+' defeated',r.parries+' parries',game.siege?'Wave '+game.wave:r.downs+' falls',...(!game.siege?[r.relics.length+' / 3 relics']:[])])
