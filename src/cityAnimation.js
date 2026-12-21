@@ -224,6 +224,54 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
   // Hold the new camera and advance only the reference model to its final
   // state. Releasing the comparison leaves the tour's own clock untouched.
   function compare(event){comparison=event;invalidate()}
+  function render(nowMs=performance.now()){
+    if(!chapter)return
+    const dt=prior?clamp((nowMs-prior)/1000,0,.1):0
+    prior=nowMs
+    if(!paused&&!external)time+=dt
+    external=false
+    const still=!filmScale&&reduced.matches,t=still?5.7:time
+    let moving=false
+    for(const prop of ['a','e','k']){
+      if(Math.abs(target[prop]-offset[prop])>.0002)moving=true
+      offset[prop]=still||Math.abs(target[prop]-offset[prop])<.0002?target[prop]:mix(offset[prop],target[prop],1-Math.exp(-dt*14))
+    }
+    if(!moving&&!dirty&&Math.abs(frame-t)<.0001)return
+    frame=t
+    const end=views[chapter.year]||views[2020]
+    const first=origin||[end[0],end[1],end[2],end[3]*1.14,end[4]-.19,end[5]+.086]
+    view=interpolate(first,end,t/(origin?2.16:4.4))
+    // Keep a slow arc in the narrated view, then settle. Visitors can
+    // always turn or zoom the model and keep their chosen offset.
+    if(!still){
+      const drift=ease((t-1.72)/7.25)
+      view[4]+=(end[4]<0?-.155:.155)*drift
+      view[3]*=1-.052*drift
+    }
+    const [x,y,z,range,a,e]=view
+    const yaw=a+offset.a,pitch=clamp(e+offset.e,.22,1.44)
+    const dist=range/offset.k*clamp(1.12/camera.aspect,.95,1.5)
+    camera.position.set(x+dist*sin(yaw)*cos(pitch),y+dist*sin(pitch),z+dist*cos(yaw)*cos(pitch))
+    camera.lookAt(x,y,z)
+    camera.near=max(1,dist*.019);camera.far=max(7000,dist*5.6)
+    camera.updateProjectionMatrix();camera.updateMatrixWorld()
+    scene.fog.near=dist*.94;scene.fog.far=max(1420,dist*2.32)
+    const radius=max(159,range*.77)
+    if(dirty||t<5&&Math.abs(t-lastShadow)>.085||t>=5&&lastShadow<5||t<lastShadow){
+      lastShadow=t
+      sun.target.position.set(x,0,z)
+      sun.position.set(x-radius*1.5,radius*1.2,z-radius*.86)
+      Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:1,far:radius*4.4})
+      sun.shadow.camera.updateProjectionMatrix()
+      sun.shadow.normalBias=.00087*radius
+      renderer.shadowMap.needsUpdate=true
+    }
+    const display=comparison||chapter,sceneTime=comparison?5.7:t
+    update(display,sceneTime);water(t,scene.fog);effects(display,sceneTime,height*ratio*1.25)
+    renderer.render(scene,camera)
+    labels.render(display,yaw,t)
+    dirty=false
+  }
   const pointers=new Map()
   let drag=false
   const abort=new AbortController()
