@@ -24,3 +24,11 @@ The solidus of Justinian I dates to approximately 545–565 CE. This Constantino
 
 [Cleveland Museum of Art, 1968.55.a · obverse](https://www.clevelandart.org/art/1968.55.a) · [1968.55.b · reverse](https://www.clevelandart.org/art/1968.55.b)
 
+## The western arch · 989
+
+The museum dates this Constantinople gold nomisma to 977–1025 CE. The 26 mm coin shows Christ holding a book. On the reverse, Basil II and his brother Constantine VIII grasp the same cross. They ruled at the time of the earthquake. The types on the coin express religious and dynastic authority.
+
+[Cleveland Museum of Art, 1968.62.a · obverse](https://www.clevelandart.org/art/1968.62.a) · [1968.62.b · reverse](https://www.clevelandart.org/art/1968.62.b)
+
+All three Cleveland gold coins were gifts of William Mathewson Milliken in memory of his father Thomas Kennedy Milliken.
+
