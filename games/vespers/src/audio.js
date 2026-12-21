@@ -200,6 +200,46 @@ export class AbbeyAudio {
     this.reset();
   }
 
+  // Called synchronously by the input handler, including on mobile Safari.
+  unlock() {
+    const Context=globalThis.AudioContext || globalThis.webkitAudioContext;
+    if(!Context)return;
+    if(this.ctx) {
+      if(!this.paused && this.ctx.state!=='running')this.ctx.resume().catch(()=>{});
+      return;
+    }
+    const c=this.ctx=new Context({latencyHint:'interactive'});
+    if(!this.paused)c.resume().catch(()=>{});
+    const master=this.master=gain(c,c.destination,0);
+    const limit=c.createDynamicsCompressor();
+    limit.threshold.value=-11;
+    limit.knee.value=8;
+    limit.ratio.value=3;
+    limit.attack.value=.006;
+    limit.release.value=.23;
+    limit.connect(master);
+    const lowCut=filter(c,limit,'highpass',51);
+    const hall=room(c);
+    hall.connect(lowCut);
+    const send=gain(c,hall,.79);
+    send.channelCount=1;
+    send.channelCountMode='explicit';
+    function route(dry,wet) {
+      const input=gain(c,gain(c,lowCut,dry),1);
+      input.connect(gain(c,send,wet));
+      return input;
+    }
+    this.playerBus=route(.94,.39);
+    this.guideBus=filter(c,route(.62,.83),'lowpass',3170);
+    this.bellBus=route(.64,.83);
+    this.voices=filter(c,route(.32,.84),'lowpass',2920);
+    this.boots=Array.from({length:7},()=>boot(c));
+    this.rings=Array.from({length:5},()=>mail(c));
+    air(c,lowCut);
+    this.nextPhrase=c.currentTime+.13;
+    master.gain.setTargetAtTime(this.muted ? 0 : .85,c.currentTime,.065);
+    if(this.paused)c.suspend().catch(()=>{});
+  }
 
   setMuted(muted) {
     if(this.muted===!!muted)return;
