@@ -34,6 +34,11 @@ export class Mason {
     }
     for(let j=1;j<points.length-1;j++)b.i.push(first,first+j,first+j+1)
   }
+  box(mat,x,y,z,w,h,d,tone=1) {
+    const a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,f=z-d/2,g=z+d/2
+    const p=[[a,c,g],[b,c,g],[b,e,g],[a,e,g],[a,c,f],[b,c,f],[b,e,f],[a,e,f]]
+    for(const ids of [[0,1,2,3],[5,4,7,6],[3,2,6,7],[4,5,1,0],[1,5,6,2],[4,0,3,7]])this.face(mat,ids.map(i=>p[i]),tone)
+  }
   hoop(mat,x,y,z,r,w,n=48) {
     this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
   }
