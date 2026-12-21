@@ -106,7 +106,7 @@ export class KeepSound extends AbbeyAudio{
   const c=this.ctx
   if(!c||this.paused)return
   const p=g.p,e=g.nearest(10)
-  super.update(dt,g.time,p.distance,p.speed,e?.distance||0,e?.speed||0)
+  this.score()
   const now=c.currentTime
   if(now<this.clock)return
   let near=.12
