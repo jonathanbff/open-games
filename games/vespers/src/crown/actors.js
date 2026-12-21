@@ -213,4 +213,28 @@ function edgeTrail(root,enemy,king) {
   }
 }
 
+// Unobtrusive local light source on a hand-held flask, or an ember that
+// grows in the sovereign's palm before the ground spell lands.
+function votive(parent) {
+  const glass=new T.Mesh(new T.IcosahedronGeometry(.071,2),new T.MeshBasicMaterial({color:0xffb63b}))
+  const halo=new T.Mesh(new T.IcosahedronGeometry(.096,1),new T.MeshBasicMaterial({
+    color:0xff7a23,transparent:true,depthWrite:false,blending:T.AdditiveBlending
+  }))
+  glass.add(halo); parent.add(glass)
+  glass.name='Heart coal'
+  glass.position.y=.185
+  glass.visible=false
+  return (pos,intensity,time,heal)=>{
+    glass.visible=intensity>.003
+    if(!glass.visible){glass.position.set(0,.185,0);return}
+    glass.position.copy(pos)
+    glass.position.y+=.097
+    glass.scale.setScalar((.18+intensity*1.43)*(heal?.79:1))
+    glass.material.color.setHex(heal?0x91ffb5:0xffac51).multiplyScalar(2+5*intensity)
+    halo.rotation.set(1.4*time,time,2*time)
+    halo.material.color.setHex(heal?0x5bffba:0xff4822)
+    halo.material.opacity=.61*intensity
+    halo.scale.setScalar(1.22+.32*sin(time*16))
+  }
+}
 
