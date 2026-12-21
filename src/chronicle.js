@@ -218,6 +218,22 @@ export function chronicle(dialog,{showBuilding,walk}){
     }
   }
   function toggle(){if(playing)pause();else play()}
+  function select(i,run=playing,offset=0,scrubbing=false){
+    if(i<0||i>last||section.hidden)return
+    after(false)
+    const previous=selected?current():null,changed=!selected||i!==index
+    ++request;voice.pause()
+    playing=buffering=false
+    if(!list.hidden)browse(false)
+    index=i;elapsed=offset
+    if(changed)updatePage()
+    if(changed||!scrubbing)scene?.show(current(),changed?previous:null)
+    selected=true
+    if(scrubbing||offset)scene?.seek(offset)
+    scene?.pause(scrubbing)
+    if(run)play()
+    else transport()
+  }
   for(const [i,event] of cityEvents.entries()){
     const node=document.createElement('button'),row=document.createElement('button')
     // The internal year is an ordering key. Do not turn a period into
