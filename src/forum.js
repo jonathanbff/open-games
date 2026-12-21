@@ -465,6 +465,50 @@ export function forum(m,year){
      })
    })
  }
+ function tram(){
+   const bend=x=>{
+     const t=Math.min(1,Math.max(0,(Math.abs(x)-51)/57))
+     return -12.35*(1-t*t*(3-2*t))
+   }
+   for(const s of sides){
+     const track=(u,v,offset,width,h)=>{
+       const x=(u-.5)*216
+       return [x,h,1.65*s+bend(x)+(v-.5)*width+offset]
+     }
+     f(64,1,(u,v)=>track(u,v,0,3.3,.038),'asphalt',0x7d7e7e)
+     for(const t of sides){
+       f(64,1,(u,v)=>track(u,v,.7175*t,.155,.045),'iron',0x2c2a2a)
+       f(64,1,(u,v)=>track(u,v,.7175*t,.068,.052),'iron',0xc7c5bf)
+     }
+     f(64,1,(u,v)=>track(u,v,1.74*s,.167,.04),'flags',chalk)
+     for(let i=-6;i<6;i++){
+       const x=i*18,z=bend(x)+1.65*s
+       rod([x,5.57,z],[x+18,5.57,bend(x+18)+1.65*s],.022,'iron',iron,4)
+     }
+   }
+   for(let i=-4;i<=4;i++){
+     const x=i*18,z=bend(x)
+     c(x,3.35,z-4.41,.142,6.7,'iron',0x61716a,.076,8)
+     b(x,5.71,z-1.18,.083,.083,6.47,'iron',iron)
+     rod([x,6.44,z-4.41],[x,5.71,z+1.79],.026,'iron',iron,4)
+     foot(x,z-4.41,.279,.279)
+   }
+   for(const x of [-27,26]){
+     const z=-17.5
+     for(let j=-2;j<=2;j++){
+       b(x+j*4,1.507,z,.115,3,.119,'iron',iron)
+       foot(x+j*4,z,.15,.15)
+       if(j<2){
+         b(x+j*4+2,2.98,z-.746,4,.09,3.63,'pane',lead,[.051,0,0])
+         b(x+j*4+2,2.938,z-2.57,4,.39,.103,'iron',0x384347)
+         b(x+j*4+2,2.941,z-.588,4,.143,.111,'iron',metal)
+       }
+     }
+     terrace(x,z-.83,19,3.54,.108,chalk)
+     for(const t of sides)b(x,3.02,z+t*1.166-.54,16.5,.273,.149,'iron',lead)
+     for(let j=0;j<48;j++)b(x-8.29+j*.339,.123,z-.13,.291,.031,.356,'plain',0xe0bf58)
+   }
+ }
  column()
  if(now)today()
  else antiquity()
