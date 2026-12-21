@@ -263,6 +263,8 @@ function shortcut(code){
  if(code==='KeyP'){show('perf',$('perf').hidden);return true}
  if(layer==='modal'&&page==='journal'&&code==='KeyM'){back();return true}
  if(layer!=='play')return false
+ if(code==='KeyZ'){changeStyle(!directed);return true}
+ if(code==='KeyX'){switchView();return true}
  if(code==='KeyC'){record=true;return true}
  if(code==='KeyH'){hidden=!hidden;show('hud',!hidden);return true}
  if(code==='KeyM'&&!director&&!game.practice){journalFrom='play';journal();return true}
