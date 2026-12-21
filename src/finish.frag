@@ -1,5 +1,6 @@
 uniform sampler2D picture,shafts,glare,halo,zBuffer;
 uniform float exposure,daylight;
+uniform vec3 sun;
 varying vec2 uv0;
 vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -14,7 +15,7 @@ void main(){
     float w=1./(1.+abs(sampleAir.g-lengthRay));
     atm+=vec3(sampleAir.r,1.,sampleAir.b)*w;
   }
-  c=c*(atm.z/atm.y)*(1.-fog)+mist*fog*min(1.,lengthRay*.023)+daylight*vec3(.7,.83,1.)*atm.x/atm.y;
+  c=c*(atm.z/atm.y)*(1.-fog)+mist*fog*min(1.,lengthRay*.023)+daylight*mix(vec3(1.07,.72,.43),vec3(.71,.86,1.),smoothstep(.022,.265,sun.y))*atm.x/atm.y;
   c+=texture2D(glare,uv).rgb*.088+texture2D(halo,uv).rgb*.12;
   vec2 d=uv-.5;
   c*=exposure*(1.-.9*dot(d,d));
