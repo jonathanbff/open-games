@@ -66,3 +66,11 @@ Sixth century
 
 An interpretation of the vaulted chamber before modern lighting and walkways. The early water level is uncertain.
 
+## Across the Golden Horn
+
+Late Byzantine city
+
+![Across the Golden Horn](../public/art/view-queen.jpg)
+
+The view from the north looks across a working harbour to a city of houses, sacred precincts and gardens. The arrangement of individual plots is conjectural.
+
