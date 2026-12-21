@@ -27,6 +27,13 @@ export function square(m,year){
     for(const [off,h,p] of [[-.34,.16,.05],[-.13,.27,.19],[.08,.17,.4]])
       box(0,y+off,0,w+2*p,h,d+2*p,k)
   }
+  function aperture(x,y,z,w,h){
+    box(x,y,z,w,h,.14,'pane',0x627f87)
+    for(const a of both)box(x+a*(w*.5+.078),y,z,.17,h+.18,.32,cut)
+    box(x,y,z,.092,h,.21,iv,grey)
+    box(x,y+h*.1,z,w,.09,.22,iv,grey)
+    for(const a of both)box(x,y+a*h*.5,z,w+.53,.21,.39,cut)
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
