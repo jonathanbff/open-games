@@ -21,3 +21,7 @@ Procedural rules lay out shops, houses, trees and gardens. The same street corri
 * **Aqueduct of Valens**. Walk beneath the arcades and look back along the crossing. The model isolates a representative stretch. See [Martin Crapper · Modelling the long-distance water supply](https://link.springer.com/article/10.1007/s12685-020-00254-4) and [The Byzantine Legacy · Aqueduct of Valens](https://www.thebyzantinelegacy.com/valens-aqueduct).
 * **Land walls**. The western line includes repeated towers and two gate openings. The layout and height changes illustrate the system. For gate names and recorded fabric, use [Koç University · City Walls of Istanbul](https://istanbulsurlari.ku.edu.tr/en/) and [UNESCO · Historic Areas of Istanbul](https://whc.unesco.org/en/list/356).
 
+## Switching dates
+
+Position and bearing stay fixed on open ground. A new wall, garden feature or waterline can cover the old position. In that case the visitor moves to clear ground and the app records the original point. Switching back without moving recovers it. For a stationary comparison, press **Space** to stop guided walking before changing the date.
+
