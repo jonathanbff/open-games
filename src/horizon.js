@@ -71,4 +71,22 @@ export function northShore(year,U){
   })
   return group
 }
+export function horn(m,year){
+  hornTraffic(m,year)
+  const now=year===2026,iron=0x353539
+  for(let j=-31;j<=31;j++){
+    const z=x=>banks(682)[0]-banks(682+x)[0]
+    const x=j*4
+    const angle=-Math.atan2(z(x+2)-z(x-2),4)
+    m.at(x,0,z(x),angle,()=>{
+      m.box(0,-.47,-.09,4.08/cos(angle),1.17,.59,'masonry',0xcdbda7)
+      if(j%2===0){
+        m.cyl(0,.33,-.165,.166,.72,now?'iron':'timber',now?iron:0x614631,.162,9)
+        for(const y of [.25,.53])m.cyl(0,y,-.165,.18,.087,'iron',iron,.18,9)
+        if(!now&&j%3===0)for(let n=0;n<4;n++)m.ring(0,.15+n*.042,-.165,.21,.03,'linen',0xaf8857,14)
+      }
+      if(now)for(const y of [.54,.91])m.box(0,y,-.165,4.09/cos(angle),.057,.061,'iron',iron)
+    })
+  }
+}
 
