@@ -37,3 +37,42 @@ export function devotionalPose(age,reduced){
   return {phase,bow}
 }
 
+// The walker sets the real eye position and gaze afresh every frame.
+// A bow offsets this frame only, without taking control of the view.
+export function devotion(panel,sound){
+  const guide=panel.querySelector('strong'),end=panel.querySelector('small')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let active=null
+  function leave(){
+    active=null
+    sound.praying=false
+    panel.classList.remove('praying','still')
+    panel.setAttribute('aria-hidden','true')
+  }
+  function start(index,p,time,touch){
+    if(index<0||active)return
+    active={index,x:p.x,z:p.z,since:time,last:-1}
+    sound.praying=true
+    end.textContent=(touch?'Tap':'Press E')+' or walk away to finish'
+    panel.setAttribute('aria-hidden','false')
+    panel.classList.add('praying')
+    guide.textContent=cues[0][1]
+  }
+  function update(index,p,time,camera){
+    if(!active)return
+    if(active.index!==index||Math.hypot(p.x-active.x,p.z-active.z)>.14){leave();return}
+    const age=time-active.since
+    const {phase,bow}=devotionalPose(age,reduced.matches)
+    if(phase!==active.last){
+      panel.dataset.step=phase
+      guide.textContent=cues[phase][1]
+      active.last=phase
+    }
+    if(age>16&&!panel.classList.contains('still'))panel.classList.add('still')
+    if(bow){
+      camera.position.y-=.177*bow
+      camera.rotation.x-=.216*bow
+    }
+  }
+  return {start,leave,update,get active(){return !!active}}
+}
