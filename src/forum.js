@@ -392,6 +392,38 @@ export function forum(m,year){
    for(let j=-3;j<=3;j++)b(x,y+j*h*.138,z+s*.072,w,.03,.024,'iron',iron)
    b(x,y-.5*h-.079,z+s*.05,w+.5,.164,.369,'ashlar',cream)
  }
+ function bath(){
+   at(-41.44,0,23.62,-.035,()=>{
+     for(const s of sides){
+       const x=s*9.63
+       b(x,6.32,0,19.26,12.64,24,'roman',brick)
+       b(x,2.406,0,19.319,4.81,24.14,'ashlar',limestone)
+       foot(x,0,19.33,24.14)
+       for(const h of [4.79,9.2,12.62])b(x,h,0,19.33,.262,24.44,'ashlar',chalk)
+       for(const t of sides)for(let j=-2;j<=2;j++){
+         const X=x+3.48*j,z=t*12.18
+         meshWindow(X,7.44,z,t,1.41,2.28)
+         meshWindow(X,10.89,z,t,.86,1.34)
+         if(j!==0)meshWindow(X,2.62,z,t,1.45,2.43)
+         else{
+           p(X,1.91,z,2.473,3.76,'timber',oak)
+           for(let l=-1;l<=1;l++)b(X+.609*l,1.91,z+.033*t,.055,3.76,.079,'timber',wood)
+           b(X,3.97,z,3.509,.335,1.7,'stone',pale)
+         }
+       }
+       c(x,13.34,0,9.37,1.62,'ashlar',base,9.36,12)
+       dome(x,14.03,0,9.17,6.83,21)
+       c(x,21.371,0,1.14,1.31,'pane',metal,1.14,9)
+       dome(x,22.01,0,1.29,.69,9)
+       for(let j=-2;j<=2;j++)at(x,0,0,PI*j/6,()=>c(0,18.24,-5.442,.286,.52,'pane',metal,.29,7))
+     }
+     for(const x of [-12,0,12]){
+       b(x,4.57,18.62,12,9.14,13.22,'ashlar',limestone)
+       foot(x,18.62,12,13.22)
+       dome(x,9,18.62,5.62,4.66)
+     }
+   })
+ }
  column()
  if(now)today()
  else antiquity()
