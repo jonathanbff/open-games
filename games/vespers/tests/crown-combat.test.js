@@ -50,6 +50,24 @@ test('lock follows a strafing opponent and releases when that opponent dies', ()
   assert.equal(foe.action, 'dead')
 })
 
+test('all three cuts register once, only after crossing the contact phase', () => {
+  for (const [combo, damage] of [23, 26, 38].entries()) {
+    const { game, p, foe, events } = duel()
+    game.comboTime = combo ? 1 : 0
+    game.chain = combo - 1
+    game.step(dt, { attack: true })
+    assert.equal(p.combo, combo)
+    assert.equal(p.stamina, 88)
+    runFor(game, p.period * .45)
+    assert.equal(foe.hp, foe.maxHp)
+    runFor(game, p.period * .62)
+    const hits = events.filter(e => e.type === 'hit')
+    assert.equal(hits.length, 1)
+    assert.ok(hits[0].phase >= .48 && hits[0].phase < .51)
+    assert.equal(foe.hp, foe.maxHp - damage)
+    assert.equal(p.focus, 34)
+  }
+})
 
 
 
