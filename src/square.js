@@ -63,6 +63,38 @@ export function square(m,year){
       })
     })
   }
+  function portico(x,z,a,n,step=4.8){
+    at(x,0,z,a,()=>{
+      const width=n*step
+      for(let i=0;i<=n;i++){
+        const lx=i*step-width/2
+        column(lx,0,.427,5.05)
+        if(i===n)break
+        at(lx+step/2,0,0,0,()=>{
+          arch(step*.405,5.05,step,.89,7.44,12)
+          box(0,3.91,-6.21,step,7.82,1.24,late?'masonry':'roman')
+          block(0,-6.21,step,1.24)
+          if(i%3===1){
+            box(0,1.974,-5.54,2.46,3.95,.17,'timber',oak)
+            for(const s of both){
+              box(s*1.345,2,-5.47,.25,4.11,.27,iv)
+              for(const h of [.55,1.63,3.21])box(s*.65,h,-5.437,1.15,.084,.073,'iron',iron)
+            }
+            box(0,4.14,-5.48,3.11,.32,.46,iv)
+          } else if(!late || i%2){
+            for(const s of both)box(1.08*s,2.26,-5.57,2.05,3.8,.127,i%2?'green':'ivory',grey)
+            for(const y of [.37,4.24])box(0,y,-5.489,step,.195,.34,iv)
+          }
+          for(const s of both){
+            box(s*.69,7.31,-2.82,.2,.32,6.66,'timber',oak)
+            box(0,8.046,-2.89+s*1.84,step+.01,.24,3.89,'shingles',late?0xb16e52:clayTile,[s*.263,0,0])
+          }
+          box(0,8.574,-2.89,step,.204,.33,'shingles',clayTile)
+          box(0,7.528,0,step,.27,1.15,iv)
+        })
+      }
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
