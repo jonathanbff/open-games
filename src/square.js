@@ -177,6 +177,23 @@ export function square(m,year){
       box(0,16.12,0,1.26,.133,.144,gilt)
     })
   }
+  // Broken arcades and reused masonry mark the precinct in the late view.
+  function remains(x,z,n,a=0){
+    at(x,0,z,a,()=>{
+      for(let i=0;i<n;i++){
+        let h=rand()**2*4+.38,w=3.45
+        at(i*w,0,0,0,()=>{
+          if(i===1||i===n-2)return
+          box(0,h/2,0,w,h,1.33,'masonry')
+          block(0,0,w,1.35)
+          for(let j=-2;j<=2;j++){
+            const b=.17+rand()*.46
+            box(j*w/5,h+b/2,0,.7,b,1.27,rand()<.6?'roman':cut,grey)
+          }
+        })
+      }
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
