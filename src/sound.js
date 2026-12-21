@@ -132,4 +132,18 @@ export class Acoustics{
       node.gain.setTargetAtTime(volume,now+7.6,1.7)
     }
   }
+  update(p){
+    if(!this.started)return
+    const ctx=this.ctx,ear=ctx.listener,t=ctx.currentTime
+    if(ear.positionX){
+      ear.positionX.value=p.x;ear.positionZ.value=p.z;ear.positionY.value=p.y+1.65
+      ear.forwardX.value=-sin(p.yaw);ear.forwardZ.value=-cos(p.yaw)
+    }else{
+      ear.setPosition(p.x,p.y+1.65,p.z);ear.setOrientation(-sin(p.yaw),0,-cos(p.yaw),0,1,0)
+    }
+    const ramp=Math.max(0,Math.min(1,(-p.x-31)*.39))
+    const open=Math.min(1,Math.max(.25,(41-p.z)*.14))
+    this.room.gain.setTargetAtTime((1-ramp)*open*.78,t,.46)
+    this.stairs.gain.setTargetAtTime((1-open+ramp)*.47,t,.33)
+  }
 }
