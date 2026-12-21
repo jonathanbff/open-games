@@ -273,4 +273,32 @@ function sword(b,kind) {
   return L
 }
 
+function executioner(b) {
+  b.loft(iron,soot,[[1.22,.041,.041],[.86,.039,.039],[.23,.029,.029],[.102,.037,.037],[.09,.033,.033]],12)
+  for(let j=0;j<16;j++)b.band(brass,j%3?white:gold,.112+j*.069,.043,.043,j%3?.01:.023,0,0,0,10)
+  for(const d of [-1,1]){
+    // Sweeping cheeks, recessed faces, a bright beveled edge and gold fillets.
+    const profile=[[.067,.18,.03],[.121,.144,.031],[.271,.19,.023],[.332,.271,.015],[.385,.306,.0006]]
+    for(const f of [-1,1]) {
+      b.surface(iron,edge,18,profile.length-1,(j,u)=>{
+        const t=2*u-1
+        const [width,length,depth]=profile[j]
+        return [d*(width-.114*t*t*(j/4)),1.016+length*t,f*(depth+.009*(1-t*t)*(1-j/4)),[.39,.26,.24,.92,2.8][j]]
+      })
+      wire(b,brass,gold,Array.from({length:15},(_,j)=>{
+        const t=j/7-1
+        return [d*(.288-.098*t*t),1.016+.215*t,f*.025,.008]
+      }))
+      for(let i=-2;i<=2;i++) {
+        const y=1.016+.057*i
+        wire(b,brass,gold,[[.076*d,y,.043*f,.009],[d*.177,y+i*.019,.034*f,.008],[.225*d,y+i*.028,.031*f,.002]])
+      }
+      ellipse(b,brass,gold,0,1.018,.047*f,.101,.124,.029)
+      ellipse(b,iron,velvet,0,1.018,.071*f,.059,.076,.016)
+    }
+    wire(b,brass,gold,[[0,.744,0,.027],[.081*d,.81,0,.04],[.136*d,.769,0,.021],[.132*d,.705,0,.0004]])
+  }
+  b.loft(iron,cut,[[1.49,.001,.001],[1.288,.055,.042],[1.227,.039,.039]],6)
+  return 1.46
+}
 
