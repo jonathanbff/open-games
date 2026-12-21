@@ -24,3 +24,6 @@ The [imperial box and starting stalls](https://penelope.uchicago.edu/thayer/e/ro
 
 The late Byzantine scene imagines lengths of seating lost, rubble collecting in recesses and columns standing above the southern curve. The early fifteenth-century report of thirty columns, collected in the [Sphendone survey](https://penelope.uchicago.edu/encyclopaedia_romana/circusmaximus/sphendone.html), informs the thirty shafts along that curve. The intervals between surviving groups, the condition of the lodge and the distribution of debris are conjectural. The sequence invites comparison of the fabric over time. It makes no claim about the exact activity here on the morning of the conquest.
 
+## Sultanahmet Square today
+
+The public square follows the long outline of the track. Near its northern end, the octagonal [German Fountain](https://istanbul.ktb.gov.tr/TR-276811/cesmeler.html) has a green dome and a gold-coloured soffit. The long arcaded elevation to the west suggests [İbrahim Paşa Palace, home to the Museum of Turkish and Islamic Arts](https://muze.gov.tr/muze-detay?distId=TIE&sectionId=TIE01). Its frontage, railings, paths, fittings and plantings reflect an interpretation of the neighbourhood. The model omits the exposed underground substructures, changes in pavement level and contemporary interiors.
