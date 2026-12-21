@@ -349,4 +349,16 @@ function crossing(group,U){
  }
 }
 
+export function livingCity(U){
+ const group=new T.Group()
+ group.name='City life'
+ group.visible=false
+ const flight=birds(group,U),sail=crossing(group,U)
+ return {group,update(eye,active,t){
+   group.visible=active
+   if(!active)return
+   flight(eye,t)
+   sail(eye,t)
+ }}
+}
 
