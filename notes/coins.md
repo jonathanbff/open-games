@@ -44,3 +44,8 @@ Pisanello’s portrait of John VIII Palaiologos commemorates the emperor’s vis
 
 The Metropolitan Museum of Art, 1975.1.1264. Robert Lehman Collection, 1975. [Obverse photograph](https://images.metmuseum.org/CRDImages/rl/original/DP-1241-009.jpg) · [Reverse photograph](https://images.metmuseum.org/CRDImages/rl/original/DP-1241-010.jpg)
 
+## Photograph provenance
+
+All twelve source photographs come from the museums’ open-access services. The Met records mark both objects as public domain. Cleveland’s records assign CC0 to all eight views. The exhibition uses square web copies made from the museums’ original or print JPEGs. Only the blank margins, dimensions and compression were adjusted. The surfaces, wear, inscriptions and irregular edges remain as photographed.
+
+[The Met Open Access policy](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) · [Cleveland Museum of Art Open Access](https://www.clevelandart.org/open-access) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
