@@ -189,6 +189,15 @@ function requestLook(){
   if(matchMedia('(pointer:coarse)').matches||!world.requestPointerLock)return
   try{world.requestPointerLock()?.catch(()=>{})}catch{}
 }
+function begin(){
+  if(failed){location.reload();return}
+  if(wanted||running)return
+  wanted=true
+  try{sound.enable()}catch(e){console.warn('Spatial audio is unavailable',e)}
+  if(!ready)status.textContent='Preparing the cathedral…'
+  if(!measure)requestLook()
+  launch()
+}
 document.addEventListener('pointerlockchange',()=>{
   const prev=locked;locked=document.pointerLockElement===world
   if(prev&&!locked&&running)pause()
