@@ -269,6 +269,13 @@ export function witness(api){
      else leaf(book.pages[book.current].filed?next:book.current)
    }
  }
+ function launch(t){
+   if(!active)return
+   hud.hidden=false;document.body.classList.add('witness-walk')
+   if(opening&&newIntro){
+     startedAt=t;newIntro=false;api.pray()
+   }
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
