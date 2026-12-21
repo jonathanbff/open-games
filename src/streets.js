@@ -156,6 +156,19 @@ export function streets(m,year){
     }
   }
 
+  function projectingRoom(w,y,h,d,c,trim){
+    box(0,y+h*.5,d/2,w,h,d,'timber',c)
+    box(0,y,d/2,w+.261,.171,d+.274,'timber',trim)
+    box(0,y+h,d/2,w+.453,.195,d+.42,'timber',trim)
+    for(const s of leftRight){
+      box(s*(w/2-.086),y+h/2,d+.025,.146,h,.118,'timber',trim)
+      rod([s*w*.41,y-.903,.066],[s*w*.41,y-.051,d-.111],.105,'timber',trim,4)
+      at(s*(w*.5+.014),y,d/2,s*PI/2,()=>window(0,h*.544,.565,1.49,0,false))
+    }
+    at(0,y,d,0,()=>{
+      for(let i=-1;i<=1;i++)window(i*w*.288,h*.524,w*.199,h*.605,0,true)
+    })
+  }
 
 
 
