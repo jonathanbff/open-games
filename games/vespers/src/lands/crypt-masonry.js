@@ -94,6 +94,27 @@ export class Mason {
   hoop(mat,x,y,z,r,w,n=48) {
     this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
   }
+  finish(scene,name,materials,transforms=null) {
+    for(const [id,b] of this.parts) {
+      const g=new T.BufferGeometry()
+      for(const [key,src,size] of [['position',b.p,3],['normal',b.n,3],['uv',b.uv,2],['color',b.c,3]])
+        g.setAttribute(key,new T.Float32BufferAttribute(src,size))
+      g.setIndex(b.i)
+      g.computeBoundingSphere()
+      const mat=materials[id]
+      const mesh=transforms?new T.InstancedMesh(g,mat,transforms.length):new T.Mesh(g,mat)
+      if(transforms){
+        const m=new T.Matrix4()
+        transforms.forEach(([x,z,a=0,y=0],i)=>mesh.setMatrixAt(i,m.makeRotationY(a).setPosition(x,y,z)))
+        mesh.computeBoundingSphere()
+      }
+      mesh.castShadow=mesh.receiveShadow=mat.isMeshStandardMaterial
+      mesh.matrixAutoUpdate=false
+      mesh.name='Crypt · '+name+' · '+id
+      scene.add(mesh)
+    }
+    this.parts.clear()
+  }
 }
 
 const spring=3.36
