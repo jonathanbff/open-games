@@ -89,6 +89,14 @@ export const sources = {
     title: 'The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium',
     url: 'https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium'
   },
+  hesychasm: {
+    title: 'Orthodox Church in America · Gregory Palamas and the Jesus Prayer',
+    url: 'https://www.oca.org/orthodoxy/the-orthodox-faith/church-history/fourteenth-century/saint-gregory-palamas'
+  },
+  gesture: {
+    title: 'Holy Trinity Greek Orthodox Church · The sign of the cross and icons',
+    url: 'https://holytrinity.ia.goarch.org/visitorinfo/an-orthodox-faq'
+  },
   screens: {
     title: 'Templon · Sanctuary screens in the Orthodox Church, p. 56',
     url: 'https://velimezisicons.gr/wp-content/uploads/2021/01/TEMPLON_book_low.pdf#page=56'
@@ -346,8 +354,12 @@ High above the lodge, one of the six-winged figures beneath the dome looks out a
 
 For a Byzantine worshipper, an icon could address a deeply personal need. Someone seeking healing could direct a prayer to the figure represented.
 
-Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.`,
-    sources: ['iconType','screens']
+Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.
+
+Press J to stand before the Virgin and Child. Press E to pray. The Jesus Prayer addresses Christ. An icon helps focus that prayer. The practice of repeating this short invocation was known in Byzantium before 1453.
+
+The prompts follow a living Orthodox custom. Join the thumb and first two fingers of the right hand, touch the forehead and chest, then the right shoulder and the left. The timing, the bow and the choice of prayer here are an interpretation. We have no record of an individual worshipper’s gestures at these stands.`,
+    sources: ['iconType','screens','hesychasm','gesture']
   },
   {
     id: 'firstdome', era: 537, place: 2, year: '537–558', title: 'A lower sky',
