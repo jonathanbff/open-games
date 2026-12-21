@@ -1,5 +1,9 @@
 // References belong to individual chapters. Keep stable source keys in the notes.
 export const sources = {
+  archive0: {title:'Myrabella · Deësis · CC0', url:'https://commons.wikimedia.org/wiki/File:Deesis_mosaic_Hagia_Sophia.jpg'},
+  archive1: {title:'Myrabella · Zoe and Constantine IX · CC0', url:'https://commons.wikimedia.org/wiki/File:Empress_Zoe_mosaic_Hagia_Sophia.jpg'},
+  archive2: {title:'Myrabella · John II Komnenos and Irene · CC0', url:'https://commons.wikimedia.org/wiki/File:Comnenus_mosaics_Hagia_Sophia.jpg'},
+  archive3: {title:'Myrabella · Imperial Door lunette · CC0', url:'https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Imperial_Gate_mosaic.jpg'},
   met: {
     title: 'The Metropolitan Museum of Art · Hagia Sophia, 532–37',
     url: 'https://www.metmuseum.org/essays/hagia-sophia-532-37'
@@ -15,6 +19,26 @@ export const sources = {
   first: {
     title: 'Soil Dynamics and Earthquake Engineering · The first dome, 537–558',
     url: 'https://www.sciencedirect.com/science/article/pii/S0267726108001280'
+  },
+  procopius: {
+    title: 'Procopius · Buildings I.1, especially §§29–30, 41–49 and 64–65',
+    url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1A%2A.html'
+  },
+  early: {
+    title: 'Smarthistory · Hagia Sophia, its carved capitals and early decoration',
+    url: 'https://smarthistory.org/hagia-sophia-istanbul/'
+  },
+  vaults: {
+    title: 'Robert Ousterhout · Innovative architecture in the age of Justinian',
+    url: 'https://smarthistory.org/innovative-architecture-in-the-age-of-justinian/'
+  },
+  pulpits: {
+    title: 'Lethaby and Swainson · Paul and Clavijo on the ambo, pp. 53–61',
+    url: 'https://www.gutenberg.org/cache/epub/66302/pg66302-images.html#Page_53'
+  },
+  sack: {
+    title: 'Niketas Choniates · The sack of Constantinople in 1204',
+    url: 'https://sourcebooks.web.fordham.edu/source/choniates1.asp'
   },
   herbst: {
     title: 'Matthew Herbst · Hagia Sophia through the centuries',
@@ -64,6 +88,10 @@ export const sources = {
     title: 'Silvia Pedone · The marble Omphalos of Saint Sophia',
     url: 'https://iris.uniroma1.it/handle/11573/542624'
   },
+  inlay: {
+    title: 'Naomi Pitamber · Replacing Byzantium, pp. 130–31',
+    url: 'https://escholarship.org/content/qt973684fr/qt973684fr_noSplash_fb3019ac643698cedb085bb42692eb27.pdf#page=159'
+  },
   bands: {
     title: 'George Majeska · The green marble bands on the floor',
     url: 'https://www.jstor.org/stable/1291426'
@@ -73,8 +101,8 @@ export const sources = {
     url: 'https://whc.unesco.org/document/188386#page=10'
   },
   light: {
-    title: 'Light as an Aesthetic Constituent in the Architecture of Hagia Sophia',
-    url: 'https://susi.usi.ch/rerodoc/278106/files/Manipolare_la_luce.pdf#page=34'
+    title: 'Nadine Schibille · Light and the orientation of Hagia Sophia',
+    url: 'https://sonar.rero.ch/documents/318840/files/Manipolare_la_luce.pdf#page=34'
   },
   voice: {
     title: 'Cappella Romana · Chant in the traditions of Constantinople',
@@ -108,6 +136,26 @@ export const sources = {
     title: 'UNESCO · Change of status in 2020',
     url: 'https://whc.unesco.org/en/news/2197'
   },
+  medallions: {
+    title: 'Emily Neumeier · The calligraphic arts, fig. 3.2 and pp. 98–124',
+    url: 'https://academic.oup.com/edinburgh-scholarship-online/book/58259/chapter-abstract/484248855'
+  },
+  lettering: {
+    title: 'Ahmed Zahid Çelebi · The roundels in photographs and engravings (Turkish)',
+    url: 'https://dergipark.org.tr/en/download/article-file/1512328#page=11'
+  },
+  loge: {
+    title: 'TDV İslâm Ansiklopedisi · The sultan’s lodge (Turkish)',
+    url: 'https://islamansiklopedisi.org.tr/mahfil'
+  },
+  mosque: {
+    title: 'World Heritage Centre and ICOMOS · Istanbul mission, June 2024, pp. 35–36',
+    url: 'https://whc.unesco.org/document/220840#page=36'
+  },
+  seraph: {
+    title: 'UNESCO · The face in the northeast pendentive, 2021 mission, p. 7',
+    url: 'https://whc.unesco.org/document/188387#page=7'
+  },
   care: {
     title: 'Turkish Ministry of Culture and Tourism · Conservation works (Turkish)',
     url: 'https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html'
@@ -135,7 +183,7 @@ export const eras = [
   {
     year: '537', title: 'The first dome',
     body: 'The cathedral opened on 27 December 537, less than six years after the fire. Worshippers approached from a colonnaded courtyard on the west. Inside, colored marbles met gold vaults. The first dome probably rose about six metres less than its successor. Its exact curve remains a matter of debate, so this silhouette shows one possible solution.',
-    sources: ['met','first','fabric']
+    sources: ['met','first','fabric','procopius','vaults']
   },
   {
     year: '562', title: 'A higher crown',
@@ -145,7 +193,7 @@ export const eras = [
   {
     year: '1453', title: 'A cathedral repaired',
     body: 'The western arch and part of the dome fell in 989. The Armenian architect Trdat helped rebuild them. Latin clergy took over the cathedral after the sack of 1204. Byzantine worship returned in 1261. Another collapse damaged the east in 1346. By May 1453, centuries of building and repair had given the Great Church its late Byzantine form.',
-    sources: ['structure','herbst','fabric']
+    sources: ['structure','herbst','fabric','sack']
   },
   {
     year: 'c. 1600', title: 'The Ottoman mosque',
@@ -155,21 +203,22 @@ export const eras = [
   {
     year: 'Today', title: 'A living monument',
     body: 'The Fossati brothers restored the mosque in 1847–49. Hagia Sophia opened as a museum in 1935 and returned to use as a mosque in 2020. It forms part of the Historic Areas of Istanbul, inscribed on the World Heritage List in 1985. The model shows the permanent building in simplified form. Conservation continues on the dome and minarets.',
-    sources: ['arch','museum','unesco','status','care']
+    sources: ['arch','museum','unesco','status','mosque','care']
   }
 ]
 
-// place indexes refer to the walkable stops in places.js, starting at zero.
+// place indexes the walkable stops in places.js, starting at zero. era is the
+// interior to visit. year describes the subject, which can predate that view.
 export const entries = [
   {
-    id: 'refuge', place: 1, year: '29 May 1453', title: 'People at the doors',
+    id: 'refuge', era: 1453, place: 1, year: '29 May 1453', title: 'People at the doors',
     body: `What brought people to the Great Church that morning? The Greek historian Doukas describes news of a breach reaching the inhabitants of Constantinople. People sought shelter in Hagia Sophia. In his telling the crowd filled the nave, galleries and courtyard. They shut the doors and waited, some hoping that divine intervention would save the city. Many of those inside were taken captive when the church fell.
 
 Doukas wrote after the event and was outside the city during the siege. His account gives us the places people occupied and something of their hopes. It cannot tell us who stood beside a particular column or how many had arrived at first light. The families and their movements in the imagined scene are inventions.`,
     sources: ['fall','witnesses','capture']
   },
   {
-    id: 'service', place: 3, year: '28–29 May 1453', title: 'Was there a last service?',
+    id: 'service', era: 1453, place: 3, year: '28–29 May 1453', title: 'Was there a last service?',
     body: `On 12 December 1452, clergy proclaimed the union of the Greek and Latin churches in Hagia Sophia. Many people in Constantinople opposed union with Rome. Doukas reports that some worshippers subsequently avoided their cathedral.
 
 Leonard of Chios, a Latin archbishop who lived through the siege, describes a final gathering before the city fell. His account inspired the familiar story of an emperor attending a last service with Greeks and Latins. Historian Marios Philippides questions that narrative, arguing that later retellings depend on Leonard. Doukas describes people seeking sanctuary without mentioning a service then.
@@ -178,16 +227,16 @@ The evidence cannot establish a Divine Liturgy at dawn. The imagined gathering h
     sources: ['union','fall']
   },
   {
-    id: 'door', place: 0, year: 'c. 900', title: 'The emperor who bows',
+    id: 'door', era: 1453, place: 0, year: 'c. 900', title: 'The emperor who bows',
     body: `Stand back in the inner narthex, the entrance hall, and look above the tallest of the nine doorways. Christ sits on a throne. On one side a crowned figure bends low, arms extended. Two smaller portraits flank Christ, traditionally identified as the Virgin and an archangel.
 
 The emperor has no identifying inscription. One interpretation connects him to Leo VI and the controversy over his fourth marriage. Another reads the figure as an image of imperial humility that could stand for many rulers.
 
 The Byzantine Book of Ceremonies describes emperors making a deep gesture of reverence at this threshold. For a ruler on his way into church, the image overhead offered a model for what his own body was about to do.`,
-    sources: ['icons','arch']
+    sources: ['archive3','icons','arch']
   },
   {
-    id: 'dome', place: 2, year: '562–1453', title: 'The ring of light',
+    id: 'dome', era: 1453, place: 2, year: '562–1453', title: 'The ring of light',
     body: `From the center of the nave, trace a rib of the dome down to one of the forty window bays. Light enters just where the roof seems to need the most support. Follow the masonry between the windows downward and four curved triangles appear. These pendentives carry the eye from the round dome to the square formed by four great arches.
 
 The model uses a span of 31.87 metres and a height of 55.60 metres above the floor. Rebuilding and deformation have left the real dome less regular than this ideal circle.
@@ -196,7 +245,7 @@ Byzantine accounts and later descriptions associate Christ Pantokrator, Christ a
     sources: ['fabric','structure','arch']
   },
   {
-    id: 'apse', place: 3, year: 'c. 867', title: 'The Virgin and Child',
+    id: 'apse', era: 1453, place: 3, year: 'c. 867', title: 'The Virgin and Child',
     body: `Look above the windows at the eastern end of the nave. The Virgin sits on a throne in a field of gold, holding Christ on her lap. The curved surface gives both figures a commanding place above the sanctuary.
 
 The patriarch Photios preached on an image of the Virgin and Child in 867. Scholars connect that sermon with this mosaic. An inscription around the apse celebrated the return of sacred images after Byzantine Iconoclasm, the long dispute over whether such images belonged in worship.
@@ -205,16 +254,16 @@ The inscription makes a claim about restoration. Historians still ask whether a 
     sources: ['icons','herbst']
   },
   {
-    id: 'stone', place: 4, year: 'Byzantine period', title: 'A pattern underfoot',
+    id: 'stone', era: 1453, place: 4, year: 'Byzantine period', title: 'A pattern underfoot',
     body: `On the southeast side of the nave a square of multicolored stone interrupts the broad pale slabs. The Omphalion, also called the Omphalos, measures about 5.65 metres on each side. A large disk anchors the design. Smaller circles of different sizes fit around it, with intricate geometric work in the gaps. Craftspeople cut stone into shapes to make the pattern, a technique called opus sectile.
 
-Look across the nave for four long bands of green marble. Scholars have related these lines to the movement and stopping places of processions. They offer a way to imagine where a group might pause in such a large, open space.
+Look across the nave for four long bands of green marble. Scholars have related these lines to the movement and stopping places of processions. On the actual pavement the square interrupts the course of one band, a clue that the inlay came later. Its precise date remains uncertain.
 
 The model approximates the spacing, colors and individual cuts of the pavement.`,
-    sources: ['floors','pavement','bands']
+    sources: ['floors','pavement','bands','inlay']
   },
   {
-    id: 'sanctuary', place: 3, year: '563–1453', title: 'Beyond the sanctuary screen',
+    id: 'sanctuary', era: 1453, place: 3, year: '563–1453', title: 'Beyond the sanctuary screen',
     body: `The Byzantine Divine Liturgy centers on the Eucharist, the offering of bread and wine and the receiving of communion. The clergy served at an altar in the eastern sanctuary. A barrier marked the boundary between that space and the congregation.
 
 In 563 the poet Paul the Silentiary described a screen with twelve silver-clad columns and three doors. He also described a canopy above the altar and images of Christ, angels, prophets, apostles and the Virgin. His poem lets us picture the church in Justinian’s time.
@@ -223,7 +272,7 @@ Nearly nine centuries separate Paul from the siege. The screen, individual icons
     sources: ['paul','screens','rite','herbst']
   },
   {
-    id: 'gallery', place: 5, year: 'Sixth century onward', title: 'The route upstairs',
+    id: 'gallery', era: 1453, place: 5, year: 'Sixth century onward', title: 'The route upstairs',
     body: `Turn left when facing the Imperial Door and follow the narthex toward the northwest corner. The ramp there offers a gradual ascent to the west gallery. The building originally had four corner ramps. The model condenses the climb into one winding route with an estimated slope.
 
 Above the entrance hall, turn toward the apse. From here the lower arcades disappear behind the balustrade and the canopy of the dome comes into view. Continue along the south gallery to reach the imperial portraits.
@@ -232,25 +281,25 @@ Ceremonial use once shaped who could go where. Parts of the south gallery had cl
     sources: ['fabric','arch','icons']
   },
   {
-    id: 'deesis', place: 7, year: 'Often dated c. 1261', title: 'The Deësis',
+    id: 'deesis', era: 1453, place: 7, year: 'Often dated c. 1261', title: 'The Deësis',
     body: `In the south gallery, the Virgin and John the Baptist turn toward Christ from either side. The Greek word Deësis means a plea. The two figures ask Christ for mercy on behalf of humanity. Their bowed heads direct attention inward. Christ faces the person looking at the image.
 
 Notice how changes of color around the eyes and cheeks give weight to the faces. The mosaicists worked with small pieces of glass and stone called tesserae. From several steps away, individual pieces merge into delicate transitions between light and shadow.
 
-Many scholars associate this mosaic with the Byzantine recovery of Constantinople in 1261. Its precise date remains open. Much of the lower portion is lost.`,
-    sources: ['deesis','herbst','hawkins']
+Many scholars associate this mosaic with the Byzantine recovery of Constantinople in 1261. Its precise date remains open. Much of the lower portion is lost. Select view 8 and switch to Today for a photographic record of what survives. The 1453 painting imagines more of the figures intact.`,
+    sources: ['archive0','deesis','herbst','hawkins']
   },
   {
-    id: 'donors', place: 8, year: '11th–12th centuries', title: 'The imperial gifts',
+    id: 'donors', era: 1453, place: 8, year: '11th–12th centuries', title: 'The imperial gifts',
     body: `Two imperial couples appear at the eastern end of the south gallery. In one panel, Constantine IX and Zoe offer a purse and a document to Christ. Look at the place occupied by the emperor. Scholars think an earlier version showed Romanos III, Zoe’s first husband. Mosaicists changed the portrait and inscription after her marriage to Constantine.
 
 In the second panel, John II Komnenos and Irene stand beside the Virgin and Child. The repeated gifts show how rulers wished their support of the church to be remembered.
 
-The digital panels follow the surviving compositions. Their faces, inscriptions and individual tesserae have been recreated. Consult the photographic references for the original lettering and details of the alterations.`,
-    sources: ['icons','hawkins']
+The 1453 paintings follow the surviving compositions. Their faces and inscriptions are modern reconstructions. From view 9, switch to Today for photographs of the surviving panels, including their losses.`,
+    sources: ['archive1','archive2','icons','hawkins']
   },
   {
-    id: 'light', place: 6, year: 'Light and orientation', title: 'Where dawn enters',
+    id: 'light', era: 1453, place: 6, year: 'Light and orientation', title: 'Where dawn enters',
     body: `On a church plan, the apse is often described as east. Here the building’s axis points about 33.5 degrees south of geographical east. In late spring the sun rises north of east. Looking toward the sanctuary, expect the first direct light to come from the left.
 
 The church also had its own night lighting. Paul the Silentiary describes chains, pierced disks holding glass vessels, and individual oil lamps hanging at different heights beside the aisles. The gold above them would have caught points of light as people moved.
@@ -259,7 +308,7 @@ The model lets you compare daylight with the warmth of lamps. Weather, glazing, 
     sources: ['light','paul','fabric']
   },
   {
-    id: 'chant', place: 1, year: 'Music and acoustics', title: 'The space between voices',
+    id: 'chant', era: 1453, place: 1, year: 'Music and acoustics', title: 'The space between voices',
     body: `Listen for a single line of chant and the voices answering it. The cathedral tradition of Constantinople included psalms introduced by a soloist and refrains sung by groups. Byzantine chant is fundamentally vocal. Several singers can follow one melody, drawing a syllable out over many notes.
 
 Stanford researchers studied the long decay of sound inside Hagia Sophia. Under the conditions they measured, a sound could linger for roughly eleven seconds. A crowd, textiles and changes to the building would all affect what a listener heard.
@@ -268,21 +317,77 @@ The voices here are synthesized. The phrases suggest the sounds of prayer and th
     sources: ['voice','chant','acoustics']
   },
   {
-    id: 'legacy', place: 6, year: '1453–today', title: 'A second direction of prayer',
+    id: 'legacy', era: 2026, place: 6, year: '1453–today', title: 'A second direction of prayer',
     body: `After Mehmed II converted the church into a mosque, a mihrab marked the direction of prayer toward Mecca. Ottoman builders added minarets, buttresses, tombs and other buildings over centuries. Some Christian images remained visible for generations. The great calligraphic roundels familiar from modern photographs belong to the nineteenth-century restoration by the Fossati brothers.
 
 In the twentieth century, conservators uncovered and studied Byzantine mosaics, including those in the south gallery. The museum opened in 1935. Since 2020 Hagia Sophia has again served as a mosque.
 
-The exterior study follows these changes up to the present. The walkable interior keeps its Byzantine setting so that objects from distant centuries do not appear together by accident.`,
-    sources: ['arch','herbst','hawkins','museum','status']
+From the west gallery, look toward the apse. The sultan’s raised lodge on the left belongs to the Fossati work. The marble minbar on the right is a pulpit from which an imam can address the congregation.
+
+High above the lodge, one of the six-winged figures beneath the dome looks out across the hall. A 2021 UNESCO mission recorded the restored face visible on this northeast pendentive.`,
+    sources: ['arch','loge','herbst','hawkins','museum','status','seraph']
   },
   {
-    id: 'icons', place: 1, year: 'An imagined arrangement', title: 'Four painted icons',
+    id: 'icons', era: 1453, place: 1, year: 'An imagined arrangement', title: 'Four painted icons',
     body: `The first pair of small shrines faces people entering the nave. On the left, the Virgin gestures toward her child. This image type, the Hodegetria, takes its name from an icon once kept at the Hodegon Monastery in Constantinople. Opposite her, Christ blesses the viewer and holds a closed Gospel book.
 
 For a Byzantine worshipper, an icon could address a deeply personal need. Someone seeking healing could direct a prayer to the figure represented.
 
 Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.`,
     sources: ['iconType','screens']
+  },
+  {
+    id: 'firstdome', era: 537, place: 2, year: '537–558', title: 'A lower sky',
+    body: `Look straight up. The golden roof Procopius saw lasted little more than twenty years. He describes daylight coming through closely spaced openings beneath it. To him the dome seemed to hang from heaven. He also tells us how hard it was to keep looking at any one part of the building. Every neighboring detail called for attention.
+
+In May 558 part of the roof came down. Accounts of the rebuilding mention a rise of twenty Byzantine feet, a little over six metres. Translating that statement into the curve of a vanished dome has occupied historians and engineers for generations.
+
+Compare this ceiling with the one in 1453. The lower crown follows one reading of the texts. The exact profile, the spacing of the original windows and the junction with the arches remain open questions.`,
+    sources: ['procopius','first','vaults']
+  },
+  {
+    id: 'gold', era: 537, place: 1, year: 'Justinian’s church · 537', title: 'Before the portraits',
+    body: `Imagine entering the new cathedral on 27 December 537. The familiar Virgin and Child above the sanctuary is still more than three centuries away. Look instead at the way light moves from a dark recess in a carved capital to a smooth sheet of marble and then to the gold of a vault.
+
+Sixth-century decoration survives in fragments. Crosses, leaves and geometric designs give us a vocabulary for filling the surfaces between them. The pattern of an entire lost vault is harder to recover. This view omits the later portraits and proposes a distribution of ornament.
+
+The sanctuary had its own splendor. Procopius singled out the abundance of silver there. Paul later described sacred figures worked into its metal screen. Images could occupy objects as well as walls.`,
+    sources: ['early','procopius','icons','paul']
+  },
+  {
+    id: 'ambo', era: 537, place: 1, year: '537 and 563', title: 'Where the Gospel was read',
+    body: `Near the middle of the nave a reader could climb above the heads of the congregation. The platform for reading scripture was called an ambo. The passage leading back toward the sanctuary was the solea. Together they gave the clergy a route through a crowded church.
+
+The fall of masonry in 558 destroyed the earlier ambo. Our most detailed account concerns its replacement. Writing for the restored church, Paul the Silentiary describes a rounded platform a little east of center. One flight of stairs faced the doors and the other faced the sanctuary. Silver caught the light along the curved parapets.
+
+The early interior borrows from that description. The exact outlines of the first ambo, its height and the colors of its stone are conjectural.`,
+    sources: ['first','pulpits','paul']
+  },
+  {
+    id: 'clavijo', era: 1453, place: 1, year: '1204–1453', title: 'The pulpit survived in words',
+    body: `What might have stood under the dome in the last years of the empire? In his account of the sack of 1204, Niketas Choniates describes crusaders breaking up the altar and carrying off precious metal from the sanctuary screen and the ambo, the platform where the Gospel was read.
+
+Two centuries later the Castilian envoy Ruy González de Clavijo visited Hagia Sophia. He describes a pulpit on four columns, with panels of differently colored stone. Above it he saw a cover resting on eight columns. He records that the Gospel was read there on feast days.
+
+The optional furnishings in the 1453 view follow this later account. Clavijo visited in 1403. His words leave the dimensions, details of the canopy and condition of the pulpit fifty years later uncertain.`,
+    sources: ['sack','pulpits','herbst']
+  },
+  {
+    id: 'roundels', era: 2026, place: 1, year: '1847–1849', title: 'Eight names in gold',
+    body: `Face the prayer niche. The two roundels flanking the apse bear the names of Allah on the right and Muhammad on the left. The four great piers carry the names of the first four caliphs. On the right are Abu Bakr and Uthman, on the left Umar and Ali. Turn toward the entrance to find the Prophet’s grandsons Hasan and Husayn.
+
+Sultan Abdülmecid commissioned the restoration led by the Fossati brothers. The calligrapher Mustafa İzzet Efendi designed the lettering. Each roundel measures about seven and a half metres across. The artists stretched cloth over linden wood, colored it dark green and applied gold lettering.
+
+On the original Husayn panel a small drop-shaped signature gives the year 1265 in the Islamic calendar, corresponding here to 1849.`,
+    sources: ['medallions','lettering','arch']
+  },
+  {
+    id: 'mosque', era: 2026, place: 4, year: '2020–today', title: 'A square of exposed marble',
+    body: `Follow the edge of the turquoise wool carpet. Beside the prayer space it turns around a square of Byzantine stonework. This is the Omphalion. Both the 2020 and 2024 heritage missions recorded the pavement left open to view. The marble slabs around it continue under the carpet.
+
+Look up toward the apse. During the June 2024 visit the inspectors found the entrance mosaics visible and the Virgin and Child behind movable vertical strips. The gap between the curtain and the wall still allowed a glimpse from the far end of the gallery.
+
+This study shows the apse covered. It leaves out worshippers, visitor barriers and temporary conservation structures, including the steel platform installed high inside the mosque for work on the dome. The route through the model is freer than a visit on site.`,
+    sources: ['pavement','mosque','care','status']
   }
 ]
