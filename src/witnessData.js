@@ -147,4 +147,15 @@ export const leaves = [
     url: sources.wrecks.url,
     stage: null, event: 'theodosius'
   },
+  {
+    id: 'city-across-horn',
+    title: 'A steady mark',
+    clue: 'On the Golden Horn, look across the masts towards Galata.',
+    entry: 'When I crossed the Horn in a little boat, the masts slipped past one another. To keep my stomach still I fixed my eyes on the tower.',
+    document: 'A tower across the inlet',
+    extract: 'The Genoese built the stone tower of Galata in 1348. Fire, earthquakes and repairs changed its upper storeys. The roof in the distance is one possible reconstruction.',
+    source: 'Galata Tower Museum · Visitor guide',
+    url: sources.galataTower.url,
+    stage: null, event: 'second-east-fall'
+  },
 ]
