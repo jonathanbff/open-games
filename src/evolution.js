@@ -136,6 +136,11 @@ function build(scene,noise,facing){
     g.computeVertexNormals();put(g,c,k)
   }
   function box(x,y,z,w,h,d,c=cream,k=STONE,q=null){put(unit,c,k,x,y,z,w,h,d,q)}
+  function cyl(x,y,z,r,h,c=cream,k=STONE,rt=r,n=20){
+    const ratio=rt/r,key=n+'/'+ratio
+    if(!shapes.has(key))shapes.set(key,new T.CylinderGeometry(ratio,1,1,n))
+    put(shapes.get(key),c,k,x,y,z,r,h,r)
+  }
   function cornice(w,d,y,c=cream){
     box(0,y-.31,0,w+.28,.26,d+.28,c)
     box(0,y-.14,0,w+.36,.105,d+.36,old,BRICK)
