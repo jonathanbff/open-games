@@ -95,6 +95,65 @@ export function square(m,year){
       }
     })
   }
+  function palace(){
+    // Six white shafts in Procopius. Four forward, two against the wall.
+    at(96,0,-41,0,()=>{
+      const w=27,d=15
+      box(0,8.25,-d/2,w,16.5,d,'roman');block(0,-d/2,w,d)
+      at(0,0,-d/2,0,()=>cornice(16.5,w,d,iv))
+      for(const s of both){
+        for(let i=0;i<4;i++)aperture(s*(4+i*2.72),10.47,.02,1.32,4.6)
+        for(let i=0;i<5;i++)box(s*(3.97+i*2.1),3.81,.089,1.99,6.95,.18,i%2?'green':iv)
+        box(s*1.47,3.37,.1,2.93,6.74,.33,'timber',oak)
+        for(let i=1;i<=4;i++)for(let j=0;j<2;j++){
+          box(s*(.825+j*1.287),i*1.48-.43,.315,1.21,1.32,.14,'metal',bronze)
+          orb(s*(.825+j*1.287),i*1.48-.43,.4,.178,.178,.112,gilt,grey,7)
+        }
+        box(s*3.04,3.47,.147,.47,6.94,.57,iv)
+        column(s*9.6,1.6,1.01,11.85,22)
+      }
+      box(0,7.097,.26,6.77,.73,.76,iv)
+      for(const dx of [-9.6,-3.2,3.2,9.6])column(dx,8.04,1.01,11.85,22)
+      box(0,12.29,4.68,22.25,.91,9.01,iv)
+      box(0,13.23,4.68,22.96,.99,9.46,'purple')
+      box(0,13.95,4.68,23.46,.53,9.76,iv)
+      for(let i=-15;i<=15;i++)box(i*.727,13.58,9.48,.396,.4,.36,iv)
+      // Low segmental vault over the porch.
+      sheet(28,1,(u,t)=>[11.51*cos(u*PI),14.18+4.85*sin(u*PI),t*9.47],'lead',pewter)
+      for(const z of [0,9.47]){
+        sheet(28,1,(u,t)=>[11.51*cos(u*PI),14.18+4.85*t*sin(u*PI),z],cut)
+        sheet(28,1,(u,t)=>[(11.57-t*.59)*cos(u*PI),14.18+(4.95-t*.57)*sin(u*PI),z+.052],iv)
+      }
+      for(let i=-3;i<=3;i++)at(10.82*sin(i*.453),14.24+4.74*cos(i*.453),9.06,0,()=>{
+        box(0,.12,0,1.02,.34,1.02,iv)
+        cyl(0,1.045,0,.435,1.51,iv,grey,.288,10)
+        orb(0,1.846,0,.42,.59,.301,iv,white,8)
+        orb(0,2.52,0,.208,.28,.245,iv,white,8)
+        for(const s of both)rod([s*.29,2.071,0],[s*.42,1.37,.221],.128,iv)
+      })
+    })
+    // Domed approach to the palace, with a recessed bronze door.
+    at(117.42,0,-12.2,-PI/2,()=>{
+      box(0,7.1,-6,18,14.2,11.86,'roman')
+      block(0,-6,18,11.86)
+      at(0,0,-6,0,()=>cornice(14.2,18,11.86))
+      cyl(0,14.73,-5.5,6.27,1.27,cut)
+      dome(0,15.27,-5.5,6.54,5.34)
+      for(const s of both){
+        box(s*6,4.09,1.33,4,8.18,3.25,iv)
+        block(s*6,1.33,4,3.25)
+        box(s*1.9,3.77,.12,3.76,7.55,.39,'metal',bronze)
+        for(let i=0;i<4;i++){
+          const h=1.088+i*1.79
+          box(s*1.9,h,.32,3.43,1.62,.126,gilt,0xb4ab83)
+          box(s*1.9,h,.39,3.19,1.424,.108,'metal',bronze)
+          orb(s*1.9,h,.47,.353,.353,.23,gilt,grey,9)
+        }
+        column(6*s,4,.57,8.17)
+      }
+      at(0,0,1.73,0,()=>arch(4,8.17,16,5.84,13.31,24,iv,'purple'))
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
