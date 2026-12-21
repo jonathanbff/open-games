@@ -179,6 +179,30 @@ function wallAbove({face,rect},path,r,z,base=0){
     face('stone',[[x0,y0,z],[x1,y1,z],[x1,8.1,z],[x0,8.1,z]],null,[.76,.76,.79,.79])
   }
 }
+function segmented({rail,face},path,id,r1,r2,d,thickness,dogtooth=false){
+  for(let i=1;i<path.length;i++){
+    const p=path[i-1],q=path[i]
+    const f=.018,interp=t=>p.map((v,j)=>v+(q[j]-v)*t)
+    const key=path[0][0]!==path.at(-1)[0]&&Math.abs(i-path.length/2)<1
+    const r=r2+(key ? .038 : 0),depth=d+(key ? .03 : rnd(i)*.009)
+    rail(id,[interp(f),interp(1-f)],[[r1,-.05],[r1,thickness-.027],[r1+.019,thickness],[r-.022,thickness],[r,thickness-.025],[r,-.05]],depth,.84+.27*rnd(i+25))
+    if(dogtooth){
+      // Each voussoir carries a four-leaf dog-tooth, cut proud of the face.
+      for(const t of [.25,.75]){
+        const [x,y,nx,ny]=interp(t),z=depth+thickness
+        const point=(a,b,h)=>[x+nx*(a+.414)-ny*b,y+ny*(a+.414)+nx*b,z+h]
+        const tip=point(0,0,.054)
+        for(let j=0;j<4;j++){
+          const c=cos(PI*j/2),s=sin(PI*j/2)
+          const leaf=point(.062*c,.062*s,.024)
+          const edge=sign=>point(.052*c-sign*.052*s,.052*s+sign*.052*c,-.005)
+          face('trim',[tip,edge(-1),leaf],null,.84)
+          face('trim',[tip,leaf,edge(1)],null,1.06)
+        }
+      }
+    }
+  }
+}
 
 const fillet=[[-.036,-.07],[-.036,.016],[-.015,.041],[.015,.041],[.036,.016],[.036,-.07]]
 function plinth({box}){
