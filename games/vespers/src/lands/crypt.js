@@ -65,4 +65,101 @@ function buildLights(scene,target){
   return {sun,lamps,heart,high}
 }
 
+// The oil flames, individual candle halos and flying sparks are billboarded
+// from world coordinates, also when the scene is viewed by the water camera.
+function lightsInAir(scene,flames,rand){
+  const rows=[]
+  for(const [x,y,z,size,kind] of flames)rows.push(x,y,z,size,kind,rand()*61)
+  for(let j=0;j<158;j++)rows.push(0,1.524,-34.237,.011+rand()*.031,4,rand()*71)
+  for(let j=0;j<1180;j++)rows.push(rand()*17-8.5,rand()*6,5-rand()*43,.003+.011*rand(),5,rand()*63)
+  const plane=new T.PlaneGeometry()
+  const geometry=new T.InstancedBufferGeometry()
+  geometry.setAttribute('position',plane.attributes.position)
+  geometry.setIndex(plane.index)
+  const buffer=new T.InstancedInterleavedBuffer(new Float32Array(rows),6,1)
+  geometry.setAttribute('origin',new T.InterleavedBufferAttribute(buffer,3,0))
+  geometry.setAttribute('spec',new T.InterleavedBufferAttribute(buffer,3,3))
+  geometry.instanceCount=rows.length/6
+  const uniforms={time:{value:0},age:{value:-1}}
+  const mat=new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+      uniform float time,age;
+      attribute vec3 origin,spec;
+      varying vec2 q;
+      varying vec4 phase;
+      void main(){
+        float k=spec.y;
+        float seed=spec.z;
+        float wave=.946+.1*sin(time*8.+seed)+.04*sin(time*14.2+seed*3.);
+        vec3 p=origin;
+        float fade=1.;
+        float size=spec.x;
+        if(k>1.5&&k<4.5){
+          fade=smoothstep(0.,.44,age);
+          if(k>3.5){
+            float t=fract(seed+age*.415);
+            float a=seed*8.+t*3.;
+            float radius=(.3+fract(seed*17.))*t;
+            p+=vec3(sin(a)*radius,t*2.92,cos(a)*radius*.68);
+            fade*=sin(3.14159*t)*smoothstep(.0,.19,age-t*1.8);
+          }
+        }
+        if(k>4.5){
+          p.x+=.24*sin(seed+time*.6);
+          p.z+=.12*sin(time*.9+seed);
+          p.y=mod(origin.y-mod(time*(.059+.015*sin(seed)),6.)+6.,6.);
+          fade=(.18+.39*pow(.5+.5*sin(seed+time*1.5),4.))*smoothstep(.03,.62,p.y);
+        }
+        vec4 eye=viewMatrix*vec4(p,1.);
+        float range=-eye.z;
+        if(fade<.001||range<.05){gl_Position=vec4(2.,2.,2.,1.);return;}
+        fade*=1.-smoothstep(k>4.5?5.:16.,k>4.5?14.:49.,range);
+        q=position.xy*5.;
+        eye.xy+=q*size*(k<1.5?vec2(1.,wave):vec2(1.));
+        phase=vec4(k,seed,wave,fade);
+        gl_Position=projectionMatrix*eye;
+      }`,
+    fragmentShader:`
+      uniform float time;
+      varying vec2 q;
+      varying vec4 phase;
+      float tongue(vec2 p,float width,float seed){
+        float h=clamp(p.y,0.,1.);
+        float curl=.073*sin(h*7.+time*5.+seed)*h+.15*sin(time*3.71+seed)*h*h;
+        float d=length(vec2((p.x+curl)/(width*(1.-.89*h)),(p.y-.39)*1.85));
+        return 1.-smoothstep(.36,1.,d);
+      }
+      void main(){
+        float kind=phase.x,seed=phase.y;
+        float r=length(q);
+        vec3 light=vec3(0.);
+        if(kind<1.5){
+          float oil=step(.5,kind);
+          float core=tongue(q,mix(.146,.351,oil),seed);
+          if(kind>.5){
+            core+=.62*tongue(vec2(q.x-.214,q.y*1.63),.154,seed+3.);
+            core+=.66*tongue(vec2(q.x+.246,q.y*1.47),.13,seed+6.);
+          }
+          float halo=.71*exp(-2.7*r)+.068*exp(-1.1*r);
+          light=vec3(1.,.201,.017)*(halo+core*2.84)+vec3(4.5,2.9,.89)*core*core;
+        }else if(kind<3.5){
+          light=vec3(1.,.267,.025)*exp(-3.73*r)*(kind<2.5?1.33:.69);
+        }else if(kind<4.5){
+          light=vec3(6.,2.9,.66)*exp(-1.69*length(q*vec2(1.9,.79)));
+        }else{
+          light=vec3(.42,.94,1.)*exp(-2.4*r);
+        }
+        gl_FragColor=vec4(light*phase.z,phase.w*(1.-smoothstep(1.57,2.47,r)));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+  const sparks=new T.Mesh(geometry,mat)
+  sparks.name='Crypt · Oil, embers and mineral dust'
+  sparks.frustumCulled=false
+  sparks.renderOrder=4
+  scene.add(sparks)
+  return (time,age)=>{uniforms.time.value=time;uniforms.age.value=age}
+}
 
