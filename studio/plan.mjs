@@ -18,5 +18,13 @@ export function selectTeam(text,ids=null){
   if(ids)for(const id of ids)if(!team.some(a=>a.id===id))throw Error('No role named '+id+'. Use list to see available roles.')
   return team.filter(a=>fixed(a.id)||(ids?ids.includes(a.id):matched(a,text).length))
 }
+export function batches(roles){
+  const groups=[]
+  const builders=roles.filter(a=>!fixed(a.id)&&a.id!=='historian')
+  const history=roles.filter(a=>a.id==='historian')
+  if(history.length)groups.push(history)
+  for(let i=0;i<builders.length;i+=3)groups.push(builders.slice(i,i+3))
+  return groups
+}
 
 
