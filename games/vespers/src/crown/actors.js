@@ -251,7 +251,7 @@ export function makeFighter(kind='hero') {
   const motion=performancePose(),left=new T.Vector3(),right=new T.Vector3()
   const lPole=new T.Vector3(),rPole=new T.Vector3()
   const pose=new Float64Array(26),blend=transitionPose()
-  let owner, closeRange=0, linked=0
+  let owner, closeRange=0, linked=0, rebound=0
   const startPhase=hero?0:king?1.2:agile?2.5:.46
   const feet=footwork(root,frame.scale,legs,hero)
   let lateralShift=0,pelvis=0,extension=.976
@@ -262,7 +262,12 @@ export function makeFighter(kind='hero') {
     const {distance=0,turnRate=0,action='idle',alert=false}=state
     const changed=owner!==(state.actor||state)||t<lastTime||distance<lastDistance-.01
     owner=state.actor||state
-    const p=sat(state.phase||0),combo=(state.combo||0)%3
+    const p=sat(state.phase||0)
+    const line=hero&&action!=='block'&&action!=='parry'?state.guardLine:oppositeSide(state.guardLine)
+    const stance=action==='idle'&&lineIndex[line]!=null
+    const chambering=action==='prepare'||hero&&stance
+    const anticipating=!hero&&stance
+    const combo=action==='attack'&&state.combo!=null?state.combo%4:lineIndex[stance?line:state.line]??0
     const dead=action==='dead'
     if(dead && p===1 && fallen&&!changed)return
     const reset=changed||(!dead&&lastAction==='dead')
@@ -272,11 +277,12 @@ export function makeFighter(kind='hero') {
       gait=startPhase
     }
     fallen=dead&&p===1
+    if(kind==='guard'&&(action!=='stun'||lastAction!=='stun'||reset))rebound=reset?0:linked
     lastTime=t;lastAction=action
     dt=min(.061,max(0,dt))
     const attack=action==='attack', evading=action==='dodge', parry=action==='parry'
     const casting=action==='cast',healing=action==='heal'
-    const contact=hero?.48:.64
+    const contact=hero?.44:.64
     // A differentiable time warp keeps edge speed continuous through contact.
     const cutTime=attack?p+(.5-contact)*p*(1-p)/(contact*(1-contact)):0
     // The longer, heavier axe accelerates earlier. Spend more time in the
@@ -294,9 +300,10 @@ export function makeFighter(kind='hero') {
     const drink=healing?bell(p,.011,.26,.702,1):0
     const deflect=parry?bell(p,0,.234,.428,1):0
     const guarding=action==='block'||parry
-    guard=guarding?max(parry?1:0,guard+(guard<1?dt/.194:dt)):0
+    guard=guarding?max(parry?1:0,guard+(guard<1?dt/.102:dt)):anticipating?.655:0
     const brace=sat(guard)
-    ready=approach(ready,alert||attack||state.engaged?1:0,alert||attack||state.engaged?5.8:2.25,dt)
+    const engaged=alert||attack||state.engaged||chambering
+    ready=approach(ready,engaged?1:0,engaged?5.8:2.25,dt)
     const {tempo,sx,cz,swing,transfer,phase}=feet.step(dt,state,reset,brace,evade)
     walk=approach(walk,sat(tempo/1.24),10,dt)
     run=approach(run,ease(tempo,1.84,3.62),7,dt)
@@ -305,10 +312,15 @@ export function makeFighter(kind='hero') {
     lastDistance=distance
     closeRange=approach(closeRange,1-ease(measure/(king?1.22:1),1.06,1.89),20,dt)
     linked=approach(linked,protectedByShield?1:0,22,dt)
-    const weight=caught?1-ease(p,.746,1):attack?(combo===2?1-ease(a,.698,1):1):guarding?1:dead?death:action==='hit'?1-ease(p,.61,1):
+    const weight=stance?(hero?.591:.747)*(1-.28*walk):chambering?.814+.147*ease(p,0,.77):
+      caught?1-ease(p,.746,1):attack?(combo===2?1-ease(a,.698,1):1):guarding?1:dead?death:action==='hit'?1-ease(p,.61,1):
       action==='stun'?1-ease(p,.81,1):max(evade,spell,drink)
-    const u=attack?a:dead?min(1,p/.946):p
-    const perf=motion(t+startPhase,ready,walk,run,phase,cz,action,combo,u,weight,sx,guard,deflect)
+    const u=chambering?0:attack?a:dead?min(1,p/.946):p
+    const poseAction=chambering?'prepare':anticipating?'block':action
+    const draw=chambering||state.charge>0||state.riposte||state.counter||
+      hero&&lineIndex[line]!=null?1:0
+    const intercept=attack&&state.counter?1-ease(p,.245,.46):0
+    const perf=motion(t+startPhase,ready,walk,run,phase,cz,poseAction,combo,u,weight,sx,guard,deflect,line,draw,intercept)
     const collapse=dead?max(perf.drop*.938,ease(p,.631,.948)):0
     const finality=dead?ease(p,.469,.953):0
     const w=walk*(1-weight),r=run*w
@@ -352,30 +364,49 @@ export function makeFighter(kind='hero') {
     // The hound reverses its stance for the return cut, driving the offhand
     // fang instead of swinging both weapons through the same plane.
     const reverse=agile&&attack&&combo===1
-    if(hero&&guarding){
+    if(guarding||intercept){
       // Give ground at the elbow in a bind, keeping the shield in front
       // of the vest even when crowded against a wall.
-      left.z+=closeRange*.157
-      left.y-=closeRange*.038
+      const compress=closeRange*(guarding?1:intercept)
+      left.z+=compress*.157
+      left.y-=compress*.038
     }
-    if(!hero&&attack&&target&&measure<3.4){
+    if(attack&&target&&measure<3.4&&(!hero||linked>.001)){
       // Shorten the approach inside measure. Guide the forte toward the
       // boss of an active guard through the same IK as the captured grip.
       // Corrections taper off outside contact and never change damage.
       const overlap=bell(a,.199,.487,.533,.809)*weight
       const contactWeight=overlap*linked
-      right.z+=overlap*closeRange*.174
-      if(contactWeight>.001){
+      const shorten=closeRange*(combo===3?.236:.174)
+      right.z+=overlap*shorten*(hero?linked:1)
+      if(contactWeight>.001&&kind==='guard'){
+        // Carry the forte across the front of the shield. The grip trails
+        // the boss by a third of a metre so the rim catches steel rather
+        // than the hand. Transform both points before solving the elbow.
+        const bindWeight=ease(linked,0,1)*bell(a,.19,.43,.56,.85)
+        const z=-.254-max(0,measure-1.65)*.57
+        target.localToWorld(temp.set(-.207,-.265,z))
+        frame.worldToLocal(temp)
+        target.localToWorld(delta.set(0,0,-.148))
+        frame.worldToLocal(delta).sub(temp)
+        const path=atan2(delta.x,-delta.z)
+        const tilt=atan2(delta.y,hypot(delta.x,delta.z))
+        right.lerp(temp.sub(body.position),bindWeight)
+        az=mix(az,path,bindWeight)
+        elevation=mix(elevation,tilt,bindWeight)
+      }else if(contactWeight>.001){
         target.localToWorld(temp.set(0,0,-.113))
         frame.worldToLocal(temp).sub(body.position)
         if(reverse)temp.x*=-1
-        const retreat=min(.267,max(0,temp.z+.914-closeRange*.174))
+        const point=combo===3
+        const x=temp.x-(point?.157:.183),y=temp.y-(point?.365:.409),z=point?.841:.772
+        const retreat=min(.267,max(0,temp.z+z+.142-shorten))
         right.z+=contactWeight*retreat
-        right.x+=contactWeight*max(-.162,min(.143,.66*(temp.x-.183)))
-        right.y+=contactWeight*max(-.17,min(.111,.69*(temp.y-.409)))
-        const depth=max(.325,-temp.z-.772+closeRange*.174+retreat)
-        az+=contactWeight*max(-.418,min(.418,atan2(.34*(temp.x-.183),depth)))
-        elevation+=contactWeight*max(-.29,min(.29,atan2(.31*(temp.y-.409),depth)))
+        right.x+=contactWeight*max(-.162,min(.143,.66*x))
+        right.y+=contactWeight*max(-.17,min(.111,.69*y))
+        const depth=max(.325,-temp.z-z+shorten+retreat)
+        az+=contactWeight*max(-.418,min(.418,atan2(.34*x,depth)+(point?.096:0)))
+        elevation+=contactWeight*max(-.29,min(.29,atan2(.31*y,depth)-(point?.041:0)))
       }
     }
     if(reverse){
@@ -397,14 +428,22 @@ export function makeFighter(kind='hero') {
     pose[20]=reverse?-perf.fx:perf.ex;pose[21]=reverse?perf.fy:perf.ey;pose[22]=reverse?perf.fz:perf.ez
     pose[23]=reverse?-perf.ex:perf.fx;pose[24]=reverse?perf.ey:perf.fy;pose[25]=reverse?perf.ez:perf.fz
     blend(dt,state,p,changed,body,head,right,left,pose)
+    if(kind==='guard'&&action==='stun'&&rebound>.01){
+      pose[13]+=rebound*.96*bell(state.elapsed||0,0,.083,.107,.237)
+    }
     rPole.fromArray(pose,20);lPole.fromArray(pose,23)
     drape(max(-.52,min(1.13,leftLeg-body.rotation.x)),max(-.52,min(1.13,rightLeg-body.rotation.x)),collapse)
     aimArm(arms[0],body,-1,left,finality,lPole)
-    aimArm(arms[1],body,1,right,finality,rPole)
+    aimArm(arms[1],body,1,right,finality,rPole,pose)
+    if(kind==='guard'&&target){
+      const press=attack?ease(linked,.62,.87)*bell(a,.32,.44,.57,.73):
+        action==='stun'?rebound*(1-ease(state.elapsed||0,.084,.169)):0
+      if(press>0)meetBuckler(frame,target,right,pose,press)
+    }
     const restClearance=mix(king?.262:.041,king?.085:.008,finality)
     const groundAngle=-Math.asin(sat((right.y-restClearance)/main.length))
-    pointBlade(main,right,pose[12],max(groundAngle,pose[13]),pose[14])
-    if(offhand)pointBlade(offhand,left,pose[15],pose[16],pose[17])
+    pointBlade(main,right,pose[12],max(groundAngle,pose[13]),pose[14],arms[1],body,finality)
+    if(offhand)pointBlade(offhand,left,pose[15],pose[16],pose[17],arms[0],body,finality)
     if(buckler){
       buckler.rotation.set(mix(.053+.11*brace,-1.532,finality),pose[18],pose[19],'YXZ')
       temp.set(0,0,-.113).applyQuaternion(buckler.quaternion)
