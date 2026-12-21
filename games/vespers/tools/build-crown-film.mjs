@@ -20,7 +20,7 @@ const html=`<!doctype html>
 body{background:#100d0c;color:#f6e5cd;margin:2vh 1vw;text-align:center;font:15px system-ui,sans-serif}
 canvas{max-width:97vw;max-height:76vh}
 a{display:inline-block;color:#ffcd83;border:1px solid #b28c57;padding:12px 22px;text-decoration:none}
-#contact{display:grid;grid-template-columns:1fr 1fr;gap:8px}img{width:100%}
+#contact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}img{width:100%}
 </style></head>
 <body><canvas id="view" width="1920" height="1080"></canvas>
 <p id="status">Preparing The Ashen Crown…</p><div id="saves"></div><div id="contact"></div>
