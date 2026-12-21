@@ -28,6 +28,22 @@ export function basilica(m){
       if(r>1)sheet(n,1,(u,t)=>[(r+band+.055*t)*cos(PI*u),y+(rise+band+.055*t)*sin(PI*u),side*(z+.025),u,t],'brass')
     }
   }
+  // Rounded, recessed glass lights and bronze or stone transennae.
+  function windowBay(w,bottom,h,r,top,mat='gold',depth=.68,base=0){
+    const y=bottom+h-r,p=(w-2*r)/2
+    arch(y,r,depth,.095,'band',r,top,mat,14)
+    for(const s of signs)box(s*(r+p*.5),(base+top)/2,0,p+.019,top-base,depth,mat)
+    if(bottom>base)box(0,(base+bottom)/2,0,2*r,bottom-base,depth,mat)
+    box(0,bottom-.06,0,2*r+.18,.13,depth+.16,'stone')
+    const rear=-depth*.45
+    sheet(16,1,(u,t)=>[(u*2-1)*r,bottom+t*(y-bottom+sqrt(max(0,1-(u*2-1)**2))*r),rear,u,t],'glass')
+    const n=r>.8?4:2
+    for(let i=1;i<n;i++){
+      const x=r*(2*i/n-1),len=y-bottom+sqrt(r*r-x*x)
+      box(x,bottom+len/2,rear+.06,.055,len,.11,'stone',charcoal)
+    }
+    for(let b=bottom+.82;b<y;b+=.86)box(0,b,rear+.035,2*r,.04,.075,'metal')
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
