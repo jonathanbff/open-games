@@ -364,7 +364,7 @@ For a Byzantine worshipper, an icon could address a deeply personal need. Someon
 
 Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.
 
-Press J to stand before the Virgin and Child. Press E to pray. The Jesus Prayer addresses Christ. An icon helps focus that prayer. The practice of repeating this short invocation was known in Byzantium before 1453.
+Press J to stand before the Virgin and Child. Press E to light a beeswax candle and pray, or Shift + E to pray directly. The placement of the candles and the gestures of this visitor are imagined. The Jesus Prayer addresses Christ. An icon helps focus that prayer. The practice of repeating this short invocation was known in Byzantium before 1453.
 
 The hand follows a living Orthodox custom. Join the thumb and first two fingers of the right hand, touch the forehead and chest, then the right shoulder and the left. The voice uses modern Greek pronunciation of the traditional words. The voice, timing, bow and choice of prayer are interpretations. We have no record of an individual worshipper’s gestures at these stands.`,
     sources: ['iconType','screens','hesychasm','gesture','fingers','greekInvocation']
