@@ -226,3 +226,15 @@ The model lets you compare daylight with the warmth of lamps. Weather, glazing, 
 
 [Light as an Aesthetic Constituent in the Architecture of Hagia Sophia](https://susi.usi.ch/rerodoc/278106/files/Manipolare_la_luce.pdf#page=34) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+### The space between voices
+
+Music and acoustics · View 2 · Nave
+
+Listen for a single line of chant and the voices answering it. The cathedral tradition of Constantinople included psalms introduced by a soloist and refrains sung by groups. Byzantine chant is fundamentally vocal. Several singers can follow one melody, drawing a syllable out over many notes.
+
+Stanford researchers studied the long decay of sound inside Hagia Sophia. Under the conditions they measured, a sound could linger for roughly eleven seconds. A crowd, textiles and changes to the building would all affect what a listener heard.
+
+The voices here are synthesized. The phrases suggest the sounds of prayer and their reverberation. They do not reproduce a complete Greek text, a surviving musical manuscript or a known performance in 1453.
+
+[Cappella Romana · Chant in the traditions of Constantinople](https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/) · [UNESCO · Byzantine chant](https://ich.unesco.org/en/RL/byzantine-chant-01508) · [Stanford University · Reconstructing the sound of the Great Church](https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years)
+
