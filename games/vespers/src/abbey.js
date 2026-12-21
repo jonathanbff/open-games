@@ -365,3 +365,81 @@ function glass(rose=false){
   return new T.MeshBasicMaterial({map,color:new T.Color().setScalar(rose?2.24:2.86),fog:false})
 }
 
+export function buildAbbey(scene,materials){
+  const mats={daylight:glass(),rose:glass(true)}
+  for(const key of ['trim','dark','stone']){
+    mats[key]=materials[key].clone()
+    mats[key].vertexColors=true
+    mats[key].shadowSide=T.DoubleSide
+  }
+  const plans={pier:column,window:windowBay,rose:roseBay,vault,arch:crossArch,portal}
+  const parts=Object.fromEntries(Object.entries(plans).map(([name,fn])=>[name,template(fn)]))
+  const bays=[
+    [0,3],[0,-3],[0,-9],[0,-15],[0,-21],[0,-27],
+    [6,-27],[12,-27],[18,-27],
+    [24,-27],[24,-33],[24,-39],[24,-45]
+  ]
+  const joins=new Set(),corners=new Set(),wings=[{},{},{}]
+  function place(wing,type,x,z,yaw=0,sx=1){
+    const local=new T.Matrix4().makeRotationY(yaw)
+    if(sx!==1)local.scale(new T.Vector3(sx,1,1))
+    local.setPosition(x,0,z)
+    const list=wings[wing][type]??=[]
+    list.push(local)
+  }
+  for(const [x,z] of bays){
+    const w=x===0?0:x===24?2:1
+    place(w,'vault',x,z)
+    for(let dx of [-3,3])for(let dz of [-3,3]){
+      const key=[x+dx,z+dz].join()
+      if(!corners.has(key)){
+        corners.add(key)
+        const portalJoint=(x===0&&[-6,-18].includes(z+dz))||(x===24&&z+dz===-36)
+        if(portalJoint){
+          for(const sign of [-1,1])place(w,'pier',x+dx,z+dz+.248*sign)
+        }else place(w,'pier',x+dx,z+dz)
+      }
+    }
+    for(const [dx,dz,yaw] of [[0,-3,0],[0,3,PI],[-3,0,PI/2],[3,0,-PI/2]]){
+      const ax=x+dx,az=z+dz,key=[ax,az].join()
+      if(joins.has(key))continue
+      joins.add(key)
+      place(w,'arch',ax,az,yaw)
+      if(bays.some(([bx,bz])=>bx===x+2*dx&&bz===z+2*dz))continue
+      if((ax===0&&az===-30)||(ax===24&&az===-48)||(ax===27&&az===-27)||(ax===0&&az===6)){
+        place(w,'rose',ax,az,yaw)
+      }else if(x===12){
+        for(const off of [-1.5,1.5])place(w,'window',ax+off,az,yaw,.5)
+      }else place(w,'window',ax,az,yaw)
+    }
+  }
+  place(0,'portal',0,-6)
+  place(0,'portal',0,-18)
+  place(1,'portal',12,-27,-PI/2)
+  for(const wall of [-30,-24])for(const sign of [-1,1])place(1,'pier',12+.248*sign,wall)
+  place(2,'portal',24,-36)
+  const group=new T.Group()
+  const groups=wings.map(()=>new T.Group())
+  group.add(...groups)
+  group.name='Abbey'
+  for(const [wing,batches] of wings.entries()){
+    for(const [part,transforms] of Object.entries(batches)){
+      for(const [id,geometry] of parts[part]){
+        const mesh=new T.InstancedMesh(geometry,wing===1&&id==="daylight"&&materials.glass?materials.glass:mats[id],transforms.length)
+        mesh.name=['Nave','Transept','Choir'][wing]+' '+part+' '+id
+        transforms.forEach((m,i)=>mesh.setMatrixAt(i,m))
+        mesh.castShadow=mesh.receiveShadow=id!=='daylight'&&id!=='rose'
+        mesh.matrixAutoUpdate=false
+        mesh.computeBoundingSphere()
+        groups[wing].add(mesh)
+      }
+    }
+  }
+  scene.add(group)
+  // The side aisles are mutually occluded once the camera clears the bend.
+  return camera=>{
+    const {x,z}=camera.position
+    groups[0].visible=!(x>21&&x<27&&z< -34.5)
+    groups[2].visible=!(x> -3&&x<3&&z> -19.8)
+  }
+}
