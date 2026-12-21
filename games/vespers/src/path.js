@@ -57,6 +57,19 @@ function guideLane(s) {
   return .48 - 1.33 * first + .38 * second - 1.68 * ease(length - 7, length - 1.5, s)
 }
 
+// At constant lateral offset, distance along the offset curve equals s plus
+// offset times heading. Invert that relation piecewise so a step that crosses
+// a tangent point never jumps in speed, even in the tightest inside lane.
+function advance(s, offset, step) {
+  const yaw = s < turn2
+    ? -clamp((s - turn1) / R, 0, quarter)
+    : -clamp((choir - s) / R, 0, quarter)
+  const d = s + offset * yaw + step
+  if (d < turn1 || d >= choir) return d
+  if (d < east - quarter * offset) return turn1 + (d - turn1) * R / (R - offset)
+  if (d < turn2 - quarter * offset) return d + quarter * offset
+  return choir - (choir - d) * R / (R + offset)
+}
 
 
 
