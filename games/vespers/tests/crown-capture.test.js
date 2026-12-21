@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Line3,Vector3,PerspectiveCamera} from 'three'
+import {clips,sha,fields} from '../src/crown/capture-data.js'
+import {sample,strikes,ankleLift} from '../src/crown/capture.js'
+import {makeFighter} from '../src/crown/actors.js'
+import {Campaign} from '../src/crown/simulation.js'
+import {createCameraRig} from '../src/crown/camera.js'
+
+test('every retargeted channel has a source and a continuous 60 Hz sample range',()=>{
+  const ids=new Set()
+  for(const [name,take] of Object.entries(clips)){
+    ids.add(take.id)
+    for(const file of [take.id+'.amc',take.id.split('_')[0]+'.asf'])
+      assert.match(sha[file],/^[0-9a-f]{64}$/)
+    const n=(take.last-take.first)/2
+    assert.equal(Buffer.from(take.data,'base64').length,(n+1)*fields.length*2)
+    let prior=sample(name,0)
+    for(let i=1;i<=n;i++){
+      const current=sample(name,i/n)
+      const midway=sample(name,(i-.5)/n)
+      for(const k of fields){
+        assert.ok(Math.abs((prior[k]+current[k])*.5-midway[k])<1e-6)
+        assert.ok(Math.abs(prior[k]-current[k])<.23,name+' '+k+' at '+i)
+      }
+      prior=current
+    }
+  }
+  assert.equal(ids.size,14)
+  assert.deepEqual(strikes.map(n=>clips[n].id),['02_08','02_09','02_07'])
+  assert.equal(clips.block.id,'144_07')
+  assert.ok(sample('block',50/82).ly-sample('block',0).ly>.22)
+  for(const name of ['walk','run'])assert.deepEqual(sample(name,0),sample(name,1))
+  for(const run of [0,.5,1]){
+    assert.equal(ankleLift(0,run),0);assert.equal(ankleLift(1,run),0)
+    assert.ok(ankleLift(.5,run)>.96)
+  }
+})
+
+
+
+
