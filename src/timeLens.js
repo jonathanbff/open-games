@@ -125,6 +125,14 @@ export function openTimeLens({year,capture,close,visiting=false}){
     retry.hidden=!failed
     status.hidden=!text
   }
+  function unmount(){
+    clearTimeout(noticeTimer);clearTimeout(resizeTimer)
+    window.removeEventListener('resize',onResize)
+    images.clear()
+    dialog.close()
+    dialog.remove()
+    close(destination)
+  }
   function leave(next){
     if(closing)return
     closing=true;destination=next
