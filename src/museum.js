@@ -28,6 +28,22 @@ export function museum(onExit,onVisit){
   function enter(place,service,id){
     stop();dialog.close();onVisit(place,service,id)
   }
+  function stage(i,automatic=false){
+    if(!automatic)stop()
+    index=(i+eras.length)%eras.length
+    const data=eras[index],panel=$('era')
+    model.show(index)
+    const nav=el('div',null,'paging')
+    const prev=button('←',()=>stage(index-1)),next=button('→',()=>stage(index+1))
+    prev.ariaLabel='Previous stage';next.ariaLabel='Next stage'
+    nav.append(prev,el('small','0'+(index+1)+'  /  08'),next)
+    panel.replaceChildren(nav,el('h3',data.year+'   ·   Model study'),el('h2',data.title),el('p',data.body))
+    panel.append(button('Explore the Byzantine interior  →',()=>enter(1,false),'visit'),sourceList(data,true))
+    panel.scrollTop=0
+    for(const [j,b] of [...$('stages').children].entries())b.setAttribute('aria-pressed',index===j)
+    $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
+    if(index===7)stop()
+  }
   function close(){stop();dialog.close();onExit()}
   for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
   for(const [j,{title}] of entries.entries()){
