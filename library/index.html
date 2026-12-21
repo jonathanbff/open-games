@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1012">
+<link rel="icon" href="data:,">
+<title>Open Games</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="wordmark">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 37 12v16L20 38 3 28V12Z M3 12l17 10 17-10M20 22v16M11 17V8m18 9V8M11 26l9 5 9-5"/></svg>
+    Open Games
+  </div>
+  <button id="about" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v1"/></svg>About</button>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div id="art" aria-hidden="true"></div>
+    <div class="feature">
+      <div aria-live="polite" aria-atomic="true">
+        <div id="genre"></div>
+        <h1 id="title"></h1>
+      </div>
+      <p id="description"></p>
+      <div class="actions">
+        <a id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13L16 10Z"/></svg>Play game</a>
+        <button id="controls" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M6 12h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M9 15h6"/></svg>Controls</button>
+      </div>
+    </div>
+    <div class="pager">
+      <span id="position"></span>
+      <button id="previous" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button id="next" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+  </section>
+  <section class="shelf" aria-labelledby="all">
+    <h2 id="all">Game library</h2>
+    <div id="cards"></div>
+  </section>
+</main>
+<dialog aria-labelledby="heading">
+  <button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="heading"></h2>
+  <div id="info"></div>
+</dialog>
+<script>
+const games = /* CATALOG */
+/* SCRIPT */
+</script>
+</body>
+</html>
