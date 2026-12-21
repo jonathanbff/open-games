@@ -114,4 +114,15 @@ export const leaves = [
     url: 'https://depts.washington.edu/silkroad/texts/tafur.html',
     stage: null, event: 'basilica-cistern'
   },
+  {
+    id: 'city-arena-walk',
+    title: 'Faces in the crowd',
+    clue: 'At the Hippodrome, study the carvings below the granite obelisk.',
+    entry: 'I used to choose one face in the stone crowd and follow its gaze. Today I draw the smallest heads first. There is room enough for the emperor afterwards.',
+    document: 'The carved spectators',
+    extract: 'Theodosius I had the Egyptian obelisk raised in the Hippodrome in 390. Its marble base shows the imperial family watching the games. Other reliefs show racing and the labour of raising the shaft.',
+    source: 'University of Chicago · The Hippodrome',
+    url: sources.obeliskStudy.url,
+    stage: 0, event: 'nika'
+  },
 ]
