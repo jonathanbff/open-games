@@ -3,16 +3,17 @@ import {rng,sin,cos} from './model'
 import {canticles,duration} from './canticles.js'
 const load=file=>fetch(window.dawnFiles?.[file+'.mp3']??'./'+file+'.mp3').then(r=>r.arrayBuffer())
 const voices=Promise.all([load('chant'),load('response'),load('prayer')])
+const invocation=load('invocation').catch(()=>null)
 export class Acoustics{
   muted=false
   historical=false
   started=false
   cue=0
   activeVoices=[]
-  enable(){
+  enable(offline){
     if(this.ctx){this.ctx.resume();return}
-    const ctx=this.ctx=new AudioContext()
-    ctx.resume()
+    const ctx=this.ctx=offline??new AudioContext()
+    if(!offline)ctx.resume()
     const gain=(target,level)=>{
       const g=ctx.createGain();g.gain.value=level;g.connect(target);return g
     }
@@ -37,6 +38,29 @@ export class Acoustics{
     }
     const nave=space(10.6,.052),passage=space(1.49,.012)
     const room=this.room=gain(nave,.65),stairs=this.stairs=gain(passage,0)
+    this.invocation=invocation.then(b=>b&&ctx.decodeAudioData(b)).catch(()=>null)
+    // Keep the prayer close to the listener with a distinct tail in the nave.
+    // Its dry signal stays centred as the listener turns their head.
+    this.beginPrayer=()=>{
+      this.endPrayer()
+      const start=ctx.currentTime
+      const bus=gain(master,.98)
+      const send=gain(nave,.29)
+      bus.connect(send)
+      const state=this.recital={start,bus,send}
+      // Low brushed wool during a reach. The sound drops away at each contact.
+      const cloth=ctx.createBufferSource()
+      cloth.buffer=this.fabric;cloth.connect(bus)
+      cloth.start(start);state.cloth=cloth
+      this.invocation.then(buffer=>{
+        if(!buffer||this.recital!==state)return
+        const node=state.node=ctx.createBufferSource()
+        node.buffer=buffer;node.connect(bus)
+        node.onended=()=>{node.disconnect();state.ended=true}
+        const when=start+1.02,late=Math.max(0,ctx.currentTime-when)
+        if(late<buffer.duration)node.start(Math.max(ctx.currentTime,when),late)
+      })
+    }
     const sung=this.sung=gain(room,this.historical?0:1),side=this.side=gain(stairs,this.historical?0:1)
     const spatial=(x,y,z,ref,amount)=>{
       const p=ctx.createPanner()
@@ -67,6 +91,15 @@ export class Acoustics{
     })
     this.grit=hiss(.41,(t,n,l)=>n*.24*Math.exp(-t*10)+l*.75*Math.exp(-t*12))
     this.stepGain=gain(master,.19);this.stepGain.connect(room);this.stepGain.connect(stairs)
+    const folds=[[.79,.41,1],[2.61,.36,.7],[4.04,.32,.48],[5.69,.41,.86],[7.34,.46,.73]]
+    this.fabric=hiss(8.18,(t,n,l,d)=>{
+      let level=0
+      for(const [at,length,g] of folds){
+        const u=(t-at)/length
+        if(Math.abs(u)<1)level+=g*(1-u*u)**2
+      }
+      return (.012*(l-d)+.0013*n)*level*(.8+.12*sin(15*t)+.08*sin(41*t))
+    })
     this.report=hiss(5,(t,n,l,d)=>{
       const roll=.63+.25*sin(13*t)+.12*sin(43*t)
       return Math.min(1,t*73)*roll*((.6*sin((53-7*t)*6.28*t)+5*d)*Math.exp(-1.07*t)+1.93*l*Math.exp(-8*t))
@@ -94,7 +127,7 @@ export class Acoustics{
     }
     this.whispers=[]
     this.singers=[-1,1].map(s=>gain(spatial(s*7.8,1.7,-15.2,19,2.04),.355))
-    voices.then(async data=>{
+    this.chorus=voices.then(async data=>{
       const [chant,answer,prayer]=await Promise.all(data.map(v=>ctx.decodeAudioData(v)))
       this.duet=[chant,answer]
       this.chant(this.cue)
@@ -154,6 +187,22 @@ export class Acoustics{
     this.play(this.foot,this.stepGain,(soft?.29:1)*(.77+Math.random()*.23),(soft?.64:.82)+Math.random()*.21)
     if(ramp||outdoor(p))this.play(this.grit,this.stepGain,ramp?.34:.18)
   }
+  endPrayer(){
+    const state=this.recital
+    if(!state)return
+    this.recital=null
+    const now=this.ctx.currentTime
+    state.bus.gain.setTargetAtTime(0,now,.016)
+    function cleanup(){state.bus.disconnect();state.send.disconnect()}
+    if(state.node&&!state.ended)state.node.stop(now+.09)
+    if(now-state.start<8.18){
+      state.cloth.onended=cleanup
+      state.cloth.stop(now+.09)
+    }else cleanup()
+  }
+  get prayerTime(){
+    return this.recital&&this.ctx.state==='running'?this.ctx.currentTime-this.recital.start:null
+  }
   catchFlame(){
     if(this.started)this.play(this.grit,this.stepGain,.23,.72)
   }
@@ -183,10 +232,10 @@ export class Acoustics{
     const water=Math.hypot(p.x-(modern?103:-4.7),p.z-(modern?34:68.5))
     this.avenue.gain.setTargetAtTime(a,t,.29)
     this.spray.gain.setTargetAtTime(Math.min(1,Math.max(0,((modern?37:13)-water)/(modern?24:9))),t,.2)
-    this.theater.gain.setTargetAtTime(this.historical?0:(1-a)**2*(this.praying?.34:1),t,.45)
+    this.theater.gain.setTargetAtTime(this.historical?0:(1-a)**2*(this.praying?.24:1),t,.45)
     const ramp=Math.max(0,Math.min(1,(-p.x-31)*.39))
     const open=Math.min(1,Math.max(.25,(41-p.z)*.14))
-    this.room.gain.setTargetAtTime((1-ramp)*open*.78*(1-a)*(this.praying?.66:1),t,.46)
+    this.room.gain.setTargetAtTime((1-ramp)*open*.78*(1-a)*(this.praying?.42:1),t,.46)
     this.stairs.gain.setTargetAtTime((1-open+ramp)*.47*(1-a),t,.33)
   }
 }
