@@ -158,3 +158,123 @@ function storePlate(page){
   throw Error('Could not fit this drawing in the diary.')
 }
 
+export function createInk(source,canvas,{onProgress,onDone,reduced=false}={}){
+  canvas.width=W;canvas.height=H
+  const ink=canvas.getContext('2d'),plate=sheet(),mask=sheet(),developed=sheet()
+  const feather=pen(),stamp=spread()
+  const scale=max(W/source.width,H/source.height)
+  const w=source.width*scale,h=source.height*scale
+  plate.imageSmoothingQuality='high'
+  plate.drawImage(source,(W-w)/2,(H-h)/2,w,h)
+  const pixels=plate.getImageData(0,0,W,H)
+  pixels.data.set(engrave(pixels.data))
+  plate.putImageData(pixels,0,0)
+  const oldCursor=canvas.style.cursor,oldTouch=canvas.style.touchAction
+  canvas.style.cursor='none';canvas.style.touchAction='none'
+  let pointer=null,tip=null,progress=0,disposed=false,queue=0,autoFrame=0
+  const listeners=new AbortController()
+  const listen=(name,fn)=>canvas.addEventListener(name,fn,{signal:listeners.signal})
+  function paint(){
+    queue=0
+    // A faint preparatory drawing remains visible in the unswept areas.
+    ink.fillStyle='#f2e2bd';ink.fillRect(0,0,W,H)
+    ink.globalAlpha=.235+.765*progress**2
+    ink.drawImage(plate.canvas,0,0);ink.globalAlpha=1
+    developed.globalCompositeOperation='copy'
+    developed.drawImage(plate.canvas,0,0)
+    developed.globalCompositeOperation='destination-in'
+    developed.drawImage(mask.canvas,0,0)
+    ink.drawImage(developed.canvas,0,0)
+    if(tip){
+      ink.save();ink.translate(tip.x,tip.y)
+      if(!reduced)ink.rotate(tip.angle)
+      ink.drawImage(feather,-15,-193);ink.restore()
+    }
+  }
+  function request(){
+    if(!queue&&!disposed)queue=requestAnimationFrame(paint)
+  }
+  function lift(){
+    if(pointer!=null&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer)
+    pointer=null;tip=null
+  }
+  function stop(){
+    cancelAnimationFrame(queue);cancelAnimationFrame(autoFrame)
+    queue=autoFrame=0
+    listeners.abort();lift()
+    canvas.style.cursor=oldCursor;canvas.style.touchAction=oldTouch
+  }
+  function destroy(){
+    if(disposed)return
+    disposed=true;stop()
+  }
+  function finish(){
+    if(disposed||progress===1)return
+    stop();progress=1
+    ink.drawImage(plate.canvas,0,0)
+    onProgress?.(1)
+    if(!disposed)onDone?.(storePlate(plate.canvas))
+  }
+  function stroke(x,y,automatic=false){
+    const dx=x-(tip?.x??x),dy=y-(tip?.y??y)
+    const length=Math.hypot(dx,dy)
+    const steps=max(1,Math.ceil(length/19))
+    for(let k=0;k<steps;k++){
+      const u=k/steps
+      mask.drawImage(stamp,x-u*dx-112,y-u*dy-112)
+    }
+    tip={x,y,angle:clamp(dx*.01+.5)*.25-.125}
+    if(!automatic){
+      const next=progress+(length?length/2570:.027)
+      if(next>=1){finish();return}
+      progress=next;onProgress?.(progress)
+    }
+    request()
+  }
+  function position(e){
+    const rect=canvas.getBoundingClientRect()
+    return [W*clamp((e.clientX-rect.left)/rect.width),H*clamp((e.clientY-rect.top)/rect.height)]
+  }
+  listen('pointerdown',e=>{
+    if(pointer!=null||autoFrame||e.button!==0)return
+    e.preventDefault();pointer=e.pointerId;tip=null
+    canvas.setPointerCapture(pointer)
+    stroke(...position(e))
+  })
+  listen('pointermove',e=>{
+    if(autoFrame)return
+    if(e.pointerId===pointer){
+      const events=e.getCoalescedEvents?.()
+      for(const sample of events?.length?events:[e]){
+        if(pointer==null)break
+        const [x,y]=position(sample)
+        if(x!==tip.x||y!==tip.y)stroke(x,y)
+      }
+    }else if(pointer==null&&e.pointerType==='mouse'){
+      const [x,y]=position(e)
+      tip={x,y,angle:0};request()
+    }
+  })
+  listen('pointerleave',()=>{if(pointer==null&&!autoFrame){tip=null;request()}})
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(name,e=>{
+    if(e.pointerId===pointer){lift();request()}
+  })
+  function auto(){
+    if(disposed||progress===1||autoFrame)return
+    if(reduced){finish();return}
+    lift()
+    const start=performance.now(),from=progress
+    const duration=1250+3180*(1-from)
+    function line(now){
+      const u=clamp((now-start)/duration)
+      if(u===1){finish();return}
+      const angle=Math.PI*6*u
+      stroke(W*(.5-.435*Math.cos(angle)),58+484*u+17*sin(angle*3),true)
+      progress=from+u*(1-from);onProgress?.(progress)
+      if(!disposed&&progress!==1)autoFrame=requestAnimationFrame(line)
+    }
+    autoFrame=requestAnimationFrame(line)
+  }
+  paint();onProgress?.(0)
+  return {finish,auto,destroy}
+}
