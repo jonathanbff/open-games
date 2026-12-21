@@ -314,6 +314,76 @@ export function forum(m,year){
      }
    })
  }
+ function antiquity(){
+   disk(85,.024,late?'street':'flags',late?0xc2b29d:0xecd7b6)
+   for(const [r,w,col] of [[69,.58,base],[68,.16,brick],[16,.69,base],[14,.35,limestone],[8,.2,clay]]){
+     f(90,1,(u,v)=>[(r+w*v)*sin(u*TAU),.033,(r+w*v)*cos(u*TAU)],'stone',col)
+   }
+   if(early){
+     circuit(64,65.53,i=>{
+       b(0,.034,0,1.64,.012,1.64,i%2?'purple':'green',pale,[0,PI*.25,0])
+     },.5)
+     for(const s of sides){
+       terrace(0,s*9,140,.71,.037,0xe9c99b,'stone')
+       terrace(0,s*9.52,140,.135,.038,brick,'stone')
+     }
+   }
+   arcades()
+   // Behind the main gallery the workshop fronts trace the street.
+   circuit(36,96.37,(i,a)=>{
+     if([0,8,9,17,18,26,27,35].includes(i))return
+     if(late&&rng1()<.41){evergreen(0,0,10+rng1()*8);return}
+     house(0,0,14.64,13,0,early?2:1+Math.floor(rng1()*2))
+   },.5)
+   if(early){
+     // A pedimented entrance on the Senate side. Its central passage
+     // remains clear so the building can lead to the cross street.
+     at(0,0,93,0,()=>{
+       for(const s of sides){
+         b(s*8.76,6,3,5.4,12,6,'ashlar',cream)
+         foot(s*8.76,3,5.4,6)
+         for(let i=0;i<2;i++)pier(s*(6.875+3.72*i),-3.41,0,12,.619,true)
+       }
+       b(0,12.4,0,23.12,1.224,13,'ashlar',chalk)
+       for(const s of sides){
+         f(2,1,(u,v)=>[(u-.5)*23.89,13+4.44*v*(1-2*Math.abs(u-.5)),s*6.51],'stone',limestone)
+         b(s*6,15.26,0,12.904,.468,14,'stone',cream,[0,0,-s*.361])
+       }
+     })
+     // Paired pedestals with antique draped figures.
+     for(const s of sides)for(const t of sides){
+       at(51*s,0,15*t,-s*PI/2,()=>{
+         for(const [w,y,h] of [[3.61,.171,.323],[3.32,.477,.293],[2.88,1.454,1.67],[3.14,2.4,.224],[3.44,2.63,.24]])b(0,y,0,w,h,w,'stone',cream)
+         foot(0,0,3.61,3.61)
+         skin(0,2.74,0,[[.68,0],[.72,.21],[.52,1.94],[.46,2.34],[.68,2.92],[.58,3.11],[.215,3.31]],'iron',0x567464,11)
+         for(let j=0;j<10;j++){
+           const a=j*TAU/10
+           rod([.74*sin(a),2.85,.74*cos(a)],[.485*sin(a+.18),5.13,.485*cos(a+.18)],.052,'iron',0x638279,5,.017)
+         }
+         ball(0,6.304,0,.285,.399,.34,'iron',0x567464,8)
+         for(const h of sides){
+           rod([h*.46,5.76,0],[h*.734,5.071,.24],.149,'iron',0x597567,6)
+           rod([h*.734,5.071,.24],[h*.462,5.39,.61],.138,'iron',0x597567,6,.089)
+         }
+       })
+     }
+   }else{
+     // Reuse and infill are hypothetical in the fifteenth-century square.
+     for(const s of sides)for(const t of sides){
+       for(let i=0;i<3;i++)house((20+13.2*i)*s,t*(42+4*sin(i*1.71)),10.87,12.42,.083*sin(i),i===0?1:2,true)
+       house(57*s,21*t,13,12,PI/2+.136,2,true)
+       for(let j=0;j<2;j++)evergreen(s*(13.85+4*j),t*(26.94+2*j),9+4*rng1(),j===0)
+       vendor(24*s,14*t,t>0?0x844329:0xa48d65,true)
+       at(34*s,0,24*t,-.18,()=>{
+         c(0,.21,0,1.7,.42,'masonry',base,1.7,10)
+         c(0,.681,0,.76,.94,'stone',limestone,.72,12)
+         foot(0,0,3.242,3.242)
+         rod([1.57,.548,-1.38],[5.73,.598,-1.38],.562,'stone',limestone,10,.591)
+         foot(3.67,-1.38,4.21,1.18)
+       })
+     }
+   }
+ }
 
  column()
  if(now)today()
