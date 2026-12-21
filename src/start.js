@@ -296,6 +296,17 @@ world.addEventListener('touchmove',e=>{
     a.x=x;a.z=z
   }
 },{passive:false})
+function endTouch(e){
+ for(const pos of e.changedTouches){
+   const a=screenTouches.get(pos.identifier);if(!a)continue
+   if(a.walk)player.touch.x=player.touch.z=0
+   if(Math.hypot(pos.clientX-a.ox,pos.clientY-a.oz)<9&&performance.now()-a.start<282){
+     if(screenTouches.size>1){pause();return}
+     ignite()
+   }
+   screenTouches.delete(pos.identifier)
+ }
+}
 world.addEventListener('touchend',endTouch)
 world.addEventListener('touchcancel',endTouch)
 
