@@ -39,6 +39,23 @@ export class Mason {
     const p=[[a,c,g],[b,c,g],[b,e,g],[a,e,g],[a,c,f],[b,c,f],[b,e,f],[a,e,f]]
     for(const ids of [[0,1,2,3],[5,4,7,6],[3,2,6,7],[4,5,1,0],[1,5,6,2],[4,0,3,7]])this.face(mat,ids.map(i=>p[i]),tone)
   }
+  // Turn a stone on the vertical axis, from foot to crown.
+  lathe(mat,x,z,rings,steps=12,tone=1){
+    let prev
+    for(let i=0;i<rings.length;i++){
+      const [r,y,k=1]=rings[i]
+      const row=Array.from({length:steps},(_,j)=>[x+r*cos(tau*(j+.5)/steps),y,z-r*sin(tau*(j+.5)/steps)])
+      if(i){
+        const [pr,py]=rings[i-1],unit=PI*(pr+r)/steps
+        const y1=py+hypot(y-py,r-pr)
+        for(let j=0;j<steps;j++){
+          const j1=(j+1)%steps
+          this.face(mat,[prev[j],prev[j1],row[j1],row[j]],k*tone,[[unit*j,py],[unit*(j+1),py],[unit*(j+1),y1],[unit*j,y1]])
+        }
+      }
+      prev=row
+    }
+  }
   hoop(mat,x,y,z,r,w,n=48) {
     this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
   }
