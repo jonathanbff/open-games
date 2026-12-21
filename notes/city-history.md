@@ -194,3 +194,11 @@ The mosque opened in 1557. Work continued on buildings around it, including a ho
 
 [Archnet · The Süleymaniye complex](https://www.archnet.org/sites/2024) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html)
 
+## 24 · 1609–1617 · Two domes face one another
+
+Beside the old racecourse, the mosque of Sultan Ahmed rose opposite Hagia Sophia. Six minarets framed its cascade of domes.
+
+Sedefkâr Mehmed Ağa set four half domes around the central dome of the Blue Mosque. Compare the two great half domes of Hagia Sophia. The long space beside the mosque, now Sultanahmet Square, preserves the line of the Hippodrome.
+
+[Archnet · Sultan Ahmed Mosque](https://www.archnet.org/sites/2026) · [The Byzantine Legacy · Hippodrome of Constantinople](https://www.thebyzantinelegacy.com/hippodrome) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
+
