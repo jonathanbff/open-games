@@ -109,6 +109,20 @@ export async function renderHall(m,scene,camera,canvas){
   }
   const bounceCam=camera.clone()
   let scale=1,quality='auto',frame=0
+  function resize(choice=quality,res=scale){
+    quality=choice
+    const msaa=choice==='low'||res<.83?0:choice==='high'?4:2
+    if(hdr.samples!==msaa){hdr.dispose();hdr.samples=msaa}
+    scale=choice==='high'?Math.min(1.55,devicePixelRatio):choice==='low'?.64:res
+    const width=innerWidth,height=innerHeight,fac=Math.min(scale,2160/width)
+    const w=Math.round(width*fac),h=Math.round(height*fac)
+    camera.aspect=width/height;camera.updateProjectionMatrix()
+    U.resolution.value=h/720;renderer.setSize(w,h,false);hdr.setSize(w,h)
+    for(const [rt,ratio] of [[air,.5],[glare,.25],[halo,.076],[mirror,scale>.82?.48:.33]])
+      rt.setSize(Math.max(2,Math.round(w*ratio)),Math.max(2,Math.round(h*ratio)))
+    U.steps.value=fac<.82?22:44
+    frame=0
+  }
   let day=1,oil=1,exposure=1
   function setLight(d,o,e){day=d;oil=o;exposure=e}
   const direct=m.lights.map(([x,y,z,p])=>({x,y,z,p,score:0}))
