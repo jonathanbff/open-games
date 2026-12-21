@@ -329,5 +329,24 @@ function wake(U){
 // Separate lanes avoid the surviving breakwater, shoal, and anchored craft.
 // Both are in open water, beyond the walkable mesh and its collision index.
 const lanes=[[fromPort,fromPort(0,102),102,0],[fromHorn,fromHorn(0,127),127,.74]]
+function crossing(group,U){
+ const vessel=boat(U),foam=wake(U)
+ group.add(vessel,foam)
+ return (eye,t)=>{
+   const lane=lanes.find(([, [x,z]])=>(x-eye.x)**2+(z-eye.z)**2<316**2)
+   vessel.visible=foam.visible=!!lane
+   if(!lane)return
+   const [map,,depth,slope]=lane
+   const a=.031*t-.18
+   const x=51*sin(a),z=depth+slope*x-14*cos(a)
+   const [X,Z]=map(x,z),dx=51*cos(a)
+   const [nextX,nextZ]=map(x+dx,z+dx*slope+14*sin(a))
+   const heading=Math.atan2(nextX-X,nextZ-Z)
+   vessel.position.set(X,sea+.054*sin(t*1.54)+.019*sin(t*3.33),Z)
+   vessel.rotation.set(.014*sin(t*1.71),heading,.043*sin(t*1.23+.54),'YXZ')
+   foam.position.set(X,sea+.014,Z)
+   foam.rotation.y=heading
+ }
+}
 
 
