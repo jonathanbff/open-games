@@ -10,3 +10,11 @@ Seventh century BCE
 
 The harbour and headland explain why settlers chose this shore. The timber landing, houses and boats are imagined.
 
+## A day at the races
+
+Later Roman Hippodrome
+
+![A day at the races](../public/art/view-races.jpg)
+
+An imagined race after the stadium’s expansion. The Egyptian obelisk belongs to the later fourth century, long after work began on the track.
+
