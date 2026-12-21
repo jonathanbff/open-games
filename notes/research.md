@@ -52,3 +52,9 @@ Two churches had already stood on this site. The first opened in 360 and burned 
 
 [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+### 2 · 532–537 · Four great piers
+
+Anthemios of Tralles and Isidore of Miletus set out four massive piers around a central square. Trace their positions against the slender columns that divide the nave from the side aisles. Those columns carry arcades and galleries. The main dome relies on the much heavier piers. This stage isolates their arrangement during construction.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm)
+
