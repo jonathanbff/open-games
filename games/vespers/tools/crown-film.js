@@ -3,6 +3,7 @@ import {makePresentation} from '../src/crown/presentation.js'
 import {Campaign} from '../src/crown/simulation.js'
 import {Champion} from '../src/crown/champion.js'
 import {KeepSound} from '../src/crown/sound.js'
+import {inputs as drillInput,shots as bouts} from './duel-film.js'
 import {MathUtils} from 'three'
 
 const $=id=>document.getElementById(id)
@@ -24,7 +25,8 @@ const shots=[
   [6165,6495,'The quickstep'],
   [6855,7170,'The Hollow King']
 ]
-const frameCount=intro+shots.reduce((a,[i,j])=>a+j-i,0)
+const duel=typeof DUEL_FILM!=='undefined'&&DUEL_FILM
+const frameCount=duel?bouts.reduce((n,[length])=>n+length,0):intro+shots.reduce((a,[i,j])=>a+j-i,0)
 const duration=frameCount/fps
 const config={width,height,framerate:fps,bitrate:27_000_000,latencyMode:'realtime',
   codec:'avc1.64002a',avc:{format:'annexb'}}
