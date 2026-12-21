@@ -89,6 +89,50 @@ const forms={
   cone:new T.CylinderGeometry(0,1,1,9).translate(0,.5,0),
   shrub:new T.IcosahedronGeometry(1,0)
 }
+// One merged mesh per building group, with a separate foundation height and
+// construction sequence on every component. No per-frame geometry allocations.
+class Builder{
+  constructor(){
+    this.p=[];this.n=[];this.c=[];this.s=[];this.i=[]
+    this.origin(0,0,0)
+  }
+  origin(x,z,y=height(x,z),angle=0,delay=0){
+    this.x=x;this.z=z;this.y=y;this.angle=angle;this.delay=delay
+    this.ca=cos(angle);this.sa=sin(angle)
+  }
+  form(shape,color,x,y,z,w,h,d,angle=0){
+    const g=forms[shape],p=g.attributes.position.array,n=g.attributes.normal.array
+    const col=typeof color==='number'?new T.Color(color):color
+    const c=cos(angle+this.angle),s=sin(angle+this.angle)
+    const x0=this.x+this.ca*x+this.sa*z,z0=this.z-this.sa*x+this.ca*z
+    const base=this.p.length/3
+    for(let j=0;j<p.length;j+=3){
+      const X=p[j]*w,Z=p[j+2]*d
+      this.p.push(x0+c*X+s*Z,this.y+y+p[j+1]*h,z0-s*X+c*Z)
+      const dx=n[j]/w,dy=n[j+1]/h,dz=n[j+2]/d,k=1/sqrt(dx*dx+dy*dy+dz*dz)
+      this.n.push(k*(c*dx+s*dz),k*dy,k*(c*dz-s*dx))
+      this.c.push(col.r,col.g,col.b)
+      this.s.push(this.y,this.delay)
+    }
+    if(g.index){const idx=g.index.array;for(let j=0;j<idx.length;j++)this.i.push(base+idx[j])}
+    else for(let j=0;j<p.length/3;j++)this.i.push(base+j)
+  }
+  box(...p){this.form('box',...p)}
+  round(col,x,y,z,r,h){this.form('column',col,x,y,z,r,h,r)}
+  cap(col,x,y,z,r,h){this.form('dome',col,x,y,z,r,h,r)}
+  roof(...p){this.form('roof',...p)}
+  cone(col,x,y,z,r,h){this.form('cone',col,x,y,z,r,h,r)}
+  finish(){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(this.p,3))
+    g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(this.c,3))
+    g.setAttribute('rise',new T.Float32BufferAttribute(this.s,2))
+    g.setIndex(this.i)
+    g.computeBoundingSphere()
+    return g
+  }
+}
 
 const seen=new Set()
 
