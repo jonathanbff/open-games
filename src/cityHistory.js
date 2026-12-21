@@ -9,6 +9,9 @@ const sequence = [
   ['arena', 203, 'Early 3rd century', 'hippodrome', 'arena', -1, null,
     'A track for chariots',
     'Later writers credit Emperor Severus with starting the Hippodrome. Here, crowds would watch chariots race below the imperial box.'],
+  ['constantine', 330, '324–330', 'forum', 'foundation', -1, null,
+    'Constantine’s new capital',
+    'On the eleventh of May, 330, Constantine dedicated his new city. A column of purple stone rose at the heart of his circular forum.'],
 ]
 
 const bibliography = {
