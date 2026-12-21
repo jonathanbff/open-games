@@ -232,7 +232,7 @@ function sampleCount(renderer) {
   return [2,4].find(n => rgb?.includes(n) && depth?.includes(n)) ?? 0
 }
 
-export function createFinish(renderer,scene,camera,sun) {
+export function createFinish(renderer,scene,camera,sun,options={}) {
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1
   if(!renderer.extensions.has('EXT_color_buffer_float') &&
@@ -276,11 +276,11 @@ export function createFinish(renderer,scene,camera,sun) {
     centreOffset:centre, toSun, hasSun:0
   })
   const soften = make('Bilateral atmosphere',denoise,{field:raw.texture,texel:new T.Vector2()})
-  const extract = make('Highlight knee',highlights,{...common,threshold:grade.threshold,texel:new T.Vector2()})
+  const extract = make('Highlight knee',highlights,{...common,threshold:options.threshold??grade.threshold,texel:new T.Vector2()})
   const medium = make('Diffusion',diffuse,{glow:glimmer.texture,texel:new T.Vector2()})
   const broad = make('Diffusion',diffuse,{glow:halo.texture,texel:new T.Vector2()})
   const finish = make('Film response',composite,{
-    ...common,...grade,field:field.texture,fieldSize,
+    ...common,...grade,...options,field:field.texture,fieldSize,
     glimmer:glimmer.texture,halo:halo.texture,veil:veil.texture,sunTint
   },true)
 
