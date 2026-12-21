@@ -103,6 +103,15 @@ function counter(m,x,w,kind,dye,rich){
   }
 }
 
+function shutter(m,x,y,w,h,c,amount){
+  for(const s of sides){
+    m.at(x+s*(w/2+.035),y,.061,-s*amount,()=>{
+      m.panel(s*w*.233,0,.012,w*.466,h,'timber',c)
+      for(const t of sides)m.panel(s*w*.233,t*h*.336,.029,w*.449,.076,'timber',beam)
+      m.panel(s*w*.238,0,.021,.013,h,'plain',soot)
+    })
+  }
+}
 
 
 
