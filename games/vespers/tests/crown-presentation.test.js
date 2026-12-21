@@ -33,5 +33,32 @@ test('sub-frame poses share one timeline and never write into gameplay',()=>{
  assert.equal(frames.sample(.1).p.z,6)
 })
 
+test('every held cut extends on impact and feeds the next stroke without a return flourish',()=>{
+ const model=makeFighter(),game=new Campaign()
+ for(const e of game.stage)e.hidden=true
+ const tip=new T.Vector3(),last=tip.clone()
+ const contacts=[]
+ const p=game.p
+ let peak=0
+ for(let i=0;i<165;i++){
+  const prior=p.phase
+  game.step(1/60,{attack:i<135})
+  model.root.position.set(p.x,0,p.z)
+  model.root.rotation.y=p.yaw
+  model.update(1/60,game.time,p)
+  model.tip.getWorldPosition(tip)
+  if(i>0)peak=Math.max(peak,tip.distanceTo(last)*60)
+  last.copy(tip)
+  if(p.action!=='attack')continue
+  if(prior<.48&&p.phase>=.48){
+   assert.ok(p.z-tip.z>1.7)
+   assert.ok(tip.y>.81&&tip.y<1.66)
+   contacts.push(p.combo)
+  }
+  if(p.combo===0&&p.phase>.7||p.combo===1&&p.phase<.25)assert.ok(tip.x<-.17)
+ }
+ assert.deepEqual(contacts,[0,1,2])
+ assert.ok(peak<26,'peak tip speed '+peak)
+})
 
 
