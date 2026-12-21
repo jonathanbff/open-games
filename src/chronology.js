@@ -1,4 +1,5 @@
 import {PI,TAU,cos,sin} from './model.js'
+import {limits,occupied,outdoor} from './district.js'
 export const years=[537,1453,2026]
 export const eraName=year=>year===537?'537 · Justinian’s church':year===1453?'1453 · Constantinople':'Today · Ayasofya'
 export const yearLabel=year=>year===2026?'Today':String(year)
@@ -15,6 +16,11 @@ export function visibleIn(name,year){
 // The last free point is remembered for a round trip without walking.
 export function clearAt(p,bounds){
  if(p.angle!=null)return true
+ if(bounds.city&&outdoor(p)){
+   const {x,z}=p
+   return x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!bounds.city(x,z).some(b=>occupied(p,b))
+ }
+ if(bounds.city&&p.y<1&&p.z>43.43&&p.z<=44.73&&Math.abs(p.x)<=1.75)return true
  if(p.x>32.42||p.z>43.43||p.z< -34.22)return false
  return !bounds.some(b=>{
    if(b.y>p.y+1.72||b.y+b.height<=p.y)return false
@@ -31,12 +37,13 @@ export function settle(player,bounds){
  player.anchor=null
  if(clearAt(p,bounds))return 0
  // A 4 cm search step is comfortably below the radius of a visitor.
- for(let r=.04;r<=13;r+=.04){
+ const field=bounds.city&&outdoor(p)
+ for(let r=.04;r<=(field?39:13);r+=r<2?.04:.1){
    const count=Math.ceil(34+r*23)
    for(let j=0;j<count;j++){
      const angle=j*TAU/count
      const x=p.x+r*sin(angle),z=p.z+r*cos(angle)
-     if(x< -32.42||!clearAt({x,z,y:p.y},bounds))continue
+     if((!field&&x< -32.42)||!clearAt({x,z,y:p.y},bounds))continue
      player.anchor={x:p.x,y:p.y,z:p.z,lastX:x,lastZ:z}
      p.x=x;p.z=z
      return r
