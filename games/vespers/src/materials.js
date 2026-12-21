@@ -30,3 +30,31 @@ export async function materials() {
   }
 }
 
+// A procedural high-dynamic-range interior panorama. The brightest sources
+// are tall leaded windows, deliberately placed to glint on curved steel.
+export function lightProbe(renderer) {
+  const w=512,h=256, data=new Float32Array(w*h*4)
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const u=x/w*Math.PI*2, v=y/h-.5
+    const n=(y*w+x)*4
+    const light = Math.pow(Math.abs(Math.cos(u)),2)
+    const slat=Math.abs(Math.sin((u+.035)*7))
+    const glass=v>-.029&&v<.29 && slat<.48 && Math.abs(v-.10)>.007
+    const glint=glass ? .4+light*light*(Math.cos(u)<0?15:8) : 0
+    const bounce=Math.max(0,Math.sin(u*10 + v*2))
+    const sky=(.085+.08*bounce)*Math.max(0,1-Math.abs(v)*1.8)
+    const fire=v<-.014 && v>-.052 && slat<.13 ? 3.3 : 0
+    data[n]=sky+glint*(Math.cos(u)>0?1.23:.87)+fire
+    data[n+1]=sky*.89+glint+fire*.55
+    data[n+2]=sky*.78+glint*(Math.cos(u)>0?.69:1.36)+fire*.22
+    data[n+3]=1
+  }
+  const panorama=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType)
+  panorama.mapping=T.EquirectangularReflectionMapping
+  panorama.needsUpdate=true
+  const generator=new T.PMREMGenerator(renderer)
+  const map=generator.fromEquirectangular(panorama).texture
+  generator.dispose()
+  panorama.dispose()
+  return map
+}
