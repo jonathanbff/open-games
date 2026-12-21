@@ -69,6 +69,18 @@ function unlock(){
   audio.unlock()
   if(!soundscape)soundscape=atmosphere(audio,world.index)
 }
+function setGuide(value){
+  auto=value
+  $('follow').textContent=value?'Stop guided walk':'Guided walk'
+  $('follow').setAttribute('aria-label',$('follow').textContent)
+  $('follow').setAttribute('aria-pressed',String(value))
+  $('bottom').classList.toggle('following',value)
+  if(!started){
+    started=true
+    $('bottom').classList.add('started')
+    showNotice(land().goal,2.6)
+  }
+}
 function hideUI(value){
   clean=value
   $('hud').classList.toggle('clean',value)
