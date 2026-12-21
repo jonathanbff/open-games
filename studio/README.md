@@ -8,7 +8,7 @@ Enter a goal in English or Portuguese. For example, try “Melhorar o som do por
 
 **Project context** shows the shared rules and the journal stops that match the current request. When a stop matches, the brief includes the camera pose, the historical caveat and a link from the game's bibliography. Coordinates refer to the scene. They are not survey measurements. The matching system uses a local glossary, so review the selection, especially for ambiguous wording.
 
-Select **Review brief** to copy the complete handoff into Codex with the sophia project open, or save a Markdown copy. The plan starts with research when needed, then groups related work into waves of up to three specialists. Integration precedes review and packaging.
+Select **Review brief** to copy the complete handoff into Codex with the project open, or save a Markdown copy. The plan starts with research when needed, then groups related work into waves of up to three specialists. Integration precedes review and packaging.
 
 ## Terminal
 
