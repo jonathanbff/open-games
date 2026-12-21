@@ -1,0 +1,49 @@
+@import "./style.css";
+#hud{background:linear-gradient(to bottom,#09080599,transparent 20%,transparent 77%,#0606058a)}
+#hud header{filter:drop-shadow(0 1px 5px #0d0906) drop-shadow(0 1px 12px #0d09068c)}
+#places{width:auto;border-radius:50px;gap:9px;padding:0 17px;font-size:12px;letter-spacing:.04em}
+#places svg{width:17px}
+#gallery{display:flex;align-items:center;justify-content:center;text-align:center;background:#080705d4;backdrop-filter:blur(15px);overflow:auto;touch-action:pan-y;animation:fade .4s}
+.atlas{margin:auto;padding:36px 0;width:min(91vw,1240px)}
+.atlas h2{margin-top:12px;font-size:clamp(32px,4vw,56px)}
+.atlas .rule{margin:23px auto 36px}
+.cards,.menuActions{display:flex;gap:clamp(14px,1.5vw,34px);justify-content:center}
+.cards button{font:500 clamp(15px,1.52vw,23px) var(--serif);letter-spacing:.03em;position:relative;text-shadow:0 2px 5px #000;isolation:isolate;overflow:hidden;align-items:end;padding:3vh 8px;width:33%;height:min(47vh,510px);border:1px solid #e1bd795e;background:#2d2213}
+.cards button:before,.cards button:after{content:'';position:absolute;inset:0;z-index:-1;transition:transform .9s ease-out}
+.cards button:before{background:var(--scene) center/cover no-repeat}
+.cards button:after{background:linear-gradient(transparent 31%,#100b0780 69%,#100b07f5)}
+.cards button:hover:before{transform:scale(1.065)}
+.cards button:hover,.cards button[aria-current=true]{border-color:#e5c080;box-shadow:0 0 0 3px #1d130d,0 0 0 4px #a7814455}
+.cards small{color:var(--gold);font:600 10px Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase;display:block;margin-bottom:10px}
+#place0{--scene:url('./assets/Court.jpg')}
+#place1{--scene:url('./assets/Crypt.jpg')}
+#place2{--scene:url('./assets/Watch.jpg')}
+.menuActions{flex-direction:column;gap:9px;align-items:center;margin-top:5vh}
+.menuActions #back{padding:9px 24px;color:var(--gold);font-size:13px}
+#ending #next{width:fit-content;min-width:230px;margin-top:0}
+#ending #replay{margin-top:11px}
+#ending #endGallery{margin-top:0;color:var(--gold)}
+#bottom.started:not(.lighting):not(.following) #follow{display:flex;font-size:11px;padding:12px 15px;background:#0f0d0a73;box-shadow:none;border-color:#fff2d85c}
+#bottom.ritual #controls{display:none}
+#controls span,#walkHint{text-shadow:0 1px 3px #0a0703,0 1px 7px #0a0703}
+#walkHint{padding:6px 12px;border-radius:5px;background:#0c090781}
+#walkHint:hover{background:#0c0907cf}
+#bottom.lighting #light{white-space:nowrap}
+#loading{transition:opacity .55s ease-out}
+#loading.ready .rule{animation:none}
+@media(max-width:680px){
+ #places{width:32px;padding:0}
+ #places span{display:none}
+ .atlas{width:min(88vw,430px);padding:24px 0}
+ .atlas .rule{margin:18px auto 25px}
+ .cards{flex-direction:column}
+ .cards button{width:100%;height:17vh;padding-bottom:2vh;font-size:19px}
+ .cards small{margin-bottom:3px}
+ .menuActions{margin-top:28px}
+}
+@media(max-height:550px) and (min-width:681px){
+ .atlas{padding:15px 0}
+ .atlas .rule,.atlas .eyebrow{display:none}
+ .atlas h2{font-size:26px;margin:0 auto 18px}
+ .menuActions{flex-direction:row;margin-top:22px}
+}
