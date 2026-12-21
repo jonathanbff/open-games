@@ -340,5 +340,29 @@ export class AbbeyAudio {
     }
   }
 
+  chime(n) {
+    const c=this.ctx;
+    if(!c || this.muted || this.paused)return;
+    const out=pan(c,this.bellBus,n===1 ? .42 : n===2 ? -.42 : 0);
+    const notes=n===3 ? [62,69,74] : [n===2 ? 69 : 62];
+    const partials=[
+      [.5,.45,4.3], [1,1,4.1], [1.003,.32,3.6], [1.192,.14,1.9],
+      [1.502,.33,2.67], [2.002,.39,2.33], [2.54,.087,1.6],
+      [3.46,.09,1.1], [4.06,.075,.63], [5.1,.039,.32]
+    ];
+    const start=c.currentTime+.005;
+    for(let i=0;i<notes.length;i++) {
+      const t=start+i*.657;
+      for(const [ratio,level,decay] of partials) {
+        const source=c.createOscillator();
+        source.frequency.value=hz(notes[i])*ratio;
+        const volume=gain(c,out,0);
+        volume.gain.setValueAtTime(0,t);
+        volume.gain.linearRampToValueAtTime(.115*level/(1+i*.22),t+.012);
+        volume.gain.exponentialRampToValueAtTime(.00002,t+decay);
+        this.play(source,volume,t,decay+.03);
+      }
+    }
+  }
 
 }
