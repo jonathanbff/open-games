@@ -70,6 +70,53 @@ vec3 tintAt(vec3 n,float transmission,float direct){
 }
 `
 
+function flock(U,gull,count){
+ const g=bird(gull)
+ const pose=new T.InstancedBufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage)
+ g.setAttribute('pose',pose)
+ const material=new T.ShaderMaterial({
+   side:T.DoubleSide,uniforms:U,
+   vertexShader:`
+   attribute vec4 tint,pose;
+   varying vec3 P,pigment;
+   // Rotate around the shoulder first. The wrist bends independently,
+   // trailing the humerus through each power stroke and recovery.
+   mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
+   void main(){
+     vec3 p=position;
+     float spread=pose.x,beat=pose.y,flex=pose.z;
+     if(tint.a==59.){
+       float span=abs(p.x)-.031;
+       float hand=max(0.,span-.187);
+       vec2 v=rot(beat)*(vec2(span-hand,p.y-.14)+rot(flex)*vec2(hand,0.));
+       vec3 open=vec3(sign(p.x)*(.031+v.x),.14+v.y,p.z);
+       vec3 shut=vec3(sign(p.x)*(.055+.014*sin(7.*span)),.151+p.z*.21,.06-span*.78);
+       p=mix(shut,open,spread);
+     }
+     if(tint.a==56.)p.yz=vec2(.119,.05)+rot(pose.w)*(p.yz-vec2(.119,.05));
+     if(tint.a==58.)p.yz=vec2(.081,0.)+rot(1.27*spread)*(p.yz-vec2(.081,0.));
+     pigment=tint.rgb*(.91+.09*fract(float(gl_InstanceID)*.752));
+     P=(instanceMatrix*vec4(p,1.)).xyz;
+     gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+   }`,
+   fragmentShader:light+`
+   uniform mat4 closeSpace;
+   uniform sampler2D shadeNear;
+   void main(){
+     vec3 n=normalize(cross(dFdx(P),dFdy(P)));
+     vec3 c=(closeSpace*vec4(P,1.)).xyz*.5+.5;
+     float shadow=1.;
+     if(all(lessThan(abs(c-.5),vec3(.495))))
+       shadow=smoothstep(-.00018,.00018,texture2D(shadeNear,c.xy).r-c.z);
+     gl_FragColor=vec4(tintAt(n,.14,shadow),1.);
+   }`
+ })
+ const mesh=new T.InstancedMesh(g,material,count)
+ mesh.name=gull?'Gulls':'Rock doves'
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ mesh.frustumCulled=false // dynamically compact the nearby subset below
+ return mesh
+}
 
 
 const airborne=[
