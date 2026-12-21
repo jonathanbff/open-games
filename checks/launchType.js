@@ -53,6 +53,24 @@ export function graphics(c,s,poster=false,story=false){
    sh.addColorStop(0,'#fff9d000');sh.addColorStop(.5,'#fffbe7f1');sh.addColorStop(1,'#fff0b000')
    c.shadowColor='#ffba4180';c.shadowBlur=23*k;c.shadowOffsetY=0;txt(str,-1.5,size,sh,track,fit,'Cinzel',700);c.restore()
  }
+ function key(letter,at,year,alpha=1,y=1260){
+    const dt=t-at,press=ease((dt+.09)/.09)*(1-ease((dt-.08)/.19))
+    const zoom=1-.058*press
+    const caption=year.length>=6
+    c.save();c.globalAlpha*=alpha
+    const w=caption?460:278
+    c.translate(X-w/2-19,y);c.scale(zoom,zoom)
+    const rect=(a,b,r,dy,col)=>{c.beginPath();c.roundRect(-a/2,-b/2+dy,a,b,r);c.fillStyle=col;c.fill()}
+    c.shadowColor='#150903bb';c.shadowBlur=20*k
+    rect(100,100,20,8,'#473524')
+    c.shadowBlur=0;c.translate(0,press*7)
+    rect(100,97,19,0,'#ffda8a')
+    rect(95,92,17,0,dt>=0?'#ffe0a4':'#16151a')
+    txt(letter,-3,58,dt>=0?'#241302':'#ffdb90',0,92,'Manrope Variable',800,0)
+    c.restore()
+    c.save();c.globalAlpha*=alpha;c.shadowColor='#080701';c.shadowBlur=10*k
+    txt(year,y-1,caption?54:102,dt>=0?'#fff4d9':'#ffe9b0',caption?3:1,w,caption?'Manrope Variable':'Cinzel',caption?800:700,X+73);c.restore()
+ }
  const pap='#fff8eb',amber='#ffda8a'
  if(poster){
     if(j===0){
