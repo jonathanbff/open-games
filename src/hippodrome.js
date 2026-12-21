@@ -23,6 +23,17 @@ export function hippodrome(m,year){
     for(let j=0;j<3;j++)at(x,y,z,a+j*1.043,()=>sheet(1,1,(u,v)=>
       [(u-.5)*w,v*h,h*.19*v,.01+u*.426,.026+v*.45],'canopyLeaf',c))
   }
+  function spolia(x,y,z,length){
+    // Fallen shaft, chipped collar and an orphaned base.
+    at(x,y,z,(wear()-.5)*.24,()=>{
+      const A=-length*.5,B=length*.5,k=wear()<.39?'green':stone
+      rod([A,.494,0],[B,.316,0],.392,k,cream,12,.333)
+      rod([B-.014,.316,0],[B+.029,.316,0],.335,cut,grey,12,.001)
+      for(const i of [0,.16])rod([A+i,.49,0],[A+i+.11,.48,0],.456,stone,pale,12,.495)
+      box(A-.208,.406,0,.39,.92,.91,cut,cream,[.188,0,-.068])
+      for(let j=0;j<5;j++)box(B+wear()*.5,.085,(wear()-.5)*1.3,.38,.278,.27,rock,j%2?grey:warm,[wear(),wear(),wear()])
+    })
+  }
 
 
 
