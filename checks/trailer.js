@@ -30,6 +30,12 @@ function draw(n,warm=0,alpha=1,dt=1/30){
  ink.drawImage(source,0,0,width,height)
  ink.globalAlpha=1
 }
+function render(n,warm=0,cover=false){
+ const s=shot(n,tall)
+ const samples=cover||width<1000||s.j===19?1:[0,6,7,8,9,10,11,12,13,14].includes(s.j)?4:2
+ for(let i=0;i<samples;i++)draw(n+(i+.5)*.5/samples,warm,1/(1+i),1/(30*samples))
+ overlay(ink,n,s,tall,cover)
+}
 const all=Array.from({length:end},(_,i)=>i)
 let abort=false
 function button(label,action){const el=document.createElement('button');el.textContent=label;el.onclick=action;bar.appendChild(el)}
