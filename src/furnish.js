@@ -60,6 +60,27 @@ export function dress(m){
     if(lit)m.flare(x,y+h+.056,z,.68+rnd()*.39)
     else m.wicks.push(m.point(x,y+h+.054,z))
   }
+  function candles(x,z,h,r,n=11,y=0){
+    at(x,y,z,0,()=>{
+      m.shade(0,0,0,.82,.79);m.obstacle(0,0,r*1.7,r*1.7)
+      m.skin(0,0,0,[[.25,0],[.26,.045],[.23,.072],[.21,.1],[.13,.14],[.093,.23],[.057,.29],[.046,h*.61],[.067,h*.76],[.103,h-.18],[.194,h-.128],[r-.014,h-.066],[r,h],[.01,h]],brass)
+      m.sphere(0,h*.54,0,.112,.127,.112,brass)
+      m.cyl(0,h-.027,0,r+.001,.091,'band',pale,r+.004,38,true)
+      for(const [a,b] of [[.22,.09],[.107,h-.18],[r,h+.018],[r,h-.071],[.07,h*.4]])ring(0,b,0,a,.013,brass,undefined,36)
+      m.cyl(0,h+.007,0,r*.92,.018,'stone',0xba9053,r*.92,30)
+      for(let i=0;i<n;i++){
+        const a=i*2.4,rad=.82*r*Math.sqrt((i+1)/n)
+        taper(cos(a)*rad,h+.014,sin(a)*rad,.017+.017*rnd(),.067+rnd()*.36)
+      }
+      taper(0,h+.013,0,.031,.48,false)
+      for(let i=0;i<7;i++){
+        const a=rnd()*TAU,rx=r*cos(a),rz=r*sin(a),l=.01+rnd()**2*.18
+        m.sphere(rx,.002+h,rz,.038,.017,.028,'skin',pale,6)
+        rod([rx,h,rz],[rx,h-l,rz],.013,'skin',pale,6,.006)
+      }
+      m.light(0,h+.32,0,n*.72)
+    })
+  }
   for(const s of signs){
     candles(s*1.54,37.14,1.01,.353,s<0?10:15)
     candles(s*2.32,37.87,s<0?.8:1.16,.314,9)
