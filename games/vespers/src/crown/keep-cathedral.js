@@ -162,6 +162,38 @@ function cloisterSide(r,s) {
   for(const z of [-8,0,8])sconce(r,s*10.472,2.65,z,yaw)
 }
 
+export function cloisterCourt(r) {
+  const {g,m}=r
+  portal(r,12,PI,1)
+  portal(r,-12,0,2)
+  for(const s of sides) {
+    cloisterSide(r,s)
+    turret(r,s*9.82,-14.689,2.118,11.571,true)
+    turret(r,s*6.321,14.812,2.64,9.993,false)
+    g.frame(0,0,-12)
+    lancet(r,s*8.743,1.109,.086,2.471,6.54,true)
+    banner(r,s*4.766,7.829,.34,1.341,4.297)
+    ivy(r,s*6.014,8.8,.294,4.338,3.997,16)
+    g.frame(0,0,12,PI)
+    lancet(r,s*5.36,1.45,.07,2.09,5.34,true)
+    lancet(r,s*9.31,1.45,.07,2.09,5.34,true)
+    guardian(r,s*6.143,-9.883,-s*.38,1.4,false)
+    cypress(r,s*8.734,-10.107,6.731)
+    cypress(r,s*9.284,9.83,6.276)
+    cypress(r,s*9.369,.411,5.981)
+    moss(r,s*8.528,.461,1.969,3.399,117)
+    moss(r,s*8.227,9.518,2.422,1.974,69)
+    moss(r,s*7.226,-9.939,2.991,1.516,88)
+    stoneCross(r,s*7.249,.973,-.38*s,.976)
+    stoneCross(r,s*8.34,2.528,.11*s,.71)
+    stoneCross(r,s*8.003,-1.04,-.2*s,1.177)
+    stoneCross(r,s*6.901,-1.563,-.402*s,.76)
+    stoneCross(r,s*7.93,9.474,-.893*s,.785)
+    brazier(r,s*4.665,9.811)
+  }
+  for(const [x,z] of [[5.62,6.441],[6.438,7.446],[7.443,7.612],[8.494,6.437]])whiteRoses(r,x,z)
+  scatter(r,422,4.47)
+}
 
 
 
