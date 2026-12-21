@@ -34,6 +34,75 @@ function hatch(phase,pressure){
   return clamp((pressure-d)*5+.4)
 }
 
+// Deterministic, with no canvas dependency. Raw RGBA in, opaque RGBA out.
+export function engrave(rgba,w=W,h=H){
+  const n=w*h,lum=new Float32Array(n),hist=new Uint32Array(256)
+  for(let i=0,j=0;i<n;i++,j+=4){
+    const l=(.266*rgba[j]+.621*rgba[j+1]+.113*rgba[j+2])|0
+    hist[l]++
+    lum[i]=l
+  }
+  // Set paper and black points separately for every visit. Leave room for
+  // window edges when the player stands in a very dim aisle.
+  function quantile(f){
+    let q=0
+    for(let i=0;i<256;i++)if((q+=hist[i])>=f*n)return i
+    return 255
+  }
+  const low=quantile(.015),span=max(57,quantile(.95)-low)
+  for(let i=0;i<n;i++)lum[i]=clamp((lum[i]-low)/span)
+  const scratch=new Float32Array(n)
+  const fine=inkWash(lum,w,h,1,scratch)
+  const mid=inkWash(fine,w,h,3,scratch)
+  const wide=inkWash(mid,w,h,21,scratch)
+  const body=inkWash(wide,w,h,11,scratch)
+  const out=new Uint8ClampedArray(n*4)
+  // Small shifts in the hand over a long ruling. Resolve the brush phases
+  // per axis rather than calling sin for every sample of each layer.
+  function waves(f,g){
+    const a=new Float32Array(w),b=new Float32Array(w)
+    const c=new Float32Array(h),d=new Float32Array(h)
+    for(let x=0;x<w;x++){a[x]=sin(x*f);b[x]=Math.cos(x*f)}
+    for(let y=0;y<h;y++){c[y]=sin(y*g);d[y]=Math.cos(y*g)}
+    return (x,y)=>a[x]*d[y]+b[x]*c[y]
+  }
+  const curl=waves(.058,.021),furl=waves(-.029,.041),wave=waves(.037,.138)
+  const ragA=waves(.18,.21),ragB=waves(-.055,.24),ragC=waves(.018,.033)
+  let seed=1453
+
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+    const j=i*4,light=lum[i],a=fine[i],b=mid[i],c=wide[i],base=body[i]
+    seed=(Math.imul(seed,1664525)+1013904223)|0
+    const nib=(seed>>23)/512,grit=((seed>>13)&1023)/1024-.5,fiber=((seed>>4)&511)/512-.5
+    const dark=clamp((.5-c)*2),detail=1+.76*dark
+    // Uneven loading of a split nib. Emphasise the dark side of a line
+    // at two scales, leaving fine white breaks between adjacent marks.
+    const pool=clamp(detail*((b-a)*6.9+(a-light)*4.8+(c-b)*1.1)-.043+grit*.094)
+    const relief=clamp((a-b)*4.2+(light-a)*3.2)
+    const shade=clamp(.78-.48*b-.24*a-.14*light+.74*(base-b)+1.03*(c-b)+1.22*(b-a))
+    const warm=clamp((rgba[j]-rgba[j+2]-min(42,rgba[j]*.23))/91)
+    const wobble=.23*curl(x,y)+.19*furl(x,y)+.081*grit
+    const diagonal=hatch(.137*x+.11*y+wobble+1.32*base, .009+.21*shade)
+    const cross=hatch(.171*x-.068*y-wobble+.087*wave(x,y)+1.81*base,.017+.166*shade)
+    const short=hatch(.041*x+.222*y+wobble-.94*base,.021+.19*shade)
+    const h1=diagonal*smooth((shade-.18+nib*.062)/.34)
+    const h2=cross*smooth((shade-.46+fiber*.16)/.29)
+    const h3=short*smooth((shade-.68+grit*.09)/.27)
+    const stroke=.43*h1+.302*h2+.227*h3
+    const ink=clamp((.84*pool+stroke*(.88+.31*nib)+.47*shade*shade-.19*relief))
+    // Feather ragged margins, suggesting a page rather than a rectangular photo.
+    const margin=min(x,w-x-1,y,h-y-1)
+    const rough=8*ragA(x,y)+5*ragB(x,y)+7*ragC(x,y)
+    const edge=smooth((margin-2+rough+grit*12)/42)
+    const wash=clamp(.21*shade+.65*warm+.15*(base-.45)+.066*nib)
+    const v=4*grit+8*fiber+1.9*wave(x,y)
+    out[j]=242+edge*(v-194*ink-10*wash)
+    out[j+1]=226+edge*(v-193*ink-48*wash)
+    out[j+2]=189+edge*(v-165*ink-77*wash)
+    out[j+3]=255
+  }
+  return out
+}
 
 // Draw the feather once and rotate its shaft around the pen point.
 function sheet(w=W,h=H){
