@@ -89,6 +89,13 @@ function shove(a,yaw,power){
 function createRun(difficulty=1,cycle=0){
  return {version:2,zone:0,difficulty,cycle,kills:[],lit:[],relics:[],gifts:[],time:0,parries:0,downs:0}
 }
+export function validSave(data){
+ return data?.version===2&&[0,1,2].includes(data.zone)&&[0,1,2].includes(data.difficulty)&&
+  ['kills','lit','relics','gifts'].every(k=>Array.isArray(data[k])&&data[k].every(v=>Number.isInteger(v)&&v>=0&&v<=({kills:22,lit:3,relics:2,gifts:2})[k]))&&
+  data.gifts.length>=data.zone&&data.gifts.length<=Math.min(2,1+data.zone)&&
+  ['kills','lit','relics'].every(k=>new Set(data[k]).size===data[k].length)&&
+  ['cycle','time','parries','downs'].every(k=>Number.isFinite(data[k])&&data[k]>=0)
+}
 
 export class Campaign{
  constructor(obstacles=[],run=null,emit=()=>{}){
