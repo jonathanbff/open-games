@@ -190,6 +190,32 @@ function back(){
  if(['new','siege','won','dead','previewEnd'].includes(page)){home();return}
  if(page==='pause')layers('play')
 }
+function action(id){
+ if(!ready)return
+ audio.unlock()
+ if(id==='continue')start('continue')
+ else if(id==='begin')difficulty()
+ else if(id==='survival')difficulty(true)
+ else if(id==='demo')start('demo')
+ else if(id==='resume')layers('play')
+ else if(id==='plus')start('new',game.run.difficulty,game.run.cycle+1)
+ else if(id==='restart')start(game.siege?'siege':'continue',game.run.difficulty)
+ else if(id==='title'||id==='stop')home()
+ else if(id==='back')back()
+ else if(id==='pausebtn')pause()
+ else if(id==='mapbtn'||id==='journal'){journalFrom=id==='mapbtn'?'play':'pause';journal()}
+ else if(id==='options'){previous=layer==='modal'?'pause':'title';options()}
+ else if(id==='quality'){settings.graphics=(settings.graphics+1)%3;scale=1;resize();store.set('settings',settings);options()}
+ else if(id==='sound'||id==='audio'){toggle();if(id==='sound')options()}
+ else if(id.startsWith('level'))start(page==='siege'?'siege':'new',Number(id.at(-1)))
+ else if(id.startsWith('choose')){
+  game.choose(Number(id.at(-1)))
+  if(game.mode==='play')layers('play');else checkMode()
+ }else if(id.startsWith('story')){
+  const [title,words]=stories[Number(id.at(-1))]
+  menu('story','Keepsake',title,'<p>'+words+'</p>'+wayback)
+ }
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
