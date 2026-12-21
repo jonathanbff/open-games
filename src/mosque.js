@@ -9,6 +9,10 @@ const warm=0xfff1dc,grey=0xbfc9c5,teal=0x135051,coal=0x182728
 export function mosque(m){
   const at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),skin=m.skin.bind(m)
   const face=m.surface.bind(m),cyl=m.cyl.bind(m),ring=m.ring.bind(m)
+  function tile(x,y,z,w,h){
+    const rows=Math.max(1,Math.round(h/w)),cols=Math.max(1,Math.round(w/h))
+    for(let j=0;j<rows;j++)face(1,1,(u,v)=>[x+(u-.5)*w,y+((j+v)/rows-.5)*h,z,u*cols,v],'ottoman')
+  }
   function border(x,y,z,w,h,t,d,k=stone,c=warm){
     for(const s of sides){
       box(x+s*(w-t)/2,y,z,t,h,d,k,c)
