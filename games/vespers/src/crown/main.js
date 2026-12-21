@@ -120,6 +120,13 @@ function menu(id,sub,title,body){
  $('veil').scrollTop=0
  $('sheet').querySelector('button:not([disabled])')?.focus({preventScroll:true})
 }
+function difficulty(siege=false){
+ const story=siege?'Hold Ember Court for as many waves as you can. The king joins every fourth wave.':'The king melted the city bells into a crown to cheat death. Rekindle the braziers, break his guard, and reach the throne.'
+ const explain=['Forgiving combat. Enemies deal less damage.','A measured duel. Time your guard to stagger a foe.','Stronger enemies. A missed parry can cost you dearly.']
+ menu(siege?'siege':'new',siege?'Best wave · '+best:'A vow in ashes',siege?'Last stand':'Choose your oath',
+  '<p>'+story+'</p>'+difficulties.map((d,i)=>option('level'+i,d,explain[i])).join('')+
+  (session&&!siege?'<div class="facts">Starting a new journey replaces the saved checkpoint.</div>':'')+wayback)
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
