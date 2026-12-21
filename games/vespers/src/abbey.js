@@ -203,6 +203,44 @@ function segmented({rail,face},path,id,r1,r2,d,thickness,dogtooth=false){
     }
   }
 }
+function portal(g){
+  const {box,rail,lathe,frame}=g
+  const y=3.3,r=1.9,h=2.61,archway=arch(r,y,h,13,.475)
+  rail('stone',archway,[[0,-.24],[0,.24]],0,.75)
+  for(let side of [-1,1]){
+    const x=side*(r+.56)
+    box('stone',x-.56,x+.56,-.04,y,-.24,.24)
+  }
+  for(let dir of [0,PI]){
+    frame(dir)
+    wallAbove(g,archway,r,.24,y)
+    rail('dark',archway,[[-.007,.204],[-.007,.264],[.534,.264],[.534,.199]])
+    rail('trim',archway,[[0,.204],[0,.288],[.047,.334],[.087,.334],[.118,.30],[.15,.30],[.157,.376],[.209,.41],[.246,.399],[.271,.347],[.314,.347],[.314,.256]])
+    segmented(g,archway,'trim',.316,.52,.267,.079,true)
+    rail('trim',archway,[[.52,.207],[.52,.32],[.562,.34],[.595,.312],[.595,.213]])
+    for(const side of [-1,1]){
+      const x=side*2.2
+      box('dark',x-.308,x+.308,0,.29,.22,.493)
+      box('trim',x-.32,x+.32,.29,.374,.218,.51)
+      box('dark',x-.26,x+.26,.36,3.2,.221,.286,.81)
+      for(let j=0;j<3;j++){
+        const dx=side*(1.998+.201*j),z=j===1 ? .37 : .288
+        lathe('trim',dx,z,[[.114,.353],[.114,.473],[.093,.512],[.101,.566],[.084,.611],[.084,2.938],[.103,2.97],[.103,3.014],[.078,3.034],[.119,3.157]],8)
+      }
+      box('trim',x-.351,x+.351,3.147,3.211,.21,.485,.89)
+      box('trim',x-.374,x+.374,3.211,3.3,.218,.507)
+      const flank=side*2.76
+      box('dark',flank-.282,flank+.282,-.03,.365,.221,.38)
+      box('trim',flank-.282,flank+.282,.365,.429,.221,.415)
+      // The wall interrupts the ogive just above the abacus. A clustered
+      // springer carries it up past the thickness of the screen.
+      lathe('trim',side*2.912,.319,[[.329,4.343],[.313,4.46],[.262,4.514],
+        [.255,4.846],[.217,5.12],[.192,5.18],[.084,5.459],[.002,5.677]],8,.91)
+      lathe('trim',side*2.749,.463,[[.111,4.353],[.087,4.423],[.087,4.848],
+        [.103,4.906],[.088,4.937],[.046,5.181],[.002,5.31]],7)
+    }
+  }
+}
 
 const fillet=[[-.036,-.07],[-.036,.016],[-.015,.041],[.015,.041],[.036,.016],[.036,-.07]]
 function plinth({box}){
