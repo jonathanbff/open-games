@@ -179,6 +179,15 @@ export function openTimeLens({year,capture,close,visiting=false}){
       }
     }
   }
+  function onResize(){
+    clearTimeout(resizeTimer)
+    resizeTimer=setTimeout(()=>{
+      if(busy||closing||Math.abs(innerWidth/innerHeight-ratio)<=.001)return
+      ratio=innerWidth/innerHeight
+      images.clear()
+      display()
+    },200)
+  }
   fields.forEach((field,i)=>{
     field.onchange=()=>{
       const next=Number(field.value)
