@@ -107,6 +107,12 @@ function changePage(showMap){
     $('dismiss').focus()
   }else{filter();query.focus()}
 }
+function closeBook(enterScene=false){
+  guidebook.close()
+  document.body.classList.remove('reading')
+  if(enterScene||resumeAfterBook)begin()
+  else if(fromInfo)dialog.showModal()
+}
 const actions=[
   ...places.map(([name,,,,,,aliases],i)=>['Visit',name,aliases,()=>place(player,i),String(i+1)]),
   ...canticles.map(({name},i)=>['Listen',name,'chant '+(i+1)+' '+name,()=>sound.chant(i)]),
