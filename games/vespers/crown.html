@@ -50,6 +50,16 @@
   <div id="mobile">
    <button data-bind="attack">Strike</button><button data-bind="block">Guard</button><button data-bind="dodge">Evade</button><button data-bind="lock">Lock</button>
   </div>
+  <div id="drill" hidden>
+   <div id="drillTitle"><small>Sword practice</small><span id="drillScore"></span></div>
+   <nav aria-label="Practice controls">
+    <button id="partner">Train solo</button>
+    <button id="slower" aria-pressed="false">Half speed</button>
+    <button id="resetDrill">Reset</button>
+    <button id="leaveDrill">Exit</button>
+   </nav>
+   <div id="drillKeys"><kbd>J</kbd> Strike &nbsp; <kbd>K</kbd> Guard &nbsp; <kbd>Space</kbd> Step &nbsp; <kbd>H</kbd> Hide</div>
+  </div>
   <button id="stop" hidden>End preview</button>
  </section>
  <div id="red"></div>
@@ -63,6 +73,7 @@
     <button id="continue" class="primary" hidden>Continue</button>
     <button id="begin" class="primary">Begin journey</button>
     <button id="demo"><span class="triangle"></span>Watch gameplay</button>
+    <button id="practice">Sword practice</button>
     <button id="survival">Last stand</button>
     <button id="options">Controls &amp; settings</button>
    </div>
