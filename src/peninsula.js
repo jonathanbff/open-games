@@ -19,6 +19,15 @@ export const coast=[
  [3210,-2172,1385],[3430,-2373,1561],[3670,-2588,1634],[3880,-2734,1747],
  [4070,-2840,1888],[4250,-2844,1961],[4400,-2815,1986],[westEdge,-2770,2018]
 ]
+// A transverse section gives the two banks of the peninsula. The harbour
+// frontage changes independently as the basin fills.
+export function banks(w){
+  if(w<coast[0][0]||w>westEdge)return [1e5,-1e5]
+  let i=1
+  while(i<coast.length-1&&w>coast[i][0])i++
+  const [u,y,z]=coast[i-1],[v,Y,Z]=coast[i],t=(w-u)/(v-u)
+  return [y+(Y-y)*t,z+(Z-z)*t]
+}
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 export const ground=(x,z)=>level(s*x+c*z,c*x-s*z)
 export const harborView=fromPort(0,-9)
