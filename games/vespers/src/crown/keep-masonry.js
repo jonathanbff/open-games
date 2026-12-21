@@ -83,6 +83,18 @@ export function ground(r,zone) {
   ring(gild,R*.135,R*.171,0xf8c66d,.011)
 }
 
+export function banner(r,x,y,z,w,h) {
+  const {g,m}=r
+  g.tube(m.gold,[[x-w*.65,y,z,.042],[x+w*.65,y,z,.042]],8)
+  for(const d of sides) {
+    g.oval(m.gold,x+d*w*.653,y,z,.091,.085,.087,0xeec883,1,8,5)
+    g.tube(m.iron,[[x+d*w*.412,y,z,.04],[x+d*w*.412,y,z-.459,.04]],7)
+  }
+  g.grid(m.banner,24,12,(u,v)=>{
+    const f=sin(u*tau*3+.6*v)
+    return [x+(u-.5)*w,y-h*(1-v)*(1-.143*abs(2*u-1)),z+.052*f+.02*cos(u*7*tau)+.12*(1-v)**3,u,v,.86+.133*f]
+  })
+}
 
 
 
