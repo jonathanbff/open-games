@@ -38,6 +38,15 @@ export function forum(m,year){
    f(n,7,(u,v)=>[x+r*cos(u*TAU)*cos(v*1.539),y+h*sin(v*1.539),z+r*sin(u*TAU)*cos(v*1.539)],'lead',lead)
    c(x,y+h,z,.22,.51,'brass',gilt,.054,9)
  }
+ function evergreen(x,z,h,broad=false){
+   c(x,.25*h,z,h*.017,.5*h,'timber',oak,h*.013,7)
+   const w=broad?h*.74:h*.78
+   const [u0,v0,uw,vh]=broad?[.392,.574,.606,.39]:[.139,.496,.208,.499]
+   for(let j=0;j<5;j++)at(x,broad?.23*h:.072*h,z,PI*j/5,()=>{
+      f(1,1,(u,v)=>[(u-.5)*w,(broad?.68:1)*h*v,0,u0+u*uw,v0+v*vh],'canopyLeaf',j%2?0xd3d8ac:pale)
+   })
+   foot(x,z,.042*h,.042*h)
+ }
 
 
 
