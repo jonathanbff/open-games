@@ -78,3 +78,16 @@ test('mid-cut interruption preserves the pose across refresh rates',()=>{
  }
 })
 
+test('the armour foley follows planted feet, respecting distance, side and mute',()=>{
+ const mix=new KeepSound(),notes=[]
+ mix.ctx={};mix.foot=(...args)=>notes.push(args)
+ const hero={x:0,z:0,speed:1.65}
+ const hits=[hero,{x:2,z:0,speed:1.4},{x:30,z:0,speed:2.5}].map(actor=>({actor,side:-1,impact:.6}))
+ mix.footfalls(hits,hero,0)
+ assert.equal(notes.length,2)
+ assert.ok(notes[0][2]<0&&notes[1][2]>0)
+ assert.ok(notes[0][1]>notes[1][1])
+ mix.muted=true
+ mix.footfalls(hits,hero,0)
+ assert.equal(notes.length,2)
+})
