@@ -24,6 +24,17 @@ export function trials({render,size,ink,button,bar,status}){
     [603,0],[603,1],[2455,0],[2455,1],[2540,0],[2540,1],
     [555,0,true],[555,1,true],[326,2],[164,5],[168,3],[175,4]
  ]
+ function* plan(task){
+    if(task==='Proofs'){
+      for(const [i,[n,id,cover]] of board.entries())yield [n,id,9000+i,!!cover]
+    }
+    if(task==='Hooks'||task==='Finish all')for(const n of range(0,333))for(const id of variants)yield [n,id,id*1000+n]
+    if(task==='Localized'||task==='Finish all'){
+      for(const n of range(492,243))yield [n,1,6000+n-492]
+      for(const n of range(2295,345))for(const id of [0,1])yield [n,id,7000+id*1000+n-2295]
+      for(const id of [0,1])yield [555,id,8800+id,true]
+    }
+ }
  for(const task of ['Proofs','Hooks','Localized','Finish all'])button(task,()=>capture(task))
  button('Stop',()=>abort=true)
  init();frame(0);write(0,0);status.value='Kyrie • EN / PT-BR • '
