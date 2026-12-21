@@ -34,3 +34,11 @@ After 324, Constantine expanded Byzantion westward. Follow the Mese, the colonna
 
 [The Byzantine Legacy · The column and the dedication ceremony](https://www.thebyzantinelegacy.com/constantine-column) · [History of Istanbul · Transport in Constantinople (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/konstantinopoliste-ulasim-218.pdf#page=1) · [Robert Ousterhout · Origins of Byzantine architecture](https://smarthistory.org/origins-of-byzantine-architecture/)
 
+## 04 · 360 · The first Great Church
+
+In 360, the first Great Church opened near the imperial palace. Imagine the site of Hagia Sophia without its great dome.
+
+Constantius II, Constantine’s son, was emperor at the dedication. The Great Church shared a precinct with the neighbouring church of Hagia Eirene, or Holy Peace. The ground plan and roof of the first cathedral remain uncertain.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Cambridge University Press · The first two churches, p. 25](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25)
+
