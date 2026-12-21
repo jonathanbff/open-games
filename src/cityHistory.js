@@ -60,6 +60,9 @@ const sequence = [
   ['recovery', 1261, '1261', 'walls', 'return', 5, 106.23,
     'A Byzantine return',
     'In 1261, Byzantine troops recovered the city. After more than half a century as a Latin cathedral, Hagia Sophia returned to Orthodox worship.'],
+  ['second-east-fall', 1346, '1346', 'sophia', 'collapse', 5, 109.38,
+    'The eastern arch breaks',
+    'In 1346, the eastern arch failed again, taking part of the dome with it. The struggling empire sought help abroad for repairs.'],
 ]
 
 const bibliography = {
