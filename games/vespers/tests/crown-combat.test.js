@@ -228,3 +228,27 @@ test('the king summons guards once, and the third ending requires all keepsakes'
   assert.equal(game.ending, 0)
 })
 
+test('the demonstration can complete every objective through the actual keep geometry', () => {
+  const materials = Object.fromEntries(['trim', 'stone', 'dark', 'gold', 'wood', 'marble']
+    .map(key => [key, new T.MeshStandardMaterial()]))
+  const { obstacles } = buildKeep(new T.Scene(), materials)
+  assert.ok(obstacles.length > 0)
+  const game = new Campaign(obstacles)
+  const champion = new Champion()
+  const visited = new Set()
+  for (let frame = 0; frame < 120 / dt; frame++) {
+    visited.add(game.zone)
+    if (game.mode === 'gifts') game.choose(0)
+    if (game.mode === 'fate') game.choose(2)
+    if (game.mode !== 'play') break
+    game.step(dt, champion.input(game, dt))
+  }
+  assert.deepEqual([...visited], [0, 1, 2])
+  assert.equal(game.mode, 'won')
+  assert.equal(game.ending, 2)
+  assert.ok(distance(game.p, throne) < 2.56)
+  assert.equal(game.run.lit.length, goals.length)
+  assert.equal(game.run.relics.length, coffers.length)
+  assert.equal(game.run.gifts.length, thresholds.length)
+  assert.equal(game.boss.hp, 0)
+})
