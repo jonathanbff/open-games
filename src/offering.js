@@ -50,5 +50,16 @@ const arm=[
 ]
 const smooth=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
 const axisCorrection=new Quaternion().setFromUnitVectors(new Vector3(1,.31,.05).normalize(),new Vector3(1,0,0))
+export function taperPose(t){
+ const [,x,y,z,rx,rz,drift]=sampleMotion(path,t)
+ const q=rot(rx+drift*.75*Math.sin(8*t),rz+drift*.54*Math.sin(11*t))
+ const foot=new Vector3(x+drift*.0014*Math.sin(15*t),y+drift*.0015*Math.cos(12*t),z)
+ const along=d=>new Vector3(0,d,0).applyQuaternion(q).add(foot)
+ const wick=along(WICK),power=smooth(FLAME,FLAME+.27,t)
+ const [,curl,dx,dy,dz,roll]=sampleMotion(arm,t)
+ const grip=along(.119).add(new Vector3(dx,dy,dz))
+ const rotation=q.clone().multiply(rot(roll,90)).multiply(axisCorrection)
+ return {foot,q,wick,power,curl,grip,rotation,t}
+}
 
 
