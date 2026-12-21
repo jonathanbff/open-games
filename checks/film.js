@@ -137,14 +137,14 @@ button('Portrait frames',()=>inspectGesture(true))
 import {Acoustics} from '../src/sound.js'
 import {devotionalPose} from '../src/devotion.js'
 import {special} from '../src/places.js'
-async function clipMix(){
+async function clipMix(candle){
  const rate=48000
- const audio=new OfflineAudioContext(2,rate*12,rate)
+ const audio=new OfflineAudioContext(2,rate*(candle?21:12),rate)
  const sound=new Acoustics()
  sound.enable(audio)
  await Promise.all([sound.chorus,sound.invocation])
  sound.praying=true
- sound.beginPrayer()
+ sound.beginPrayer(candle?PRAYER:0)
  const [,x,y,z,pitch,yaw]=special.icons
  sound.update({x,y,z,pitch,yaw})
  const rendered=await audio.startRendering()
@@ -161,23 +161,63 @@ async function clipMix(){
  if(!r.ok)throw Error('Clip audio failed')
  return r.text()
 }
-button('Prayer clip',async()=>{
+async function devotionalClip(candle){
+ const frames=candle?630:360
  try{
    status.value='Mixing the nave'
-   const folder=await clipMix()
+   const folder=await clipMix(candle)
    const [,x,,z,pitch,yaw]=special.icons
    setup(1453)
    light.resize('high',1,1080,1920)
-   for(let i=0;i<360;i++){
+   for(let i=0;i<frames;i++){
+     if(candle)offeringFrame(i/30,0,!i)
+     else{
      const age=i/30,{bow}=devotionalPose(age,false)
      point([x,1.65-.177*bow,z,pitch-.216*bow,yaw])
      game.animate(age,-1,age)
      light.draw(age,i?1/30:10,age)
-     if(i%12===0)status.value=folder+' '+i+'/360'
+     }
+     if(i%12===0)status.value=folder+' '+i+'/'+frames
      const r=await fetch('/__frame',{method:'POST',headers:{'X-Frame':'reel-'+(6000+i)},body:await blob(canvas,.947)})
      if(!r.ok)throw Error('Frame '+i)
    }
-   status.value=folder+' 360/360'
+   status.value=folder+' '+frames+'/'+frames
    light.resize('auto',1,1984,1116)
  }catch(err){status.value=err.message}
+}
+button('Prayer clip',()=>devotionalClip(false))
+button('Candle clip',()=>devotionalClip(true))
+
+import {leanToStand,PRAYER,SEATED} from '../src/offering.js'
+import {shrines} from '../src/devotion.js'
+function offeringFrame(t,i,init=false){
+ const [sx,sz,a]=shrines[i]
+ const [,x,,z,pitch,yaw]=special.icons
+ const age=t-PRAYER,{bow}=devotionalPose(Math.max(0,age),false)
+ point([i?sx+Math.sin(a)*1.83:x,1.65-.177*bow,i?sz+Math.cos(a)*1.83:z,pitch-.216*bow,a])
+ leanToStand(camera,shrines[i],{yaw:a,pitch},t)
+ game.animate(t,-1,t)
+ light.draw(t,init?10:1/30,t<PRAYER?null:age,{age:t,index:t<PRAYER?i:-1,lit:t>=SEATED?1<<i:0})
+}
+async function inspectTaper(portrait){
+ setup(1453,58)
+ const w=portrait?510:976,h=portrait?900:548
+ light.resize('high',1,w,h)
+ const ages=[1.22,1.87,2.41,3.3,4.39,4.86,5.67,6.59,7.22,7.97,9.5,14.3]
+ film.width=4*w;film.height=3*h
+ const pen=film.getContext('2d')
+ for(const [i,age] of ages.entries()){
+   offeringFrame(age,0,true)
+   pen.drawImage(canvas,(i%4)*w,Math.floor(i/4)*h)
+   if(i===6&&!portrait)await fetch('/__capture',{method:'POST',headers:{'X-View':'offering'},body:await blob(canvas)})
+ }
+ const r=await fetch('/__capture',{method:'POST',headers:{'X-View':portrait?'offer-portrait':'offer'},body:await blob(film,.84)})
+ light.resize('auto',1,1984,1116)
+ status.value=r.ok?'Offering frames saved':'Check capture'
+}
+button('Offering',()=>inspectTaper(false))
+button('Tall offering',()=>inspectTaper(true))
+button('City film',async()=>{
+  try{await (await import('./cityFilm.js')).cityFilm(status)}
+  catch(e){status.value='City film error · '+e.message}
 })
