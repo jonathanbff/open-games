@@ -132,10 +132,10 @@ function support(part,rotation) {
   return .001-low
 }
 
-function placeLeg(leg,side,x,y,z,sx,walk,dying) {
+function placeLeg(leg,side,x,y,z,dying) {
   const {thigh,shin,boot}=leg
   thigh.position.set(x+side*.116,y,z)
-  const direction=.342*sx*walk-.11*side
+  const direction=leg.yaw
   q2.setFromAxisAngle(up,direction).multiply(twist.setFromAxisAngle(temp.set(1,0,0),leg.pitch))
   if(dying>0) {
     // Keep solving the limbs against the moving ankles throughout the
@@ -146,7 +146,7 @@ function placeLeg(leg,side,x,y,z,sx,walk,dying) {
     leg.z=mix(leg.z,z-(side<0?.833:.857),dying)
   }
   end.set(leg.x,leg.y,leg.z).sub(thigh.position)
-  bind.set(.297*side-.34*sx*walk,.287*dying,-1)
+  bind.set(mix(.137*side-.67*sin(direction),.297*side,dying),.287*dying,-1)
   solve(thigh,shin,end,bind,LEG,LEG,direction)
   const strideAngle=atan2(-first.z,-first.y)
   boot.quaternion.copy(q1).invert().multiply(q2)
