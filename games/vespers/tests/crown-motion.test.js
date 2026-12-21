@@ -30,6 +30,23 @@ test('walking, accelerating into a run, reversing and braking respect inertia', 
   }
 })
 
+test('turns across the rear bearing and interactions never snap to a heading', () => {
+  const game = trainingGround()
+  const p = game.p
+  const box = coffers[0]
+  p.x = box.x
+  p.z = box.z - 1.7
+  assert.ok(game.interact())
+  assert.equal(p.yaw, 0)
+  for (let frame = 0; frame < 160; frame++) {
+    const {yaw, turnRate} = p
+    const heading = frame < 55 ? Math.PI : frame < 80 ? -Math.PI + .08 : 0
+    game.step(dt, {yaw: heading, z: -Math.cos(heading), x: -Math.sin(heading)})
+    assert.ok(Math.abs(p.yaw - yaw) <= 3.45 * dt + 1e-8)
+    assert.ok(Math.abs(p.turnRate - turnRate) <= 16 * dt)
+    if (frame === 78) assert.ok(Math.abs(p.yaw - Math.PI) < .2)
+  }
+})
 
 
 
