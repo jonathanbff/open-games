@@ -158,6 +158,89 @@ function light(){
 function guide(){
   if(!world.route.lit)setGuide(!auto)
 }
+function inputs(){
+  const actions={walkHint:guide,follow:guide,pause:()=>overlay('pauseScreen'),resume:()=>overlay(),
+    places:journeys,endGallery:journeys,back:journeys,tour:()=>enter(0,true),
+    sound:mute,light,restart:()=>enter(world.index),replay:()=>enter(world.index),
+    next:()=>enter((world.index+1)%3),
+    quality:()=>{settings=(settings+1)%3;scale=1;resize();$('quality').textContent='Graphics · '+['Auto','High','Performance'][settings]}}
+  for(let i=0;i<3;i++)actions['place'+i]=()=>enter(i)
+  for(const [id,fn] of Object.entries(actions))$(id).addEventListener('click',()=>{
+    if(!ready)return
+    unlock()
+    fn()
+    if(controls()==='hud')$(id).blur()
+  })
+  window.addEventListener('pointerdown',unlock)
+  window.addEventListener('keydown',e=>{
+    if(!ready||e.metaKey||e.altKey||e.ctrlKey)return
+    const k=e.code
+    if(k==='Tab'&&controls()!=='hud'){
+      const items=Array.from($(controls()).querySelectorAll('button'))
+      const i=items.indexOf(document.activeElement)
+      items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus()
+      e.preventDefault()
+      return
+    }
+    if(!e.repeat&&k!=='Tab')unlock()
+    if((k==='Space'||k==='Enter')&&document.activeElement.tagName==='BUTTON'&&document.activeElement.matches(':focus-visible'))return
+    if(k==='Space'||k.startsWith('Arrow')||k==='Enter')e.preventDefault()
+    if(e.repeat)return
+    if(/^Digit[123]$/.test(k)){enter(+k.slice(-1)-1);return}
+    if(k==='KeyJ'){journeys();return}
+    if(k==='Escape'||k==='KeyP'){
+      if(ended)return
+      if(gallery()){journeys();return}
+      if(clean)hideUI(false)
+      else overlay(controls()==='hud'?'pauseScreen':'hud')
+      return
+    }
+    if(k==='KeyM'){mute();return}
+    if(k==='KeyF'){$('perf').hidden=!$('perf').hidden;return}
+    if(controls()!=='hud')return
+    if(k==='KeyH'){hideUI(!clean);return}
+    if(k==='KeyC'){capture=true;return}
+    if(k==='KeyE'||k==='Enter'){light();return}
+    if(k==='Space'){guide();return}
+    if((k.startsWith('Arrow')||['KeyA','KeyD','KeyS','KeyW'].includes(k))&&!world.route.lit)setGuide(false)
+    keys.add(k)
+  })
+  window.addEventListener('keyup',e=>keys.delete(e.code))
+  canvas.addEventListener('pointerdown',e=>{
+    if(!ready||controls()!=='hud'||pointer)return
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY}
+    canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('pointermove',e=>{
+    if(pointer?.id!==e.pointerId)return
+    dragX=clamp(dragX-(e.clientX-pointer.x)*.0045,-1.32,1.32)
+    dragY=clamp(dragY-(e.clientY-pointer.y)*.0038,-.49,.88)
+    pointer.x=e.clientX;pointer.y=e.clientY
+    lastLook=world.time
+  })
+  canvas.addEventListener('lostpointercapture',()=>{pointer=null;lastLook=world.time})
+  function moveStick(e){
+    const r=$('pad').getBoundingClientRect(),radius=r.width*.39
+    const x=(e.clientX-r.left-r.width*.5)/radius,y=(r.top+r.height*.5-e.clientY)/radius
+    const len=max(1,Math.hypot(x,y))
+    moveZ=y/len;moveX=x/len
+    $('pad').firstElementChild.style.transform='translate('+moveX*radius+'px,'+-moveZ*radius+'px)'
+  }
+  $('pad').onpointerdown=e=>{
+    if(joystick!==null)return
+    joystick=e.pointerId
+    $('pad').setPointerCapture(e.pointerId)
+    setGuide(false)
+    moveStick(e)
+  }
+  $('pad').onpointermove=e=>{if(joystick===e.pointerId)moveStick(e)}
+  $('pad').onlostpointercapture=()=>{joystick=null;moveX=moveZ=0;$('pad').firstElementChild.style.transform=''}
+  window.addEventListener('resize',resize)
+  window.addEventListener('blur',clearInput)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&ready&&controls()==='hud')overlay('pauseScreen');prev=performance.now()})
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();overlay('pauseScreen');$('resume').textContent='Restoring graphics…'})
+  canvas.addEventListener('webglcontextrestored',()=>{$('resume').textContent='Resume';resize()})
+}
 
 async function start(){
   world=await openWorld(canvas,reduced)
