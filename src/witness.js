@@ -371,6 +371,11 @@ export function witness(api){
    attack(api.time())
    prompt('“The Ottomans are inside the walls!”','open')
  }
+ function key(e,t){
+   if(!active||e.altKey||e.ctrlKey||e.metaKey)return false
+   if(e.code!=='Tab'&&e.code!=='Enter')return false
+   e.preventDefault();if(!e.repeat){if(e.code==='Tab')menu();else interact(t)}return true
+ }
  badge.onclick=menu
  seal.onclick=()=>{if(nearby>=0&&!seal.hidden)collect(nearby)}
  cue.onclick=()=>interact(api.time())
