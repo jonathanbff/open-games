@@ -177,6 +177,76 @@ export function shell(m,year){
     })
     m.sphere(0,y+1.135,0,.081,.105,.081,'brass',gilt,8)
   }
+  function exonarthex(){
+    const w=7.46,half=4.5*w,back=44.985,front=49.023,face=49.893
+    const mid=(back+front)/2,run=(front-back)/2
+    for(const s of signs){
+      box(s*34.075,5.47,39.56,1.042,10.94,10.1,wall,paint)
+      box(s*(half+.396),5.48,47.237,.804,10.96,5.54,wall,paint)
+      block(s*(half+.396),47.237,.836,5.54)
+      at(s*(half-.072),0,mid,-s*PI/2,()=>dados(run*2,0))
+      at(s*(half+.814),0,mid,s*PI/2,()=>halfWindow(0,3.133,1.81,4.138))
+    }
+    at(0,0,back-.134,0,()=>passage(4.1,5.38,.268,half*2,11.01,'ashlar',ivory))
+    at(0,0,(face+front)/2,0,()=>passage(4.18,5.396,face-front,half*2,10.967,wall,paint))
+    for(let i=-4;i<=4;i++)at(i*w,0,0,0,()=>{
+      // The five doors to the inner narthex have a different rhythm from
+      // the triple opening and lateral entrances looking onto the court.
+      const j=Math.abs(i),outerDoor=j<2||j===4
+      at(0,0,back,0,()=>{
+        if(j%2===0)portal(j?3.16:4.1,j?4.802:5.38,0,!j)
+        else dados(w,0)
+      })
+      at(0,0,front,PI,()=>{
+        if(outerDoor)portal(j?3.2:4.18,j?4.812:5.396,0,!j)
+        else {dados(w,0);halfWindow(.02,3.21,2.78,4.68)}
+      })
+      // Groin vault with transverse ribs and inlaid diagonal seams.
+      at(0,0,mid,0,()=>{
+        const vault=(a,b)=>[a*w/2,6.18+3.728*sqrt(max(0,1-min(a*a,b*b))),b*run]
+        surface(24,24,(u,t)=>vault(2*u-1,2*t-1),'plaster',modern?0xccc1aa:0xd8c7ac)
+        for(const side of signs)surface(22,1,(u,t)=>{
+          const f=sin((u-.5)*PI),[x,y,z]=vault(f,side*f)
+          return [x+.072*(2*t-1),y-.074,z]
+        },'ashlar',limestone)
+        chandelier(j?5.224:6.704)
+      })
+      at(0,0,face,0,()=>{
+        if(outerDoor)portal(j?3.2:4.18,j?4.812:5.396,0,!j)
+        else{
+          for(const s of signs)at(s*1.423,0,0,0,()=>halfWindow(.028,1.761,2.17,4.989))
+          for(const y of [.307,1.36,1.587])box(0,y,.061,w,y<1?.597:.128,.322,'ashlar',limestone)
+        }
+        const sy=6.317
+        archivolt(0,sy,.089,3.021,2.924,.425,.322,wall,paint)
+        voussoirs(sy,.26,3.04,2.94,.392,31)
+        archivolt(0,sy,.089,2.88,2.79,.131,.407)
+        for(const s of signs){
+          box(s*3.273,sy/2,.06,.482,sy,.227,'ashlar',limestone)
+          box(s*3.259,.462,.135,.638,.924,.422,'ashlar',ivory)
+          box(s*3.259,6.229,.133,.643,.329,.462,'ashlar',ivory)
+          shield(s*2.877,8.931,.061,.358,modern)
+        }
+      })
+    })
+    for(let i=0;i<10;i++)at(-half+i*w,0,mid,PI/2,()=>{
+      archivolt(0,6.18,0,run-.223,3.421,.273,.362,'ashlar',cream,24)
+      for(const s of signs){
+        const x=s*(run-.207)
+        box(x,3.092,0,.412,6.18,.617,'stone',ivory)
+        for(const y of [.397,3.086,5.982])box(x,y,0,.537,.208,.774,'ashlar',limestone)
+        block(x,0,.447,.638)
+      }
+    })
+    for(const [y,h,d,k,c] of [[10,.178,.21,'ashlar',cream],[10.39,.523,.19,wall,paint],[10.74,.176,.409,'ashlar',ivory],[10.97,.321,.64,'ashlar',limestone],[11.186,.168,.738,'lead',lead]])
+      box(0,y,face-.062,68.75,h,d,k,c)
+    for(let j=-82;j<=82;j++)box(j*.41,10.56,face+.101,.213,.196,.213,'ashlar',ivory)
+    box(0,.006,47.331,half*2,.012,5.258,'flags',0xe5d4b7)
+    for(const s of signs){
+      box(0,.013,mid+s*1.463,half*2,.018,.115,'green',cream)
+      box(0,.013,mid+s*1.601,half*2,.018,.074,'purple',cream)
+    }
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
