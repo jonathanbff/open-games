@@ -40,6 +40,6 @@ To use an existing Chrome binary, set `CHROME_PATH` to the executable and skip t
 
 1. Work on a topic branch and stage only the files you reviewed. Check `git diff --cached --stat` and `git diff --cached`.
 2. Check author and committer identity locally. Use your GitHub no-reply address if you want to hide your personal email.
-3. Run `node checks/publication.mjs` against the index. The check covers common secrets, local paths and media tags. It cannot identify the people or documents visible in a picture. Inspect media yourself and keep private files, recordings, generated profiles, user diaries and production credentials outside Git.
+3. From the repository root run `node checks/publication.mjs` against the index. The check covers common secrets, local paths and media tags. It cannot identify the people or documents visible in a picture. Inspect media yourself and keep private files, recordings, generated profiles, user diaries and production credentials outside Git.
 4. Credit source material in the relevant notes. Include test results and remaining visual or historical uncertainty. Use the [project guide](AGENTS.md) for assisted work. The game and test suite do not require an agent service.
 

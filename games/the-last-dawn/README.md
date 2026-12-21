@@ -1,6 +1,6 @@
-# Open Games
+# The Last Dawn
 
-## The Last Dawn
+[Open Games](../../README.md) · Run the commands below from `games/the-last-dawn`.
 
 **Walk into Hagia Sophia as it stood in three eras.** Stand beneath the dome in 537, walk through the western doors into Constantinople in 1453, or compare the same interior with the present day.
 

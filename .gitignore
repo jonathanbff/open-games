@@ -3,8 +3,8 @@ node_modules/
 dist/
 .vite/
 coverage/
-/The-Last-Dawn*.html
-/Agent-Studio.html
+/games/the-last-dawn/The-Last-Dawn*.html
+/games/the-last-dawn/Agent-Studio.html
 /playwright-report/
 /test-results/
 
@@ -29,7 +29,7 @@ coverage/
 # Game exports, recording sessions and unreviewed source media
 tmp/
 output/
-checks/tmp*/
+**/checks/tmp*/
 recordings/
 captures/
 *.zip
@@ -47,9 +47,25 @@ captures/
 *.webp
 *.png
 *.mp3
-!public/*.mp3
-!public/art/*.jpg
-!public/art/*.png
-!studio/plates/*.jpg
-!stills/*.jpg
+!games/the-last-dawn/public/*.mp3
+!games/the-last-dawn/public/art/*.jpg
+!games/the-last-dawn/public/art/*.png
+!games/the-last-dawn/studio/plates/*.jpg
+!games/the-last-dawn/stills/*.jpg
+!games/vespers/assets/*.jpg
+!games/vespers/stills/*.jpg
+!games/vespers/stills/*.png
 
+# Local standalone releases and video export tools
+/games/vespers/Vespers.html
+/games/vespers/Vespers-Journeys.html
+/games/vespers/The-Ashen-Crown.html
+/games/vespers/video/
+*.vrec
+*.pcm
+*.amc
+*.asf
+*.csv
+*.xlsx
+*.ndjson
+*.docx
