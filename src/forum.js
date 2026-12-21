@@ -210,6 +210,67 @@ export function forum(m,year){
      }
    })
  }
+ function arcades(){
+   const sectors=80,step=TAU/sectors,r=72,w=2*r*Math.tan(step/2)
+   const selected=i=>{
+     const slot=((i+10)%20)-10
+     return Math.abs(slot+.5)>2
+   }
+   const complete=i=>early||i>=4&&i<13||i>=33&&i<42||i>=53&&i<56||i>=68&&i<73
+   for(let i=0;i<sectors;i++){
+     const a=step*(i+.5)
+     if(!selected(i))continue
+     const intact=complete(i)
+     at(r*sin(a),0,r*cos(a),a,()=>{
+       if(!intact){
+         if(i%4!==0)pier(-w*.5,0,0,4,.515,false,1.9+3.24*rng1())
+         if(i%4===0||i%7===0){
+           b(0,.48,-.6,3.46,.89,1.12,'masonry',limestone,[0,.15,.028])
+           foot(0,-.6,3.64,1.63)
+         }
+         if(i%3===0)evergreen(1.34,3.99,8+rng1()*7)
+         return
+       }
+       const top=early||i<10||i>36&&i<40
+       for(let level=0;level<(top?2:1);level++){
+         const bottom=level*9.383,h=level?5.18:6.18
+         pier(-w*.5,0,bottom,h,level?.419:.521,!level)
+         if(!selected((i+1)%80)||!complete(i+1))pier(w*.5,0,bottom,h,level?.419:.521,!level)
+         arch(0,bottom+h,0,w,2.444,1.189,2.81,'stone',chalk,9)
+         b(0,bottom+h+2.956,0,w+.11,.333,1.782,'ashlar',cream)
+         b(0,bottom+h+3.123,0,w+.11,.113,1.938,'stone',pale)
+         if(level){
+           b(0,bottom+.58,.01,w-1.04,1.159,.196,'stone',limestone)
+           b(0,bottom+1.19,0,w,.109,.334,'stone',cream)
+           for(let t=-1;t<=1;t++)b(t*1.36,bottom+.58,-.097,.632,.632,.068,'stone',chalk,[0,0,PI/4])
+         }
+       }
+       const H=top?17.83:9.41
+       if(top)b(0,9.18,5.998,w+1.04,.39,12.1,'ashlar',limestone)
+       b(0,H-.467,5.99,w+1.21,.396,12.26,'timber',oak)
+       for(const s of sides)f(1,1,(u,v)=>{
+         const z=5.99+s*7.67*(1-v)
+         return [(u-.5)*(w*(r+z)/r+.05),H-.24+2.38*v,z]
+       },'shingles',i%3?clay:brick)
+       const W=w*1.176
+       b(0,H*.5,12,W,H,1.3,'roman',brick)
+       foot(0,12,W,1.3)
+       for(const t of sides){
+         const z=12+.659*t
+         p(0,2.323,z,3.513,4.619,'timber',oak)
+         p(0,2.077,z+t*.03,2.94,4.112,'timber',wood)
+         b(0,2.114,z+t*.058,.12,4.171,.052,'timber',oak)
+         b(0,4.586,z,3.863,.376,.421,'stone',limestone)
+         if(top){
+           p(0,13.22,z,2.32,3.19,'pane',metal)
+           b(0,11.65,z,2.64,.16,.39,'stone',chalk)
+         }
+       }
+       if(i%7===3)vendor(0,6.38,i%2?0x884134:0x425656,late)
+     })
+   }
+   for(let j=0;j<4;j++)gate(j*PI/2,j%2===0)
+ }
 
 
  column()
