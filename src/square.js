@@ -49,6 +49,20 @@ export function square(m,year){
       }
     }
   }
+  function column(x,z,r,h,n=14){
+    at(x,0,z,0,()=>{
+      block(0,0,2.8*r,2.8*r)
+      box(0,.21*r,0,2.8*r,.42*r,2.8*r,iv)
+      skin(0,0,0,[[1.34*r,.42*r],[1.4*r,.6*r],[1.15*r,.77*r],[1.17*r,r],
+        [r,1.11*r],[.83*r,h-2.45*r],[r,h-2.34*r],[r,h-2.1*r],
+        [.87*r,h-2*r],[1.35*r,h-.56*r]],iv,late?grey:white,n)
+      box(0,h-.27*r,0,2.92*r,.54*r,2.92*r,iv)
+      round(n>14?16:8,()=>{
+        rod([0,h-1.95*r,.87*r],[0,h-.58*r,1.4*r],.105*r,iv,white,4,.25*r)
+        if(n>14)orb(0,h-.76*r,1.33*r,.19*r,.21*r,.16*r,iv,grey,6)
+      })
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
