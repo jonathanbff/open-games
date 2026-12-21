@@ -98,6 +98,28 @@ function boot(ctx) {
   return buf;
 }
 
+function mail(ctx) {
+  const sr=24000, buf=ctx.createBuffer(1,sr*.4,sr), data=buf.getChannelData(0);
+  let low=0,high=0;
+  for(let i=0;i<data.length;i++) {
+    const t=i/sr, n=noise();
+    low+=(n-low)*.22;
+    high+=(n-high)*.66;
+    data[i]=.29*(high-low)*ease(t/.042)*Math.exp(-t/.09)*ease((.4-t)*20);
+  }
+  // Individual small metal-on-metal contacts within the swish of cloth.
+  for(let j=0;j<17;j++) {
+    const offset=Math.floor(rand(0,.186)*sr);
+    const pitch=rand(1160,4680), length=rand(.006,.032), amp=rand(.04,.125);
+    for(let i=offset;i<Math.min(data.length,offset+sr*.207);i++) {
+      const t=(i-offset)/sr;
+      data[i]+=amp*ease(t/.0009)*Math.exp(-t/length)*(
+        Math.sin(TAU*pitch*t)+.35*Math.sin(TAU*pitch*1.65*t)
+      );
+    }
+  }
+  return buf;
+}
 
 
 // Four parts in D minor, with rests, open fifths and suspensions. Numbers are
