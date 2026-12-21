@@ -56,6 +56,24 @@ function sound(){
  settings.audio=!audio.muted;store.set('settings',settings)
 }
 function toggle(){audio.setMuted(!audio.muted);sound()}
+function dispatch(type,a,n){
+ if(type==='save'){
+  if(!director){
+   session=structuredClone(a)
+   if(!store.set('journey',session))$('status').textContent='Saving in memory'
+  }
+  return
+ }
+ stage.effect(type,a,n)
+ audio.sound(type,a,game.p,n??a.id??0,stage.focus.yaw)
+ hud.alert(type,a,n)
+ if(type==='relic')hud.note(stories[a.id][0],'Keepsake found  ·  M to read')
+ if(type==='ignite')hud.note('Fire rekindled','Health and radiance restored',1.83)
+ if(type==='zone')hud.note(names[game.zone],'Chapter '+['I','II','III'][game.zone])
+ if(type==='victory'&&!director){
+  win=Array.from(new Set([...win,n]));store.set('victories',win)
+ }
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
