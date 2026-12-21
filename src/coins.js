@@ -18,4 +18,14 @@ function object(slug, museum, accession, record, data) {
 }
 
 export const coins = [
+  object('constantine', met, '2025.830.1', '920945', {
+    year: 330,
+    title: 'Solidus of Constantine I',
+    date: '313–315 CE',
+    material: 'Gold',
+    details: 'Roman Empire · 4.47 g',
+    caption: 'Constantine wears a wreath tied behind his head. This portrait predates the dedication of Constantinople in 330 by at least fifteen years.',
+    reverseCaption: 'A seated figure and the standing emperor meet at a globe. Look below their feet for the letters PTR.',
+    note: 'The coin shows how Constantine presented himself before the new capital was dedicated. The arrival scene in the model is an interpretation.'
+  }),
 ]
