@@ -276,4 +276,13 @@ In the twentieth century, conservators uncovered and studied Byzantine mosaics, 
 The exterior study follows these changes up to the present. The walkable interior keeps its Byzantine setting so that objects from distant centuries do not appear together by accident.`,
     sources: ['arch','herbst','hawkins','museum','status']
   },
+  {
+    id: 'icons', place: 1, year: 'An imagined arrangement', title: 'Four painted icons',
+    body: `The first pair of small shrines faces people entering the nave. On the left, the Virgin gestures toward her child. This image type, the Hodegetria, takes its name from an icon once kept at the Hodegon Monastery in Constantinople. Opposite her, Christ blesses the viewer and holds a closed Gospel book.
+
+For a Byzantine worshipper, an icon could address a deeply personal need. Someone seeking healing could direct a prayer to the figure represented.
+
+Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.`,
+    sources: ['iconType','screens']
+  }
 ]
