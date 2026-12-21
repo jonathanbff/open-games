@@ -154,3 +154,11 @@ The crusaders attacked the sea walls along the Golden Horn. The Byzantine writer
 
 [The Byzantine Legacy · Sea walls of Constantinople](https://www.thebyzantinelegacy.com/sea-walls) · [Niketas Choniates · The sack of Constantinople in 1204](https://sourcebooks.web.fordham.edu/source/choniates1.asp) · [Smarthistory · Late Byzantine church architecture](https://smarthistory.org/late-byzantine-church-architecture/)
 
+## 19 · 1261 · A Byzantine return
+
+In 1261, Byzantine troops recovered the city. After more than half a century as a Latin cathedral, Hagia Sophia returned to Orthodox worship.
+
+The forces of the Empire of Nicaea recovered Constantinople for Michael VIII Palaiologos. Some scholars associate the Deësis in the south gallery with his reign. In this mosaic, Mary and John the Baptist turn towards Christ to plead for humanity. Its date remains debated.
+
+[Smarthistory · Late Byzantine church architecture](https://smarthistory.org/late-byzantine-church-architecture/) · [Smarthistory · The Deësis mosaic in the south gallery](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) · [The Cambridge History of Christianity · Byzantium and the West](https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1)
+
