@@ -412,6 +412,13 @@ export function justinian(m,rich=true){
       m.light(0,.22,0,n*.831)
     })
   }
+  function aisleLamp(x,y,z,ceiling){
+    rod([x,y+.491,z],[x,ceiling,z],.013,'metal',undefined,5)
+    orbit(3,a=>rod([x+.176*cos(a),y,z+.176*sin(a)],[x,y+.521,z],.011,gold,gilt,5))
+    m.skin(x,y,z,[[0,-.112],[.089,-.098],[.19,0],[.191,.036]],silverwork,silver,11)
+    cup(x,y,z,1.34)
+    m.light(x,y+.219,z,2.47)
+  }
 
   bema()
   screen()
