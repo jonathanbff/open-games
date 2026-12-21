@@ -178,6 +178,13 @@ function build(scene,noise,facing){
     if(!door)for(let i=y+1;i<sy+.2;i+=1.14)box(x,i,z+.08,w,.071,.08,ashlar)
     if(door)for(const dy of [.27,.72])box(x,y+h*dy,z+.08,w,.101,.07,bronze,PLAIN)
   }
+  function column(x,z,y,h,r,stone){
+    cyl(x,y+h*.48,z,r,h*.95,stone,STONE,r*.84,12)
+    for(const f of [y+.22,y+h-.35])cyl(x,f,z,r*1.24,.29,white,STONE,r*1.18,12)
+    cyl(x,y+h-.47,z,r*.89,.82,cream,STONE,r*1.51,10)
+    box(x,y+h-.098,z,r*3.22,.21,r*3.22,white)
+    box(x,y+.13,z,r*2.68,.26,r*2.68,limestone)
+  }
   function cross(x,y,z,h){
     cyl(x,y+.15,z,.64,.31,bronze,PLAIN,.39)
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
