@@ -132,6 +132,26 @@ function support(part,rotation) {
   return .001-low
 }
 
+function placeLeg(leg,side,x,y,z,sx,walk,dying) {
+  const {thigh,shin,boot}=leg
+  thigh.position.set(x+side*.116,y,z)
+  const direction=.342*sx*walk-.11*side
+  q2.setFromAxisAngle(up,direction).multiply(twist.setFromAxisAngle(temp.set(1,0,0),leg.pitch))
+  if(dying>0) {
+    // Keep solving the limbs against the moving ankles throughout the
+    // fall. Interpolating joint rotations can arc the heels underground.
+    q2.slerp(twist.setFromEuler(new T.Euler(1.351+side*.097,-side*.348,.094*side,'YXZ')),dying)
+    leg.y=support(boot,q2)
+    leg.x=mix(leg.x,side*(.305+side*.017),dying)
+    leg.z=mix(leg.z,z-(side<0?.833:.857),dying)
+  }
+  end.set(leg.x,leg.y,leg.z).sub(thigh.position)
+  bind.set(.297*side-.34*sx*walk,.287*dying,-1)
+  solve(thigh,shin,end,bind,LEG,LEG,direction)
+  const strideAngle=atan2(-first.z,-first.y)
+  boot.quaternion.copy(q1).invert().multiply(q2)
+  return mix(strideAngle,.255,dying)
+}
 
 
 
