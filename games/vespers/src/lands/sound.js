@@ -26,3 +26,16 @@ function buffer(c,n,detail){
   }
   return b
 }
+function chirp(audio,t,pan,f,end,length,amp,drop=false){
+  const c=audio.ctx,s=c.createOscillator(),v=c.createGain(),p=c.createStereoPanner()
+  p.pan.value=pan
+  p.connect(drop?audio.bellBus:audio.master)
+  s.frequency.setValueAtTime(f,t)
+  s.frequency.exponentialRampToValueAtTime(end,t+length*(drop?.18:.74))
+  s.frequency.exponentialRampToValueAtTime(end*(drop?1:.89),t+length)
+  v.gain.setValueAtTime(.000001,t)
+  v.gain.linearRampToValueAtTime(amp,t+(drop?.002:.021))
+  v.gain.exponentialRampToValueAtTime(.000001,t+length)
+  v.connect(p)
+  audio.play(s,v,t,length+.01)
+}
