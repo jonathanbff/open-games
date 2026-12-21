@@ -142,3 +142,26 @@ kbd{display:inline-grid;place-items:center;text-shadow:none;padding:3px 6px;bord
  #flask{bottom:1%;gap:6px}#flask svg{width:24px}#flask b{font-size:17px}#spell{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.capture-credit{font-size:11px;line-height:1.5;color:#c0ae96;margin:26px auto 0;max-width:440px}
+#hud.practice>:not(#mobile,#stick,#drill){display:none}
+#hud.practice #mobile button[data-bind="lock"]{display:none}
+#drillTitle{position:absolute;top:5%;left:var(--edge);display:grid;gap:3px}
+#drillTitle span{font:500 20px var(--serif)}
+#drill nav{position:absolute;right:var(--edge);top:4%;display:flex;align-items:center;background:#130d09be;border:1px solid var(--line)}
+#drill button{font-size:11px;letter-spacing:.08em;padding:9px 14px}
+#drill button[aria-pressed=true]{color:#ffdf97;background:#e4aa5626}
+#drillKeys{position:absolute;bottom:4%;font-size:12px;text-align:center;width:100%}
+@media(max-width:690px){
+ #drill nav{top:2%;left:3%;right:3%;justify-content:space-around}
+ #drill button{font-size:10px;padding:7px}
+ #drillTitle{top:calc(2% + 54px)}
+ #drillTitle span{font-size:15px}
+}
+@media(pointer:coarse){#drillKeys{display:none}}
+@media(max-height:480px){
+ .title{padding:0}.title .rule{margin:1vh auto}
+ #choices button{min-height:25px;padding:6px 10px;font-size:11px}
+ #choices button.primary{min-height:30px}
+ #drillTitle small,#drillKeys{display:none}
+}
