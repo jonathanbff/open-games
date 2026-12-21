@@ -118,6 +118,14 @@ function house(r,x,z,yaw,w,h,hue,damaged=false) {
   }else if(random()>.33)ivy(r,0,h-.197,.786,w*.861,3.376,13)
 }
 
+export function cask(r,x,z,s=1) {
+  const {g,m}=r
+  g.frame(x,0,z)
+  g.lathe(m.wood,0,0,0,[[.278*s,0],[.336*s,.267*s],[.341*s,.519*s],[.299*s,.838*s],[.01,.838*s]],12,0x9f7451)
+  for(const [y,d] of [[.062,.304],[.267,.352],[.573,.347],[.766,.324]])g.lathe(m.iron,0,y*s,0,[[d*s,-.032],[d*s,.029]],12)
+  g.oval(m.oak,.114*s,.843*s,0,.05,.017,.05)
+  r.block(x,z,.349*s)
+}
 
 
 
