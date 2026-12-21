@@ -405,6 +405,39 @@ function build(scene,noise,facing){
       at(0,0,-9.12,0,()=>flat(69.22,20.04,24.24))
     })
   }
+  function terminal(e,masonry,k){
+    at(e*35,0,0,e*PI/2,()=>{
+      if(e===1){
+        for(const s of signs){
+          box(21.22*s,11.95,0,26.92,24.11,1.46,masonry,k)
+          for(const y of [3.1,14.4])for(let j=0;j<5;j++)
+            light((10.9+4.96*j)*s,y,.76,2.91,6.66,cream,3)
+          for(const y of [1.01,11.5,12.6,22.96])box(21.19*s,y,.83,26.93,.39,1,limestone)
+        }
+        // Faceted apse and radiating windows.
+        for(let j=-2;j<=2;j++)at(0,0,0,j*PI/5,()=>at(0,0,8.15,0,()=>{
+          box(0,9,0,5.69,18,1.28,masonry,k)
+          light(0,10.1,.706,2.79,6.47,cream,3)
+          light(0,2.26,.706,2.31,4.32,limestone,2)
+          for(const y of [.73,8.41,9.14,17.91])box(0,y,.55,6.26,.32,.92,limestone)
+        }))
+        cap(0,18.24,0,9.14,7.13,13,true,-PI*.5)
+      }else{
+        box(0,11.56,4.41,69.2,23.11,9.72,masonry,k)
+        at(0,0,4.41,0,()=>flat(69.55,10.38,23.21))
+        box(0,5.42,11.66,68.74,10.82,5.87,masonry,k)
+        at(0,0,11.66,0,()=>flat(69.02,6.13,11.21))
+        for(let i=-4;i<=4;i++){
+          const x=i*7.46
+          for(let j=-1;j<=1;j++)light(x+j*1.73,13.73,9.36,1.26,6.93,cream,2)
+          arch(x,18.09,9.39,2.92,.41,.59,cream,STONE,3.15)
+          light(x,.36,14.71,i?3.09:4.19,i?6.25:7.29,cream,2,true)
+          arch(x,6.28,14.86,2.67,.41,.47,limestone)
+        }
+        box(0,11.8,9.33,69,.39,.85,cream)
+      }
+    })
+  }
   for(const [from,to,c,k] of [[2,6,brick,BRICK],[7,7,0xbd6b51,PLASTER]])layer(from,to,()=>{
     for(const s of signs){sideFacade(s,c,k);terminal(s,c,k)}
   })
