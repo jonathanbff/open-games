@@ -21,6 +21,27 @@ export function streetside(index){
     return !cast.some(b=>Math.abs(x-b.x)<b.length+1.12&&Math.abs(z-b.z)<b.length+1.12&&
       (b.line?b.line.dist(x,z)<1.1:(b.x-x)**2+(b.z-z)**2<1.1))
   }
+  // A station is a short clear lane with two resting points, or a fixed
+  // gathering. Do this work once, independently of frame rate or camera.
+  function station(x,z,yaw,kind,walk=0,start=0,spread=1,pace){
+    for(let probe=0;probe<31;probe++){
+      const a=2.4*probe,r=spread*.49*Math.sqrt(probe)
+      const X=x+cos(a)*r,Z=z+sin(a)*r
+      if(!pathClear(X,Z))continue
+      let length=0,line=null
+      if(walk){
+        for(let l=.22;l<=walk;l+=.22){
+          if(!pathClear(X+sin(yaw)*l,Z+cos(yaw)*l))break
+          length=l
+        }
+        if(length<min(walk*.6,4.6))continue
+        line=segment([X,Z],[X+sin(yaw)*length,Z+cos(yaw)*length])
+      }
+      const scale=(kind===0||kind===3?.935:1)*(.948+.106*random())
+      cast.push({x:X,z:Z,length,line,yaw,kind,scale,start,pace:pace||(.77+.414*random()),seed:random(),id:cast.length})
+      return
+    }
+  }
   // Arrivals at the closed porticoes. A narrow centreline is always free.
   station(-2.3,107.5,2.48,0)
   station(-1.45,106.72,-.95,1)
