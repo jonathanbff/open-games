@@ -140,4 +140,55 @@ function rail(g,flames,side,z,rand){
   else candle(g,flames,x,.825,z,.078+rand()*.149,.053)
 }
 
+export function dressCrypt(scene,mats,rand){
+  const g=new Mason(),flames=[],lamps=[],censers=[]
+  path(g,rand)
+  g.finish(scene,'Raised causeway',mats)
+  for(let i=0;i<5;i++){
+    const z=-5.5-i*7.5
+    if(i!==4)for(const side of [-1,1]){
+      const x=side*2.696,y=1.925+.21*rand()
+      const anchor=z+.21
+      censers.push([x,anchor,0,y])
+      lamps.push({x,y:y+.174,z:anchor})
+      for(let j=0;j<5;j++){
+        const d=j?.243:0
+        flames.push([x+d*cos(j*1.571),y-.032,anchor+d*sin(j*1.571),j?.285+rand()*.156:.64,1])
+      }
+      // Alternating links hang under the stone springer.
+      for(let j=0;j<26;j++){
+        g.frame(x,anchor,j%2?.374:1.944)
+        g.hoop('bronze',0,y+1.10+j*.094,0,.061,.012,8)
+      }
+      g.frame()
+    }
+    for(let side of [-1,1]){
+      const tx=side*3.711
+      if((side===1&&i%2===0)||(side===-1&&i%2===1)){
+        g.frame(tx,z+3.293,.12*side)
+        sarcophagus(g,flames,rand)
+        g.frame()
+      }
+      const x=side*2.024
+      if(i<4){
+        for(const dz of [.523,-1.972])rail(g,flames,side,z+dz,rand)
+        const p=t=>[x,.583-.236*sin(PI*t),z+.523-2.495*t]
+        for(let j=0;j<24;j++){
+          const u=j/24
+          g.rod('bronze',p(u),p(u+1/24),.022,5)
+          g.orb('bronze',...p(u),.029,.032,.047,5)
+        }
+      }
+      // Islets of votive lights in the dark, out past the arcade.
+      for(const distance of [6.4,10.09,14.1]){
+        const cx=side*(distance+rand()-.5),cz=z+2.14+rand()*2.74,r=.58+rand()*.27
+        g.lathe('brick',cx,cz,[[r+.12,-.74],[r+.12,-.013],[r,.116],[r,.286],[.001,.286]],9)
+        cluster(g,flames,cx,.286,cz,4+Math.floor(rand()*4),rand)
+      }
+    }
+  }
+  g.finish(scene,'Memorials',mats)
+  brazier(new Mason()).finish(scene,'Hanging lamps',mats,censers)
+  return {lamps,flames}
+}
 
