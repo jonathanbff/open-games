@@ -8,7 +8,7 @@ function field(scene,positions,U,vertexShader,fragmentShader,order=1){
  points.frustumCulled=false;points.renderOrder=order;scene.add(points)
  return points
 }
-export function atmosphere(scene,m,U){
+export function atmosphere(scene,m,U,withPeople=0){
  const fire=field(scene,[...m.flames,...m.wicks.map(p=>[...p.toArray(),0])],U,`
  attribute float size;uniform float time,resolution;
  varying float beat;varying float scale;
@@ -46,7 +46,7 @@ export function atmosphere(scene,m,U){
  gl_Position=projectionMatrix*a;gl_PointSize=clamp(13.*size/-a.z,1.,3.4);
  }`,`varying float lum;void main(){gl_FragColor=vec4(vec3(1.,.85,.69)*lum*(1.-smoothstep(.12,.5,length(gl_PointCoord-.5))),1.);}`)
  const smoke=[]
- for(const [x,y,z] of [[-2,1.34,-20],[4,2,-7],[-6,1,25],[-11,2,1],[10,2,16],[-2.44,1.5,37],[3,1,32]])
+ for(const [x,y,z] of [[4,2,-7],[-6,1,25],[-11,2,1],[10,2,16],[-2.44,1.5,37],[3,1,32]])
    for(let i=0;i<30;i++)smoke.push([x,y,z,i/30+random()*.025])
  field(scene,smoke,U,`
  uniform float time;attribute float size;varying float phase;
@@ -63,5 +63,46 @@ export function atmosphere(scene,m,U){
  a*=.7+.3*sin(sin(p.x*12.+time*.3)*2.+p.y*9.+time*.4+phase);
  gl_FragColor=vec4(vec3(.65,.74,.86)*a,1.);
  }`,2)
- return i=>{const attr=fire.geometry.getAttribute('size');attr.setX(m.flames.length+i,1.18);attr.needsUpdate=true}
+ // Leave each wisp where it was emitted, even as the thurible swings away.
+ const trail=field(scene,Array.from({length:80},(_,i)=>[0,0,0,i/80]),U,`
+ uniform float time,resolution;attribute float size;
+ varying float age,s;
+ void main(){
+   s=size;
+   age=fract(time*.21+size);
+   float t=age*4.76;
+   vec3 drift=vec3(.038*t+.035*sin(t*5.-time),.34*t,.016*sin(t*3.)-.038*t);
+   vec3 pos=position+drift+t*.029*vec3(sin(time*1.1+age*8.),0.,cos(time-.4+size*6.28));
+   vec4 p=viewMatrix*vec4(pos,1.);
+   gl_Position=projectionMatrix*p;
+   gl_PointSize=clamp((.14+age*.86)*360.*projectionMatrix[1][1]*resolution/-p.z,2.,440.);
+ }`,`
+ varying float age,s;uniform float time;
+ void main(){
+   vec2 q=gl_PointCoord-.5;
+   float strength=.021*exp(-21.*dot(q,q))*smoothstep(0.,.04,age)*(1.-age);
+   strength*=.71+.29*sin(11.*q.x+6.*q.y+sin(age*9.-time)+s*13.);
+   gl_FragColor=vec4(vec3(.83,.78,.73)*strength,1.);
+ }`,2)
+ const origins=trail.geometry.getAttribute('position'),mouth=new T.Vector3()
+ let last=-1,seen=false
+ const attr=fire.geometry.getAttribute('size')
+ return {
+   ignite(i){attr.setX(m.flames.length+i,1.18);attr.needsUpdate=true},
+   emit(time,censer){
+     if(!censer||!trail.visible)return
+     const phase=time*.21
+     if(seen&&Math.floor(phase*80)===Math.floor(last*80))return
+     censer.localToWorld(mouth.set(0,-.406,0))
+     for(let i=0;i<80;i++){
+       if(!seen||Math.floor(phase+i/80)>Math.floor(last+i/80))origins.setXYZ(i,mouth.x,mouth.y,mouth.z)
+     }
+     origins.needsUpdate=true;last=phase;seen=true
+   },
+   people(visible){
+     trail.visible=visible;seen=false
+     for(let i=m.flames.length-withPeople;i<m.flames.length;i++)attr.setX(i,visible?m.flames[i][3]:0)
+     attr.needsUpdate=true
+   }
+ }
 }
