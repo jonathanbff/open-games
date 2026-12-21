@@ -222,5 +222,15 @@ export function brazier(r,x,z,y=0,size=1.34) {
   fire(x,y+1.34,z,size)
 }
 
+export function sconce(r,x,y,z,yaw=0) {
+  const {g,m}=r
+  g.frame(x,y,z,yaw)
+  g.box(m.iron,0,-.46,.05,.199,.521,.099)
+  g.tube(m.iron,[[0,-.636,0,.039],[0,-.679,.313,.032],[0,-.38,.424,.032]],7)
+  g.lathe(m.wood,0,0,.421,[[.036,-.622],[.068,-.193]],7)
+  g.lathe(m.iron,0,0,.421,[[.083,-.284],[.17,-.147],[.162,-.014],[.01,0]],10)
+  for(const y of [-.177,-.038])g.lathe(m.gold,0,y,.421,[[.161,-.023],[.179,0],[.171,.02]],10)
+  r.fire(x+sin(yaw)*.421,y,z+cos(yaw)*.421,.726)
+}
 
 
