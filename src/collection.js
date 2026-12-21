@@ -27,6 +27,15 @@ export function collection({pause,visit}){
   const tabs=[...shelf.querySelectorAll('button[data-set]')]
   const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
   let items,index,reverse,zoom=1,x=0,y=0,drag=null
+  function adjust(factor,cx=0,cy=0){
+    const next=Math.max(1,Math.min(5,zoom*factor))
+    x=cx+(x-cx)*next/zoom;y=cy+(y-cy)*next/zoom;zoom=next
+    const limit=(v,size)=>Math.sign(v)*Math.min(Math.abs(v),(zoom-1)*size/2)
+    x=limit(x,area.clientWidth);y=limit(y,area.clientHeight)
+    area.style.cursor=zoom>1?'grab':'zoom-in'
+    pic.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')'
+    $('Minus').disabled=zoom===1;$('Plus').disabled=zoom>=5
+  }
   tabs[0].onclick=()=>open(plates[0]);tabs[1].onclick=()=>open(coins[0])
   $('Flip').onclick=()=>show(index,!reverse)
   $('Visit').onclick=()=>{shelf.close();visit(items[index].year)}
