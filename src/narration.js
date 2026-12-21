@@ -25,6 +25,36 @@ export function narration(filename,length){
     if(Math.abs(decoded.duration-length)>.4)throw Error('Incomplete audio guide')
     return decoded
   }
+  async function play(offset){
+    pause()
+    const token=request
+    cursor=Math.max(0,Math.min(offset,length))
+    try{
+      context??=new AudioContext()
+      const ready=context.resume()
+      data??=load().catch(e=>{data=null;throw e})
+      const [buffer]=await Promise.all([data,ready])
+      if(token!==request)return false
+      if(!volume){
+        volume=context.createGain()
+        volume.gain.value=silent?0:1
+        volume.connect(context.destination)
+      }
+      const node=context.createBufferSource()
+      node.buffer=buffer
+      node.connect(volume)
+      node.onended=()=>{
+        if(node!==source)return
+        cursor=length
+        node.disconnect()
+        source=null
+      }
+      startedAt=context.currentTime
+      node.start(startedAt,cursor)
+      source=node
+      return true
+    }catch{return false}
+  }
   function dispose(){pause();volume?.disconnect();volume=data=null}
   return {position,play,pause,mute,dispose}
 }
