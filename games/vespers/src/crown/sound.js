@@ -101,4 +101,30 @@ export class KeepSound extends AbbeyAudio{
    note(330,3100,1.4,.17,0,1.4,true)
   }else if(type==='notice')note(940,240,.55,.23,0,1.7,true)
  }
+ mix(dt,g){
+  const c=this.ctx
+  if(!c||this.paused)return
+  const p=g.p,e=g.nearest(10)
+  super.update(dt,g.time,p.distance,p.speed,e?.distance||0,e?.speed||0)
+  const now=c.currentTime
+  if(now<this.clock)return
+  let near=.12
+  for(const f of this.sites)if(f.active!==false)near=Math.max(near,Math.min(1.52,f.size*2.26/(.9+distance(f,p))))
+  this.roar.setTargetAtTime(near,now,.18)
+  const combat=e?.alert
+  this.clock=now+(combat?g.bossRage?.222:.3:.65)
+  const beat=this.beat++
+  if(this.muted)return
+  // Low drums follow the nearest threat. The bass changes when a gate opens.
+  if(combat&&(beat%4===0||beat%8===3||beat%8===6)){
+   this.tone(98,36,.63,beat%4===0?.134:.067)
+   this.tone(460,100,.29,.16,.2,0,.66)
+   if(beat%8===6)this.tone(137,50,.33,.07,-.32,.14)
+  }
+  if(beat%4===0){
+   const key=[73.42,82.41,55][g.zone]*[1,1,1.19,1.335][Math.floor(beat/8)%4]
+   this.tone(key,key,2.7,.045,-.2,0,0,true)
+   this.tone(key*1.5,key*1.499,2.4,.024,.23,.19,0,true)
+  }
+ }
 }
