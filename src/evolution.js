@@ -652,6 +652,18 @@ function build(scene,noise,facing){
       finial(0,h+19.43,0,1.87)
     })
   }
+  function tomb(x,z,r,h){
+    at(x,0,z,PI/8,()=>{
+      cyl(0,h*.42,0,r,h*.88,white,STONE,r,8)
+      cyl(0,h*.842,0,r+.25,.41,limestone,STONE,r+.25,8)
+      cyl(0,h*.925,0,r*.806,h*.193,cream,STONE,r*.806,16)
+      for(let i=0;i<8;i++)at(0,0,0,(i+.5)*PI/4,()=>{
+        for(const s of signs)light(s*r*.154,1.7,r*.926,1.28,h*.433)
+      })
+      cap(0,h,0,.84*r,.676*r,28)
+      finial(0,h+.676*r,0,1.62)
+    })
+  }
   layer(6,6,()=>{
     // Surviving wings of the portico suggest the court's gradual loss.
     for(const s of signs){
