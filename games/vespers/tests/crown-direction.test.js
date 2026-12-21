@@ -199,6 +199,21 @@ test('a guard learns repeated attacks and a late change of line defeats the read
   }
 })
 
+test('three distinct cuts build a sequence and switching back to automatic clears the stance', () => {
+  const { game, p, foe } = duel()
+  foe.maxHp = foe.hp = 200
+  for (const [i, line] of ['right', 'high', 'left'].entries()) {
+    const before = foe.hp
+    game.step(dt, { attack: true, line })
+    until(game, () => foe.hp < before)
+    assert.equal(p.sequence, i + 1)
+    until(game, () => p.action === 'idle')
+  }
+  game.step(dt, { line: 'auto' })
+  assert.equal(p.guardLine, 'auto')
+  run(game, 3)
+  assert.ok(!p.sequence)
+})
 
 
 
