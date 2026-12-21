@@ -270,5 +270,11 @@ function conduit(b){
     }
   })
 }
+function hall(b,x,z,w,d,h,color=tile){
+  b.box(cream,x,-8,z,w,h+8,d)
+  b.roof(color,x,h,z,w+3,h*.36,d+2)
+  for(let i=1;i<Math.floor(w/6);i++)for(const s of both)
+    b.box(shadow,x-w/2+6*i,h*.5,z+s*d*.5,2,h*.28,.5)
+}
 const seen=new Set()
 
