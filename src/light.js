@@ -1,4 +1,6 @@
 import * as T from 'three'
+import lettering from './lettering.json'
+import {visibleIn} from './chronology.js'
 import {morning,solarWeights} from './sun.js'
 import {pavement} from './pavement.js'
 import {v,sun,G} from './model'
@@ -53,13 +55,36 @@ export async function renderHall(m,scene,camera,canvas){
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,antialias:false})
   const loader=new T.TextureLoader()
   const maps={}
-  const raw=fetch(window.dawnFiles?.['transport.bin']??'./transport.bin').then(r=>r.arrayBuffer())
-  await Promise.all(['stone','finery','icons','deesis','faces','saints','inlay','donors','linens','portable','lunette'].map(async name=>{
+  const volumes={}
+  const loaded=Promise.all([537,1453,2026].map(async y=>{
+    const file=y===1453?'transport.bin':'transport-'+y+'.bin'
+    const bytes=await (await fetch(window.dawnFiles?.[file]??'./'+file)).arrayBuffer()
+    const p=new T.Data3DTexture(new Uint8Array(bytes),84,60,184)
+    p.format=T.RGBAFormat;p.minFilter=p.magFilter=T.LinearFilter;p.needsUpdate=true
+    volumes[y]=p
+  }))
+  await Promise.all(['stone','finery','icons','deesis','faces','saints','inlay','donors','linens','portable','lunette','ottoman'].map(async name=>{
     const map=await loader.loadAsync(window.dawnFiles?.['art/'+name+'.jpg']??'./art/'+name+'.jpg')
     map.anisotropy=4;maps[name+'Map']=u(map)
   }))
   // Stack three panels in a single sampler. The WebGL 2 minimum is 16
   // fragment texture units, including the reflection and light maps.
+  // Use a different pair of samplers for the extant gallery panels. Atlas
+  // order accounts for the WebGL vertical texture coordinate convention.
+  const [extant,zoe,john,gate]=await Promise.all(['deesis','zoe','john','portal'].map(async id=>{
+    const file='art/surviving-'+id+'.jpg'
+    const map=await loader.loadAsync(window.dawnFiles?.[file]??'./'+file)
+    map.anisotropy=6;return map
+  }))
+  const remaining=document.createElement('canvas')
+  remaining.width=2016;remaining.height=4050
+  const pen=remaining.getContext('2d',{alpha:false})
+  for(const [i,image] of [zoe.image,john.image,gate.image].entries()){
+    const offset=i===2?image.height*.098:0,span=i===2?image.height*.575:image.height
+    pen.drawImage(image,0,offset,image.width,span,0,1350*i,2016,1350)
+  }
+  const presentPanels=new T.CanvasTexture(remaining)
+  presentPanels.anisotropy=6
   const panels=document.createElement('canvas')
   const donor=maps.donorsMap.value.image,lunette=maps.lunetteMap.value.image
   panels.width=Math.max(donor.width,lunette.width)
@@ -70,9 +95,23 @@ export async function renderHall(m,scene,camera,canvas){
   brush.drawImage(lunette,0,row*2,panels.width,row)
   maps.donorsMap.value=new T.CanvasTexture(panels)
   maps.donorsMap.value.anisotropy=4
+  const oldPanels=maps.donorsMap.value,oldDeesis=maps.deesisMap.value
   delete maps.lunetteMap
-  const probes=new T.Data3DTexture(new Uint8Array(await raw),84,60,184)
-  probes.format=T.RGBAFormat;probes.minFilter=probes.magFilter=T.LinearFilter;probes.needsUpdate=true
+  await loaded
+  const probes=volumes[1453]
+  const ottoman=maps.ottomanMap.value,icons=maps.portableMap.value,saints=maps.saintsMap.value
+  delete maps.ottomanMap
+  const strokes=document.createElement('canvas')
+  strokes.width=strokes.height=2304
+  const ink=strokes.getContext('2d')
+  ink.fillStyle='black';ink.fillRect(0,0,2304,2304)
+  ink.fillStyle='white'
+  for(const [i,outline] of lettering.entries()){
+    ink.setTransform(1,0,0,1,(i%3)*768,Math.floor(i/3)*768)
+    ink.fill(new Path2D(outline),'evenodd')
+  }
+  const gilding=new T.CanvasTexture(strokes)
+  gilding.anisotropy=4
   const target=(depth=false,dim=2,half=true)=>new T.WebGLRenderTarget(dim,dim,{type:half?T.HalfFloatType:T.UnsignedByteType,
     depthBuffer:depth,depthTexture:depth?new T.DepthTexture(dim,dim,T.UnsignedIntType):null})
   const shade=target(true,Math.min(4096,renderer.capabilities.maxTextureSize),false)
@@ -81,7 +120,7 @@ export async function renderHall(m,scene,camera,canvas){
   mirror.texture.generateMipmaps=true;mirror.texture.minFilter=T.LinearMipmapLinearFilter
   const sunCam=new T.OrthographicCamera(-58,58,42,-42,.1,198)
   sunCam.position.copy(sun).multiplyScalar(93).add(v(0,24,0));sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
-  const U={...maps,solarA:u(new T.Vector2()),solarB:u(new T.Vector4()),study:u(0),daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(null),time:u(0),
+  const U={...maps,epoch:u(1),solarA:u(new T.Vector2()),solarB:u(new T.Vector4()),study:u(0),daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(null),time:u(0),
     sun:u(sun.clone()),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
     sunSpace:u(new T.Matrix4().multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)),
     mirrorSpace:u(new T.Matrix4()),mirror:u(0),deck:u(0),reflectionMap:u(null),picture:u(hdr.texture),zBuffer:u(hdr.depthTexture),
@@ -90,13 +129,16 @@ export async function renderHall(m,scene,camera,canvas){
   const marble=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:U,side:T.DoubleSide})
   const stage=new T.Group(),ceremonial=new T.Group();scene.add(stage,ceremonial)
   const windows=[],floor=[],balcony=[]
+  const periods=[]
   function add(model,group=stage){
     model.finish((g,name)=>{
       const mesh=new T.Mesh(g,marble)
       if(name.startsWith('window'))windows.push(mesh)
       if(name.startsWith('paving'))floor.push(mesh)
       if(name.startsWith('gallery'))balcony.push(mesh)
-      const parent=name.startsWith('hypothesis')?ceremonial:group
+      const optional=name.startsWith('hypothesis')
+      const parent=optional&&!name.endsWith('/later')&&!name.endsWith('/oil')?ceremonial:group
+      if(!name.endsWith('/shared')&&name!=='solid/person')periods.push({mesh,name,optional})
       parent.add(mesh)
     })
   }
@@ -138,12 +180,13 @@ export async function renderHall(m,scene,camera,canvas){
   }
   const bounceCam=camera.clone()
   let scale=1,quality='auto',frame=0
-  function resize(choice=quality,res=scale){
+  function resize(choice=quality,res=scale,width=innerWidth,height=innerHeight){
     quality=choice
     const msaa=choice==='low'||res<.83?0:choice==='high'?4:2
     if(hdr.samples!==msaa){hdr.dispose();hdr.samples=msaa}
     scale=choice==='high'?Math.min(1.55,devicePixelRatio):choice==='low'?.64:res
-    const width=innerWidth,height=innerHeight,fac=Math.min(scale,2160/width)
+    if(arguments.length>=4)scale=1
+    const fac=Math.min(scale,2160/width,2160/height)
     const w=Math.round(width*fac),h=Math.round(height*fac)
     camera.aspect=width/height;camera.updateProjectionMatrix()
     U.resolution.value=h/720;renderer.setSize(w,h,false);hdr.setSize(w,h)
@@ -155,7 +198,17 @@ export async function renderHall(m,scene,camera,canvas){
   let day=1,oil=1,exposure=1
   function setLight(d,o,e){day=d;oil=o;exposure=e}
   let direct=[]
-  function switchRoom(room,show,particles){
+  function switchRoom(room,show,particles,year=1453){
+    for(const {mesh,name,optional} of periods)mesh.visible=visibleIn(name,year)&&(!optional||show)&&(!name.endsWith("/oil")||year!==2026||!optional)
+    U.epoch.value=year===537?0:year===1453?1:2
+    U.transport.value=volumes[year]
+    U.saintsMap.value=year===2026?gilding:saints
+    U.donorsMap.value=year===2026?presentPanels:oldPanels
+    U.deesisMap.value=year===2026?extant:oldDeesis
+    U.portableMap.value=year===2026?ottoman:icons
+    frame=0
+    U.power.value=0
+    U.daylight.value=day
     sparks=particles
     study=!show
     U.study.value=study?1:0
