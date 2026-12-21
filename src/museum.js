@@ -1,0 +1,67 @@
+import {evolution} from './evolution.js'
+import {entries,eras,sources} from './history.js'
+const $=id=>document.getElementById(id)
+const el=(tag,copy,cls)=>{
+  const n=document.createElement(tag)
+  if(copy)n.textContent=copy
+  if(cls)n.className=cls
+  return n
+}
+const button=(name,fn,cls)=>{
+  const b=el('button',name,cls);b.onclick=fn;return b
+}
+const sourceList=(item,compact)=>{
+  const box=el(compact?'details':'section',null,'references')
+  box.append(el(compact?'summary':'h3','Sources · '+item.sources.length))
+  for(const key of item.sources){
+    const {title,url}=sources[key]
+    const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+    box.appendChild(a)
+  }
+  return box
+}
+const stages=['Footprint','Piers','Vaults','537','562','1453','c. 1600','Today']
+export function museum(onExit,onVisit){
+  const dialog=$('museum'),canvas=$('exterior')
+  let mode=0,index=0,chapter=0,model,timer
+  const stop=()=>{clearInterval(timer);timer=null;$('autoplay').textContent='▶ Play'}
+  function enter(place,service,id){
+    stop();dialog.close();onVisit(place,service,id)
+  }
+  function close(){stop();dialog.close();onExit()}
+  for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
+  for(const [j,{title}] of entries.entries()){
+    const b=button(title,()=>note(j))
+    b.prepend(el('small',String(j+1).padStart(2,'0')))
+    $('library').appendChild(b)
+  }
+  $('museumSwap').onclick=()=>open(!mode)
+  $('exitMuseum').onclick=close
+  $('autoplay').onclick=()=>{
+    if(timer){stop();return}
+    if(index===eras.length-1)stage(0)
+    timer=setInterval(()=>stage(index+1,true),5200)
+    $('autoplay').textContent='Ⅱ Pause'
+  }
+  $('zoomIn').onclick=()=>model.zoom(1.22)
+  $('zoomOut').onclick=()=>model.zoom(1/1.22)
+  $('homeOrbit').onclick=()=>model.reset()
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
+  dialog.addEventListener('keydown',e=>{
+    e.stopPropagation()
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      const d=e.key==='ArrowRight'?1:-1;e.preventDefault()
+      if(mode)stage(index+d)
+      else note(chapter+d)
+    }
+    if(e.code==='KeyT'||e.code==='KeyN'){
+      if((e.code==='KeyT')===!!mode)close()
+      else open(!mode)
+    }
+    if(import.meta.env.DEV&&mode&&e.code==='KeyK'&&location.search.includes('survey')){
+      model.capture(blob=>fetch('/__capture',{method:'POST',headers:{'X-View':'stage'+index},body:blob}))
+    }
+  })
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  return open
+}
