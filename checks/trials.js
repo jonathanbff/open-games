@@ -35,6 +35,33 @@ export function trials({render,size,ink,button,bar,status}){
       for(const id of [0,1])yield [555,id,8800+id,true]
     }
  }
+ async function capture(task){
+   abort=false;let i=0,last='',queue=[]
+   const start=performance.now()
+   const controls=bar.querySelectorAll('button')
+   controls.forEach(b=>b.disabled=b.textContent!=='Stop')
+   try{
+     init()
+     for(const [n,id,key,poster=false] of plan(task)){
+        if(abort)break
+        const label=n+'-'+poster
+        if(label!==last){frame(n,poster);last=label}
+        write(n,id,poster)
+        const name='reel-'+String(key).padStart(4,'0')
+        const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.975))
+        queue.push(fetch('/__frame',{method:'POST',headers:{'X-Frame':name},body:blob}).then(async response=>{
+          if(!response.ok)throw Error('Write failed at '+name)
+          folder=await response.text()
+        }))
+        if(queue.length>=4)await queue.shift()
+        i++
+        if(i%12===0||i===4)status.value=task+' • '+i+' • '+name+' • '+folder+' • '
+     }
+     await Promise.all(queue)
+     status.value=(abort?'Stopped ':'Saved ')+i+' in '+folder+' • '+Math.round((performance.now()-start)/1000)+'s '
+   }catch(err){status.value=err.message;console.error(err)}
+   finally{controls.forEach(b=>b.disabled=false)}
+ }
  for(const task of ['Proofs','Hooks','Localized','Finish all'])button(task,()=>capture(task))
  button('Stop',()=>abort=true)
  init();frame(0);write(0,0);status.value='Kyrie • EN / PT-BR • '
