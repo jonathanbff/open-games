@@ -120,6 +120,22 @@ export function witness(api){
    close()
    api.history(kind,value)
  }
+ function intro(){
+   startedAt=impactAt=null;opening=newIntro=false
+   if(!book.started)book.select(0)
+   show('prologue')
+   left.append(label('Constantinople · 29 May 1453'),title('The Last Witness'),
+     story('A voice at the door. “The Ottomans are inside the walls.” The singing stops. I can hear a child counting the lamps.'),
+     para('I have copied other men’s words all my life. This morning I must find my own. If the church falls silent, who will remember how it sounded?'),
+     make('hr'),note('An imagined witness. The visit begins in Hagia Sophia and continues through memories of the city.'))
+   left.insertAdjacentHTML('beforeend',witnessMark)
+   right.append(label('My book of Hagia Sophia'),title('What I can keep'),
+     para('I have a few leaves of paper and a little ink. I shall draw the church, then the streets I know by heart.'),
+     sub('Your first page'),para('Sketch the icon before you. Then look around for a red seal. Each seal adds a document and opens part of the illustrated history.'),
+     actions(button('Take up the pen',()=>{if(here(0))draw(0);else travel(0)},true),button('Explore first',resume)),
+     note('Open your diary with Tab or the Diary button. The archive is a modern guide to the evidence.'))
+   sound('page')
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
