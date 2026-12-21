@@ -41,3 +41,9 @@ The Milion marked the origin of a network of roads. [Byzantium 1200](https://byz
 
 In the modern scene a broken upright replaces the vaulted passage. Its position has been shifted within the park study. The [municipal symposium on the layers of Istanbul](https://www.maltepe.bel.tr/upload/files/istanbulkatmanlari_bildirilerkitabi.pdf#page=120) and a [Middle East Technical University site inventory](https://etd.lib.metu.edu.tr/upload/12624985/index.pdf#page=307) distinguish the standing marker from the limited foundations recorded during excavation.
 
+## Today’s park and the Blue Mosque
+
+The circular pool and radial sprays represent the [fountain between the two monuments in Sultan Ahmet Park](https://commons.wikimedia.org/wiki/Category:Fountain_in_Sultan_Ahmet_Park). Its radius, jet pattern, planted beds, benches and lamps are approximations. This fountain is separate from the historic Ottoman drinking fountains around the precinct.
+
+Sedefkâr Mehmed Ağa designed Sultanahmet Mosque for Ahmed I. [The Turkish Ministry of Culture and Tourism](https://ekitap.ktb.gov.tr/TR-80059/sultan-ahmet-camii.html) gives a central dome diameter of 23.5 metres and dates construction to 1609–17. [Archnet’s site description](https://www.archnet.org/sites/2026) identifies four great semidomes and six minarets. Four minarets around the prayer hall have three balconies each, while the two at the far corners of the forecourt have two. Count the balconies as you approach the fountain. The ridge of smaller domes and the six shafts are modeled as a distant view, with a compressed courtyard and simplified lower elevations. The mosque interior lies beyond the walkable precinct.
+
