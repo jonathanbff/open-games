@@ -98,6 +98,18 @@ export function chronicle(dialog,{showBuilding,walk}){
     compare.hidden=!index||!scene?.compare
     if(!compare.hidden)compare.setAttribute('aria-label','Hold to compare with '+cityEvents[index-1].date)
   }
+  function before(){
+    if(compare.hidden||comparing)return
+    resumeAfterCompare=playing
+    pause()
+    comparing=true
+    scene.pause(true)
+    scene.compare(cityEvents[index-1])
+    compare.setAttribute('aria-pressed','true')
+    $('Hint').hidden=true
+    caption.hidden=false
+    caption.textContent='Before · '+cityEvents[index-1].date
+  }
   function pause(){
     after(false)
     request++;voice.pause()
