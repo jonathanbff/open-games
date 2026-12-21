@@ -1,0 +1,54 @@
+import {sampleMotion} from './handMotion.js'
+import {Vector3,Quaternion,Euler} from 'three'
+
+// Metres, measured in the icon stand's local coordinate system. The same
+// path drives the grip, the beeswax mesh, the burning wick and its light.
+export const WAX=.300,WICK=.315,FLAME=4.46,SEATED=7.17,PRAYER=9.56
+export const source=[-.341,1.206,.208]
+export const tray=[.140,.852,.278],socket=[-.065,.916,.244]
+const rad=Math.PI/180
+const rot=(incline,tilt)=>new Quaternion().setFromEuler(new Euler(incline*rad,0,tilt*rad,'ZXY'))
+// The cotton touches the edge of the existing flame for half a second.
+const match=new Vector3(...source).add(new Vector3(.003,0,.004))
+ .sub(new Vector3(0,WICK,0).applyQuaternion(rot(-11,62))).toArray()
+const path=[
+ [0,...tray,0,0,0],
+ [2.42,...tray,0,0,0],
+ [2.81,.14,.947,.278,0,0,0],
+ [3.29,.108,1.086,.38,-2,4,.8],
+ [3.66,.044,1.133,.399,-7,23,1],
+ [4.08,-.037,1.112,.328,-10,51,.4],
+ [4.38,...match,-11,62,0],
+ [4.91,...match,-11,62,0],
+ [5.25,-.027,1.116,.327,-13,50,.24],
+ [5.74,.021,1.124,.397,-6,15,1],
+ [6.08,.015,1.097,.38,-1,-2,.6],
+ [6.35,-.018,1.071,.318,0,1,.25],
+ [6.79,socket[0],.987,socket[2],0,0,0],
+ [SEATED,...socket,0,0,0],
+ [PRAYER,...socket,0,0,0]
+]
+const arm=[
+ // Grip, approach offset and wrist roll. The contact stays locked from
+ // grasp through seating, then the fingers release before withdrawal.
+ [0,0,.26,-.36,.414,-74],
+ [1.12,0,.26,-.36,.414,-74],
+ [1.57,.08,.126,-.083,.216,-62],
+ [1.87,.14,.038,.002,.074,-44],
+ [2.1,.38,0,0,0,-37],
+ [2.40,1,0,0,0,-37],
+ [3.32,1,0,0,0,-44],
+ [4.44,1,0,0,0,-64],
+ [4.93,1,0,0,0,-64],
+ [5.84,1,0,0,0,-42],
+ [7.26,1,0,0,0,-37],
+ [7.59,.34,0,0,0,-37],
+ [7.92,.19,.064,.028,.095,-48],
+ [8.33,.07,.219,-.089,.259,-54],
+ [8.71,0,.28,-.35,.414,-66],
+ [PRAYER,0,.28,-.35,.414,-66]
+]
+const smooth=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
+const axisCorrection=new Quaternion().setFromUnitVectors(new Vector3(1,.31,.05).normalize(),new Vector3(1,0,0))
+
+
