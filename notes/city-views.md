@@ -58,3 +58,11 @@ Justinian’s building works
 
 An imagined interval before the dome closed. We can study the brick piers and vaults, but the timbering and lifting gear are conjectural.
 
+## The underground reservoir
+
+Sixth century
+
+![The underground reservoir](../public/art/view-cistern.jpg)
+
+An interpretation of the vaulted chamber before modern lighting and walkways. The early water level is uncertain.
+
