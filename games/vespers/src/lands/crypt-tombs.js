@@ -205,3 +205,17 @@ function filigree(g,x,y,z,r,n,material){
     if(i%2===0)g.orb('opal',...p(r,0,.026),.025,.025,.025,6)
   }
 }
+function sacredCross(g,y,z,r,material){
+  for(let k=0;k<4;k++){
+    const a=k*PI/2
+    const p=(u,v,w)=>[r*(u*cos(a)-v*sin(a)),y+r*(u*sin(a)+v*cos(a)),z+w]
+    const outline=[[.012,-.125],[.46,-.117],[.82,-.24],[1,-.228],[.905,0],[1,.228],[.82,.24],[.46,.117],[.012,.125]]
+    for(let j=0;j<outline.length-1;j++){
+      const b=outline[j],c=outline[j+1]
+      g.face(material,[p(.17,0,.093),p(...b,.01),p(...c,.01)],j%2?.89:1.15)
+      g.rod('gilt',p(...b,.015),p(...c,.015),.018)
+    }
+  }
+  g.hoop('gilt',0,y,z+.09,.193*r,.038,18)
+  g.orb('opal',0,y,z+.106,.158*r,.158*r,.085)
+}
