@@ -13,6 +13,23 @@ function session(solo=true){
   return {g,weapon,tick,events}
 }
 
+test('Quick strikes from the first down event and a tap between ticks lands once',()=>{
+  for(const fastTap of [false,true]){
+    const {weapon,g,tick,events}=session(false)
+    weapon.press()
+    if(fastTap)weapon.release()
+    tick()
+    assert.equal(g.p.action,'attack')
+    assert.equal(g.p.guardLine,'auto')
+    if(!fastTap)weapon.release()
+    let frames=0
+    while(g.p.pending&&frames<24){tick();frames++}
+    assert.equal(frames,15)
+    assert.ok(events.some(([event])=>event==='hit'))
+    for(let i=0;i<32;i++)tick()
+    assert.equal(events.filter(([event])=>event==='swing').length,1)
+  }
+})
 
 
 
