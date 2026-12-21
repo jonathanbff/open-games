@@ -95,4 +95,38 @@ export function titleHook(c,t,id){
  }
  c.restore()
 }
+export function callToPlay(c,dt,pt){
+ const x=528,entry=ease((dt-.14)/.31),a=ease((dt-.23)/.23)
+ if(entry<=0)return
+ c.save();c.globalAlpha=entry
+ c.translate(x,1114)
+ c.save();c.scale(.32+.68*entry,1);rule(c,266,13)
+ c.fillStyle='#ffda88';c.rotate(Math.PI/4);c.fillRect(-5,-5,10,10);c.restore()
+ c.translate(0,96+14*(1-entry))
+ const left=pt?'Comenta':'Comment',right=pt?'pra jogar':'to play'
+ const px=pt?66:68
+ font(c,px)
+ const lw=c.measureText(left).width,rw=c.measureText(right).width
+ const num=98
+ font(c,num,800,0);const mw=c.measureText('1453').width,gap=19
+ const total=lw+gap+mw+gap+rw
+ const k=Math.min(1,847/total)
+ c.scale(k,k)
+ c.save();c.translate(-total/2+lw/2,0);type(c,left,px,false);c.restore()
+ c.save();c.translate(total/2-rw/2,0);type(c,right,px,false);c.restore()
+ const z=(lw-rw)/2
+ c.save();c.translate(z,1)
+ const f=1+.087*(1-ease((dt-.18)/.34));c.scale(f,f)
+ const halo=c.createRadialGradient(0,0,0,0,0,166)
+ halo.addColorStop(0,'#e7972640');halo.addColorStop(1,'#f1a32b00')
+ c.fillStyle=halo;c.fillRect(-173,-173,346,346)
+ type(c,'1453',num,true)
+ c.restore();c.restore()
+ c.save()
+ c.globalAlpha=a*ease((dt-.31)/.27)
+ c.translate(x,1326+7*(1-a))
+ font(c,44,680,.26)
+ c.fillStyle='#f5dfb8';c.fillText(pt?'Te mando o link no direct.':'I’ll DM you the link.',0,0)
+ c.restore()
+}
 
