@@ -1,0 +1,51 @@
+import {PI,TAU,sin,cos,rng,G} from './model.js'
+
+// Procopius, Buildings I.1.65 attests the silver in the sanctuary. Paul's
+// descriptions of the church and ambo belong to the *rebuilt* church of 562/3.
+// Use that later witness as an analogy, never as a measured record of 537.
+// The whole liturgical ensemble can be excluded together, including its lights.
+export function justinian(m,rich=true){
+  if(!rich)return
+  const at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),sheet=m.surface.bind(m)
+  const pair=[-1,1],rnd=rng(537),silver=0xbad7ff,ivory=0xfff3dc,gilt=0xffdf93
+  const silverwork='metal',gold='brass',front=-23.45,base=.36
+  function orbit(n,fn,phase=0){
+    for(let i=0;i<n;i++)fn(phase+TAU*i/n,i)
+  }
+
+  bema()
+  screen()
+  ciborium()
+  ambo()
+  solea()
+  // Two concentric crowns of lights and a central disc, Ekphrasis 811–835.
+  // A sideways pull on the chains keeps the centre of the dome unobstructed.
+  orbit(16,(a,i)=>hanging(12.44*cos(a),7.211,12.44*sin(a),.752,40.151,9,15.82*cos(a),15.82*sin(a),i%2===1),PI/16)
+  orbit(8,a=>hanging(6.37*cos(a),8.776,6.37*sin(a),.906,40.151,10,15.82*cos(a),15.82*sin(a)),PI/8)
+  hanging(0,12.351,0,1.751,0,24)
+  orbit(3,a=>rod([0,15.245,0],[15.82*cos(a),40.151,15.82*sin(a)],.027,'metal',undefined,5))
+  for(const s of pair){
+    tapers(s*1.594,37.112,1.013)
+    tapers(s*3.392,32.314,.917)
+    tapers(s*6.39,24.813,1.022)
+    tapers(s*2.92,-5,.934)
+    tapers(s*2.38,-21.34,1.037)
+    tapers(s*5.729,-21.071,1.136)
+    tapers(s*19.721,-3.655,.977,G)
+    for(let j=-2;j<=2;j++){
+      const z=j*5.51
+      aisleLamp(s*15.316,4.179+.402*j*j,z,11.92)
+      aisleLamp(s*22.956,3.462+.271*j*j,z*2.03,11.976)
+      aisleLamp(s*22.334,15.723+.252*j*j,z*2.03,24.16)
+    }
+    for(let j=0;j<4;j++){
+      const x=s*(4.073+7.22*j)
+      hanging(x,3.78,39,.429,11.987,6)
+      aisleLamp(x,15.576,38.76,24.05)
+    }
+    for(const side of pair){
+      hanging(8.72*s,5.425,side*21.325,.779,39.86,10)
+      hanging(4.84*s,5.032,side*26.877,.753,39.24,9)
+    }
+  }
+}
