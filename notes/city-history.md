@@ -10,3 +10,11 @@ Dates apply to the events named. Some labels cover a reign, a building campaign 
 
 The animation compresses growth, fire, damage and repair. The exact sequence of masonry falling during the three partial dome collapses remains uncertain. The walking scenes represent three separate views of the cathedral district in 537, 1453 and the present. The [district notes](city.md) explain the local reconstructions, and the [architectural guide](research.md) describes the evidence for the building itself.
 
+## 01 · 7th century BCE · The headland of Byzantion
+
+Before Constantinople, Greek settlers founded Byzantion on this headland, where the Golden Horn meets the Bosporus.
+
+From this promontory, sailors could turn north towards the Black Sea or west into a sheltered inlet. Ancient tradition links the Greek settlement to Megara. Its precise founding year is uncertain. Excavations at Yenikapı show that people lived on the peninsula thousands of years earlier.
+
+[Columbia University · Istanbul Documentation Project, the ancient city](https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient) · [History of Istanbul · Excavations on the historic peninsula (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kazilari-marmaray-metro-projeleri-ve-arkeolojik-kurtarma-kazilarinin-sehir-tarihine-katkilari-15.pdf#page=2) · [Institute of Nautical Archaeology · Yenikapı shipwrecks](https://nauticalarch.org/projects/yenikapi-byzantine-shipwrecks-project/)
+
