@@ -382,6 +382,19 @@ export function hippodrome(m,year){
       sheet(1,1,(u,t)=>[(2*u-1)*width(1)*(1-t),y+h+t*1.68,width(1)*(1-t)],early?'metal':rock,early?ochre:cream)
     })
   }
+  function fence(x,w){
+    at(x,0,0,0,()=>around(4,()=>{
+      const n=Math.round(w/.48)
+      box(0,.105,w*.5,w+.139,.21,.29,cut,grey)
+      for(let j=0;j<n;j++){
+        const a=w*(j/n-.5)
+        box(a,.64,w/2,.052,.997,.052,'iron',black)
+        if(j%4===0)orb(a,1.207,w/2,.079,.113,.079,'iron',iron,6)
+        for(const off of both)rod([a+w/n*.5,.33,w/2],[a+(off*.5+.5)*w/n,.978,w/2],.012,'iron',iron,4)
+      }
+      for(const h of [.325,.995,1.148])box(0,h,w/2,w+.08,.052,.066,'iron',iron)
+    }))
+  }
 
 
 
