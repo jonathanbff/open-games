@@ -2,12 +2,14 @@
 // voxelization. Accumulate incident fluence on a 1m probe lattice along
 // the paths between impacts. Keep daylight and oil light separate.
 import { writeFileSync } from 'node:fs'
-import { Model, id, rng, sun, v, TAU } from '../src/model.js'
+import { Model, id, rng, v, TAU } from '../src/model.js'
 import { basilica } from '../src/basilica.js'
+import { morning, sunKeys } from '../src/sun.js'
 import { dress } from '../src/furnish.js'
 const W=84,H=60,D=92,N=W*D*H, S=W*2,T=H*2, random=rng(6461)
 const occ=new Uint8Array(N*8), X=45,Y=2,Z=46
 const daylight=new Float32Array(N),lamps=new Float32Array(N),windows=[]
+const angles=sunKeys.map(t=>[morning(t),new Float32Array(N)])
 const m=new Model();basilica(m)
 function cell(x,y,z){return (x|0)+S*((y|0)+T*(z|0))}
 m.finish(g=>{
@@ -52,14 +54,23 @@ for(const [a,b,c,n,area] of windows){
    let s=random(),t=random();if(s+t>1){s=1-s;t=1-t}
    const p=a.clone().addScaledVector(b,s).addScaledVector(c,t)
    shoot(p,dir().add(n).normalize(),area/count,daylight,2)
-   const direct=-n.dot(sun)
-   if(direct>.1&&i%3===0){
+   if(i%3!==0)continue
+   for(const [sun,bounce] of angles){
+     const direct=-n.dot(sun)
+     if(direct<=.1)continue
      // Deposit direct sun only after its first collision.
      let q=p.clone().addScaledVector(sun,-1)
      for(let j=0;j<175;j++){
        const pt=q.clone().addScaledVector(sun,-.5)
-       if(occ[cell((pt.x+X)*2,(pt.y+Y)*2,(pt.z+Z)*2)]){
-         shoot(q,dir().add(sun).normalize(),area/count*2.2*direct,daylight,1);break
+       const x=(pt.x+X)*2,y=(pt.y+Y)*2,z=(pt.z+Z)*2
+       if(x<1||x>=S-1||y<1||y>=T-1||z<1||z>=D*2-1)break
+       const solid=occ[cell(x,y,z)]
+       if(solid){
+         const normal=v()
+         if(occ[cell(x,(q.y+Y)*2,(q.z+Z)*2)])normal.x=Math.sign(sun.x)
+         else if(occ[cell((q.x+X)*2,y,(q.z+Z)*2)])normal.y=Math.sign(sun.y)
+         else normal.z=Math.sign(sun.z)
+         shoot(q,dir().add(normal).normalize(),area/count*4.5*solid/255*direct,bounce,1);break
        }
        q=pt
      }
@@ -75,10 +86,11 @@ function blur(arr,step){
  const src=arr.slice()
  for(let i=step;i<N-step;i++)arr[i]=(src[i-step]+2*src[i]+src[i+step])*.25
 }
-const result=new Uint8Array(N*2)
-for(const [k,field] of [daylight,lamps].entries()){
+// Two slices of a single 3D texture share one WebGL sampler.
+const result=new Uint8Array(N*8)
+for(const [k,field] of [daylight,lamps,...angles.map(([,volume])=>volume)].entries()){
  for(let j=0;j<2;j++)for(const step of [1,W,W*H])blur(field,step)
- for(let i=0;i<N;i++)result[i*2+k]=Math.min(255,Math.round(225*Math.sqrt(field[i]*(k?1.4:.65))))
+ for(let i=0;i<N;i++)result[(k>>2)*4*N+i*4+(k%4)]=Math.min(255,Math.round(225*Math.sqrt(field[i]*(k===1?1.4:.65))))
 }
 for(const [x,y,z] of [[0,2,39],[0,2,0],[0,28,0],[0,42,0],[23,2,8],[18,14,8],[-10,2,-20],[0,4,-30],[1,1,36],[-40,4,36]]){
  let i=(x+X)+W*(y+Y+H*(z+Z));console.log(x,y,z,daylight[i].toFixed(3),lamps[i].toFixed(3))
