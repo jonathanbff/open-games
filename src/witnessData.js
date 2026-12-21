@@ -59,4 +59,15 @@ export const leaves = [
     url: sources.fabric.url,
     stage: 2, event: 'piers'
   },
+  {
+    id: '1453-deesis',
+    title: 'Three pairs of eyes',
+    clue: 'Climb to the south gallery. Turn towards the three faces of the Deësis.',
+    entry: 'The Virgin and the Baptist both look towards Christ. He looks at me. Twice I scrape away the line of his eyelid before I can bear to leave it.',
+    document: 'The plea in the gallery',
+    extract: 'In a Deësis, Mary and John the Baptist plead with Christ for humanity. The mosaic may belong to the return to Byzantine rule in 1261. Much of its lower half is lost.',
+    source: 'Smarthistory · The Deësis',
+    url: sources.deesis.url,
+    stage: 5, event: 'recovery'
+  },
 ]
