@@ -440,6 +440,81 @@ function waterfront(m,year,horn){
       if(i%4===0)cord([X,0,Z],[X+sin(a)*.11,h+.21,Z],.013,0x999455)
     }
   }
+  function silt(){
+    for(const s of signs){
+      for(const [x,z] of [[36,-111],[84,-118],[185,-127],[244,-124],[27,-41],[152,-39],[115,-12]]){
+        shed(s*x,z,14+12*rnd(),8.6,s*.093,true)
+        tree(s*(x-15),z-1,7+6*rnd(),true)
+      }
+      for(const x of [25,77,153,211]){
+        garden(s*x,-72,27,27)
+        for(let i=0;i<6;i++)tree(s*(x-10+5*i),-53,5+5*rnd())
+      }
+      for(const x of [35,76,179])garden(s*x,-9,35,35)
+      for(let j=0;j<=11;j++){
+        const x=s*(11+j*21)
+        rushes(x,edge(x)-3,14,4)
+        for(let i=0;i<16;i++){
+          const X=x+rnd()*7-3.5,Z=edge(X)+rnd()*2.44
+          m.sphere(X,-.835,Z,.48+rnd(),.33+.63*rnd(),.73,'masonry',pick([ash,sand,0x766b58]),5)
+        }
+      }
+      for(let i=0;i<12;i++){
+        const h=.1+rnd()
+        const x=s*(6+i*1.23),z=9+rnd()*.57
+        box(x,h/2,z,1.24,h,1.15,'masonry',sand)
+        solid(x,z,1.24,1.15)
+      }
+      for(const x of [12,26,89])tree(s*x,15+rnd()*4,5+rnd()*6,s*x>0)
+    }
+    // A modest church above the silt. The excavated church provides a date
+    // for land formation, not a complete elevation for the year 1453.
+    at(-60,0,-38.5,-.22,()=>{
+      solid(0,0,19,12)
+      box(0,3.62,0,19,7.24,12,'masonry',ash)
+      for(const y of [1.55,3.61,5.69,6.88])box(0,y,0,19.12,.38,12.11,'roman',clay)
+      roof(19,12,7.24,2.42,0x924830)
+      solid(10,0,5,5.84)
+      cyl(9,3.055,0,3.47,6.11,'masonry',ash,3.47,9)
+      cyl(9,6.62,0,3.57,1.02,'shingles',clay,.26,9)
+      for(const s of signs)for(let i=-2;i<=2;i++)panel(i*3,4.32,s*6.074,.59,1.79,'plain',ink)
+      panel(-9.56,1.87,0,1.71,3.74,'timber',tar,PI/2)
+    })
+    // Quay remnants and the last timber landing beyond the old basin.
+    for(const s of signs){
+      for(let i=0;i<9;i++){
+        const x=s*(5.3+i*2.196),z=-.45+.13*rnd()
+        box(x,.042,z,2.171,.11,1.45,'masonry',pick([bone,sand,ash]))
+      }
+      for(let i=0;i<4;i++){
+        const x=s*(4+.19*rnd()),z=11+1.88*i
+        const h=.52+rnd()*.65
+        cyl(x,h/2,z,.112,h,'timber',nut,.103,7)
+        if(i)bar([s*4,.41,z-1.88],[s*4,.38,z],.071,nut,4)
+      }
+    }
+    for(let j=-14;j<=13;j++){
+      const h=rnd()*.65
+      const x=23+j*1.77
+      cyl(x,-.934+h,36+.55*sin(j*.4),.147,1.71,'timber',tar,.118,6)
+    }
+    coaster(-4,32.84,-.123,7.36,0,0x7e483a,true)
+    coaster(22,40.12,.287,8.58,0,indigo)
+    coaster(-34,68,-.44,13.5,'furled',nut)
+    coaster(74,121,.7,14.9,'settee',ochre)
+    for(const s of signs){
+      cleat(s*4.31,26.92)
+      coil(s*4.66,26.37)
+      rushes(s*9,0,7,10)
+      rushes(s*7,18,8,6)
+    }
+    swag([-4.31,.44,26.92],[-6.55,-.4,32.65],.13,.036)
+    // A broken length of breakwater remains barely visible offshore.
+    for(let i=0;i<39;i++){
+      const x=-215+4.3*i,z=139+rnd()*3
+      box(x,-1.11,z,5,1.99*rnd(),6,'masonry',0x938578)
+    }
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
