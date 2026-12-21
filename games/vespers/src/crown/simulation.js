@@ -302,6 +302,12 @@ export class Campaign{
   while(best!==from){path.unshift({x:best%27-13,z:Math.floor(best/27)-76});best=prev[best]}
   return path
  }
+ integrate(a,dt,vx,vz,response=12){
+  a.vx+=(vx-a.vx)*(1-exp(-dt*response));a.vz+=(vz-a.vz)*(1-exp(-dt*response))
+  a.x+=(a.vx+a.impulseX)*dt;a.z+=(a.vz+a.impulseZ)*dt
+  a.impulseX*=exp(-dt*8);a.impulseZ*=exp(-dt*8)
+  this.confine(a)
+ }
  cycleLock(){
   if(this.lock){this.lock=null;return}
   this.lock=this.nearest(15)||null
