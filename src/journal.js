@@ -63,5 +63,14 @@ function section(stop) {
     <path d="M260 8V185" stroke-dasharray="2 3" opacity=".6"/>
     <text x="146" y="36" text-anchor="end">Dome profiles</text>`
 }
+function artwork(stop) {
+  if (['plan','section'].includes(stop.plate)) {
+    return `<svg class="fj-plate" viewBox="0 0 520 202" aria-hidden="true">${stop.plate === 'plan' ? plan(stop.place) : section(stop)}</svg>`
+  }
+  if (['icons','inlay','portable','donors'].includes(stop.plate)) {
+    return '<div class="fj-cut"><img alt=""></div>'
+  }
+  return '<img alt="">'
+}
 
 
