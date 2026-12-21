@@ -96,6 +96,17 @@ export function graphics(c,s,poster=false,story=false){
     }
     c.restore();return
  }
+ // Captions and keys sit above the Reels caption stack and away from the right controls.
+ function words(a,b,small,main,size=86,y=1253){
+   if(t<a||t>=b)return
+   const dt=t-a,alpha=ease((dt+(a===0?.12:.047))/.105)*ease((b-t+.005)/.07)
+   c.save();c.globalAlpha*=alpha
+   const pos=y+13*(1-ease((dt+.024)/.18))
+   c.shadowColor='#050711';c.shadowBlur=9*k;c.shadowOffsetY=4*k
+   txt(small,pos-59,51,pap,1.1,796,'Manrope Variable',800)
+   txt(main,pos+38,size,amber,1.1,834,'Manrope Variable',800)
+   c.restore()
+ }
  const opacity=(a,b)=>ease((t-a)/.13)*ease((b-t)/.18)
  if(story){
     if(j===20){
