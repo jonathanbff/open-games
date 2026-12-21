@@ -72,5 +72,12 @@ function artwork(stop) {
   }
   return '<img alt="">'
 }
+function caption(stop) {
+  if (stop.caption) return stop.caption
+  if (stop.plate === 'section') return 'Schematic section · Two crowns'
+  if (stop.plate === 'plan') return 'Schematic plan · ' + (stop.place[2] ? 'Upper gallery' : 'Ground floor')
+  if (stop.plate.startsWith('surviving-')) return 'Photograph · Myrabella · CC0'
+  return 'View from the reconstruction'
+}
 
 
