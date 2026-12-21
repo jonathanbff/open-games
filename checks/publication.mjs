@@ -1,7 +1,9 @@
 // Review staged bytes, including files whose working copy changed after staging.
 // Print paths and categories only. Never echo matching secret material.
+import { chdir } from 'node:process'
 import { execFileSync } from 'node:child_process'
 const git = (...args) => execFileSync('git', args, { maxBuffer: 10 * 1024 * 1024 })
+chdir(git('rev-parse', '--show-toplevel').toString().trimEnd())
 const entries = git('ls-files', '--stage', '-z').toString().split('\0').filter(Boolean)
 const patterns = [
   ['workstation path', /(?:[a-z]:\\users\\|\/(?:home|Users|private\/var|var\/folders|Volumes|mnt\/data)\/|file:\/\/\/)/i],
@@ -27,7 +29,7 @@ for (const entry of entries) {
   const file = entry.slice(separator + 1)
   const flag = reason => { console.error(JSON.stringify(file), reason); count++ }
   if (!/^100(644|755)$/.test(mode) || stage !== '0') { flag('unresolved or non-regular file'); continue }
-  if (/(^|\/)(\.env[^/]*|\.npmrc|\.codex|\.openai|node_modules|tmp|dist)(\/|$)|\.(?:mov|mp4|heic|zip|pem|key|pfx|log|wav)$/i.test(file)) {
+  if (/(^|\/)(\.env[^/]*|\.npmrc|\.codex|\.openai|node_modules|tmp|dist)(\/|$)|\.(?:mov|mp4|heic|zip|pem|key|pfx|log|wav|vrec|pcm|amc|asf|csv|xlsx|ndjson|docx)$/i.test(file)) {
     flag('local or unreviewed file')
     continue
   }
@@ -41,6 +43,11 @@ for (const entry of entries) {
     }
   }
   if (/\.(?:png|jpe?g|mp3|glb|bin)$/i.test(file)) continue
+  if (/\.woff2$/i.test(file)) {
+    if (data.length < 48 || data.toString('latin1',0,4) !== 'wOF2' ||
+        data.readUInt32BE(8) !== data.length || data.readUInt32BE(40) !== 0) flag('invalid font or private font data')
+    continue
+  }
   const text = data.toString('utf8')
   if (text.includes('\0')) flag('unexpected binary')
   for (const [reason, pattern] of patterns) if (pattern.test(text)) flag(reason)
