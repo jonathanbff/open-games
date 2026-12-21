@@ -596,5 +596,22 @@ function mantle(parent,guide) {
   }
 }
 
+// Feet follow alternating planted intervals in distance space. A two-bone
+// analytic solve keeps the heels on the ground during the load transfer.
+function plant(leg,s,phase,walk,run) {
+  const p=phase/TAU-floor(phase/TAU)
+  const stance=.546-.169*run
+  const span=1.31+.36*run
+  const t=sat((p-stance)/(1-stance)), splay=sin(t*Math.PI)
+  const travel=(p-stance*.5-smooth(t))*span
+  const dz=walk*travel+.061*s*(1-walk)
+  const pitch=walk*(.13*cos(TAU*p)-.5*splay*(1-t)-.24*run*splay)
+  let reach=.1+.144*splay*splay*walk+.13*run*splay+.096*max(0,pitch)
+  if(pitch<0) reach-=pitch*.19
+  leg.dz=dz
+  leg.pitch=pitch
+  leg.reach=reach
+  return reach+sqrt(4*LEG*LEG-dz*dz)-.002
+}
 
 
