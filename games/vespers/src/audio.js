@@ -365,4 +365,18 @@ export class AbbeyAudio {
     }
   }
 
+  update(dt,time,distanceWalked,speed,guideDistanceWalked=0,guideSpeed=0) {
+    dt=Math.min(.05,Math.max(0,dt));
+    const gap=Math.min(9,Math.max(.8,3.2+guideDistanceWalked-distanceWalked));
+    this.step(this.player,dt,distanceWalked,speed,gap);
+    this.step(this.guide,dt,guideDistanceWalked,guideSpeed,gap);
+    if(!this.ctx || this.paused)return;
+    const now=this.ctx.currentTime;
+    if(now+.39>=this.nextPhrase) {
+      const start=Math.max(now+.015,this.nextPhrase);
+      const row=score[this.phrase++%score.length];
+      this.sing(start,row);
+      this.nextPhrase=start+row[0];
+    }
+  }
 }
