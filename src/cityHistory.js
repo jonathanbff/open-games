@@ -24,6 +24,9 @@ const sequence = [
   ['exile', 404, '404', 'sophia', 'fire', -1, 8.2,
     'Fire by the palace',
     'As the bishop John Chrysostom went into exile, unrest swept the city. Fire tore through the Great Church and the nearby Senate house.'],
+  ['land-walls', 413, 'By 413', 'walls', 'walls', -1, null,
+    'A new western edge',
+    'Follow the line of towers from the Sea of Marmara to the Golden Horn. The new land walls enclosed whole hillsides beyond the old city.'],
 ]
 
 const bibliography = {
