@@ -156,6 +156,35 @@ export function witness(api){
    right.append(actions(book.count===size?button(book.bound?'Read ending':'Bind my book',ending,true):
      button('Continue diary',()=>leaf(book.pages[book.current].filed?book.next():book.current),true)))
  }
+ function draw(i){
+   if(!here(i)){travel(i);return}
+   const {p}=api.pose()
+   if(nearStop(1453,p,true,true)!==locations[i]){travel(i);return}
+   book.select(i)
+   const c=chapters[i],source=api.capture()
+   show('draw')
+   const canvas=make('canvas'),figure=make('figure'),meter=make('progress')
+   meter.value=0;meter.max=1;meter.setAttribute('aria-label','Sketch progress')
+   canvas.setAttribute('aria-label','Draw '+c.title+' by moving your finger or pen over the sheet')
+   figure.append(canvas,make('figcaption','Sweep your finger or mouse over the drawing.'))
+   const auto=button('Draw automatically',()=>{
+     auto.disabled=true;ink.auto()
+   },true)
+   left.append(label(c.stop.city?'City remembered':'From life · Hagia Sophia'),title(c.title),
+     figure,meter,actions(auto,button('Finish sketch',()=>ink.finish())))
+   right.append(label('At the writing desk'),title('Before the ink dries'),story(c.clue),
+     para('Work over the faint lines to bring out the shadows. Each drawing keeps the view you chose.'),
+     note('Walk back into the scene to change the angle. A finished sketch is kept automatically.'),
+     actions(button('Reframe view',resume)))
+   ink=createInk(source,canvas,{
+      reduced:reduce(),
+      onProgress:v=>{meter.value=v;sound('scratch')},
+      onDone:data=>{
+        if(!book.sketch(i,data))return
+        leaf(i,true);sound('page')
+      }
+   })
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
