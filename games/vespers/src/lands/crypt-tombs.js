@@ -132,5 +132,12 @@ function brazier(g){
   return g
 }
 
+function rail(g,flames,side,z,rand){
+  const x=side*2.024
+  g.lathe('basalt',x,z,[[.263,-.51],[.263,.143],[.225,.181],[.218,.235],[.141,.283],[.138,.638],[.202,.688],[.203,.779],[.152,.824],[.001,.824]],8)
+  g.lathe('bronze',x,z,[[.174,.554],[.193,.563],[.193,.627],[.174,.637]],8)
+  if(rand()<.42)skull(g,x,.826,z,.88)
+  else candle(g,flames,x,.825,z,.078+rand()*.149,.053)
+}
 
 
