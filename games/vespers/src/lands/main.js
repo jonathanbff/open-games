@@ -86,6 +86,18 @@ function hideUI(value){
   $('hud').classList.toggle('clean',value)
   $('hud').inert=value||controls()!=='hud'
 }
+function overlay(id='hud'){
+  clearInput()
+  paused=id==='pauseScreen'
+  ended=id==='ending'
+  for(const k of ['pauseScreen','ending','gallery'])$(k).hidden=k!==id
+  hideUI(clean)
+  audio.pause(paused||gallery())
+  if(id==='hud')document.activeElement.blur()
+  else $(id).querySelector('button').focus({preventScroll:true})
+  prev=performance.now()
+  grace=1
+}
 function journeys(){
   if(gallery())overlay(world.since>4.5?'ending':'hud')
   else overlay('gallery')
