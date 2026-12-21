@@ -48,4 +48,14 @@ export const coins = [
     reverseCaption: 'A winged angel carries a tall cross and an orb. Look between the letters of CONOB and the angel’s feet for the thin line of ground.',
     note: 'The museum dates the coin to the later years of Justinian’s reign. The range spans the failure of the first dome and its rebuilding.'
   }),
+  object('basil', cma, '1968.62', '1968.62', {
+    year: 989,
+    title: 'Nomisma of Basil II and Constantine VIII',
+    date: '977–1025 CE',
+    material: 'Gold',
+    details: 'Constantinople · 26 mm',
+    caption: 'Christ faces the viewer with a decorated book. Look closely at the three beaded borders. Turn the coin over to find the two emperors.',
+    reverseCaption: 'The bearded Basil II appears on the left and his brother Constantine VIII on the right. They share the shaft of a cross.',
+    note: 'The 989 earthquake occurred within the museum’s date range. The coin carries no scene of the damage.'
+  }),
 ]
