@@ -147,6 +147,11 @@ export const eras = [
     body: 'The western arch and part of the dome fell in 989. The Armenian architect Trdat helped rebuild them. Latin clergy took over the cathedral after the sack of 1204. Byzantine worship returned in 1261. Another collapse damaged the east in 1346. By May 1453, centuries of building and repair had given the Great Church its late Byzantine form.',
     sources: ['structure','herbst','fabric']
   },
+  {
+    year: 'c. 1600', title: 'The Ottoman mosque',
+    body: 'After the conquest of Constantinople on 29 May 1453, Mehmed II converted Hagia Sophia into a mosque. A prayer niche marked the direction of Mecca. Minarets rose in stages. In the sixteenth century, the architect Sinan strengthened the building and designed the tomb of Selim II. The familiar skyline took generations to form.',
+    sources: ['arch','herbst','met']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
