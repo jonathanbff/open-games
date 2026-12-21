@@ -81,4 +81,15 @@ export const leaves = [
     url: sources.icons.url,
     stage: 5, event: null
   },
+  {
+    id: '1453-door',
+    title: 'Below the book',
+    clue: 'Return downstairs to the entrance hall. Look up over its tallest door.',
+    entry: 'Above the door, Christ holds a book open. Below it the emperor bends so low that I must draw the crown almost level with his hands.',
+    document: 'An unnamed emperor',
+    extract: 'The mosaic above the Imperial Door dates to around 900. The ruler bows in a gesture of reverence called proskynesis. No inscription settles whether he is Leo VI or a more general image of imperial devotion.',
+    source: 'Smarthistory · The Imperial Door',
+    url: sources.icons.url,
+    stage: 0, event: 'second-church'
+  },
 ]
