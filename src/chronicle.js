@@ -355,5 +355,32 @@ export function chronicle(dialog,{showBuilding,walk}){
     if(selected)align(rail,rail.children[index])
   })
   resize.observe($('Scene'))
+  async function open(id){
+    section.hidden=false
+    const requested=cityEvents.findIndex(event=>event.id===id)
+    if(requested>=0)select(requested,false)
+    else if(!selected)select(0,false)
+    else align(rail,rail.children[index])
+    cancelAnimationFrame(frameId)
+    frameId=requestAnimationFrame(frame)
+    if(scene){scene.resize();return}
+    try{
+      creating??=createCityAnimation($('Model'),id=>select(cityEvents.findIndex(e=>e.id===id)))
+      const model=await creating
+      if(section.hidden||scene)return
+      scene=model
+      comparisonAvailable()
+      scene.resize()
+      scene.show(current())
+      if(elapsed)scene.seek(elapsed)
+      scene.pause(buffering||(!playing&&elapsed>0))
+      $('Status').hidden=true
+    }catch(err){
+      console.error(err)
+      creating=null
+      $('Status').textContent='The city model could not load. You can still play the tour and explore its sources.'
+    }
+    status()
+  }
   return {open,exit,key,pause,escape}
 }
