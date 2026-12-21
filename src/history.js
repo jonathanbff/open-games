@@ -186,4 +186,13 @@ The emperor has no identifying inscription. One interpretation connects him to L
 The Byzantine Book of Ceremonies describes emperors making a deep gesture of reverence at this threshold. For a ruler on his way into church, the image overhead offered a model for what his own body was about to do.`,
     sources: ['icons','arch']
   },
+  {
+    id: 'dome', place: 2, year: '562–1453', title: 'The ring of light',
+    body: `From the center of the nave, trace a rib of the dome down to one of the forty window bays. Light enters just where the roof seems to need the most support. Follow the masonry between the windows downward and four curved triangles appear. These pendentives carry the eye from the round dome to the square formed by four great arches.
+
+The model uses a span of 31.87 metres and a height of 55.60 metres above the floor. Rebuilding and deformation have left the real dome less regular than this ideal circle.
+
+Byzantine accounts and later descriptions associate Christ Pantokrator, Christ as ruler of all, with the dome. The exact appearance of that lost image remains uncertain.`,
+    sources: ['fabric','structure','arch']
+  },
 ]
