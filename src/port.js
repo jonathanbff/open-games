@@ -154,6 +154,14 @@ function waterfront(m,year,horn){
       }
     })
   }
+  function cleat(x,z){
+    at(x,0,z,0,()=>{
+      solid(0,0,.57,.57)
+      cyl(0,.39,0,.226,.78,'timber',tar,.192,10)
+      for(let i=0;i<4;i++)cyl(0,.36+i*.054,0,.228,.046,'linen',rope,.225,10)
+      cyl(0,.718,0,.227,.071,'iron',iron,.224,10)
+    })
+  }
   function coil(x,z){
     for(let i=0;i<6;i++){
       m.ring(x,.061+(i>3?.047:0),z,.236+.041*(i%4),.024,'linen',rope,12)
