@@ -89,6 +89,71 @@ function walls(m,year){
    })
  }
 }
+function avenue(m,year){
+ const now=year===2026,early=year===537
+ const line=segments[0],middle=Math.hypot(493-line.x,576-line.z)
+ for(const [start,end] of [[0,middle-108],[middle+108,line.len]]){
+   for(let t=start;t<end;t+=5){
+     const w=min(5,end-t),[x,z]=line.pos(t+w/2)
+     m.at(x,0,z,line.a,()=>{
+       m.box(0,-.14,0,w+.009,.33,now?7.1:13.9,now?'asphalt':'flags',now?0xcbbda7:stone)
+       for(const s of sides){
+         // Leave an opening in the portico at cross streets.
+         const [px,pz]=line.pos(t,7.68*s)
+         if(t<16||segments.some(q=>q!==line&&q.dist(px,pz)<6.1**2))continue
+         m.box(0,-.257,s*7.02,w+.013,.71,.31,'ashlar',ivory)
+         m.box(0,-.185,s*8.71,w+.018,.47,3.36,'flags',now?0xb9b9ae:stone)
+         if(now){
+           for(const k of sides)m.box(0,.046,s*1.65+k*.7175,w+.02,.024,.068,'iron',0x81888b)
+           m.box(0,5.57,s*1.65,w+.014,.036,.038,'iron',metal)
+           if((t-start)%25===0){
+             m.cyl(0,3.12,s*5.38,.115,6.28,'iron',metal,.078,9)
+             m.obstacle(0,s*5.38,.24,.24)
+             m.box(0,5.87,s*3.53,.08,.13,3.93,'iron',metal)
+             m.rod([0,5.87,s*1.65],[0,5.56,s*1.65],.044,'iron',metal,5)
+             m.rod([0,4.66,s*5.38],[0,5.87,s*2.83],.046,'iron',metal,5)
+           }
+         }else{
+           if(early||cos((t-start)*.047+7*s)>.18){
+             const X=-w/2,Z=s*7.68
+             m.cyl(X,.34,Z,.564,.593,'ashlar',stone,.517,9)
+             m.cyl(X,2.483,Z,.373,3.81,'stone',s===1?ivory:0xdbdbc9,.305,10)
+             m.obstacle(X,Z,1.02,1.02)
+             m.cyl(X,4.529,Z,.342,.46,'ashlar',ivory,.568,9)
+             m.box(X,4.854,Z,1.22,.25,1.06,'ashlar',ivory)
+             if(early||cos((t-start)*.047+7*s)>.43){
+               m.box(0,5.24,Z,w+.11,.576,.76,'ashlar',stone)
+               m.box(0,5.93,s*9.4,w+.009,.21,4.6,'shingles',tile,[s*-.169,0,0])
+               m.box(0,6.04,s*11.23,w+.024,.43,.23,'timber',oakTone)
+               m.box(X,5.56,s*9.37,.19,.22,4.5,'timber',oakTone,[s*-.169,0,0])
+               m.rod([X,4.87,s*7.72],[X,5.89,s*10.96],.091,'timber',oakTone)
+               // Split the light along the portico with a projecting red
+               // fascia, marble bands, and occasional suspended lamps.
+               m.box(0,5.27,s*7.248,w+.009,.16,.068,'roman',red)
+               m.box(0,5.49,s*7.274,w+.01,.128,.23,'ashlar',ivory)
+               const i=Math.round((t-start)/5)
+               if(i%5===2){
+                 const dz=s*7.27
+                 m.cyl(0,4.56,dz,.022,.97,'iron',metal,.022,4)
+                 m.cyl(0,4.04,dz,.31,.17,'brass',bronze,.158,9)
+                 m.cyl(0,3.851,dz,.129,.26,'glass',0xdb7d44,.222,9)
+                 m.cyl(0,3.716,dz,.106,.054,'brass',bronze,.164,9)
+               }
+               if(early&&((i+7*s)%21+21)%21<3){
+                 const fabric=s===1?0x913d2c:0x344965
+                 const pennant=(u,v)=>[(u-.5)*1.48,3.38+v*2.08+.34*Math.abs(u-.5)*(1-v),s*(6.97+.045*sin(u*18)+.24*v)]
+                 m.surface(14,3,pennant,'linen',fabric)
+                 for(const edge of [.067,.904])m.surface(1,3,(u,v)=>{const q=pennant(edge+u*.029,v);q[2]-=s*.026;return q},'linen',0xebbb77)
+               }
+               m.box(0,5.2,s*7.1,w+.011,.173,.212,'timber',bronze)
+             }
+           }
+         }
+       }
+     })
+   }
+ }
+}
 export function infrastructure(m,year){
  avenue(m,year)
  walls(m,year)
