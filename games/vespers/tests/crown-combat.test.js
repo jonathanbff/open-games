@@ -238,13 +238,18 @@ test('the demonstration can complete every objective through the actual keep geo
   const game = new Campaign(obstacles)
   const champion = new Champion()
   const visited = new Set()
-  for (let frame = 0; frame < 120 / dt; frame++) {
+  const liveStep = 1 / 60
+  let runningTime = 0
+  for (let frame = 0; frame < 150 / liveStep; frame++) {
     visited.add(game.zone)
-    if (game.mode === 'gifts') game.choose(0)
+    if (game.mode === 'gifts') game.choose(game.zone)
     if (game.mode === 'fate') game.choose(2)
     if (game.mode !== 'play') break
-    game.step(dt, champion.input(game, dt))
+    game.step(liveStep, champion.input(game, liveStep))
+    if (game.p.speed > 2) runningTime += liveStep
   }
+  assert.ok(runningTime < game.time * .25)
+  assert.ok(game.run.parries > 0)
   assert.deepEqual([...visited], [0, 1, 2])
   assert.equal(game.mode, 'won')
   assert.equal(game.ending, 2)
