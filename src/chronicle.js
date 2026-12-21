@@ -336,6 +336,19 @@ export function chronicle(dialog,{showBuilding,walk}){
     if(resumeAfterSeek&&!ended())play()
     resumeAfterSeek=false
   }
+  function key(e){
+    if(e.target===seek||e.altKey||e.metaKey||e.ctrlKey)return
+    if(compareKey(e))before()
+    else if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(index+(e.key==='ArrowLeft'?-1:1))
+    else if(e.code==='Space'&&(!e.target.closest('button,summary,a')||e.target.closest('#museumNav [aria-pressed=true]')))toggle()
+    else if(e.code==='KeyF'&&!e.repeat)wide.click()
+    else if(e.code==='KeyV')$('Voice').click()
+    else if(e.code==='KeyC')$('CC').click()
+    else if(e.key==='Home'&&list.hidden)select(0)
+    else if(e.key==='End'&&list.hidden)select(last)
+    else return
+    e.preventDefault()
+  }
   const resize=new ResizeObserver(()=>{
     if(section.hidden)return
     scene?.resize()
