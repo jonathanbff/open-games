@@ -97,6 +97,22 @@ function birds(U){
  }))
  b.frustumCulled=false;return b
 }
+function occlusion(bounds){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=1536
+ const c=canvas.getContext('2d')
+ c.fillStyle='#000';c.fillRect(0,0,1536,1536)
+ c.scale(1536/414,1536/414);c.translate(187,173)
+ for(const [blur,alpha] of [[14,.57],[3,.89]]){
+   c.shadowBlur=blur;c.fillStyle=c.shadowColor='rgba(255,255,255,'+alpha+')'
+   for(const {x,z,c:cos,s,w,d,y} of bounds){
+    if(y>2)continue
+    c.save();c.translate(x,z);c.rotate(-Math.atan2(s,cos))
+    c.fillRect(-w,-d,w*2,d*2);c.restore()
+   }
+ }
+ const tex=new T.CanvasTexture(canvas);tex.flipY=false;return tex
+}
 function shadowTarget(n){
  return new T.WebGLRenderTarget(n,n,{depthTexture:new T.DepthTexture(n,n,T.UnsignedIntType),format:T.RedFormat})
 }
