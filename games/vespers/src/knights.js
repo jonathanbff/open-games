@@ -76,6 +76,17 @@ function harnessMaterial() {
   return sharedMetal
 }
 
+// Cross with splayed, notched ends and a pierced central lozenge.
+function armsDistance(x,y) {
+  const a=max(abs(x),abs(y)), b=min(abs(x),abs(y))
+  const span=.172, radius=.036+.049*pow(sat((a-.065)/.105),1.75)
+  const fork=max(0,.027-b)*.42
+  const blade=max(b-radius,a-span+fork)
+  const lozenge=abs(x)+abs(y)
+  const star=max(abs(abs(x)-.079)+.58*abs(abs(y)-.078)-.013,
+                 abs(abs(y)-.078)-.019)
+  return min(max(min(blade,lozenge-.091),.018-lozenge),star)
+}
 
 const clothMats = []
 
