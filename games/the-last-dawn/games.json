@@ -1,0 +1,39 @@
+[
+  {
+    "id": "the-last-dawn",
+    "title": "The Last Dawn",
+    "genre": "Historical exploration",
+    "description": "Step into Hagia Sophia at first light. Witness three eras of Constantinople and save a city in the pages of a scribe’s diary.",
+    "entry": "index.html",
+    "build": "standalone",
+    "output": "The-Last-Dawn-Sophia.html",
+    "cover": "public/art/dawn.jpg",
+    "guide": "GUIDE.md",
+    "controls": [
+      [
+        "Move and look",
+        "W A S D · Mouse"
+      ],
+      [
+        "Change era",
+        "Z · X · F"
+      ],
+      [
+        "Compare eras",
+        "Shift + L"
+      ],
+      [
+        "Open the diary in Story mode",
+        "Tab"
+      ],
+      [
+        "Record a view in Story mode",
+        "Enter"
+      ],
+      [
+        "Open controls",
+        "P · Esc"
+      ]
+    ]
+  }
+]
