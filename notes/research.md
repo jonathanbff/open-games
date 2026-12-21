@@ -369,3 +369,10 @@ The following photographs by Myrabella are available under [CC0](https://creativ
 - [Zoe and Constantine IX](https://commons.wikimedia.org/wiki/File:Empress_Zoe_mosaic_Hagia_Sophia.jpg)
 - [John II Komnenos and Irene](https://commons.wikimedia.org/wiki/File:Comnenus_mosaics_Hagia_Sophia.jpg)
 - [Imperial Door lunette](https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Imperial_Gate_mosaic.jpg)
+
+
+## Narrated construction tour
+
+The tour follows the sources in the eight construction chapters. The [overview of the earlier churches and their lost plans](https://www.thebyzantinelegacy.com/hagia-sophia) supports the early chronology. The two outlined basilicas use one generic drawing. Their changing color and disappearance indicate fire. The line drawing is independent of the Justinianic foundation diagram beneath it. The third church first opened in 537. The recorded failures of 558, 989 and 1346 affected sections of that building.
+
+The [structural study of earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) identifies the affected arches, east, west and east respectively. The gold-edged openings are explanatory cutaways, without a claim to recover crack paths, the precise lost area or a physical simulation. Whole building views condense lengthy changes into a few seconds. The stage labelled 1453 uses the appearance before conversion. The next chapter starts in that year and illustrates the development of the Ottoman skyline. See [the district study](city.md) for exterior sources and uncertainties.
