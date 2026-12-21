@@ -202,3 +202,11 @@ Sedefkâr Mehmed Ağa set four half domes around the central dome of the Blue Mo
 
 [Archnet · Sultan Ahmed Mosque](https://www.archnet.org/sites/2026) · [The Byzantine Legacy · Hippodrome of Constantinople](https://www.thebyzantinelegacy.com/hippodrome) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
 
+## 25 · 1845–1849 · A bridge and a restoration
+
+A new bridge linked the old city to Galata. Nearby, the Fossati brothers repaired Hagia Sophia and recorded mosaics hidden under plaster.
+
+The first Galata Bridge opened in 1845. Between 1847 and 1849, Sultan Abdülmecid commissioned Gaspare and Giuseppe Fossati to restore Hagia Sophia. The great circular inscriptions by Mustafa İzzet Efendi date to this campaign.
+
+[History of Istanbul · Chronology, October 1845 (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=20) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Emily Neumeier · The calligraphic arts, fig. 3.2 and pp. 98–124](https://academic.oup.com/edinburgh-scholarship-online/book/58259/chapter-abstract/484248855)
+
