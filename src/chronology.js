@@ -23,4 +23,25 @@ export function clearAt(p,bounds){
    return Math.hypot(Math.max(0,Math.abs(x*b.c-z*b.s)-b.w),Math.max(0,Math.abs(x*b.s+z*b.c)-b.d))<.294999
  })
 }
+export function settle(player,bounds){
+ const p=player.p,back=player.anchor
+ if(back&&back.y===p.y&&Math.hypot(back.lastX-p.x,back.lastZ-p.z)<.02&&p.angle==null){
+    p.x=back.x;p.z=back.z
+ }
+ player.anchor=null
+ if(clearAt(p,bounds))return 0
+ // A 4 cm search step is comfortably below the radius of a visitor.
+ for(let r=.04;r<=13;r+=.04){
+   const count=Math.ceil(34+r*23)
+   for(let j=0;j<count;j++){
+     const angle=j*TAU/count
+     const x=p.x+r*sin(angle),z=p.z+r*cos(angle)
+     if(x< -32.42||!clearAt({x,z,y:p.y},bounds))continue
+     player.anchor={x:p.x,y:p.y,z:p.z,lastX:x,lastZ:z}
+     p.x=x;p.z=z
+     return r
+   }
+ }
+ throw Error('Could not find a clear point near the visitor')
+}
 
