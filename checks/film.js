@@ -63,4 +63,30 @@ clock=58;preview()
 
 import {editor} from './director.js'
 editor({film,model,canvas,status,button,point,setup,draw,light})
+// Contact sheets use three real cameras locked to a common position.
+async function compare(gallery){
+ const panel=768,h=1012
+ film.width=3*panel;film.height=h
+ const pen=film.getContext('2d')
+ await Promise.all([document.fonts.load('500 52px Cinzel'),document.fonts.load('600 21px "Manrope Variable"')])
+ light.resize('high',1,panel,h)
+ for(const [i,era] of [537,1453,2026].entries()){
+   setup(era,58)
+   point(gallery?[20,13.65,3.2,.238,Math.PI]:[0,1.65,26,.379,0],gallery?67:88)
+   draw(5.1)
+   const x=i*panel
+   pen.drawImage(canvas,x,0)
+   const shade=pen.createLinearGradient(0,h-211,0,h)
+   shade.addColorStop(0,'#03040500');shade.addColorStop(1,'#040506f9')
+   pen.fillStyle=shade;pen.fillRect(x,0,panel,h)
+   pen.textAlign='center';pen.fillStyle='#ffedce';pen.font='500 52px Cinzel'
+   pen.fillText(era===2026?'Today':String(era),x+panel/2,h-77)
+   pen.fillStyle='#edcf9c';pen.font='600 21px "Manrope Variable"'
+   pen.fillText((gallery?['South gallery','Deësis · conjectural','Deësis · surviving mosaic']:['Justinian’s church','The last Byzantine dawn','Ayasofya Mosque'])[i],x+panel/2,h-35)
+   if(i){pen.fillStyle='#322919';pen.fillRect(x-1,0,2,h)}
+ }
+ const resp=await fetch('/__capture',{method:'POST',headers:{'X-View':gallery?'gallery-compare':'three-eras'},body:await blob(film,.96)})
+ if(!resp.ok)throw Error('Sheet did not save')
+ light.resize('auto',1,1984,1116)
+}
 button('Comparison',async()=>{await compare(false);await compare(true);status.value='Comparison saved';preview()})
