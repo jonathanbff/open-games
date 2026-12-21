@@ -36,6 +36,45 @@ function randomGrid(seed) {
 // One packed finish atlas for every rigid part. RGB, microsurface height,
 // roughness and metalness all share the same spots of oxidation and wear.
 let sharedMetal
+function harnessMaterial() {
+  if (sharedMetal) return sharedMetal
+  const n = randomGrid(41703), size = 512
+  const color=new Uint8Array(size*size*4), orm=new Uint8Array(color.length)
+  for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
+    const i=(y*size+x)*4, finish=(x>>8)+2*(y>>8)
+    const coarse=n(x*.037,y*.037), medium=n(x*.18,y*.18), fine=n(x,y)
+    const scratch=max(0,n(x*.62,y*.06+x*.15)-.82)*5
+    const pitted=max(0,.46-(.55*coarse+.26*medium+.19*fine))*2.7
+    let r,g,b,rough,metal,height
+    if (finish===mail) {
+      const row=floor(y/5), u=((x+5*(row&1))%10)-5, v=(y%5)-2
+      const d=sqrt((u+v*(row&1?.65:-.65))**2*.09+v*v*.17)
+      const ring=sat(1-abs(d-1)*1.7)
+      r=36+ring*(72+24*v)+fine*20; g=r*.98; b=r*.95
+      rough=147+fine*40; metal=176; height=ring*167
+    } else if (finish===hide) {
+      r=68+32*coarse+16*fine+23*medium+scratch*34
+      g=r*.61; b=r*.39
+      rough=164+fine*42;metal=0;height=medium*92+fine*40
+    } else {
+      r=(finish===brass?164:144)+coarse*29+medium*19+fine*16+scratch*44-69*pitted
+      g=r*(finish===brass?.72:1)-34*pitted
+      b=r*(finish===brass?.41:1.02)-46*pitted
+      rough=100+45*medium+28*fine-46*scratch+97*pitted
+      metal=211-pitted*111
+      height=125+coarse*30+fine*11-scratch*38-pitted*53
+    }
+    color[i]=byte(r); color[i+1]=byte(g); color[i+2]=byte(b); color[i+3]=255
+    orm[i]=byte(height); orm[i+1]=byte(rough); orm[i+2]=byte(metal); orm[i+3]=255
+  }
+  const packed=texture(orm,size,size)
+  sharedMetal = new T.MeshStandardMaterial({
+    map:texture(color,size,size,true), bumpMap:packed, bumpScale:.0014,
+    roughnessMap:packed, metalnessMap:packed, metalness:1, roughness:1,
+    vertexColors:true, side:T.DoubleSide,
+  })
+  return sharedMetal
+}
 
 
 const clothMats = []
