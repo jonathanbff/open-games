@@ -20,6 +20,11 @@ function notice(message){
   clearTimeout(noticeTimer)
   noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),1650)
 }
+function adjustLight(index,exposure){
+  lighting=index;ev=Math.max(-1.5,Math.min(1.5,exposure))
+  game.light.setLight(presets[index][1],presets[index][2],2**ev)
+  notice(presets[index][0]+(ev?'   ·   '+(ev>0?'+':'')+ev+' EV':''))
+}
 function nextChant(){sound.next();notice(canticles[sound.cue].name)}
 function toggleSound(){$('sound').click();notice(sound.muted?'Sound off':'Sound on')}
 let quality='auto',seconds=0,frames=0,measure
