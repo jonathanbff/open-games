@@ -5,6 +5,9 @@ uniform vec3 sun;
 uniform float time,epoch,daylight,inside;
 uniform sampler2D shadowMapCity,shadeNear,streetsMap,skyMap,foliageMap,contact,stoneMap;
 uniform mat4 citySpace,closeSpace;
+uniform vec2 contactCenter;
+uniform float floorAltitude;
+uniform sampler2D roadMap;
 float h(vec2 p){
  vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);
 }
@@ -36,7 +39,7 @@ float illumination(vec3 p,vec3 n){
  vec3 b=(citySpace*vec4(p+.125*n,1.)).xyz*.5+.5;
  c.z-=.000058;b.z-=.000127;
  float edge=max(abs(c.x-.5),abs(c.y-.5));
- float broad=pcf(shadowMapCity,b,4096.);
+ float broad=mix(pcf(shadowMapCity,b,4096.),.8,smoothstep(.446,.493,max(abs(b.x-.5),abs(b.y-.5))));
  if(edge>.496)return broad;
  float nearby=.5*pcf(shadeNear,c,2048.);
  nearby+=.25*pcf(shadeNear,c+vec3(.00027,.00031,0.),2048.);
@@ -54,6 +57,40 @@ void main(){
  }
  float k=floor(shade.a+.3);
  bool leaf=k==66.;
+ float height=P.y-floorAltitude;
+ float bearing=clamp(dot(-v,sun),0.,1.);
+ if(k==71.){
+    vec2 q=P.xz;
+    float drift=time*.39;
+    float swell=noise(q*.041+vec2(drift*.14,-.064*time));
+    vec2 st=vec2(q.x*.75-q.y*.455,q.y*.751+q.x*.453);
+    vec2 chop=st*vec2(.96,3.2)+vec2(drift,-drift)*.93+3.36*swell;
+    float atten=1.-smoothstep(.7,4.,fwidth(chop.x)+fwidth(chop.y));
+    float r=(noise(chop*.24+drift)-.5)*.124+atten*.125*(noise(chop)-.5);
+    vec3 normal=normalize(vec3(r+.056*sin(q.x*.65+drift),1.,.178*(swell-.5)+.079*atten*(noise(chop*1.8)-.5)));
+    vec3 reflected=reflect(-v,normal);
+    float shininess=clamp(dot(reflected,sun),0.,1.);
+    float fresnel=.12+.88*pow(1.-max(0.,dot(normal,v)),4.);
+    vec3 env=panorama(reflected);
+    vec3 bay=mix(vec3(.018,.101,.11),vec3(.025,.16,.19),swell);
+    vec3 sea=mix(bay,env*.254,fresnel*.8)+vec3(1.,.69,.328)*(1.9*pow(shininess,165.)+19.*pow(shininess,1510.));
+    sea=mix(sea,vec3(.478,.492,.54)+vec3(.47,.26,.1)*pow(bearing,7.),smoothstep(119.,578.,dist));
+    gl_FragColor=vec4(sea*max(.36,daylight),1.);
+    return;
+ }
+ bool terrain=k==68.;
+ float paths=0.,gardens=0.;
+ if(terrain){
+    vec2 area=vec2(.551937*P.x+.833886*P.z,.833886*P.x-.551937*P.z);
+    paths=texture2D(roadMap,(area+vec2(600.,3000.))/5400.).r;
+    float rural=smoothstep(872.,2331.,area.x);
+    float width=max(max(abs(P.x-16.)-187.,abs(P.z-43.)-177.),0.);
+    float margin=min(length(P.xz-vec2(493.,576.))-105.,max(abs(P.x-447.)-225.,abs(P.z-205.)-72.));
+    margin=min(margin,max(abs(area.x-2180.)-270.,abs(area.y-1000.)-100.));
+    float wild=smoothstep(.0,64.,min(width,margin));
+    gardens=wild*(1.-smoothstep(.07,.69,paths))*(epoch>1.5?.16:epoch>.5?.68:.38)*(.56+.62*rural);
+    k=67.;
+ }
  vec3 n=normalize(N);
  if(dot(n,v)<0.)n=-n;
  vec3 axis=abs(n);
@@ -63,7 +100,53 @@ void main(){
  float grain=noise(coord*2.47);
  float stains=.43*hue+.34*grain+.23*noise(coord*9.31);
  float wet=0.;
- if(leaf){
+ if(k==69.||k==70.){
+   // Mortar, timbers, shutters and recessed glass in local bay coordinates.
+   vec2 local=vec2(U.x,U.y);
+   vec2 f=abs(fract(local)-.5);
+   float fade=1.-smoothstep(.06,.37,fwidth(local.x)+fwidth(local.y));
+   float wallHash=h(floor(local)+floor(P.xz*.021));
+   float plaster=textureAt(streetsMap,coord*.314,2.).g;
+   base*=.58+.61*plaster+.09*noise(coord*.47);
+   float post=smoothstep(.455,.496,f.x);
+   float beam=smoothstep(.443,.462,f.y);
+   float blind=step(.54,wallHash);
+   // Late antique round heads and weathering just below each sill.
+   float upper=max(0.,fract(local.y)-.584);
+   float arch=mix(f.x,length(vec2(f.x,1.09*upper)),1.-step(.5,epoch));
+   float rain=(1.-smoothstep(.19,.32,f.x))*smoothstep(.17,.39,f.y);
+   base*=1.-.19*rain*grain;
+   if(epoch<.5)base*=1.-.29*smoothstep(.422,.482,f.y)*fade;
+   if(epoch>.5&&epoch<1.5){
+     base*=1.-.31*fade*max(beam,post);
+     base*=.965+.035*sin(coord.y*40.);
+   }
+   if(epoch>1.5)base*=1.-.093*fade*beam;
+   float frame=(1.-smoothstep(.197,.211,arch))*(1.-smoothstep(.251,.27,f.y));
+   float pane=(1.-smoothstep(.166,.179,arch))*(1.-smoothstep(.21,.228,f.y));
+   float bar=1.-smoothstep(.008,.027,min(f.x,abs(f.y-.015)));
+   float rail=(1.-smoothstep(.21,.25,f.x))*(1.-smoothstep(.013,.026,abs(f.y-.264)));
+   float win=step(.0,U.y);
+   vec3 timber=epoch>1.5?vec3(.754,.748,.72):vec3(.36,.24,.17);
+   vec3 inner=mix(vec3(.143,.106,.082),vec3(.264,.313,.346),wallHash);
+   inner+=vec3(.038,.076,.11)*smoothstep(-.74,.68,reflect(-v,n).y);
+   vec3 glass=mix(inner,timber,.83*bar*fade);
+   if(epoch<1.5){
+     float lattice=step(.435,abs(fract(U.x*16.+.3)-.5))*fade;
+     vec3 closed=timber*(.62+.23*noise(coord*3.)+.21*step(.5,fract(15.*local.x)));
+     glass=mix(glass*.673+vec3(.018,.002,.0),timber*.88,lattice);
+     glass=mix(glass,closed,blind*.83);
+     if(epoch<.5)timber=mix(timber,vec3(.819,.663,.49),.81);
+   }
+   base=mix(base,mix(timber,glass,pane),frame*win);
+   base*=1.+.29*fade*rail-.43*(1.-smoothstep(.0,.35,height));
+   if(k==70.&&U.y>=0.&&U.y<.84){
+     float opening=(1.-smoothstep(.347,.37,f.x))*smoothstep(.14,.17,U.y);
+     base=mix(base,vec3(.24,.17,.114)+.054*noise(coord*1.75),opening*.89);
+   }
+   gloss=.11+mix(.17,.46,step(1.5,epoch))*win*pane*(1.-.76*blind);
+   bump=.006*plaster;
+ }else if(leaf){
    vec4 s=texture2D(foliageMap,U);
    if(s.a<.34)discard;
    base*=s.rgb*(.98+.16*stains);
@@ -83,7 +166,7 @@ void main(){
      base=mix(base,base*vec3(.88,.815,.78),smoothstep(.1,.7,hue)*.5);
      if(epoch>1.5){
        base=mix(base,vec3(.47,.48,.51)*(1.+.24*(stains-.5)),.35);
-       if(farStreet>3.&&(
+       if(abs(P.x)<205.&&abs(P.z)<216.&&farStreet>3.&&(
          abs(abs(P.x+98.)-22.)<3.2||abs(P.x-174.)<3.2||
          abs(P.z-148.)<3.31||abs(P.z+84.)<3.28||abs(P.z-183.)<3.25))
          base=mix(base,vec3(.257,.255,.247)*(.87+.27*grain),.87);
@@ -91,8 +174,28 @@ void main(){
        float dirt=smoothstep(.56,.81,stains+.16*noise(plane*.62)+.1*smoothstep(0.,9.,farStreet));
        base=mix(base,vec3(.446,.335,.24)*(.8+.36*grain),dirt);
      }
+     if(terrain){
+       float speckle=noise(P.xz*13.7);
+       float cover=.54*noise(P.xz*.5)+.26*noise(P.xz*.087)+.2*speckle;
+       vec3 green=mix(vec3(.215,.236,.107),vec3(.578,.52,.28),smoothstep(.19,.82,cover));
+       green*=.789+.44*speckle;
+       base=mix(base,green,smoothstep(.128,.59,gardens+.62*(cover-.5))*smoothstep(.01,.24,gardens));
+       if(epoch>1.5&&distance(P.xz,vec2(447.,205.))>221.&&length(P.xz-vec2(493.,576.))>103.){
+          base=mix(base,vec3(.275,.271,.261)*(.77+.45*speckle+.09*grain),smoothstep(.6,.94,paths)*.93);
+       }
+     }
      wet=smoothstep(.53,.72,noise(plane*.58)+.078*(stains-.5))*smoothstep(.34,.62,bright);
      gloss=.18+.46*wet;
+   }
+   if(epoch<1.5&&k==63.){
+     vec2 via=vec2(dot(P.xz-vec2(145.,228.),vec2(.707107)),dot(P.xz-vec2(145.,228.),vec2(.707107,-.707107)));
+     float wheel=abs(abs(abs(via.y)-2.35)-.72+.061*sin(via.x*.16)+.026*(grain-.5));
+     float tracks=(1.-smoothstep(.02,.154,wheel))*(1.-smoothstep(.006,.05,height));
+     if(via.x>6.&&via.x<1390.&&abs(via.y)<7.&&length(P.xz-vec2(493.,576.))>105.){
+       float soil=smoothstep(.036,.85,stains)*smoothstep(5.,6.9,abs(via.y));
+       base*=1.-.38*tracks-.33*soil;
+       base=mix(base,vec3(.406,.318,.248)*(.83+.29*grain),.25*stains);
+     }
    }
    bump=bright*.016;
  }else if(k==52.||k==19.){
@@ -151,12 +254,13 @@ void main(){
  float altitude=smoothstep(.01,.36,sun.y);
  vec3 sunColor=mix(vec3(1.45,.567,.252),vec3(1.14,.951,.747),altitude);
  float NdotL=max(0.,dot(surf,sun));
- float fall=1.-smoothstep(.12,1.85,P.y);
+ float fall=1.-smoothstep(.12,1.85,height);
  float weather=1.+(.237*(stains-.5)+.097*(hue-.5))*(epoch<.5?.69:1.);
  base=clamp(base*weather*(1.-.18*fall*grain*(1.-axis.y)),.007,1.);
- vec2 map=(P.xz-vec2(20.,34.))/414.+.5;
- float ao=1.-.795*texture2D(contact,map).r*max(fall,.17*(1.-axis.y));
- ao*=.77+.23*smoothstep(.16,3.7,P.y)+.11*axis.y;
+ vec2 map=(P.xz-contactCenter)/192.+.5;
+ float nearAO=1.-smoothstep(.381,.49,max(abs(map.x-.5),abs(map.y-.5)));
+ float ao=1.-.77*nearAO*texture2D(contact,map).r*max(terrain?1.:fall,.17*(1.-axis.y));
+ ao*=.77+.23*smoothstep(.16,3.7,height)+.11*axis.y;
  float roof=step(abs(P.x),33.6)*(1.-smoothstep(48.5,50.83,P.z))*step(44.72,P.z)*step(P.y,10.);
  float door=1.-smoothstep(1.,4.4,abs(P.x));
  ao*=1.-roof*(.84-.39*door);
@@ -184,6 +288,7 @@ void main(){
  float ridgeFade= smoothstep(85.,328.,dist);
  float f=1.-exp(-(.00078+.00146*ridgeFade)*dist*(1.+.15*max(0.,radius)));
  color=mix(color,vec3(.415,.515,.665)+vec3(.362,.196,.11)*pow(max(0.,radius),3.),f);
+ if(!terrain)color=mix(color,vec3(.474,.49,.54)+vec3(.422,.204,.131)*pow(bearing,4.),smoothstep(239.,361.,dist));
  color+=sunColor*.03*pow(max(0.,radius),8.)*(1.-exp(-dist*.034));
  gl_FragColor=vec4(color*max(.36,daylight),1.);
 }
