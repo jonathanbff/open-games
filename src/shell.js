@@ -82,6 +82,22 @@ export function shell(m,year){
     for(const f of [.44,.77])archivolt(0,y,z+.038,r*f,rise*f,.042,.069,'iron',black,14)
     box(0,y-.019,z+.022,r*2+.13,.069,.142,'ashlar',ivory)
   }
+  function shield(x,y,z,r,rosette=false){
+    // Geometric inlay. No epigraphic text is invented for the lost facade.
+    for(const [scale,rate,k,c] of [[1,0,'ashlar',ivory],[.858,.025,'green',cream],[.747,.039,'purple',cream]])
+      surface(24,1,(u,t)=>[x+scale*r*t*cos(TAU*u),y+scale*r*t*sin(TAU*u),z+rate],k,c)
+    if(rosette){
+      for(let i=0;i<8;i++){
+        const a=i*PI/4
+        surface(6,1,(u,t)=>{
+          const dx=.63*r*u,dy=.13*r*sin(PI*u)*(2*t-1)
+          return [x+dx*cos(a)-dy*sin(a),y+dx*sin(a)+dy*cos(a),z+.05]
+        },'ashlar',ivory)
+      }
+    }else for(const s of signs)for(const d of [[s,0],[0,s]])
+      rod([x,y,z+.068],[x+r*d[0]*.563,y+r*d[1]*.563,z+.068],r*.075,'brass',gilt,6,r*.141)
+    m.sphere(x,y,z+.069,.139*r,.139*r,.157*r,'brass',gilt,7)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
