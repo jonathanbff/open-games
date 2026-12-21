@@ -263,3 +263,57 @@ function winterAir(scene,renderer,lights,weather,random) {
   }
 }
 
+export function buildWatch(scene,materials,renderer) {
+  const random=seedRandom(749251)
+  const air=weather(random)
+  const stonework=citadel(scene,materials,air,random)
+  signal(scene,stonework,random)
+  const banners=pennants(scene,stonework.flags)
+  const atmosphere=winterAir(scene,renderer,stonework.flames,air,random)
+  const axis=new T.Vector3(.185,.272,-1).normalize()
+  const trees=stonework.trees.filter(([x,y,z])=>abs(x)>3.55||z<-40)
+  const background=landscape(scene,axis,air,random,trees)
+
+  scene.fog=new T.FogExp2(0xb69cad,.00642)
+  scene.environmentIntensity=.255
+  const sun=new T.DirectionalLight(0xffb679,7.85)
+  sun.target.position.set(0,1.61,-16)
+  sun.position.copy(sun.target.position).addScaledVector(axis,47)
+  sun.castShadow=true
+  sun.shadow.mapSize.set(2048,2048)
+  Object.assign(sun.shadow.camera,{left:-12,right:12,bottom:-11,top:13,near:.3,far:87})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.normalBias=.017
+  sun.shadow.bias=-.000119
+  sun.shadow.radius=1.3
+  const sky=new T.HemisphereLight(0xb4cdff,0x998892,1.71)
+  const bounce=new T.DirectionalLight(0xb0cdff,.74)
+  bounce.position.set(-5,6,3)
+  scene.add(sun,sun.target,sky,bounce)
+
+  const lamp=()=>{const p=new T.PointLight(0xff8126,0,6.64,1.89);scene.add(p);return p}
+  const lamps=[lamp(),lamp()],blaze=lamp()
+  blaze.position.copy(target)
+  blaze.position.y=2.24
+  blaze.distance=10
+  let litAt=-1
+  function update(time,dt,player,camera,lit) {
+    if(!lit)litAt=-1
+    else if(litAt<0||time<litAt)litAt=time
+    if(camera.far<490){camera.far=500;camera.updateProjectionMatrix()}
+    const age=litAt<0?-1:time-litAt
+    const power=T.MathUtils.smoothstep(age,0,.5)
+    blaze.intensity=power*(33+35*exp(-2.1*abs(age-.52)))*(1+.077*cos(time*8)+.042*sin(time*17))
+    const {flames}=stonework
+    flames.sort((a,b)=>abs(player.z-a[2])-abs(player.z-b[2]))
+    for(let i=0;i<2;i++){
+      const [x,y,z]=flames[i],light=lamps[i]
+      light.position.set(x,y+.2,z)
+      light.intensity=(4.83+.38*sin(11*time+z)+.23*cos(17*time+x))*(1-T.MathUtils.smoothstep(abs(player.z-z),3.2,5.98))
+    }
+    banners(time)
+    atmosphere(time,age)
+    background(time,camera)
+  }
+  return {sun,update,target:target.clone()}
+}
