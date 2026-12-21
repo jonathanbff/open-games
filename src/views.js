@@ -34,5 +34,74 @@ function thumb(frame){
   canvas.getContext('2d').drawImage(frame,0,0,canvas.width,canvas.height)
   return canvas.toDataURL('image/jpeg',.87)
 }
+export function openViews({current,frame,restore,close}){
+  const box=document.createElement('dialog')
+  box.id='views';box.setAttribute('aria-labelledby','viewsTitle')
+  box.innerHTML=`<div class="vHeader"><div><small>The Last Dawn &nbsp; / &nbsp; Personal collection</small>
+    <h2 id="viewsTitle">Saved views</h2></div><button id="exitViews" aria-label="Close saved views">×</button></div>
+    <div id="vNow"><div id="vPhoto"></div><div><small id="vCaption"></small>
+    <h3 id="vPlace"></h3><div id="vActions"></div></div></div>
+    <div id="vStatus" role="status"></div><div id="vCards"></div>`
+  const el=id=>box.querySelector('#'+id)
+  function leave(v){box.close();box.remove();if(v)restore(v);else close()}
+  const status=el('vStatus'),list=el('vCards')
+  let removed,saved=false
+  function render(){
+    status.textContent=removed?'View removed.':temporary?'In memory only. Storage is unavailable.':
+      views.length?views.length+' of '+cap+' views · Saved in this browser':'Keep a place, its light and the direction you’re looking.'
+    if(removed)status.append(button('Undo',()=>{
+      views.splice(removed.i,0,removed.v);saved=views.includes(current)
+      removed=null;persist();render()
+    }))
+    if(current)el('saveView').disabled=saved||views.length>=cap
+    if(views.length===cap)status.textContent='All eight places are filled. Remove a view to save another.'
+    list.replaceChildren()
+    views.forEach((v,i)=>{
+      const card=document.createElement('article'),img=new Image()
+      img.src=v.thumb;img.alt=''
+      const main=button('',()=>leave(v)),meta=document.createElement('small')
+      meta.textContent=yearLabel(v.year)+'  ·  +'+v.minutes+' min'
+      main.append(img,meta,v.label)
+      main.setAttribute('aria-label','Return to '+v.label+' in '+yearLabel(v.year))
+      const remove=button('×',()=>{removed={i,v};views.splice(i,1);saved=views.includes(current);persist();render();status.querySelector('button').focus()})
+      remove.setAttribute('aria-label','Remove '+v.label)
+      card.append(main,remove);list.append(card)
+    })
+  }
+  if(current){
+    const preview=new Image()
+    preview.src=current.thumb=thumb(frame);preview.alt=''
+    el('vPhoto').append(preview)
+    el('vPlace').textContent=current.label
+    el('vCaption').textContent=yearLabel(current.year)+'  ·  '+current.minutes+' min after sunrise   /   '+current.ev+' EV'
+    const save=button('Save this view',()=>{
+      removed=null;saved=true;views.unshift(current);persist();render()
+      if(!temporary)status.textContent='View saved in this browser. Select it below to return.'
+      save.disabled=true
+    })
+    save.id='saveView'
+    const photo=button('Download PNG',()=>{
+      frame.toBlob(blob=>{
+        if(!blob){status.textContent='Unable to create this image.';return}
+        const a=document.createElement('a')
+        a.href=URL.createObjectURL(blob);a.download='The Last Dawn — '+yearLabel(current.year)+' — '+current.label+'.png'
+        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+      })
+    })
+    photo.id='viewPhoto';el('vActions').append(save,photo)
+  }else{
+    el('vCaption').textContent='Photography  /  Shift + B'
+    el('vPlace').textContent='Find a view on your walk'
+    el('vActions').append(button('Start in the nave',()=>leave({start:true})))
+  }
+  render()
+  el('exitViews').onclick=()=>leave()
+  box.oncancel=e=>{e.preventDefault();leave()}
+  box.onkeydown=e=>{
+    e.stopPropagation()
+    if(!e.repeat&&e.code==='KeyB'&&e.shiftKey){e.preventDefault();leave()}
+  }
+  document.body.append(box);box.showModal()
+}
 
 
