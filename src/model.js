@@ -46,6 +46,24 @@ export class Model {
     const p=this.point(x,y,z);this.lights.push([...p.toArray(),power])
   }
   flare(x,y,z,size=1){this.flames.push([...this.point(x,y,z).toArray(),size])}
+  put(g,k,c=defaultColor,x=0,y=0,z=0,q=null,scale=null){
+    const transform=this.frame.clone().multiply(new T.Matrix4().compose(v(x,y,z),q||new T.Quaternion(),scale||v(1,1,1)))
+    const norm=new T.Matrix3().getNormalMatrix(transform),e=transform.elements
+    const key=[k==='glass'?'window':k==='floor'?'paving':k==='top'?'gallery':'solid',Math.floor(e[12]/14),Math.floor(e[13]/14),Math.floor(e[14]/14)].join('/')
+    if(!this.parts.has(key))this.parts.set(key,{positions:[],normal:[],uv:[],col:[],index:[]})
+    const a=this.parts.get(key),offset=a.positions.length/3,att=g.attributes
+    const p=v(),color=new T.Color(c).convertLinearToSRGB()
+    for(let i=0;i<att.position.count;i++){
+      p.fromBufferAttribute(att.position,i).applyMatrix4(transform)
+      a.positions.push(p.x,p.y,p.z)
+      p.fromBufferAttribute(att.normal,i).applyMatrix3(norm).normalize()
+      a.normal.push(p.x,p.y,p.z)
+      a.uv.push(att.uv.getX(i),att.uv.getY(i))
+      a.col.push(color.r,color.g,color.b,id[k])
+    }
+    if(g.index)for(const n of g.index.array)a.index.push(n+offset)
+    else for(let n=0;n<att.position.count;n++)a.index.push(n+offset)
+  }
   box(x,y,z,w,h,d,k='stone',color,rot){
     this.put(unitBox,k,color,x,y,z,rot?new T.Quaternion().setFromEuler(new T.Euler(...rot)):null,v(w,h,d))
   }
