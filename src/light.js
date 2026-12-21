@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {firstPerson} from './gesture.js'
 import {exterior} from './exterior.js'
 import lettering from './lettering.json'
 import {visibleIn} from './chronology.js'
@@ -244,7 +245,11 @@ export async function renderHall(m,scene,camera,canvas){
   }
   function setSun(time,capture=true){minutes=time;shadows(capture)}
   const forward=v(),up=v()
-  function draw(t,dt){
+  const drawGesture=await firstPerson(U).catch(err=>{
+    console.warn('Prayer hand unavailable',err)
+    return ()=>{}
+  })
+  function draw(t,dt,prayerTime){
     const eye=camera.position
     const passage=city.prepare(camera)
     const outside=passage===2
@@ -286,6 +291,7 @@ export async function renderHall(m,scene,camera,canvas){
       renderer.render(city.scene,camera)
       renderer.autoClear=true
     }
+    if(prayerTime!=null&&!outside)drawGesture(renderer,camera,prayerTime)
     full(scatterPass,air)
     U.src.value=hdr.texture;U.spread.value=1.72;U.threshold.value=.58
     full(blurPass,glare)
