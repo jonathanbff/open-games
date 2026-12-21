@@ -118,6 +118,22 @@ function flock(U,gull,count){
  return mesh
 }
 
+function shadows(count){
+ const g=new T.PlaneGeometry(.37,.48).rotateX(-PI/2)
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,
+   polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+   vertexShader:`varying vec2 at;void main(){
+     at=uv*2.-1.;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+   }`,
+   fragmentShader:`varying vec2 at;void main(){
+     gl_FragColor=vec4(.019,.014,.016,.58*pow(max(0.,1.-dot(at,at)),2.2));
+   }`})
+ const mesh=new T.InstancedMesh(g,m,count)
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ mesh.name='Dove contact shadows'
+ mesh.frustumCulled=false
+ return mesh
+}
 
 const airborne=[
  // point, population, ellipse axes, height, vertical excursion, angular speed
