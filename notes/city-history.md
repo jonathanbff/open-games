@@ -42,3 +42,11 @@ Constantius II, Constantine’s son, was emperor at the dedication. The Great Ch
 
 [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Cambridge University Press · The first two churches, p. 25](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25)
 
+## 05 · 373 · Water from the hills
+
+Under Emperor Valens, water reached the capital from distant springs. Two tiers of arches carried it across this valley.
+
+A gently sloping channel carried water between two hills. Around 373 the new supply fed a monumental fountain at the site of the later Forum of Theodosius. Over time, engineers extended the network far into Thrace.
+
+[The Byzantine Legacy · The aqueduct of Valens](https://www.thebyzantinelegacy.com/valens-aqueduct) · [University of Edinburgh · Mapping the water supply of Constantinople](https://www.pure.ed.ac.uk/ws/portalfiles/portal/54252366/A_GIS_based_assessment_of_the_Byzantine_water_supply_system_of_Constantinople_manuscript.pdf#page=2)
+
