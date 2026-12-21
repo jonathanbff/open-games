@@ -62,6 +62,13 @@ export function inObstacle(x,z,r,b){
  return b.r!==undefined?(x-b.x)**2+(z-b.z)**2<(b.r+r)**2:
     abs(x-b.x)<b.w*.5+r&&abs(z-b.z)<b.d*.5+r
 }
+function fighter(kind,x,z,index){
+ const [hp,r,damage,reach,duration]=config[kind]
+ return {kind,index,x,z,homeX:x,homeZ:z,reach,damage,duration,hp,maxHp:hp,r,yaw:kind==='hero'?0:PI,
+   action:'idle',phase:0,combo:0,elapsed:0,period:1,moveAngle:0,
+   speed:0,distance:0,turnRate:0,alert:false,alertTime:0,strafe:index%2?1:-1,
+   cooldown:.4,invuln:0,flash:0,impulseX:0,impulseZ:0,delay:0,pending:false,vx:0,vz:0}
+}
 function act(a,action,period=1){
  a.action=action;a.phase=a.elapsed=0;a.period=period;a.pending=true
 }
