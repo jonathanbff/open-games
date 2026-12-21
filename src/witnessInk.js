@@ -146,4 +146,15 @@ function spread(){
   c.fillStyle=g;c.fillRect(0,0,224,224)
   return c.canvas
 }
+function storePlate(page){
+  // Leave room in local storage for other leaves and saved game viewpoints.
+  for(const [w,q] of [[624,.68],[584,.57],[512,.49],[400,.38],[320,.23]]){
+    const c=sheet(w,w*H/W)
+    c.imageSmoothingQuality='high'
+    c.drawImage(page,0,0,c.canvas.width,c.canvas.height)
+    const jpeg=c.canvas.toDataURL('image/jpeg',q)
+    if(jpeg.length<=100000)return jpeg
+  }
+  throw Error('Could not fit this drawing in the diary.')
+}
 
