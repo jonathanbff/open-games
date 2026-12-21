@@ -382,5 +382,11 @@ export function chronicle(dialog,{showBuilding,walk}){
     }
     status()
   }
+  function escape(){
+    if(section.classList.contains('wideMap')){expand(false);return true}
+    if(list.hidden)return false
+    browse(false);$('Browse').focus()
+    return true
+  }
   return {open,exit,key,pause,escape}
 }
