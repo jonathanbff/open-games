@@ -138,4 +138,12 @@ function pen(){
   return c.canvas
 }
 
+// Broken edges make each pass deposit a different amount of ink.
+function spread(){
+  const c=sheet(224,224)
+  const g=c.createRadialGradient(112,112,8,112,112,110)
+  for(const [p,a] of [[0,1],[.24,.89],[.57,.44],[1,0]])g.addColorStop(p,'rgba(0,0,0,'+a+')')
+  c.fillStyle=g;c.fillRect(0,0,224,224)
+  return c.canvas
+}
 
