@@ -232,3 +232,123 @@ function sampleCount(renderer) {
   return [2,4].find(n => rgb?.includes(n) && depth?.includes(n)) ?? 0
 }
 
+export function createFinish(renderer,scene,camera,sun) {
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1
+  if(!renderer.extensions.has('EXT_color_buffer_float') &&
+     !renderer.extensions.has('EXT_color_buffer_half_float')) {
+    return {
+      resize(){},
+      draw(){ renderer.setRenderTarget(null); renderer.render(scene,camera) },
+      dispose(){}
+    }
+  }
+  const availableSamples = sampleCount(renderer)
+  const hdr = new T.WebGLRenderTarget(1,1,{
+    type:T.HalfFloatType, colorSpace:T.LinearSRGBColorSpace,
+    depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),
+    depthBuffer:true, generateMipmaps:false
+  })
+  hdr.texture.name = 'Linear radiance'
+  const raw = target('Sunlit metres and occlusion',true)
+  const field = target('Filtered atmosphere',true)
+  const glimmer = target('Highlights'), halo = target('Halo'), veil = target('Veil')
+  const postCamera = new T.OrthographicCamera(-1,1,1,-1,0,1)
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
+  const post = new T.Mesh(geometry,null)
+  post.frustumCulled = false
+  const common = {
+    clipPlanes:new T.Vector2(), sceneDepth:hdr.depthTexture, radiance:hdr.texture
+  }
+  const make = (name,fragmentShader,values,toneMapped=false) => {
+    const uniforms = {}
+    for(const [key,value] of Object.entries(values)) uniforms[key]={value}
+    return new T.ShaderMaterial({name,vertexShader:triangle,fragmentShader,uniforms,
+      depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped})
+  }
+  const slope = new T.Vector2(), centre = new T.Vector2()
+  const sunView = new T.Matrix4(), toSun = new T.Vector3(), aim = new T.Vector3()
+  const sunTint = new T.Color()
+  const fieldSize = new T.Vector2()
+  const volume = make('Lancets',scatter,{
+    ...common, packedSun:null, shadowFromView:sunView, halfSlope:slope,
+    centreOffset:centre, toSun, hasSun:0
+  })
+  const soften = make('Bilateral atmosphere',denoise,{field:raw.texture,texel:new T.Vector2()})
+  const extract = make('Highlight knee',highlights,{...common,threshold:grade.threshold,texel:new T.Vector2()})
+  const medium = make('Diffusion',diffuse,{glow:glimmer.texture,texel:new T.Vector2()})
+  const broad = make('Diffusion',diffuse,{glow:halo.texture,texel:new T.Vector2()})
+  const finish = make('Film response',composite,{
+    ...common,...grade,field:field.texture,fieldSize,
+    glimmer:glimmer.texture,halo:halo.texture,veil:veil.texture,sunTint
+  },true)
+
+  function resize(width,height,allowMSAA=true) {
+    const w = Math.max(1,Math.round(width)), h = Math.max(1,Math.round(height))
+    // Limit both the number of multisampled fragments and the ray budget.
+    const samples=allowMSAA&&w*h*availableSamples<=3900000 ? availableSamples : 0
+    if(hdr.samples!==samples&&w===hdr.width&&h===hdr.height)hdr.dispose()
+    hdr.samples=samples
+    hdr.setSize(w,h)
+    const scale = Math.min(.5,Math.sqrt(365000/(w*h)))
+    fieldSize.set(Math.ceil(w*scale),Math.ceil(h*scale))
+    raw.setSize(fieldSize.x,fieldSize.y)
+    field.setSize(fieldSize.x,fieldSize.y)
+    glimmer.setSize(Math.ceil(w/4),Math.ceil(h/4))
+    halo.setSize(Math.ceil(w/8),Math.ceil(h/8))
+    veil.setSize(Math.ceil(w/24),Math.ceil(h/24))
+    soften.uniforms.texel.value.set(1/field.width,1/field.height)
+    extract.uniforms.texel.value.set(1/w,1/h)
+    medium.uniforms.texel.value.set(1/glimmer.width,1/glimmer.height)
+    broad.uniforms.texel.value.set(1/halo.width,1/halo.height)
+  }
+
+  function pass(material,out) {
+    post.material=material
+    renderer.setRenderTarget(out)
+    renderer.render(post,postCamera)
+  }
+
+  function draw() {
+    const autoClear = renderer.autoClear
+    try {
+      renderer.autoClear = true
+      renderer.setRenderTarget(hdr)
+      renderer.render(scene,camera)
+
+      // The shadow target is allocated lazily during the scene pass.
+      const shadow = sun.shadow
+      const sunMap = shadow.map?.texture
+      volume.uniforms.packedSun.value = sunMap ?? null
+      volume.uniforms.hasSun.value = sunMap && sun.visible && sun.castShadow ? 1 : 0
+      sunView.multiplyMatrices(shadow.matrix,camera.matrixWorld)
+      toSun.setFromMatrixPosition(sun.matrixWorld)
+        .sub(aim.setFromMatrixPosition(sun.target.matrixWorld))
+        .transformDirection(camera.matrixWorldInverse)
+      sunTint.copy(sun.color).multiplyScalar(sun.intensity/7.2)
+      common.clipPlanes.set(camera.near,camera.far)
+      const p = camera.projectionMatrix.elements
+      slope.set(1/p[0],1/p[5])
+      centre.set(p[8],p[9])
+
+      renderer.autoClear = false
+      pass(volume,raw)
+      pass(soften,field)
+      pass(extract,glimmer)
+      pass(medium,halo)
+      pass(broad,veil)
+      pass(finish,null)
+    } finally {
+      renderer.autoClear = autoClear
+      if(renderer.getRenderTarget() !== null) renderer.setRenderTarget(null)
+    }
+  }
+
+  function dispose() {
+    geometry.dispose()
+    for(const m of [volume,soften,extract,medium,broad,finish]) m.dispose()
+    for(const rt of [hdr,raw,field,glimmer,halo,veil]) rt.dispose()
+  }
+  return {resize,draw,dispose}
+}
