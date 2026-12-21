@@ -38,5 +38,74 @@ function palette(materials) {
   return palette
 }
 
+function daylight(scene) {
+  scene.background=new T.Color(0xc0e0ea)
+  scene.fog=new T.FogExp2(0xe9d8ae,.0131)
+  scene.environmentIntensity=.344
+  const sun=new T.DirectionalLight(0xffe2b4,5.28)
+  sun.target.position.set(0,2.53,-16)
+  sun.position.set(-22,30,-28)
+  sun.shadow.mapSize.set(2048,2048)
+  sun.castShadow=true
+  Object.assign(sun.shadow.camera,{near:.5,far:78,left:-25,right:25,bottom:-20,top:20})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.bias=-.00017
+  sun.shadow.normalBias=.019
+  sun.shadow.radius=1.28
+  const skylight=new T.HemisphereLight(0xcfecff,0xffdca5,1.214)
+  const bounce=new T.DirectionalLight(0xffedd1,.582)
+  bounce.position.set(4.23,6.2,8.6)
+  scene.add(sun,sun.target,skylight,bounce)
+  const dome=new T.Mesh(new T.SphereGeometry(110,32,18),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,name:'Clouds over the cloister',
+    uniforms:{toward:{value:sun.position.clone().sub(sun.target.position).normalize()}},
+    vertexShader:`
+      varying vec3 direction;
+      void main(){
+        direction=position;
+        gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);
+        gl_Position.z=gl_Position.w*.9999999;
+      }`,
+    fragmentShader:`
+      uniform vec3 toward;
+      varying vec3 direction;
+      float random2(vec2 p){
+        vec3 s=fract(p.xyx*vec3(.1147,.1055,.0931));
+        s+=dot(s,s.yzx+33.91);
+        return fract((s.x+s.y)*s.z);
+      }
+      float softNoise(vec2 p) {
+        vec2 i=floor(p),f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(random2(i),random2(i+vec2(1.,0.)),f.x),
+                   mix(random2(i+vec2(0.,1.)),random2(i+1.),f.x),f.y);
+      }
+      void main(){
+        vec3 d=normalize(direction);
+        float h=max(d.y,0.);
+        float glow=max(0.,dot(d,toward));
+        vec3 sky=mix(vec3(1.36,1.19,.852),vec3(.186,.515,.864),smoothstep(.014,.44,h));
+        sky=mix(sky,vec3(.055,.236,.575),smoothstep(.34,1.,h));
+        vec2 p=d.xz/(h+.192)*2.52+vec2(4.38,9.52);
+        float n=0.,amp=.542;
+        for(int i=0;i<5;i++){
+          n+=amp*softNoise(p);
+          amp*=.51;
+          p=mat2(1.68,-1.18,1.18,1.68)*p+9.47;
+        }
+        float mist=smoothstep(.501,.754,n)*smoothstep(.012,.267,h);
+        vec3 c=mix(sky,vec3(1.44,1.461,1.355)*(.76+.43*n),mist);
+        c+=vec3(1.,.726,.414)*(.491*pow(glow,7.)+2.7*pow(glow,161.)+8.*smoothstep(.99978,.99991,glow));
+        gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }))
+  dome.name='Sky'
+  dome.frustumCulled=false
+  dome.renderOrder=4
+  scene.add(dome)
+  return sun
+}
 
 
