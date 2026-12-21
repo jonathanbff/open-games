@@ -110,5 +110,32 @@ function sheet(w=W,h=H){
   el.width=w;el.height=h
   return el.getContext('2d')
 }
+function pen(){
+  const c=sheet(150,208)
+  c.translate(15,193)
+  const path=(d,color)=>{
+    c.fillStyle=color
+    c.fill(new Path2D(d))
+  }
+  const vane=c.createLinearGradient(37,-125,92,-87)
+  for(const [at,color] of [[0,'#221a1a'],[.23,'#6c4933'],[.45,'#c79854'],[.52,'#fbdd9c'],[.57,'#9f6c41'],[1,'#3c2a25']])vane.addColorStop(at,color)
+  c.shadowColor='#28150bc7';c.shadowOffsetX=3;c.shadowOffsetY=6;c.shadowBlur=7
+  path('M15-28 C12-82 45-134 117-177 Q128-149 103-116 L89-108 L100-112 Q95-101 78-91 L91-97 Q62-48 15-28',vane)
+  c.shadowColor='transparent'
+  for(let i=1;i<21;i++){
+    const t=i/21,x=14+102*t**1.34,y=-27-148*t,a=t*(1-t)
+    c.strokeStyle=i%2?'#21100c77':'#ffe0ab88';c.lineWidth=1.5-t
+    c.beginPath()
+    c.moveTo(x-22*a,y-118*a);c.quadraticCurveTo(x-19*a,y-55*a,x,y)
+    c.quadraticCurveTo(x+42*a,y-14*a,x+98*a,y-60*a)
+    c.stroke()
+  }
+  path('M0 0 C27-71 62-114 116-174 C66-114 18-24 0 0','#683d22')
+  path('M3-8 Q29-81 110-167 Q46-94 6-9','#fff0bb')
+  path('M0 0 L1-10 L7-20 L13-17 L5-5 Z','#281914')
+  path('M0 0 L7-17 L10-16 L5-6 Z','#d7a361')
+  path('M8-21 L10-25 L16-22 L14-18 Z','#452216')
+  return c.canvas
+}
 
 
