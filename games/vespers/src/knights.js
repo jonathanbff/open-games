@@ -136,6 +136,68 @@ function mantleMaterial(guide) {
   return clothMats[+guide]=mat
 }
 
+// Parametric panels are baked into a single indexed mesh per bone. Y goes
+// down through each profile, azimuth 0 is the wearer's back.
+function bone(parent,x,y,z,name) {
+  const joint=new T.Group()
+  joint.name=name
+  joint.position.set(x,y,z)
+  parent.add(joint)
+  const xyz=[],rgb=[],uv=[],idx=[]
+  function surface(mat, tint, count, rows, fn) {
+    let first=xyz.length/3
+    const u0=(mat%2)*.5+.005,v0=(mat>>1)*.5+.005
+    for (let j=0;j<=rows;j++) for (let i=0;i<=count;i++) {
+      const u=i/count, v=j/rows
+      const [x,y,z,tone=1]=fn(j,u,v)
+      xyz.push(x,y,z); rgb.push(tint[0]*tone,tint[1]*tone,tint[2]*tone)
+      uv.push(u0+.49*u,v0+.49*v)
+      if (i<count && j<rows) {
+        const a=first+j*(count+1)+i,b=a+count+1
+        idx.push(a,b,a+1,b,b+1,a+1)
+      }
+    }
+  }
+  function loft(mat,tint,rows,count=18,start=0,end=TAU) {
+    surface(mat,tint,count,rows.length-1,(j,u)=>{
+      const [y,rx,rz,cx=0,cz=0,sag=0,tone=1]=rows[j],t=start+(end-start)*u
+      return [cx+sin(t)*rx,y-sag*cos(t)**2,cz+cos(t)*rz,tone]
+    })
+  }
+  function band(mat,tint,y,rx,rz,h,cx=0,cz=0,sag=0,num=18) {
+    loft(mat,tint,[
+      [y+h*.5,rx-.005,rz-.005,cx,cz,sag,.62],
+      [y+h*.5-.002,rx,rz,cx,cz,sag],
+      [y-h*.5+.002,rx,rz,cx,cz,sag],
+      [y-h*.5,rx-.005,rz-.005,cx,cz,sag,.4]
+    ],num)
+  }
+  function stud(x,y,z,r=.006,mat=brass,tint=white) {
+    surface(mat,tint,7,4,(j,u)=>{
+      const a=j*Math.PI/4,d=r*sin(a)
+      return [x+d*sin(TAU*u),y+r*cos(a),z+d*cos(TAU*u)]
+    })
+  }
+  function studs(y,rx,rz,num,r=.005,cx=0,cz=0,sag=0,mat=brass,tint=white) {
+    for(let i=0;i<num;i++) {
+      const t=TAU*i/num
+      stud(cx+sin(t)*rx,y-sag*cos(t)**2,cz+cos(t)*rz,r,mat,tint)
+    }
+  }
+  function finish() {
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+    g.setIndex(idx)
+    g.computeVertexNormals()
+    const mesh=new T.Mesh(g,harnessMaterial())
+    mesh.castShadow=mesh.receiveShadow=true
+    joint.add(mesh)
+    return joint
+  }
+  return {joint,surface,loft,band,stud,studs,finish}
+}
 
 
 
