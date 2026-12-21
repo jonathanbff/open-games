@@ -114,6 +114,11 @@ export class Acoustics{
     if(this.master)this.master.gain.setTargetAtTime(s?0:.81,this.ctx.currentTime,.07)
   }
   pause(){this.ctx?.suspend()}
+  step(ramp){
+    if(!this.started)return
+    this.play(this.foot,this.stepGain,.77+Math.random()*.23,.82+Math.random()*.21)
+    if(ramp)this.play(this.grit,this.stepGain,.34)
+  }
   catchFlame(){
     if(this.started)this.play(this.grit,this.stepGain,.23,.72)
   }
