@@ -31,4 +31,9 @@ export const cues=[
   [8,'Bow'],
   [10.6,'The Jesus Prayer']
 ]
+export function devotionalPose(age,reduced){
+  const phase=cues.findLastIndex(([start])=>age>=start)
+  const bow=phase===5&&!reduced?Math.sin(Math.PI*(age-8)/2.6)**2:0
+  return {phase,bow}
+}
 
