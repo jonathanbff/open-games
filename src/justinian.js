@@ -245,6 +245,82 @@ export function justinian(m,rich=true){
       }
     })
   }
+  function ambo(){
+    at(0,0,-5,0,()=>{
+      // Double-flight ambo, raised on eight little Thessalian shafts.
+      const h=1.62,r=1.635,span=2.067,lintel=h+3.16
+      m.cyl(0,.081,0,r,.162,'stone',ivory,r,32)
+      m.cyl(0,h-.139,0,r-.047,.191,'stone',ivory,r+.035,32)
+      m.cyl(0,h-.046,0,r+.051,.092,'green',ivory,r+.051,32)
+      m.cyl(0,h-.142,0,r+.043,.052,gold,gilt,r+.043,32,true)
+      m.shade(0,0,0,2.41,2.59)
+      // Four intersecting rectangles give the platform its octagonal footprint.
+      for(let i=0;i<4;i++)at(0,0,0,i*PI/4,()=>m.obstacle(0,0,3.2,1.36))
+      orbit(8,a=>at(0,0,0,a,()=>{
+        const d=1.202
+        m.skin(0,.14,d,[[.177,0],[.18,.132],[.144,.166],[.119,.216],[.098,1.062]],'green',ivory,13)
+        m.skin(0,1.116,d,[[.128,0],[.14,.071],[.12,.121],[.213,.269],[.238,.299]],'lace',ivory,13)
+        for(const y of [.3,1.178])m.cyl(0,y,d,.144,.041,gold,gilt,.144,12)
+      }),PI/8)
+      for(const sign of pair)at(0,0,0,sign>0?0:PI,()=>{
+        const steps=9,depth=.31,run=depth*steps,start=3.895,side=.84
+        m.obstacle(0,start-run/2,1.918,run)
+        m.shade(0,0,start-run*.5,1.37,2.79)
+        for(let i=0;i<steps;i++){
+          const size=h*(i+1)/steps,z=start-i*depth
+          box(0,size/2,z-depth/2,side*2,size,depth,'stone',ivory)
+          box(0,size-.028,z,side*2,.042,.049,'green')
+          box(0,size-.008,z+.013,side*2,.018,.049,'stone',ivory)
+        }
+        for(const s of pair){
+          const x=s*side
+          // A raked slab, with a porphyry inlay and a solid handrail.
+          const rail=(u,t,d=0)=>[x+d,.184+h*u+.79*t,start-run*u]
+          for(const dir of pair){
+            sheet(1,1,(u,t)=>rail(u,t,.086*dir),'stone',ivory)
+            sheet(1,1,(u,t)=>rail(u,.12+.74*t,.09*dir),'cipollino')
+            for(const f of [.097,.863])sheet(1,1,(u,t)=>rail(u,f+.035*t,.094*dir),gold,gilt)
+          }
+          for(const t of [0,1]){
+            sheet(1,1,(u,q)=>rail(u,t,(q-.5)*.177),'stone',ivory)
+            rod(rail(0,t),rail(1,t),.092,'green',ivory,9)
+          }
+          for(let i=0;i<3;i++){
+            const [bx,by,bz]=rail((i+.5)/3,.48)
+            at(bx,by,bz,s*PI/2,()=>medallion(0,0,.094,.204))
+          }
+          box(x,.51,start,.235,1.02,.24,'stone',ivory)
+          box(x,.956,start,.287,.106,.296,'green')
+          m.sphere(x,1.11,start,.106,.14,.106,gold,gilt,9)
+          box(x,h+.471,start-run+.052,.186,.946,.206,'stone',ivory)
+        }
+        // Curved balustrades leave the two stair heads open on the east–west axis.
+        at(0,h,0,PI/2,()=>{
+          const band=(u,t,d,b,y)=>[d*sin(span*(u-.5)),b+y*t,d*cos(span*(u-.5)),u,t]
+          for(const d of [1.38,1.554])sheet(28,1,(u,t)=>band(u,t,d,0,.946),'stone',ivory)
+          for(const d of [1.377,1.557])sheet(28,1,(u,t)=>band(u,t,d,.112,.693),'green',ivory)
+          for(const y of [.107,.811,.937])sheet(28,1,(u,t)=>band(u,t,1.579,y-.021,.042),gold,gilt)
+          sheet(28,1,(u,t)=>band(u,0,1.359+t*.222,.953,0),'stone',ivory)
+          for(let i=-2;i<=2;i++)at(0,0,0,i*.393,()=>{
+            sheet(6,1,(u,t)=>[1.566*sin((u-.5)*.32),.217+.496*t,1.566*cos((u-.5)*.32),u,t],'roundel')
+          })
+          // An open circular colonnade, leaving the axial stairs free.
+          for(const i of [-3,-1,1,3])at(0,0,0,i*span/6,()=>{
+            column(0,1.47,.102,lintel-h)
+            m.skin(0,lintel-h+.264,1.47,[[.112,0],[.081,.131],[.042,.173],[.039,.271]],gold,gilt,8)
+            cup(0,lintel-h+.523,1.47,1.04)
+          })
+        })
+      })
+      // Open at the top. Visitors in the galleries can see the rostrum.
+      m.skin(0,lintel,0,[[1.275,.314],[1.275,0],[1.665,0],[1.665,.314],[1.275,.314]],silverwork,silver,48)
+      for(const t of [.046,.281])m.cyl(0,lintel+t,0,1.683,.042,gold,gilt,1.683,48,true)
+      for(const s of pair){
+        at(0,0,0,s>0?0:PI,()=>medallion(0,lintel+.157,1.682,.212))
+        m.light(s*1.11,lintel+.527,0,3.31)
+      }
+    })
+  }
 
   bema()
   screen()
