@@ -29,6 +29,21 @@ export function banks(w){
   return [y+(Y-y)*t,z+(Z-z)*t]
 }
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
+export function level(w,h){
+  // Preserve the three study platforms and flatten the shore to a quay.
+  // Between them a gentle descent runs down to the valley and sea.
+  if(w<840&&h>-360&&h<580&&w>-275)return 0
+  const [north,south]=banks(w)
+  const edge=min(h-north,south-h)
+  const ridge=9*sin(.0038*w+.002*h)+6*cos(.004*h-.001*w)+4*sin(.008*w-.001*h)
+  const heights=11+ridge+7*cos(w*.003+h*.005)
+  const valley=18*Math.exp(-(((w-2400+h*.37)/485)**2))
+  const center=ease(max(w-840,-360-h,h-580,-w-275)/690)
+  const shore=1-ease((edge-15)/249)
+  const pier=ease((397-abs(w-portW))/108)*(1-ease((portS-h-155)/182))
+  const l=max(shore*ease(max(w-840,-360-h,h-580,-w-275)/100),pier)
+  return (heights-valley)*center*(1-l)-26*l
+}
 export const ground=(x,z)=>level(s*x+c*z,c*x-s*z)
 export const harborView=fromPort(0,-9)
 export const harborTurn=fromPort(0,-164)
