@@ -30,6 +30,13 @@ export async function makeStage(canvas){
  function acquire(kind){
   if(pool[kind]?.length)return pool[kind].pop()
   const model=makeFighter(kind)
+  if(kind==='hero'){
+   model.helmetParts=[]
+   model.root.traverse(node=>{
+    if(node.isMesh&&(['Great helm','Gorget clasps','Harness','Pauldron'].includes(node.parent.name)||
+       node.name==='Wind-torn mantle'))model.helmetParts.push(node)
+   })
+  }
   scene.add(model.root)
   return model
  }
@@ -42,12 +49,15 @@ export async function makeStage(canvas){
    case 'relic':fire.burst('heal',a.x,.76,a.z,.86);break
    case 'ignite':fire.burst('ignite',a.x,1.56,a.z,1.55);break
    case 'gate':fire.burst('spark',0,1.2,a.z,1.4);break
-   case 'parry':case 'block': {
+   case 'guard':case 'counter':case 'parry':case 'block': {
     // A parry event identifies the attacker. A block identifies the bearer.
     // Use the last drawn pose before recoil begins, including an offhand cut.
-    let shield,weapon=kind==='parry'?active.get(a):null
+    let shield,weapon
     for(const [actor,model] of active){
-     if(actor.kind==='hero')shield=model.root.getObjectByName('Pilgrim buckler')
+     if(kind==='guard'){
+      if(actor.kind==='hero')weapon=model
+      else if((actor.actor||actor)===a)shield=model.buckler
+     }else if(actor.kind==='hero')shield=model.buckler
      else if((actor.actor||actor)===a||kind==='block'&&actor.action==='attack'&&
        actor.blocked&&actor.phase>=.60&&actor.phase<.69)weapon=model
     }
@@ -108,7 +118,11 @@ export async function makeStage(canvas){
   let measure=Infinity
   for(const a of visible)if(a!==p&&a.action==='attack')
    measure=Math.min(measure,distance(a,p)/(a.kind==='king'?1.21:1))
-  const guarding=p.action==='block'||p.action==='parry'
+  const guarding=p.action==='block'||p.action==='parry'||p.action==='attack'&&p.counter&&p.pending
+  const opponent=game.lock||game.nearest(2.65)
+  const bracing=opponent?.kind==='guard'&&p.action==='attack'&&
+    (opponent.action==='block'||opponent.action==='idle')&&opponent.guardLine===p.line&&
+    !p.feint&&!p.counter&&!p.riposte
   for(const a of visible){
    let m=active.get(a)
    if(!m){m=acquire(a.kind);active.set(a,m);m.root.visible=true}
@@ -116,9 +130,17 @@ export async function makeStage(canvas){
    m.root.position.set(a.x,-sink,a.z)
    m.root.rotation.y=a.yaw
    // The bearer is first in the set so opponents can use the live shield.
-   m.update(dt,t,a,a===p?null:active.get(p).buckler,a===p?measure:distance(a,p),guarding)
+   if(a===p){
+    const target=bracing&&active.get(opponent)?.buckler
+    m.update(dt,t,a,target||null,target?distance(a,opponent):measure,!!target)
+    const inside=focus.visor&&mode==='play'&&!director&&p.hp>0
+    if(m.inside!==inside){
+     m.inside=inside
+     for(const piece of m.helmetParts)piece.visible=!inside
+    }
+   }else m.update(dt,t,a,active.get(p).buckler,distance(a,p),guarding)
    if(m.contact&&a.hp>0)contacts.push({actor:a,side:m.contact,impact:m.impact})
-   m.root.visible=a!==p||focus.arm>.8
+   m.root.visible=a!==p||m.inside||focus.arm>.8
   }
   keep.update(t,dt,p,camera,game.zone)
   ornaments(game,t,dt)
