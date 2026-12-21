@@ -338,5 +338,39 @@ function cistern(b){
     }
   }
 }
+function mosque(b,x,z,angle,blue){
+  b.origin(x,z,height(x,z),angle)
+  b.box(cream,0,-25,-48,173,27,251)
+  b.box(sand,0,2,-90,110,1,95)
+  for(let i=-4;i<=4;i++)for(const s of both){
+    b.box(cream,i*13,2,-90+s*51,13,13,11)
+    b.cap(lead,i*13,15,-90+s*51,6,5)
+    b.box(cream,s*54,2,-90+i*12,11,13,13)
+    b.cap(lead,s*54,15,-90+i*12,6,5)
+  }
+  b.box(chalk,0,0,12,112,26,102)
+  b.box(cream,0,25,12,78,13,78)
+  for(const s of both){
+    for(let i=-3;i<=3;i++){
+      b.cap(lead,s*48,26,i*13.3+12,7,6)
+      for(let j=0;j<2;j++) b.box(shadow,i*13,10+j*8,12+s*51,4,5,.5)
+    }
+    for(const t of both)b.cap(lead,34*s,38,12+34*t,10,10)
+    b.cap(lead,0,38,12+s*29,21,18)
+    if(blue)b.cap(lead,s*29,38,12,21,18)
+    for(const u of blue?[-1,0,1]:[-1,1]){
+      const px=58*s,pz=u*92-36,h=u===-1?66:82
+      b.round(cream,px,2,pz,3.8,22)
+      b.round(chalk,px,24,pz,2.45,h-24)
+      for(let i=0;i<(u===-1?2:3);i++)b.round(chalk,px,h-6-i*14,pz,4.25,2.3)
+      b.cone(lead,px,h,pz,3,17)
+      b.round(gold,px,h+17,pz,.5,3)
+    }
+  }
+  b.round(chalk,0,37,12,26,14)
+  b.cap(lead,0,51,12,26,24)
+  b.round(gold,0,75,12,1,6)
+  b.round(chalk,0,2,-90,8,7);b.cap(lead,0,9,-90,9,6)
+}
 const seen=new Set()
 
