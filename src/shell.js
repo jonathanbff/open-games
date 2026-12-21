@@ -325,6 +325,37 @@ export function shell(m,year){
     for(let j=0;j<=n*3;j++)box(w*(j/(n*3)-.5),7.017,-2.496,.043,.061,6.363,'lead',ivory)
     box(0,.004,-2.51,w,.011,5.262,'flags',cream)
   }
+  function phiale(){
+    // Paul the Silentiary describes a veined Iasian bowl fed by a bronze
+    // pipe. Its profile is hypothetical and it is offset to clear the walk.
+    at(-4.7,0,68.5,0,()=>{
+      round(0,0,3.048)
+      m.cyl(0,.071,0,3.03,.129,'stone',ivory,3.03,48)
+      m.cyl(0,.182,0,2.717,.119,'green',ivory,2.717,48)
+      m.skin(0,0,0,[[2.49,.219],[2.476,.287],[2.327,.408],[2.362,.643],
+        [2.47,.736],[2.47,.806],[2.393,.867],[2.208,.88],[2.149,.809],[2.047,.537]],'stone',0xdbc3af,56)
+      m.ring(0,.699,0,2.423,.038,'purple',ivory,48)
+      m.cyl(0,.729,0,2.145,.025,'pool',0x90cbc4,2.145,56)
+      m.skin(0,0,0,[[.586,.61],[.551,.861],[.378,.992],[.254,1.162],[.231,1.493],
+        [.351,1.624],[.981,1.864],[1.176,2.016],[1.205,2.137],[1.06,2.153],[.97,2.007]],'purple',0xffdac0,36)
+      m.ring(0,2.059,0,1.187,.038,'brass',gilt,42)
+      m.cyl(0,2.099,0,1.074,.022,'pool',0xc9dedd,1.074,42)
+      m.skin(0,2.02,0,[[.196,.008],[.21,.136],[.13,.241],[.096,.684],[.138,.769],[.128,.799]],'brass',gilt,14)
+      m.sphere(0,2.881,0,.134,.192,.134,'brass',gilt,12)
+      radial(8,i=>{
+        const upper=i%2===0
+        m.cyl(0,2.159,1.137,.052,.038,'brass',gilt,.059,8)
+        // Parabolic streams discharge into the two basins.
+        for(let j=0;j<(upper?2:1);j++){
+          const p=t=>[0,(j?2.689:2.138)+(j?.174:.109)*t-(j?.757:1.52)*t*t,(j?.052:1.149)+(j?.551:.651)*t]
+          if(j)rod([0,2.69,0],[0,2.69,.14],.037,'brass',gilt)
+          for(let a=0;a<7;a++)rod(p(a/7),p((a+1)/7),.019-.0013*a,'pool',0xe6ffff,5)
+          const [x,,z]=p(1)
+          for(const r of [.073,.157])m.ring(x,j?2.111:.744,z,r,.007,'pool',0xdeffff,16)
+        }
+      })
+    })
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
