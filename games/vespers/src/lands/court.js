@@ -137,3 +137,26 @@ function petals(group) {
   }
 }
 
+export function buildCourt(scene,materials,renderer) {
+  const sun=daylight(scene)
+  const m=palette(materials)
+  const group=new T.Group()
+  group.name='The Sun Court'
+  scene.add(group)
+  const building=courtBatch(group)
+  paving(building,m)
+  cloister(building,m)
+  skyline(building,m)
+  building.finish()
+  const grounds=courtBatch(group)
+  const wind=garden(grounds,m)
+  grounds.finish()
+  const water=fountain(group,m)
+  const drift=petals(group)
+  const target=new T.Vector3(0,2.035,-34.58)
+  return {sun,target,update(time,dt,player,camera,lit) {
+    wind(time)
+    drift(time)
+    water(time,dt,lit)
+  }}
+}
