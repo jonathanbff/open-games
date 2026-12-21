@@ -69,6 +69,37 @@ test('every held cut extends on impact and feeds the next stroke without a retur
  }
 })
 
+test('restarting a cut after one idle frame keeps the sword tip under control',()=>{
+ const model=makeFighter(),tip=new T.Vector3(),last=tip.clone()
+ // These recoveries must bring the blade back across the body.
+ for(const [first,next] of [['right','right'],['left','left'],['right','high']]){
+  for(const hz of [30,60,120]){
+   const game=new Campaign()
+   game.startPractice(true)
+   const p=game.p
+   let strokes=0,peak=0
+   for(let i=0;i<hz*2;i++){
+    const attack=i===Math.floor(.3*hz)||(strokes===1&&p.action==='idle')
+    if(attack)strokes++
+    const line=strokes===2?next:first
+    game.step(1/hz,{line,attack})
+    if(attack){
+     assert.equal(p.action,'attack')
+     assert.equal(p.line,line)
+    }
+    model.root.position.set(p.x,0,p.z)
+    model.root.rotation.y=p.yaw
+    model.update(1/hz,game.time,p)
+    model.tip.getWorldPosition(tip)
+    if(strokes===2)peak=Math.max(peak,tip.distanceTo(last)*hz)
+    last.copy(tip)
+   }
+   assert.equal(strokes,2)
+   assert.ok(peak<26,first+' to '+next+' at '+hz+' Hz peaked at '+peak+' m/s')
+  }
+ }
+})
+
 test('mid-cut interruption preserves the pose across refresh rates',()=>{
  const model=makeFighter(),tip=new T.Vector3(),helmet=tip.clone()
  const head=model.root.getObjectByName('Great helm')
