@@ -232,6 +232,24 @@ test('a perfect block protects first, then offers one brief riposte', () => {
   }
 })
 
+test('a held directional guard prevents recovery and matching the blow saves stamina', () => {
+  for (const line of ['high', 'thrust']) {
+    const { game, p, foe } = duel()
+    p.stamina = 60
+    run(game, .38, { line, block: true })
+    assert.ok(p.stamina <= 60)
+    assert.ok(game.parryTime <= 0)
+    const before = p.stamina
+    windUp(foe, 'high')
+    until(game, () => foe.blocked, { block: true })
+    assert.equal(game.run.parries, 0)
+    assert.equal(p.hp, p.maxHp)
+    assert.equal(before - p.stamina, line === 'high' ? 9 : 15)
+    const remaining = p.stamina
+    run(game, 1)
+    assert.ok(p.stamina > remaining)
+  }
+})
 
 
 
