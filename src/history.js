@@ -137,6 +137,11 @@ export const eras = [
     body: 'The cathedral opened on 27 December 537, less than six years after the fire. Worshippers approached from a colonnaded courtyard on the west. Inside, colored marbles met gold vaults. The first dome probably rose about six metres less than its successor. Its exact curve remains a matter of debate, so this silhouette shows one possible solution.',
     sources: ['met','first','fabric']
   },
+  {
+    year: '562', title: 'A higher crown',
+    body: 'Damage from earthquakes in 557 preceded a partial collapse in 558. Isidore the Younger, a nephew of the original architect, directed the reconstruction. Workers rebuilt the dome with a higher profile and altered its supports. The church reopened in 562. Soon afterwards the poet Paul the Silentiary described its gold vaults and the lamps that hung beneath them.',
+    sources: ['first','fabric','paul']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
