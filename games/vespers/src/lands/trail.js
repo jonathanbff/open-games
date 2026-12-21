@@ -28,6 +28,14 @@ function pilgrim(chapter,s,x){
 }
 
 export class Trail{
+  constructor(chapter){
+    this.chapter=chapter
+    this.progress=this.forward=this.side=0
+    this.offset=-.19
+    this.lit=false
+    this.player=pilgrim(chapter,0,this.offset)
+    this.guide=pilgrim(chapter,3.18,.67)
+  }
   get remaining(){return length-this.progress}
   get canLight(){return !this.lit&&this.remaining<1.12}
   light(){
