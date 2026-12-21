@@ -31,6 +31,11 @@ export function graphics(c,s,poster=false,story=false){
  const {t,j}=s,k=c.canvas.width/W
  c.save();c.scale(k,k)
  const paint=(alpha,g)=>{c.save();c.globalAlpha*=min(1,max(0,alpha));c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}
+ function matte(alpha,y=1245){
+    const g=c.createLinearGradient(0,y-455,0,y+520)
+    for(const [p,a] of [[0,0],[.19,.13],[.37,.65],[.5,.85],[.66,.77],[1,0]])g.addColorStop(p,'rgba(4,7,14,'+a+')')
+    paint(alpha,g)
+ }
  const pap='#fff8eb',amber='#ffda8a'
  if(poster){
     if(j===0){
