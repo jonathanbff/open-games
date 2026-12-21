@@ -182,4 +182,70 @@ function mountains(scene,uniforms,noise,random) {
   return forest
 }
 
+// Needle clusters are baked once into cutout boughs. The crossed planes share
+// one mesh even though every tree has its own height, rotation and mist tint.
+function firs(scene,locations,random) {
+  const w=192,h=384,pixels=new Uint8Array(w*h*4)
+  const dot=(x,y,size,value)=>{
+    const col=[value*.79,value*.92,value,255]
+    for(let i=Math.floor(x-size);i<=x+size;i++)for(let j=Math.floor(y-size);j<=y+size;j++){
+      if(i<0||j<0||i>=w||j>=h || (x-i)**2+(y-j)**2>size*size)continue
+      const at=(j*w+i)*4
+      for(let k=0;k<4;k++)pixels[at+k]=col[k]
+    }
+  }
+  for(let y=0;y<h;y++)dot(w/2,y,1.2+3*(1-y/h),54)
+  for(let j=0;j<170;j++) {
+    const v=.103+.89*j/170,base=v*h,side=(j%2?1:-1)
+    const length=side*(6+(1-v)*91)*(.49+.51*random())
+    const slope=-.13-random()*.37
+    for(let i=0;i<=38;i++) {
+      const t=i/38, u=96+t*length,y=base+Math.abs(length)*(t*slope+.16*t*t*t)
+      const x=u+(random()-.5)*4
+      dot(u,y,1.4+1.66*(1-t),62)
+      const l=(4+14*random())*(.41+.58*(1-v))*(1-.51*t)
+      for(let n=0;n<l;n++)dot(x+side*.57*n,y-n,.88+random()*1.23,40+random()*51)
+      if(random()>.46)dot(x,y+random()*3,.8+random()*1.8,158+random()*92)
+    }
+  }
+  const map=new T.DataTexture(pixels,w,h,T.RGBAFormat)
+  map.generateMipmaps=true
+  map.magFilter=T.LinearFilter
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.needsUpdate=true
+  const pos=[],uv=[],colors=[],index=[]
+  for(const [x,y,z,height] of locations) {
+    const rot=random()*TAU, t=.47+.43*random()
+    const mist=clamp(.0022*Math.hypot(x,z)+.43*clamp((2-y)/17))
+    for(let k=0;k<2;k++){
+      const a=rot+k*Math.PI/2,dx=cos(a)*height*.25,dz=sin(a)*height*.25
+      const i=pos.length/3
+      pos.push(x-dx,y,z-dz,x+dx,y,z+dz,x+dx,y+height,z+dz,x-dx,y+height,z-dz)
+      uv.push(0,0,1,0,1,1,0,1)
+      for(let j=0;j<4;j++)colors.push(t*(j<2?.55:1),mist,.57+.43*random())
+      index.push(i,i+1,i+2,i,i+2,i+3)
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setIndex(index)
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setAttribute('tint',new T.Float32BufferAttribute(colors,3))
+  const mesh=new T.Mesh(g,new T.ShaderMaterial({
+    side:T.DoubleSide,uniforms:{bough:{value:map}},
+    vertexShader:`attribute vec3 tint;
+      varying vec2 coord; varying vec3 shade;
+      void main(){coord=uv;shade=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform sampler2D bough; varying vec2 coord; varying vec3 shade;
+      void main(){
+        vec4 pane=texture2D(bough,coord);
+        if(pane.a<.38)discard;
+        vec3 fir=vec3(.026,.067,.083)*shade.x+vec3(.56,.66,.84)*shade.z*pow(pane.g,3.)*shade.x;
+        gl_FragColor=vec4(mix(fir,vec3(.4,.36,.46),shade.y),1.);
+        ${output}
+      }`
+  }))
+  mesh.name='White firs below the walls'
+  scene.add(mesh)
+}
 
