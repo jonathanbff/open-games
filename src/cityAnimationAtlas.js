@@ -72,6 +72,15 @@ function trace(path,step,fn){
 const cream=0xecd6a9,sand=0xd3ad78,ivory=0xffebbc,chalk=0xf0e0c4,stone=0xbca486,
       shadow=0x423a34,oak=0x814122,red=0xad492e,tile=0xbd6041,lead=0x607982,
       bronze=0x574337,gold=0xfcbb3d,water=0x368e96,green=0x284535
+function roofForm(){
+  const geo=new T.BufferGeometry()
+  const pos=[-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5,-.37,1,0,.37,1,0]
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geo.setIndex([0,4,5,0,5,1,1,5,2,2,5,4,2,4,3,3,4,0,0,1,2,2,3,0])
+  const roof=geo.toNonIndexed();roof.computeVertexNormals()
+  geo.dispose()
+  return roof
+}
 const forms={
   box:new T.BoxGeometry().translate(0,.5,0),
   roof:roofForm(),
