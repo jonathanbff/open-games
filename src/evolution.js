@@ -210,6 +210,19 @@ function build(scene,noise,facing){
       }
     })
   }
+  function cap(x,y,z,r,h,n,half=false,start=0){
+    const sector=half?PI:turn
+    function p(u,v,f=0){
+      const a=start+u*sector,phi=v*PI*.5
+      return [x+(r+f)*cos(phi)*sin(a),y+(h+f)*sin(phi),z+(r+f)*cos(phi)*cos(a)]
+    }
+    sheet(n*3,18,(u,v)=>p(u,v),lead,ROOF)
+    for(let j=0;j<n;j++){
+      sheet(1,16,(u,v)=>p((j+.055*u)/n,.982*v,.049),edge)
+      sheet(1,16,(u,v)=>p((j+.055+.024*u)/n,.982*v,.032),seam)
+    }
+    sheet(3*n,1,(u,v)=>[x+r*sin(start+u*sector),y-v*.18,z+r*cos(start+u*sector)],seam)
+  }
   function cross(x,y,z,h){
     cyl(x,y+.15,z,.64,.31,bronze,PLAIN,.39)
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
