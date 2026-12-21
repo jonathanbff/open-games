@@ -36,6 +36,31 @@ export function collection({pause,visit}){
     pic.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')'
     $('Minus').disabled=zoom===1;$('Plus').disabled=zoom>=5
   }
+  function show(i,back=false){
+    index=(i+items.length)%items.length
+    reverse=back
+    const a=items[index],coin=!!a.reverse
+    shelf.classList.toggle('numismatics',coin)
+    for(const [j,node] of [...rail.children].entries())node.setAttribute('aria-pressed',j===index)
+    rail.children[index].scrollIntoView({inline:'center',block:'nearest',behavior:motion?'smooth':'instant'})
+    $('Count').textContent=(index+1)+' / '+items.length
+    $('Title').textContent=a.title
+    $('Type').textContent=coin?'Museum photograph · '+(reverse?'Reverse':'Obverse'):'AI illustration · Reconstruction'
+    $('Date').textContent=coin?[a.date,a.material,a.details].join(' · '):a.date
+    $('Flip').title='Turn over (R)'
+    $('Flip').hidden=!coin
+    $('Flip').textContent=reverse?'Show obverse':'Show reverse'
+    $('Text').textContent=reverse?a.reverseCaption:a.caption
+    $('Note').textContent=a.note||'See the timeline’s historical note for sources and the limits of the reconstruction.'
+    $('Source').hidden=!coin
+    $('Source').textContent=a.credit||''
+    $('Source').href=(back?a.reverseUrl:a.url)||''
+    shelf.querySelector('article').scrollTop=0
+    pic.alt=a.title+(coin?(back?' · reverse':' · obverse'):'')
+    pic.src=photo(back?a.reverse:a.image)
+    adjust(0)
+    if(motion)pic.animate([{opacity:.38},{opacity:1}],{duration:230})
+  }
   tabs[0].onclick=()=>open(plates[0]);tabs[1].onclick=()=>open(coins[0])
   $('Flip').onclick=()=>show(index,!reverse)
   $('Visit').onclick=()=>{shelf.close();visit(items[index].year)}
