@@ -39,6 +39,9 @@ const sequence = [
   ['basilica-cistern', 536, '6th century', 'cistern', 'water', 2, null,
     'A reservoir beneath the square',
     'Beneath the streets near Hagia Sophia, three hundred and thirty-six columns hold up the vaulted roof of the Basilica Cistern.'],
+  ['dedication', 537, '27 December 537', 'sophia', 'dedication', 3, 56.84,
+    'Light under the first dome',
+    'In December 537, Justinian’s cathedral opened. Light through a ring of windows made the great dome seem to float above the nave.'],
 ]
 
 const bibliography = {
