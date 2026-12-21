@@ -23,6 +23,15 @@ export function overlay(c,n,s,tall,cover=false){
     c.restore()
  }
  const shade=(amount,col='#05090e')=>{c.save();c.globalAlpha*=amount;c.fillStyle=col;c.fillRect(0,0,W,H);c.restore()}
+ function flourish(y,inner,outer,a){
+    for(const dir of [-1,1]){
+      const fade=c.createLinearGradient(X+dir*inner,0,X+dir*outer,0)
+      fade.addColorStop(0,'#ffe9ae');fade.addColorStop(1,'#d0934300')
+      c.fillStyle=fade
+      c.fillRect(X+dir*inner,y,(outer-inner)*dir*ease(a),1.65)
+      c.save();c.translate(X+dir*(inner-8),y+1);c.rotate(.7854);c.fillStyle='#edbf7f';c.fillRect(-2.8,-2.8,5.6,5.6);c.restore()
+    }
+ }
  if(!cover&&(j===1||j===3||j===5)){
     const current=n-s.start,fade=ease((current+1)/8)*ease((len-current)/9)
     const g=c.createLinearGradient(0,.39*H,0,H)
