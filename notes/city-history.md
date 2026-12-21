@@ -130,3 +130,11 @@ Isidore the Younger, nephew of the original designer, raised the crown by roughl
 
 [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) · [History of Istanbul · The dedication, collapse and reopening (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4)
 
+## 16 · 843–867 · An image above the altar
+
+After decades of conflict over sacred images, worshippers looked up to see the Virgin and Child against a field of gold.
+
+In 843 the Church restored the veneration of icons after periods of opposition known as Iconoclasm. A sermon by Patriarch Photios in 867 helps date the mosaic in the apse. Across the nave, the seated figures were visible high above the altar.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium](https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium)
+
