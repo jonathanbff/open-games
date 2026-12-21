@@ -63,5 +63,47 @@ function compositor() {
   }
 }
 
+// Use film time for all synthesis and automation. The game score and its
+// release tails run continuously across cuts, while impacts follow the cut.
+function offlineMix(sites){
+  const Ctx=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext
+  const offline=new Ctx(2,duration*rate,rate)
+  const sound=new KeepSound()
+  let time=0
+  const clock=new Proxy(offline,{
+    get(obj,key){
+      if(key==='currentTime')return time
+      if(key==='resume')return ()=>Promise.resolve()
+      const value=Reflect.get(obj,key,obj)
+      return typeof value==='function'?value.bind(obj):value
+    }
+  })
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'AudioContext')
+  Object.defineProperty(globalThis,'AudioContext',{value:function(){return clock},configurable:true})
+  try{sound.unlock()}finally{
+    if(descriptor)Object.defineProperty(globalThis,'AudioContext',descriptor)
+    else delete globalThis.AudioContext
+  }
+  sound.sites=sites
+  return {
+    sound,
+    at(frame){time=frame/fps},
+    async finish(){
+      const audio=await offline.startRendering()
+      const left=audio.getChannelData(0),right=audio.getChannelData(1)
+      const data=new Float32Array(2*left.length)
+      let peak=0
+      for(let i=0;i<left.length;i++){
+        const t=i/rate
+        const gain=smoothstep(t,0,.34)*(1-smoothstep(t,duration-1.39,duration))
+        data[2*i]=left[i]*gain
+        data[2*i+1]=right[i]*gain
+        peak=Math.max(peak,Math.abs(data[2*i]),Math.abs(data[2*i+1]))
+      }
+      if(!(peak>.0001&&Number.isFinite(peak)))throw Error('Audio verification failed')
+      return data
+    }
+  }
+}
 
 record().catch(error=>{status('Render failed · '+error.message);console.error(error)})
