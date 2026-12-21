@@ -128,6 +128,8 @@ export class KeepSound extends AbbeyAudio{
  }
  sound(type,a,p,index,rotation=0){
   if(!this.ctx||this.muted||this.paused)return
+  if(type==='guard')type='block'
+  if(type==='counter')type='parry'
   const side=a===p?0:Math.sin(rotation-bearing(p,a))*.69
   const k=1/(1+.145*distance(p,a))
   const note=(f,to,len,v,delay=0,q=0,wet=false)=>this.tone(f,to,len,k*v,side,delay,q,wet)
@@ -142,7 +144,7 @@ export class KeepSound extends AbbeyAudio{
    // emits only swing at the start. Never play a second pass at contact.
    if(type==='swing'&&a!==p)return
    const rate=(a.kind==='king'?.77:a.kind==='hound'?1.2:1)*(.96+.08*Math.random())
-   const contact=a.period*(a===p?.48:.64)
+   const contact=a.period*(a===p?.44:.64)
    const delay=Math.max(0,contact-hissPeak/rate-.019)
    const blade=this.sample('hiss',k*(a.kind==='king'?1.82:1.27),side,rate,delay)
    this.cuts.set(a,{blade,at:this.ctx.currentTime+delay})
