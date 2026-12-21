@@ -52,4 +52,12 @@ function rule(c,length,gap){
   c.fillRect(-4,-4,8,8);c.restore()
  }
 }
+function label(c,str){
+ const long=str.length>5
+ font(c,long?48:53,700,long?4:8,'Cinzel')
+ const m=c.measureText(str)
+ c.shadowColor='#03060c';c.shadowBlur=11*c.canvas.width/W
+ c.fillStyle='#ffdf9c';c.fillText(str,long?2:4,m.actualBoundingBoxAscent*.5)
+ rule(c,long?104:158,m.width*.5+24)
+}
 
