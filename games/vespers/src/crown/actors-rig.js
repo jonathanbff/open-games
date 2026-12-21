@@ -344,12 +344,17 @@ function breastplate(root,guide) {
     b.stud(side*.17,.484,-.107,.017,brass)
     b.stud(side*.17,.484,-.119,.009,iron,edge)
   }
-  b.band(hide,white,.074,.206,.173,.076,0,0,.007,28)
-  b.band(hide,dark,.108,.207,.174,.007,0,0,.007,28)
-  b.band(hide,dark,.039,.207,.174,.007,0,0,.007,28)
-  b.studs(.076,.206,.174,16,.006,0,0,.007)
-  b.band(brass,white,.068,.054,.018,.078,0,-.173,0,8)
-  b.band(hide,dark,.068,.04,.013,.057,0,-.183,0,8)
+  if(guide){
+    b.band(hide,white,.074,.206,.173,.076,0,0,.007,28)
+    b.band(hide,dark,.108,.207,.174,.007,0,0,.007,28)
+    b.band(hide,dark,.039,.207,.174,.007,0,0,.007,28)
+    b.studs(.076,.206,.174,16,.006,0,0,.007)
+    b.band(brass,white,.068,.054,.018,.078,0,-.173,0,8)
+    b.band(hide,dark,.068,.04,.013,.057,0,-.183,0,8)
+  }else{
+    vest(b)
+    swordBelt(b)
+  }
   // Leather purse, folded lip and buckle.
   b.loft(hide,[.82,.72,.66],[
     [.066,.047,.069,-.205],[.044,.068,.096,-.208],
