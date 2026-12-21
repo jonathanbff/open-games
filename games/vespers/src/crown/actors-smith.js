@@ -238,7 +238,22 @@ export function shield(parent,kind) {
   ellipse(b,iron,edge,0,0,-.075,.093,.093,.069,18,10)
   ring(b,brass,gold,0,0,-.127,.064,.064,.006)
   ellipse(b,brass,gold,0,0,-.145,.026,.026,.013)
-  for(const y of [-.087,.075])wire(b,hide,shade(.86),[[-.067,y,.004,.016],[0,y,.07,.016],[.067,y,.004,.016]])
+  for(const y of [-.087,.075]){
+    if(guard){
+      wire(b,hide,shade(.86),[[-.067,y,.004,.016],[0,y,.07,.016],[.067,y,.004,.016]])
+      continue
+    }
+    // Riveted leather enarmes on the concave face, carrying the handgrip.
+    const strap=[[-.123,-.015],[-.079,.003],[-.037,.053],[0,.063],[.037,.053],[.079,.003],[.123,-.015]]
+    b.surface(hide,[1.19,.91,.7],4,6,(j,u)=>{
+      const [x,z]=strap[j]
+      return [x,y+.036*(u-.5),z+.004*sin(u*PI),u===0||u===1?.46:1]
+    })
+    for(const d of [-1,1]){
+      ellipse(b,brass,white,d*.109,y,-.006,.012,.012,.004,8,4)
+      b.stud(d*.109,y,-.002,.006,iron,edge)
+    }
+  }
   wire(b,hide,white,[[0,-.105,.047,.018],[0,.107,.047,.018]])
   return b.finish()
 }
