@@ -15,6 +15,9 @@ const sequence = [
   ['great-church', 360, '360', 'sophia', 'church', -1, 5.8,
     'The first Great Church',
     'In 360, the first Great Church opened near the imperial palace. Imagine the site of Hagia Sophia without its great dome.'],
+  ['valens', 373, '373', 'aqueduct', 'water', -1, null,
+    'Water from the hills',
+    'Under Emperor Valens, water reached the capital from distant springs. Two tiers of arches carried it across this valley.'],
 ]
 
 const bibliography = {
