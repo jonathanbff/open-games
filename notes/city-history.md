@@ -98,3 +98,11 @@ Anthemius of Tralles and Isidore of Miletus designed the new church. Look for th
 
 [Robert Ousterhout · Innovative architecture in the age of Justinian](https://smarthistory.org/innovative-architecture-in-the-age-of-justinian/) · [Procopius · Buildings I.1, especially §§29–30, 41–49 and 64–65](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1A%2A.html) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
 
+## 12 · 6th century · A reservoir beneath the square
+
+Beneath the streets near Hagia Sophia, three hundred and thirty-six columns hold up the vaulted roof of the Basilica Cistern.
+
+The cistern takes its name from a public building that stood above it. Twelve rows of twenty-eight columns carry brick vaults. Two column bases reuse carved heads of Medusa. The reservoir is associated with Justinian’s reign, though its exact completion date is uncertain.
+
+[The Byzantine Legacy · Basilica Cistern, sections and column details](https://www.thebyzantinelegacy.com/basilica-cistern)
+
