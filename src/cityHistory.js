@@ -69,6 +69,9 @@ const sequence = [
   ['topkapi', 1478, '1460–1478', 'topkapi', 'palace', 6, null,
     'Courts above the strait',
     'On the headland of ancient Byzantion, Mehmed built a palace of linked courtyards. We know it today as Topkapı.'],
+  ['suleymaniye', 1557, '1550–1557', 'suleymaniye', 'mosque', 6, null,
+    'A hill above the Golden Horn',
+    'Above the Golden Horn, the architect Sinan built a mosque for Sultan Süleyman. Schools and a public kitchen grew up around it.'],
 ]
 
 const bibliography = {
