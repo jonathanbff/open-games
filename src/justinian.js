@@ -156,6 +156,95 @@ export function justinian(m,rich=true){
       m.light(0,5.57,.41,4.35)
     })
   }
+  function ciborium(){
+    // Four silver arches, eight ribs, a cup, an orb, then the cross, in
+    // the sequence of Paul's Ekphrasis 720–738. No modern altar arrangement.
+    at(0,base,-30.6,0,()=>{
+      const d=2.08,spring=4.42,eaves=6.58,crest=9.463,roofR=2.85
+      for(const s of pair)for(const t of pair)column(s*d,t*d,.233,spring)
+      function veil(s){
+        // The two silk hangings are tied back at the waist of each bay.
+        const folds=(u,t)=>{
+          const waist=Math.exp(-((t-.39)**2)/.031)
+          const r=.95+.93*waist-.338*t, a=28*u+2.7*t+waist*.97
+          return [s*(r+(d-r)*u),.23+(spring-.07)*t+.047*cos(a)*(1-t),d+.103*sin(a)+.036*sin(2*a)]
+        }
+        sheet(36,21,folds,'cloth',0x762039)
+        for(const edge of [0,1])sheet(3,21,(u,t)=>{
+          const [x,y,z]=folds(edge+(1-2*edge)*u*.112,t)
+          return [x,y,z+.01]
+        },gold,gilt)
+        sheet(36,2,(u,t)=>{
+          const [x,y,z]=folds(u,.377+.028*t)
+          return [x,y,z+.013]
+        },gold,gilt)
+      }
+      orbit(4,a=>at(0,0,0,a,()=>{
+        const intrados=(u,band=0)=>[(1.94+band)*cos(u*PI),spring+(1.78+band)*sin(u*PI)]
+        sheet(36,1,(u,t)=>[...intrados(u),d+(t-.5)*.411],silverwork,silver)
+        for(const s of pair){
+          sheet(36,1,(u,t)=>{
+            const [x,y]=intrados(u)
+            return [x,y+(eaves-y)*t,d+.206*s]
+          },silverwork,silver)
+          sheet(36,2,(u,t)=>[...intrados(u,.014+t*.071),d+s*(.207+.025*sin(t*PI))],gold,gilt)
+          sheet(36,2,(u,t)=>[...intrados(u,.21+t*.051),d+s*(.207+.023*sin(t*PI))],gold,gilt)
+          box(s*2.08,(eaves+spring)/2,d,.28,eaves-spring,.412,silverwork,silver)
+          medallion(s*1.622,spring+1.579,d+.216,.306,'green')
+          veil(s)
+        }
+        box(0,eaves-.031,d,4.66,.139,.56,silverwork,silver)
+        box(0,eaves-.128,d,4.581,.061,.521,gold,gilt)
+      }))
+      // Seat the octagonal spire on a square cornice. The corner ornaments
+      // are unlit silver imitations of candles, as specified by Paul.
+      box(0,eaves+.04,0,4.732,.125,4.732,silverwork,silver)
+      const angle=PI/8
+      at(0,0,0,angle,()=>{
+        m.cyl(0,eaves+.146,0,roofR,.21,silverwork,silver,roofR,8)
+        m.cyl(0,eaves+.269,0,roofR+.051,.108,gold,gilt,roofR+.051,8)
+        orbit(8,a=>at(0,0,0,a,()=>{
+          rod([0,eaves+.31,roofR],[0,crest,.12],.074,gold,gilt,8,.043)
+          const z=roofR+.034
+          m.skin(0,eaves+.253,z,[[.13,0],[.193,.115],[.216,.145],[.067,.181],[.042,.646],[.075,.697],[0,.85]],silverwork,silver,10)
+          at(0,0,0,angle,()=>{
+            const depth=roofR*cos(angle)
+            // Define each face separately so each catches a distinct highlight.
+            sheet(1,1,(u,t)=>{
+              const r=roofR+(.119-roofR)*t
+              return [(2*u-1)*r*sin(angle),eaves+.297+(crest-eaves-.297)*t,r*cos(angle)]
+            },silverwork,silver)
+            sheet(8,1,(u,t)=>{
+              const rise=.067+1.77*t
+              const r=depth-(depth-.119*cos(angle))*rise/(crest-eaves-.297)+.014
+              return [r*.6*(u-.5),eaves+.297+rise,r,u,t]
+            },'fret',ivory)
+          })
+        }))
+      })
+      m.skin(0,crest-.053,0,[[.2,0],[.134,.123],[.17,.218],[.327,.364],[.38,.46],[.34,.516]],silverwork,silver,18)
+      m.sphere(0,crest+.657,0,.258,.258,.258,silverwork,silver,16)
+      cross(0,crest+1.61,0,.491,gold,gilt,1.62)
+      // The jeweled altar slab and four gold supports beneath it.
+      box(0,.089,0,2.65,.178,1.79,gold,gilt)
+      for(const sx of pair)for(const sz of pair){
+        m.skin(sx*1.01,.169,sz*.62,[[.155,0],[.162,.093],[.113,.202],[.098,.668],[.189,.762],[.19,.867]],gold,gilt,14)
+      }
+      box(0,1.086,0,2.737,.162,1.924,gold,gilt)
+      box(0,1.19,0,2.802,.058,1.963,gold,gilt)
+      for(let i=-7;i<=7;i++)m.sphere(i*.175,1.078,.97,.059,.049,.033,i%2?'green':'purple',ivory,7)
+      const point=(u,t)=>[(u-.5)*2.15,.207+.969*t,.909+.056*sin(u*41+1.1*t)*(.2+.8*(1-t))]
+      sheet(72,6,point,'cloth',0xecdfa6)
+      sheet(72,1,(u,t)=>{
+        const [x,y,z]=point(u,.046+.14*t)
+        return [x,y,z+.006]
+      },'brocade')
+      // Light falls from the four sides into the sanctuary and across the table.
+      for(const s of pair){
+        hanging(s*1.378,2.916,1.23,.458,eaves+.04,6)
+      }
+    })
+  }
 
   bema()
   screen()
