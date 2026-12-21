@@ -89,4 +89,17 @@ export const monuments=[
  ['Land walls',gate[0],0,gate[1],.092,-PI+a,'Theodosian rampart gates Golden gate'],
  ['Aqueduct of Valens',...(()=>{const [x,z]=world(2240,-572);return [x,0,z]})(),.223,portAngle,'water valley Bozdogan']
 ]
+export function cityName(x,z,year){
+ const [w,h]=ws(x,z)
+ if(hypot(x-493,z-576)<120)return year===2026?'Çemberlitaş':'Forum of Constantine'
+ if(abs(x-447)<231&&abs(z-205)<76)return year===2026?'Sultanahmet Square':'Hippodrome'
+ if(abs(w-2180)<282&&h>882)return year===2026?'Yenikapı':'Harbour of Theodosius'
+ if(w>4400)return 'Land walls'
+ if(abs(h+610)<110&&abs(w-2240)<428)return 'Aqueduct of Valens'
+ if(h-banks(w)[0]<92)return 'Golden Horn'
+ if(banks(w)[1]-h<92)return 'Sea of Marmara'
+ if(hypot(x,z)<140)return 'Hagia Sophia'
+ if(segments[0].dist(x,z)<900)return year===2026?'Divan Yolu':'Mese'
+ return ''
+}
 
