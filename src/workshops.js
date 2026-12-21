@@ -220,6 +220,35 @@ function loggia(m,w,y,level,rich,c){
   }
 }
 
+function flank(m,width,h,ground,level,storeys,paint,mat,tone,extra){
+  const cap=ground+.019
+  m.panel(0,ground/2,0,width,ground,mat,tone)
+  if(h>ground)m.panel(0,(ground+h)/2,0,width,h-ground,'plaster',tone)
+  m.panel(0,.235,.013,width,.47,'masonry',0x907562)
+  const n=Math.max(2,Math.round(width/3.51))
+  for(let k=0;k<storeys;k++){
+    if(k)m.panel(0,cap+(k-1)*level,.016,width,.187,'timber',oak)
+    for(let i=0;i<n;i++){
+      const x=width*((i+.5)/n-.5)
+      if(!k&&i===1&&extra){
+        m.panel(x,1.181,.018,1.62,2.362,'masonry',bone)
+        m.panel(x,1.122,.032,1.37,2.244,'timber',paint)
+        for(const y of [.45,1.896])m.panel(x,y,.043,1.306,.089,'iron',iron)
+        m.panel(x,2.27,.051,1.789,.14,'timber',beam)
+      }else if(k||i%2===0){
+        const y=k?ground+(k-.47)*level:1.818,w=k?.914:.789,H=k?1.283:.892
+        m.panel(x,y,.019,w+.226,H+.204,'timber',oak)
+        m.panel(x,y,.036,w,H,k?'plain':'timber',k?soot:paint)
+        m.panel(x,y,.047,.063,H,'timber',beam)
+        m.panel(x,y+.141,.058,w,.063,'timber',beam)
+        if(extra){
+          if(i%2===0&&k)shutter(m,x,y,w,H,paint,.164)
+          m.panel(x,y-H/2-.09,.074,w+.287,.125,'masonry',chalk)
+        }
+      }
+    }
+  }
+}
 
 
 
