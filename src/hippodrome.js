@@ -698,6 +698,25 @@ export function hippodrome(m,year){
     }
   }
 
+  function track(){
+    // Sand under the early stands, disturbed earth in the late enclosure.
+    // Thin irregular strips evoke the repeated rounding of chariot wheels.
+    box(0,-.081,0,437,.194,137,present?'flags':late?'street':'plaster',present?0xdcccb6:late?0xbea179:0xd0a96a)
+    if(!early)return
+    for(const s of both){
+      box(-20,.027,s*38.1,359,.026,5.59,cut,warm)
+      for(let i=0;i<12;i++){
+        const n=14+r()*18
+        const X=120+r()*30
+        const a=n+1.27
+        const width=.032+.07*r()
+        for(const d of [n,a]){
+          const q=r()*3.01
+          sheet(32,1,(u,v)=>[X*(2*u-1),.019,s*(d+.22*cos(u*19+q)+2.64*cos(u*TAU)+v*width)],'plaster',i%2?0xad8152:0xbd935d)
+        }
+      }
+    }
+  }
   track()
   if(late)wornTrack()
   spina()
