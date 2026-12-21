@@ -103,6 +103,32 @@ for(const k of [3,8,13,18,23]){
 }
 const geo=new BufferGeometry()
 geo.setIndex(indices)
+// Sum projected solid angle of facing patches for soft occlusion in each
+// articulation. Encode accessibility in normal length to keep the mesh small.
+function accessibility(j,n){
+ const areas=new Float32Array(verts.length),result=new Float32Array(verts.length)
+ const points=verts.map(v=>v[j])
+ for(const [a,b,c] of faces){
+   const area=delta(points[b],points[a]).cross(delta(points[c],points[a])).length()/6
+   for(const idx of [a,b,c])areas[idx]+=area
+ }
+ const norm=n.array
+ for(let i=0;i<verts.length;i++){
+   const p=points[i],nx=norm[3*i],ny=norm[3*i+1],nz=norm[3*i+2]
+   let energy=0
+   for(let k=0;k<points.length;k++){
+     const u=points[k],x=u.x-p.x,y=u.y-p.y,z=u.z-p.z
+     const d2=x*x+y*y+z*z
+     if(d2>3600)continue
+     const a=nx*x+ny*y+nz*z
+     if(a<=.05)continue
+     const b=-(norm[k*3]*x+norm[k*3+1]*y+norm[k*3+2]*z)
+     if(b>0)energy+=a*b*areas[k]*(1-d2/3600)/((d2+.8)*(d2+areas[k]/Math.PI))
+   }
+   result[i]=.18+.82*Math.exp(-energy*.52)
+ }
+ return result
+}
 for(let j=0;j<4;j++){
  const raw=verts.flatMap(v=>v[j].toArray())
  geo.setAttribute('position',new Float32BufferAttribute(raw,3))
