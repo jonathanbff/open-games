@@ -104,6 +104,43 @@ export class Campaign{
   this.time=0
   this.restore(run)
  }
+ restore(data){
+  this.siege=false;this.wave=0;this.buffer=null
+  this.run=validSave(data)?structuredClone(data):createRun()
+  this.zone=this.run.zone
+  this.p=fighter('hero',0,[6,-21.55,-53.55][this.zone],-1)
+  this.p.focus=22
+  this.p.stamina=100
+  this.p.armor=1
+  this.p.power=1
+  this.p.maxFlasks=3
+  this.p.potion=51
+  for(const perk of this.run.gifts)this.perk(perk)
+  this.p.flasks=this.p.maxFlasks
+  this.p.hp=this.p.maxHp
+  this.bossRage=false
+  this.lock=null
+  this.queued=0
+  this.parryTime=0
+  this.staminaDelay=0
+  this.hitStop=0
+  this.chain=0;this.comboTime=0;this.killing=false
+  this.delay=0;this.mode='play'
+  this.regions=patrols.map((list,zone)=>list.map(([kind,x,z],i)=>{
+   const a=fighter(kind,x,z,zone*10+i)
+   a.zone=zone
+   a.maxHp=Math.round(a.maxHp*[.80,1,1.19][this.run.difficulty]*(1+min(8,this.run.cycle)*.14))
+   a.hp=a.maxHp
+   if(this.run.kills.includes(a.index)){
+    a.hp=0;act(a,'dead');a.elapsed=3;a.phase=1;a.absent=true
+   }
+   if(zone===2&&i!==0)a.hidden=true
+   return a
+  }))
+  this.enemies=this.regions.flat()
+  this.open=this.run.gifts.map(()=>1)
+  this.updateWalls()
+ }
  updateWalls(){
   this.static=[...walls,...this.scenery,...goals.map(g=>({...g,r:.75})),...coffers.map(g=>({...g,w:1.26,d:.83})),{...throne,r:.79}]
   this.colliders=[...this.static,...thresholds.filter(g=>!(this.open[g.id]>.66)).map(g=>({...g,w:5.08,d:.32}))]
