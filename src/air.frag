@@ -1,7 +1,7 @@
 uniform sampler2D zBuffer,shadowMapSun;
 uniform mat4 viewInv,sunSpace;
 uniform vec3 eye,sun;
-uniform float steps,time,inside;
+uniform float steps,time,inside,epoch;
 varying vec2 uv0;
 float rnd(vec2 p){return fract(52.982*fract(.06711056*p.x+.00583715*p.y));}
 vec3 positionAt(vec2 uv){
@@ -51,5 +51,5 @@ void main(){
     sum+=step(pt.z,d)*exp(-s*.014)*wisps;
   }
   float phase=pow(max(0.,dot(ray,sun)),6.);
-  gl_FragColor=vec4(sum*distanceEye/steps*(.024+phase*.086)*smoothstep(.005,.104,sun.y),distanceEye,ambient(eye+delta,distanceEye),1.);
+  gl_FragColor=vec4(sum*distanceEye/steps*(.024+phase*.086)*(epoch<.5?1.36:epoch>1.5?1.23:1.)*smoothstep(.005,.104,sun.y),distanceEye,ambient(eye+delta,distanceEye),1.);
 }

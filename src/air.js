@@ -8,6 +8,24 @@ function field(scene,positions,U,vertexShader,fragmentShader,order=1){
  points.frustumCulled=false;points.renderOrder=order;scene.add(points)
  return points
 }
+// Separate, steady coronas for the modern glass lamps. Move the sprites
+// just to the front of the glass so nearer objects still occlude them.
+export function electricHalos(scene,model,U){
+ return field(scene,model.flames,U,`
+ attribute float size;uniform float resolution;
+ void main(){
+   vec4 p=viewMatrix*vec4(position,1.);
+   p.xyz-=normalize(p.xyz)*.112;
+   gl_Position=projectionMatrix*p;
+   gl_PointSize=clamp(676.*resolution*size*projectionMatrix[1][1]/(-p.z),5.,490.);
+ }`,`
+ uniform float oilLevel;
+ void main(){
+   float r=length(gl_PointCoord-.5);
+   float glow=max(0.,.006/(.005+r*r)-.02354);
+   gl_FragColor=vec4(vec3(1.,.483,.128)*.42*glow*oilLevel,1.);
+ }`,3)
+}
 export function atmosphere(scene,m,U,withPeople=0){
  const fire=field(scene,[...m.flames,...m.wicks.map(p=>[...p.toArray(),0])],U,`
  attribute float size;uniform float time,resolution;
@@ -20,7 +38,7 @@ export function atmosphere(scene,m,U,withPeople=0){
    gl_PointSize=size==0.?0.:clamp(395.*resolution*size*projectionMatrix[1][1]/(-p.z),14.*resolution,560.);
    scale=size;
  }`,`
- varying float beat,scale;uniform float oilLevel;
+ varying float beat,scale;uniform float oilLevel,epoch;
  void main(){
    if(scale==0.)discard;
    vec2 d=gl_PointCoord-.5;
@@ -28,7 +46,7 @@ export function atmosphere(scene,m,U,withPeople=0){
    float glow=max(0.,.003/(.004+r*r)-.012);
    d.y/=beat;d.x+=sin(d.y*28.)*.002*beat;
    float f=length(vec2(d.x*(2.35-9.*d.y),d.y));
-   vec3 c=vec3(1.,.208,.024)*glow*beat*.35;
+   vec3 c=vec3(1.,.208,.024)*glow*beat*(epoch<.5?.62:.35);
    c+=vec3(5.,1.53,.132)*(1.-smoothstep(.038,.083,f));
    c+=vec3(17.,11.,3.)*(1.-smoothstep(.018,.048,f));
    gl_FragColor=vec4(c*oilLevel,1.);

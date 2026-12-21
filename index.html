@@ -72,9 +72,9 @@
  <dl class="movement">
   <div><dt>Walk</dt><dd>W A S D</dd></div><div><dt>Look</dt><dd>Mouse / arrows</dd></div>
   <div><dt>Change era</dt><dd>Q / Shift Q</dd></div><div><dt>Inspect</dt><dd>Hold I</dd></div>
-  <div><dt>Light taper</dt><dd>E / click</dd></div><div><dt>Menu</dt><dd>Esc / P</dd></div>
+  <div><dt>Light taper / pray</dt><dd>E / click</dd></div><div><dt>Menu</dt><dd>Esc / P</dd></div>
  </dl>
- <p class="touchTip">On touch screens, drag left to walk and right to look. Tap with two fingers for controls.</p>
+ <p class="touchTip">On touch screens, drag left to walk and right to look. Tap near a candle or icon to interact. Tap with two fingers for controls.</p>
  </section>
 </dialog>
 <dialog id="sunStudy" aria-label="Sunlight study">
@@ -114,6 +114,16 @@
    <p id="noMatch" hidden>No match. Try “nave”, “Deësis” or “chant”.</p>
  </section>
 </dialog>
-<div id="hint"></div><div id="notice" role="status"></div>
+<aside id="prayer" aria-hidden="true" aria-label="The Jesus Prayer">
+ <div class="gesture"><svg viewBox="0 0 28 36" aria-hidden="true">
+  <path d="M14 2v32M26 13H2" stroke="currentColor" stroke-width="1.6" opacity=".75" />
+  <circle cx="14" cy="2" r="2"/><circle cx="14" cy="34" r="2"/>
+  <circle cx="26" cy="13" r="2"/><circle cx="2" cy="13" r="2"/>
+ </svg><strong aria-live="polite"></strong></div>
+ <p lang="el">Κύριε Ἰησοῦ Χριστέ, Υἱὲ τοῦ Θεοῦ, ἐλέησόν με.</p>
+ <p>Lord Jesus Christ, Son of God, have mercy on me.</p>
+ <small></small>
+</aside>
+<div id="hint" role="status"></div><div id="notice" role="status"></div>
 <script type="module" src="./src/start.js"></script>
 </body></html>

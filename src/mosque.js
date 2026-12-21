@@ -434,6 +434,7 @@ export function mosque(m){
           cyl(x,lift+.036,z,.041,.121,gilt,undefined,.088,6,true)
           // Narrow-footed, lightly flared glasses with a rolled outer rim.
           skin(x,lift+.079,z,[[.031,0],[.073,.069],[.098,.214],[0,.206]],'electric',undefined,small?6:8)
+          m.flare(x,lift+.19,z,small?.7:1)
           if(small)continue
           cyl(x,lift+.294,z,.1,.015,gilt,undefined,.101,8,true)
           cyl(x,lift-.136,z,.024,.092,gilt,undefined,.052,6,true)

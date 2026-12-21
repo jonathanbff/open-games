@@ -71,7 +71,7 @@ void main(){
   bool gilded=(kind>=23.&&kind<=25.)||kind==4.||kind==6.||(kind>=8.&&kind<=12.);
   if(kind==36.){
     float rim=.38+.62*pow(abs(dot(n,v)),.7);
-    gl_FragColor=vec4(vec3(5.9,3.07,.95)*rim*oilLevel,1.);return;
+    gl_FragColor=vec4(vec3(4.42,2.02,.53)*rim*oilLevel,1.);return;
   }
   if(kind==14.){
     float s=clamp(.14+P.y*.028,.36,1.6)*(.81-.34*P.x/33.);
@@ -95,7 +95,8 @@ void main(){
     vec3 tufts=texture2D(portableMap,tile(repeatTile(weft*.94),3.)).rgb;
     float braid=1.-smoothstep(.008,.013+fwidth(line)*.45,line);
     float thread=1.-smoothstep(.001,.003+fwidth(line)*.45,abs(line-.016));
-    a=vec3(.079,.506,.503)*(.92+.13*stains+.085*small)*(vec3(.91)+.34*tufts);
+    a=vec3(.132,.502,.54)*(.83+.21*stains+.102*small)*(vec3(.83)+.54*tufts)
+      *(.94+.123*noise(weft*vec2(.64,3.2)));
     a=mix(a,vec3(.157,.411,.42),.8*braid+.65*thread);
     rough=.98;
     n=normalize(n+.043*vec3(small-.5,0.,noise(weft*126.)-.5));
@@ -152,6 +153,14 @@ void main(){
       if(max(b.x,b.y)<.35)a=mix(a,vec3(.45,.055,.038),1.-smoothstep(.014,.019,gem));
     }
     metal=.37;rough=.32+.16*small;
+    if(early){
+      // A slightly tilted bedding of gold glass scatters clerestory light.
+      vec2 tileID=floor(xy*53.);
+      vec3 facet=normalize(n*3.9+vec3(hash(tileID),hash(tileID+92.),small)-.5);
+      vec3 opening=normalize(vec3(-.68,-.55,-.42));
+      glint=pow(max(dot(facet,normalize(v+opening)),0.),43.)*smoothstep(.17,.6,a.r-a.b);
+      n=normalize(mix(n,facet,.54-.31*smoothstep(9.,47.,dist)));
+    }
   }else if(floorMat){
     vec2 slab=P.xz/vec2(1.76,2.75)+vec2(.5,0.);
     vec2 uv=fract(slab),cell=floor(slab);
@@ -279,8 +288,10 @@ void main(){
   }
   float atFloor=min(abs(P.y),abs(P.y-12.));
   if(!floorMat)ao*=.58+.42*smoothstep(.0,.63,atFloor);
-  if(floorMat){
-    vec4 contact=texture2D(contactMap,(P.xz+vec2(45.,46.))/vec2(84.,92.));
+  vec4 contact=vec4(0.);
+  if(floorMat||((early||modern)&&P.y<3.5))
+    contact=texture2D(contactMap,(P.xz+vec2(45.,46.))/vec2(84.,92.));
+  if(floorMat||kind==37.){
     ao*=1.-(kind==13.?contact.r:contact.g)*.94;
   }
   a=pow(max(vec3(0.),a),vec3(2.12))*(.82+.34*stains);
@@ -299,8 +310,16 @@ void main(){
   diffuse+=mix(vec3(.5,.57,.64),vec3(.73,.46,.209),lowSun)*rebound;
   diffuse+=flame*oil*1.26*flicker;
   diffuse+=study*vec3(.049,.057,.073)*(.72+.3*n.y);
-  if(modern)diffuse+=vec3(.127,.141,.15)*(.74+.33*n.y)+vec3(.15,.105,.052)*oil;
-  if(early)diffuse+=vec3(.055,.057,.062)*(.91+.23*n.y);
+  if(early||modern){
+    vec3 lamp=modern?vec3(1.,.581,.239):vec3(1.,.361,.094);
+    float incident=.23+.77*max(0.,n.y);
+    float pool=contact.b*oilLevel*(1.-smoothstep(.1,3.5,P.y));
+    diffuse+=lamp*incident*pool*flicker*(modern?.49:.243);
+    // Modulate the cooler light in shade by traced sky visibility.
+    diffuse+=vec3(.055,.097,.163)*min(.93,sky*1.6)*(.68+.32*n.y);
+    diffuse+=lamp*(modern?.55:.242)*oil*flicker;
+    diffuse+=vec3(.18,.109,.049)*rebound;
+  }
   vec3 radiance=diffuse*a*(1.-metal*.32);
   float lit=shadow(P+n*.025)*daylight*smoothstep(.008,.113,sun.y);
   float nl=max(0.,dot(n,sun));
@@ -321,7 +340,12 @@ void main(){
     radiance+=mix(.26,1.,daylight)*min(bounce,vec3(4.))*fresnel(f0,dot(n,v))*access*(gilded?.86:.68);
   }
   if(kind==38.||kind==39.)radiance+=a*(.4+.23*sky);
-  if(kind==42.||silver)radiance+=a*.217;
+  if(kind==42.||silver)radiance+=a*(early?.027+.18*sky+.092*oil:.217);
+  if(carpet){
+    // Soft forward scatter from the wool pile at shallow viewing angles.
+    float fuzz=pow(1.-clamp(dot(n,v),0.,1.),4.);
+    radiance+=sqrt(a)*fuzz*(.079*diffuse+lit*nl*.24);
+  }
   if(gilded)radiance+=a*((kind==4.?.46:.66)*sky+.091+.97*glint*(.38+sky+oil));
   if(kind==5.||(kind>=26.&&kind<=29.))radiance+=a*vec3(.062,.053,.043)*(.66+.34*stains);
   if(kind==24.||kind==25.)radiance+=a*.21;
@@ -337,7 +361,7 @@ void main(){
       if(kind==33.)light*=.65;
       float incidence=dot(n,l);
       float wrap=(kind==17.||kind==18.||kind==30.||kind==33.)?.42:.12;
-      radiance+=flame*light*(max(0.,(incidence+wrap)/(1.+wrap))*a+max(0.,incidence)*ggx(n,l,v,f0,max(rough,.255)));
+      radiance+=(modern?vec3(1.,.594,.23):flame)*light*(max(0.,(incidence+wrap)/(1.+wrap))*a+max(0.,incidence)*ggx(n,l,v,f0,max(rough,.255)));
     }
   }
   if(!carpet&&floorMat&&mirror>.5&&abs(P.y-deck)<.18){
@@ -346,7 +370,7 @@ void main(){
     float fres=pow(1.-abs(n.y*v.y),3.);
     vec2 distort=n.xz*vec2(.135,.34)+vec2(0.,(stains-.5)*.01+(.5-noise(P.xz*vec2(2.,10.)))*.003);
     vec3 refl=textureLod(reflectionMap,clamp(uv+distort,.004,.996),clamp(rough*7.7-.47+.66*stains,1.,4.)).rgb;
-    radiance+=refl*(.048+.189*fres)*(.47+.76*stains);
+    radiance+=refl*(early?.069+.224*fres:.048+.189*fres)*(.47+.76*stains);
   }
   if(kind==11.)radiance+=a*.14;
   if((kind>=30.&&kind<=33.)||(kind>=16.&&kind<=18.))radiance+=a*(vec3(.067,.068,.076)+vec3(.26,.2,.14)*sky);

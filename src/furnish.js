@@ -1,4 +1,5 @@
 import {PI,TAU,cos,sin,G,rng} from './model.js'
+import {shrines} from './devotion.js'
 const signs=[-1,1]
 export function dress(m){
   const rnd=rng(1453),at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),ring=m.ring.bind(m)
@@ -230,8 +231,7 @@ export function dress(m){
       }
     })
   }
-  shrine(-4.4,21.3,.38,0);shrine(4.4,21.3,-.38,1)
-  shrine(-7.6,-9.7,.51,2);shrine(7.6,-9.7,-.51,3)
+  shrines.forEach(([x,z,a],i)=>shrine(x,z,a,i))
   // East end of the south gallery. The floor inlay belongs to the pavement shader.
   for(const s of signs) candles(25+5.21*s,-33.62,.95,.32,12,G)
 }

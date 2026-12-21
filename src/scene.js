@@ -7,7 +7,7 @@ import {mosque} from './mosque'
 import {lateAmbo,plaques,settle} from './chronology'
 import {renderHall} from './light'
 import {gather} from './people'
-import {atmosphere} from './air'
+import {atmosphere,electricHalos} from './air'
 
 export async function create(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.095,645)
@@ -24,6 +24,7 @@ export async function create(){
   const oldest=new T.Group(),modern=new T.Group()
   scene.add(oldest,modern)
   light.add(old,oldest);light.add(today,modern);light.add(furniture,ceremonial)
+  const electric=electricHalos(modern,today,light.U)
   const animate=populate(scene,light)
   animate(0,-1,0)
   function particles(model,people){
@@ -56,7 +57,7 @@ export async function create(){
     m.bounds.city=light.city.select(year)
     m.wicks=mode===4?old.wicks:ceremonial.visible?furniture.wicks:[]
     const moved=player?settle(player,m.bounds):0
-    light.switchRoom(active,mode!==0&&mode!==3,live.group,year)
+    light.switchRoom(active,mode!==0&&mode!==3,mode===5?electric:live.group,year)
     return moved
   }
   setMode(true,true)

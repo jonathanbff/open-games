@@ -39,7 +39,7 @@ The walk has a 369 × 343 m boundary including the building footprints. The [his
 ## A route through 1453
 
 1. At the entrance press **B** to look up at the emperor kneeling before Christ. Press **1** to face the open doors. In the liturgy, walk forward a few steps and turn toward the candle stands. Press **E** when the prompt appears.
-2. Enter the nave. **J** brings you close to the Hodegetria. Press **3** to study the ring of windows, then **2** and **Y** to see the light travel across the nave. The time control spans 5 minutes to 4 hours 45 minutes after geometric sunrise. Try **4h 05m** to see the beams high in the dome. **0** restores the initial sun, light and exposure.
+2. Enter the nave. **J** brings you close to the Hodegetria. Press **E**, click or tap to pray before this or any of the four painted icons. The chant recedes and a guide to the sign of the cross accompanies the Jesus Prayer in Greek and English. The guide fades for silent reflection. Turn away, walk, or press **E** again to finish. Reduced motion disables the bow. Press **3** to study the ring of windows, then **2** and **Y** to see the light travel across the nave. The time control spans 5 minutes to 4 hours 45 minutes after geometric sunrise. Try **4h 05m** to see the beams high in the dome. **0** restores the initial sun, light and exposure.
 3. At **5**, look down at the Omphalion pavement. **R** takes you to the imagined service. The sanctuary approach ends at the screen.
 4. Return to the narthex. Facing the open doors, turn left to reach the ramp or press **6**. Walk around the stone core to the upper level. Cross the gallery over the entrance hall, then follow the south gallery to the Deësis and donor mosaics. **M** opens the clickable [floor plan](notes/plan.svg). **H** opens the [longitudinal section](notes/section.svg).
 5. Use **N** to browse 26 subjects and historical questions. Each essay has source links and a button for a relevant view. **T** opens the exterior model. Select an era, use the arrow keys or press **Play tour**. The 2 minute 40 second English narration follows the illustrations from the two lost churches through the working mosque. Select a small event button in the text panel to inspect that moment. Try **562** then **558**, or **1453** then **989** and **1346**. The gilded edges mark explanatory cutaways of the damaged sectors. They do not trace the precise breaks. The early line models indicate a building type and share the same schematic outline because the earlier plans are unknown.
@@ -63,7 +63,7 @@ The separate construction model has eight stages. The first three separate the f
 | WASD, Shift | Walk, walk faster |
 | Mouse or arrow keys | Look around. Drag if pointer lock is unavailable |
 | Hold I | Inspect a detail |
-| E or click | Light a nearby taper in furnished 537 or the 1453 liturgy |
+| E, click or tap | Pray before a painted icon in the 1453 liturgy, or light a nearby taper in furnished 537 or 1453 |
 | P or Escape | Pause and open controls |
 | V, G | Switch furnishings in 537 or 1453, toggle people in the liturgy |
 | 1, 2, 3 | Imperial Door, nave, dome |
@@ -73,7 +73,7 @@ The separate construction model has eight stages. The first three separate the f
 | T, N | Construction history, historical notes |
 | M, H, / | Interactive plan, section, commands |
 | Y | Study the sun from a fixed viewpoint. The service pauses during the study |
-| L | Cycle light presets. Candlelight is available in furnished 537 and the liturgy |
+| L | Cycle light presets. Choose candlelight in furnished 537 and the liturgy or lamplight in today’s mosque |
 | [ and ] | Adjust exposure in quarter stops |
 | 0 | Reset light, sun and exposure |
 | U, C | Mute or restore sound, next chant |
