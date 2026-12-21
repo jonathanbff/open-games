@@ -162,6 +162,17 @@ function waterfront(m,year,horn){
       cyl(0,.718,0,.227,.071,'iron',iron,.224,10)
     })
   }
+  function jar(x,y,z,tall=1){
+    const c=pick([0xbd6940,0xcc7544,0xc87d4e,0xb66237])
+    const h=tall
+    m.skin(x,y,z,[[.046,0],[.064,.079],[.158,.21],[.22,.52],[.21,.61],[.177,.686],[.084,.731],[.069,.843],[.092,.875],[.083,.91],[.054,.91]].map(([r,a])=>[r*h,a*h]),'plaster',c,9)
+    cyl(x,y+.893*h,z,.058*h,.018,'timber',tar,.055*h,8)
+    for(const s of signs){
+      const p=[x+.223*s*h,y+.78*h,z]
+      bar([x+.072*s*h,y+.834*h,z],p,.033*h,c,5)
+      bar(p,[x+.178*s*h,y+.64*h,z],.033*h,c,5)
+    }
+  }
   function coil(x,z){
     for(let i=0;i<6;i++){
       m.ring(x,.061+(i>3?.047:0),z,.236+.041*(i%4),.024,'linen',rope,12)
