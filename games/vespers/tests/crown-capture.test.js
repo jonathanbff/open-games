@@ -86,15 +86,17 @@ test('the attacker shortens the weapon arm to meet a close shield at multiple fr
   const boss=new Vector3(),point=new Vector3(),edge=new Line3()
   for(const hz of [30,60,120])for(const d of [1.1,1.66]){
     const p={action:'idle',engaged:true}
-    const foe={action:'attack',combo:d<1.3?2:1,alert:true}
+    const foe={action:'attack',combo:d<1.3?2:1,alert:true,period:1.15}
     enemy.root.position.z=-d
     enemy.root.rotation.y=Math.PI
-    for(let i=0;i<=hz;i++){
-      const t=i/hz
-      if(t>=.84)p.action='block'
-      foe.phase=.64*t
-      hero.update(1/hz,t,p,null,d)
-      enemy.update(1/hz,t,foe,hero.buckler,d,p.action==='block')
+    const impact=.64*foe.period
+    for(let i=0;i<=Math.ceil(hz*impact);i++){
+      const t=Math.min(impact,i/hz)
+      const dt=i===0?0:t-(i-1)/hz
+      if(t>=impact-.16)p.action='block'
+      foe.phase=t/foe.period
+      hero.update(dt,t,p,null,d)
+      enemy.update(dt,t,foe,hero.buckler,d,p.action==='block')
     }
     hero.buckler.localToWorld(boss.set(0,0,-.113))
     enemy.tip.parent.getWorldPosition(edge.start)
