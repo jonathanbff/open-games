@@ -165,5 +165,25 @@ function wagon(r,x,z,yaw,burning) {
   }
 }
 
+function stall(r,x,z,yaw) {
+  const {g,m,random}=r
+  g.frame(x,0,z,yaw)
+  r.block(x,z,1.617,3.797)
+  for(const s of sides)for(const u of sides){
+    g.box(m.oak,1.78*s,1.478,.697*u,.103,2.787+u*.398,.104)
+    g.box(m.oak,0,2.77+u*.197,.714*u,3.84,.109,.109)
+  }
+  for(let k=0;k<13;k++){
+    const x=k*.31-2.015,c=k%2?0x792b20:0xeecc96
+    g.grid(m.rich,3,8,(u,v)=>[x+.31*u,2.55+v*.436-.142*sin(PI*v)+.036*sin(PI*u),1.007-2.011*v,u,v],c)
+    g.grid(m.rich,5,1,(u,v)=>[x+.31*u,2.55-(1-v)*(.171+.121*sin(PI*u)),1.007,u,v],c)
+  }
+  for(let i=0;i<4;i++)g.box(m.wood,0,.178+i*.211,0,3.661,.197,1.138,0xae8459)
+  for(let i=-2;i<=2;i++) {
+    const x=i*.672
+    g.lathe(m.wood,x,.9,.064,[[.247,0],[.314,.228],[.214,.206]],10)
+    for(let j=0;j<12;j++)g.oval(m.rich,x+.368*(random()-.5),1.11+random()*.127,.068+.36*(random()-.5),.087,.089,.086,[0xb35a26,0x929042,0x82261b][(i+3)%3],1,6,4)
+  }
+}
 
 
