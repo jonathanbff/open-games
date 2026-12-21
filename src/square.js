@@ -34,6 +34,21 @@ export function square(m,year){
     box(x,y+h*.1,z,w,.09,.22,iv,grey)
     for(const a of both)box(x,y+a*h*.5,z,w+.53,.21,.39,cut)
   }
+  // Open intrados, radial joints and flush spandrels. Local +z faces the plaza.
+  function arch(r,y,w,d,h,n=16,k='roman',trim=iv){
+    const curve=(a,r,z)=>[r*sin(a),y+r*cos(a),z]
+    const A=u=>PI*(u-.5)
+    sheet(n,1,(u,t)=>curve(A(u),r,(t-.5)*d),k)
+    for(const s of both){
+      sheet(n,1,(u,t)=>[(r)*sin(A(u)),(y+r*cos(A(u)))*(1-t)+h*t,s*d/2],k)
+      if(s===1)for(const a of both)box(a*(w/2+r)/2,(h+y)/2,0,w/2-r,h-y,d,k)
+      for(let j=0;j<n;j++){
+        const span=Math.min((w/2-r)*.85,.12*r)
+        const z=s*(d/2+.044+(j%2)*.013)
+        sheet(1,1,(u,t)=>curve(A((j+.025+u*.95)/n),r+span*t,z),trim,j%2?white:grey)
+      }
+    }
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
