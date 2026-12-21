@@ -97,6 +97,13 @@ export function hippodrome(m,year){
       }
     }
   }
+  function canopy(x,y,z,w,depth,h,k=tile,c=clay){
+    for(const s of both)sheet(1,1,(u,v)=>[x+(u-.5)*(w-v*Math.min(depth*.67,w*.28)),y+v*h,z+s*depth*(1-v)*.5],k,c)
+    for(const s of both)sheet(1,1,(u,v)=>[x+s*.5*(w-v*Math.min(depth*.67,w*.28)),y+v*h,z+(u-.5)*depth*(1-v)],k,c)
+    box(x,y-.21,z,w,.44,depth,'timber',oak)
+    box(x,y-.49,z,w-.45,.25,depth-.45,cut,cream)
+    box(x,y+h,z,w-Math.min(depth*.67,w*.28),.19,.19,k,c)
+  }
 
 
 
