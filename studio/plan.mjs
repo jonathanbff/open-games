@@ -66,4 +66,15 @@ export function brief(text,roles){
     '',...roles.flatMap(a=>['## dawn_'+a.id+' · '+a.name,'',profile(a),''])].join('\n')
 }
 
+export function agentConfig(a,slug='',goal=''){
+  if(slug&&!/^[a-z][a-z0-9_]{1,40}$/.test(slug))throw Error('Use 2–41 lowercase letters, numbers or underscores. Start with a letter.')
+  if(slug&&!goal.trim())throw Error('Describe an assignment first.')
+  const title=slug?'dawn_'+a.id+'_'+slug:'dawn_'+a.id
+  const assignment=slug?'\n\nSpecific assignment\n'+goal.trim().split(/\r?\n/).map(s=>'> '+s).join('\n')+'\n\n'+sceneNotes(goal):''
+  const spec={name:title,description:a.name+'. '+(slug?goal.trim().replace(/\s+/g,' ').slice(0,180):a.brief),
+    developer_instructions:instructions(a)+assignment}
+  if(a.id==='qa')spec.sandbox_mode='read-only'
+  const toml=Object.entries(spec).map(([k,v])=>k+' = '+JSON.stringify(v).replaceAll('\u007f','\\u007f')).join('\n')+'\n'
+  return {title,toml}
+}
 
