@@ -215,6 +215,42 @@ function inputs() {
   canvas.addEventListener('webglcontextrestored',()=>{$('resume').textContent='Resume';resize()})
 }
 
+function move(dt){
+  const down=(a,b)=>Number(keys.has(a)||keys.has(b))
+  const run=down('ShiftLeft','ShiftRight')
+  const f=auto?1:down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+moveZ
+  const s=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+moveX
+  const speed=run?2.74:1.32
+  const norm=max(1,Math.hypot(s,f))
+  const locked=t-ignition<1.75
+  if(locked) {
+    route.player.speed=route.guide.speed=0
+    route.player.turnRate=route.guide.turnRate=0
+  } else {
+    const resting=route.litCount===3
+    route.update(dt,resting?0:speed*f/norm,resting?0:1.2*s/norm)
+  }
+  $('bottom').classList.toggle('ritual',locked)
+  const current=route.progress>50?2:route.progress>27.7?1:0
+  if(current!==zone){
+    zone=current
+    $('location').textContent=zones[zone]
+    showNotice(zones[zone])
+  }
+  const close=route.canLight
+  $('bottom').classList.toggle('lighting',close)
+  if(close&&clean&&!$('bottom').classList.contains('visited'))hideUI(false)
+  $('bottom').classList.toggle('visited',close)
+  if(t>noticeUntil)$('announcement').classList.remove('show')
+  if(route.litCount===3&&t-ignition>3.4&&!ended){
+    ended=true
+    $('hud').inert=true
+    $('hud').classList.add('clean')
+    $('ending').hidden=false
+    $('replay').focus({preventScroll:true})
+    clearInput()
+  }
+}
 
 function pose(model,a,dt,turn,bow){
   model.root.position.set(a.x,0,a.z)
