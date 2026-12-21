@@ -38,3 +38,9 @@ Pisanello’s portrait of John VIII Palaiologos commemorates the emperor’s vis
 
 [Cleveland Museum of Art, 1974.109.a · obverse](https://www.clevelandart.org/art/1974.109.a) · [1974.109.b · reverse](https://www.clevelandart.org/art/1974.109.b). John L. Severance Fund.
 
+## The court of Mehmed II · 1460–1478
+
+[Bertoldo di Giovanni’s bronze medal of Mehmed II](https://www.metmuseum.org/art/collection/search/461519) measures 94 mm and weighs 321.66 g. The museum identifies this object as a later cast of a model from 1480. It postdates the early palace campaign. Its profile and triumphal chariot show how a Florentine artist represented the Ottoman sultan in an Italian gift to the ruler.
+
+The Metropolitan Museum of Art, 1975.1.1264. Robert Lehman Collection, 1975. [Obverse photograph](https://images.metmuseum.org/CRDImages/rl/original/DP-1241-009.jpg) · [Reverse photograph](https://images.metmuseum.org/CRDImages/rl/original/DP-1241-010.jpg)
+
