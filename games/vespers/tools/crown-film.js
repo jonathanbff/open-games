@@ -148,6 +148,7 @@ async function record(){
   game.newGame(1)
   const drill=new Campaign(stage.keep.obstacles,null,(type,a,size)=>{
     stage.effect(type,a,size)
+    if(duel&&['hit','guard','block','parry','riposte','counter','hurt'].includes(type))events.push({frame,type})
     mix?.sound.sound(type,a,drill.p,drill.zone,stage.camera.rotation.y)
   })
   drill.startPractice(true)
@@ -163,7 +164,7 @@ async function record(){
   const selected=new Set([-109,69,140,184,218,240,246,282,298,345,396,436,870,946,983,1056,1099,1134,
     2352,2446,2546,2620,2670,3377,3408,3480,3556,3627,6172,6210,6260,6315,6367,6434,6473,6880,6938,6984,7038,7097,7160])
   async function take(i,name,key){
-    const image=compose(frame)
+    const image=compose(frame,i,name)
     if(preview){
       const plate=document.createElement('canvas')
       plate.width=480;plate.height=270
@@ -187,7 +188,26 @@ async function record(){
       await wait()
     }
   }
-  for(let i=-intro;i<shots.at(-1)[1];i++){
+  if(duel){
+    for(let n=0;n<bouts.length;n++){
+      const [length,name,visor]=bouts[n]
+      drill.startPractice()
+      stage.reset()
+      stage.focus.visor=visor
+      for(let i=0;i<length;i++){
+        mix?.at(frame)
+        drill.step(dt,drillInput(n,i))
+        const draw=!preview||i%15===0
+        stage.draw(drill,dt,'play',null,draw)
+        if(mix){
+          mix.sound.mix(dt,drill)
+          mix.sound.footfalls(stage.contacts,drill.p,stage.camera.rotation.y)
+        }
+        if(draw)await take(i,name,i===0)
+        frame++
+      }
+    }
+  }else for(let i=-intro;i<shots.at(-1)[1];i++){
     const opening=i<0
     const shot=opening?[-intro,0,'The Ashen Crown']:shots.find(([a,b])=>i>=a&&i<b)
     show=!!shot
@@ -233,10 +253,10 @@ async function record(){
   const meta={width,height,fps,codec:config.codec,frames:frameCount,bytes:chunks.map(c=>c.length),pcm:pcm.byteLength,events}
   const file=new Blob([JSON.stringify(meta)+'\n',...chunks,pcm],{type:'application/octet-stream'})
   const link=document.createElement('a')
-  link.download='Ashen-Crown-Capture.vrec'
+  link.download=duel?'Ashen-Crown-Duel.vrec':'Ashen-Crown-Capture.vrec'
   link.href=URL.createObjectURL(file)
-  link.textContent='Save Ashen-Crown-Capture.vrec'
+  link.textContent='Save '+link.download
   $('saves').append(link)
-  status('Rendered '+frameCount+' frames · '+duration+' s · '+(file.size/1e6).toFixed(1)+' MB · '+(game.boss.hp<=0?'King defeated':'Check the final encounter'))
+  status('Rendered '+frameCount+' frames · '+duration+' s · '+(file.size/1e6).toFixed(1)+' MB · '+(duel?'Sparring complete':game.boss.hp<=0?'King defeated':'Check the final encounter'))
 }
 record().catch(error=>{status('Render failed · '+error.message);console.error(error)})
