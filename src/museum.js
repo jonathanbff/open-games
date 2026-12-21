@@ -59,6 +59,20 @@ export function museum(onExit,onVisit){
     for(const [j,b] of [...$('library').children].entries())b.setAttribute('aria-pressed',chapter===j)
     $('library').children[chapter].scrollIntoView({block:'nearest',inline:'nearest'})
   }
+  function open(construction,topic){
+    mode=construction
+    if(!dialog.open)dialog.showModal()
+    $('museumTitle').textContent=mode?'Construction history':'Historical notes'
+    $('museumSwap').textContent=mode?'Historical notes':'Construction history'
+    $('modelView').hidden=!mode;$('notesView').hidden=!!mode
+    if(mode){
+      model??=evolution(canvas)
+      model.resize();stage(index)
+    }else{
+      stop()
+      note(topic?Math.max(0,entries.findIndex(x=>x.id===topic)):chapter)
+    }
+  }
   function close(){stop();dialog.close();onExit()}
   for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
   for(const [j,{title}] of entries.entries()){
