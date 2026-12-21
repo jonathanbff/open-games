@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {exterior} from './exterior.js'
 import lettering from './lettering.json'
 import {visibleIn} from './chronology.js'
 import {morning,solarWeights} from './sun.js'
@@ -120,12 +121,13 @@ export async function renderHall(m,scene,camera,canvas){
   mirror.texture.generateMipmaps=true;mirror.texture.minFilter=T.LinearMipmapLinearFilter
   const sunCam=new T.OrthographicCamera(-58,58,42,-42,.1,198)
   sunCam.position.copy(sun).multiplyScalar(93).add(v(0,24,0));sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
-  const U={...maps,epoch:u(1),solarA:u(new T.Vector2()),solarB:u(new T.Vector4()),study:u(0),daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(null),time:u(0),
+  const U={...maps,inside:u(1),epoch:u(1),solarA:u(new T.Vector2()),solarB:u(new T.Vector4()),study:u(0),daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(null),time:u(0),
     sun:u(sun.clone()),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
     sunSpace:u(new T.Matrix4().multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)),
     mirrorSpace:u(new T.Matrix4()),mirror:u(0),deck:u(0),reflectionMap:u(null),picture:u(hdr.texture),zBuffer:u(hdr.depthTexture),
     shafts:u(air.texture),glare:u(glare.texture),halo:u(halo.texture),viewInv:u(new T.Matrix4()),eye:u(camera.position),steps:u(42),
     exposure:u(.94),src:u(null),threshold:u(0),spread:u(1)}
+  const city=await exterior(renderer,U)
   const marble=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:U,side:T.DoubleSide})
   const stage=new T.Group(),ceremonial=new T.Group();scene.add(stage,ceremonial)
   const windows=[],floor=[],balcony=[]
@@ -155,6 +157,7 @@ export async function renderHall(m,scene,camera,canvas){
   eyeProbe.position.set(0,8.9,0)
   let sparks,study=false,minutes=58
   function shadows(capture=true){
+    const interior=U.inside.value;U.inside.value=1
     const visible=sparks.visible
     sparks.visible=false
     U.sun.value.copy(morning(minutes))
@@ -176,6 +179,7 @@ export async function renderHall(m,scene,camera,canvas){
       eyeProbe.update(renderer,scene)
       U.hallMap.value=env.texture
     }
+    U.inside.value=interior
     sparks.visible=visible;if(capture)frame=0
   }
   const bounceCam=camera.clone()
@@ -223,13 +227,15 @@ export async function renderHall(m,scene,camera,canvas){
   const forward=v(),up=v()
   function draw(t,dt){
     const eye=camera.position
+    const passage=city.prepare(camera)
+    const outside=passage===2
     U.time.value=t
     const ease=1-Math.exp(-dt*3.14)
     U.daylight.value+=(day-U.daylight.value)*ease
     U.oilLevel.value+=((study?0:oil)-U.oilLevel.value)*ease
     const level=eye.y>10?12:0
     U.deck.value=level
-    U.exposure.value+=((eye.z>34||eye.x< -33?1.28:1.05)*exposure-U.exposure.value)*(1-Math.exp(-dt*1.14))
+    U.exposure.value+=((outside?eye.z<50&&eye.z>44&&Math.abs(eye.x)<33?1.28:1.04:eye.z>34||eye.x< -33?1.28:1.05)*exposure-U.exposure.value)*(1-Math.exp(-dt*1.14))
     for(const pt of direct)pt.score=pt.p/(.6+(pt.x-eye.x)**2+(pt.y-eye.y)**2+(pt.z-eye.z)**2)
     direct.sort((a,b)=>b.score-a.score)
     for(let i=0;i<Math.min(6,direct.length);i++){
@@ -238,7 +244,7 @@ export async function renderHall(m,scene,camera,canvas){
     }
     camera.updateMatrixWorld()
     U.viewInv.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
-    const reflecting=eye.x>-33&&camera.rotation.x<.76&&eye.y>level
+    const reflecting=!outside&&eye.x>-33&&camera.rotation.x<.76&&eye.y>level
     if(reflecting&&(frame%2===0||scale>=.95)){
       camera.getWorldDirection(forward);up.set(0,1,0).applyQuaternion(camera.quaternion)
       bounceCam.position.copy(eye);bounceCam.position.y=2*level-eye.y
@@ -253,7 +259,14 @@ export async function renderHall(m,scene,camera,canvas){
       for(const mesh of level?balcony:floor)mesh.visible=true
     }
     U.mirror.value=reflecting?1:0;U.reflectionMap.value=mirror.texture
-    renderer.setRenderTarget(hdr);renderer.render(scene,camera)
+    renderer.setRenderTarget(hdr)
+    const hall=!outside||(eye.z>=44.73&&eye.z<175&&Math.abs(eye.x)<20)
+    if(hall)renderer.render(scene,camera)
+    if(passage){
+      renderer.autoClear=!hall
+      renderer.render(city.scene,camera)
+      renderer.autoClear=true
+    }
     full(scatterPass,air)
     U.src.value=hdr.texture;U.spread.value=1.72;U.threshold.value=.58
     full(blurPass,glare)
@@ -262,5 +275,5 @@ export async function renderHall(m,scene,camera,canvas){
     full(finishPass,null)
     frame++
   }
-  return {renderer,add,U,draw,setLight,resize,shadows,switchRoom,ceremonial,setSun,get scale(){return scale}}
+  return {city,renderer,add,U,draw,setLight,resize,shadows,switchRoom,ceremonial,setSun,get scale(){return scale}}
 }
