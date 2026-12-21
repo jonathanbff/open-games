@@ -20,6 +20,15 @@ export function titles(c,t,pt,cover){
     for(const [p,a] of [[0,0],[.22,.28],[.405,.91],[.53,1],[.67,.85],[.84,.29],[1,0]])g.addColorStop(p,'rgba(3,7,14,'+al*a+')')
     c.fillStyle=g;c.fillRect(0,y-r,W,r*2)
  }
+ function ornament(y){
+    c.save();c.translate(X,y)
+    for(const side of [-1,1]){
+      const g=c.createLinearGradient(0,0,side*235,0)
+      g.addColorStop(0,sun);g.addColorStop(1,'#efb14400')
+      c.fillStyle=g;c.fillRect(side*21,-1,side*223,2.1)
+    }
+    c.rotate(Math.PI/4);c.fillStyle=sun;c.fillRect(-6,-6,12,12);c.restore()
+ }
  const church=lang('HAGIA SOPHIA','SANTA SOFIA')
  if(cover){
     shade(1248,604,.91)
