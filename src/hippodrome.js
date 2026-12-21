@@ -432,6 +432,32 @@ export function hippodrome(m,year){
     }
   }
 
+  function quadriga(){
+    // Four anonymous bronze horses. Their exact location remains uncertain.
+    for(const j of [-1.5,-.5,.5,1.5])at(j*1.67,0,0,j*.084,()=>{
+      const metal='brass',tint=0xb69b6e
+      box(0,.152,0,1.59,.304,3.94,cut,iv)
+      orb(0,2,0,.526,.647,1.21,metal,tint,8)
+      orb(0,2.06,.655,.532,.731,.69,metal,tint,8)
+      rod([0,2.18,.742],[0,3.33,1.32],.579,metal,tint,9,.269)
+      rod([0,3.38,1.32],[0,2.979,1.98],.287,metal,tint,8,.174)
+      orb(0,3.33,1.326,.291,.315,.35,metal,tint,8)
+      for(const s of both){
+        rod([.14*s,3.462,1.32],[.17*s,3.84,1.321],.099,metal,tint,6,.02)
+        for(const u of both){
+          const up=u===1&&s===-1
+          const rise=up?.438:0,x=s*.289
+          const knee=[x,1.141+rise*.48,u*(.986-.22*s)+rise*.78]
+          const hoof=[x,.467+rise,u*(1.089-.21*s)+rise*.182]
+          rod([x,1.995,.735*u],knee,.26,metal,tint,7,.109)
+          rod(knee,hoof,.123,metal,tint,6,.073)
+          orb(...hoof,.116,.17,.155,metal,tint,6)
+        }
+      }
+      rod([0,2.318,-.997],[0,1.17,-1.433],.13,metal,tint,7,.175)
+      rod([0,1.17,-1.433],[.25,.773,-1.65],.173,metal,tint,7,.048)
+    })
+  }
 
 
   track()
