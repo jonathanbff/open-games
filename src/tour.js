@@ -52,6 +52,32 @@ export function tour(display,model){
    $('moment').hidden=sub.hidden=true;$('gesture').hidden=false
    model()?.illustrate()
  }
+ function sync(t,active=true){
+   position=Math.min(duration,Math.max(0,t))
+   timeLabel()
+   const which=Math.min(7,chapters.findLastIndex(x=>x<=position))
+   if(which!==current){
+     current=which;display(which)
+   }
+   // A chapter describes the change, so show its earlier state first.
+   const frame=active?position<23.67?0:position<43.22?1:position<56.54?2:position<85.12?3:
+    position<100.7?4:position<130.3?5:position<139.12?6:7:which
+   if(frame!==physical){model().show(frame);physical=frame}
+   showing=active
+   if(!active){resetEffects();return}
+   const item=moments[which].findLast(([s])=>s<=position+.31)
+   const label=item?(item[1].match(/^\d/)?item[1]+'  ·  ':'')+item[2]:''
+   const text=cues.find(c=>position>=c.start&&position<c.end)?.caption||''
+   if(sub.textContent!==text)sub.textContent=text
+   sub.hidden=!enabled||!text
+   $('gesture').hidden=true
+   if($('moment').textContent!==label||$('moment').hidden&&label){
+     $('moment').textContent=label
+     for(const b of document.querySelectorAll('#milestones button'))b.setAttribute('aria-pressed',b.textContent===item?.[1])
+   }
+   $('moment').hidden=!label
+   model().illustrate(illustration(position,motion))
+ }
  function pause(){
    playing=false;cancelAnimationFrame(handle);voice.pause()
    toggle.textContent=position>=duration-.08?'Replay tour':showing?'Resume':'Play tour'
