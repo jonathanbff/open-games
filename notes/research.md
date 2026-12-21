@@ -76,3 +76,9 @@ Damage from earthquakes in 557 preceded a partial collapse in 558. Isidore the Y
 
 [Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm)
 
+### 6 · 1453 · A cathedral repaired
+
+The western arch and part of the dome fell in 989. The Armenian architect Trdat helped rebuild them. Latin clergy took over the cathedral after the sack of 1204. Byzantine worship returned in 1261. Another collapse damaged the east in 1346. By May 1453, centuries of building and repair had given the Great Church its late Byzantine form.
+
+[Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
