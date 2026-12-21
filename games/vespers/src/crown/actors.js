@@ -36,7 +36,7 @@ function solve(a,b,relative,facing,L,M,tw=0) {
   b.quaternion.copy(a.quaternion).invert().multiply(q1)
 }
 
-function aimArm(arm,body,side,hand,fallen,elbow) {
+function aimArm(arm,body,side,hand,fallen,elbow,pose) {
   // Grip requests are in actor coordinates, independent of chest twist.
   const inv=q2.copy(body.quaternion).invert()
   origin.copy(arm.upper.position)
@@ -45,6 +45,15 @@ function aimArm(arm,body,side,hand,fallen,elbow) {
   // bias so the inner vambrace clears the breastplate in a close guard.
   bind.set(side*.71,-.842+1.06*fallen,.593)
     .lerp(elbow,.49*(1-fallen)).applyQuaternion(inv)
+  if(pose){
+    // Leave a little bend at full reach. The elbow stays on the outside
+    // of the blade plane so the pommel can pass the vambrace during a cut.
+    const reach=end.length()
+    end.setLength(reach-.076*(1-fallen)*ease(reach,.45,.67))
+    const a=pose[12],e=pose[13],b=pose[14]
+    temp.set(sin(a)*sin(e)*cos(b)-cos(a)*sin(b),-cos(e)*cos(b),-cos(a)*sin(e)*cos(b)-sin(a)*sin(b))
+    bind.lerp(temp.applyQuaternion(inv),.86*(1-fallen))
+  }
   solve(arm.upper,arm.arm,end,bind,.32,.353,side*.04)
   hand.copy(origin).add(first).add(last).applyQuaternion(body.quaternion).add(body.position)
   arm.lift=max(0,first.z/.32)
