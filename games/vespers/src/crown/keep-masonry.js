@@ -202,6 +202,25 @@ export function rose(r,x,y,z,radius) {
   }
 }
 
+export function brazier(r,x,z,y=0,size=1.34) {
+  const {g,m,fire,block}=r
+  g.frame(x,y,z)
+  const a=size/1.34
+  if(y<.1) {
+    block(x,z,.51*a)
+    g.box(m.dark,0,.129,0,.824*a,.27,.824*a)
+    g.lathe(m.trim,0,0,0,[[.38*a,.26],[.392*a,.33],[.31*a,.401],[.261*a,.546],[.219*a,.851],[.342*a,.974],[.347*a,1.055]],10)
+    g.lathe(m.gold,0,.901,0,[[.29*a,-.042],[.31*a,0],[.305*a,.028]],12)
+  }
+  g.lathe(m.iron,0,1,0,[[.236*a,-.042],[.445*a,.129],[.501*a,.28],[.51*a,.34],[.466*a,.357],[.426*a,.25],[.01,.212]],18)
+  for(const [y,d] of [[1.102,.423],[1.316,.516]])g.lathe(m.gold,0,y,0,[[a*(d-.03),-.04],[a*d,-.024],[a*d,.022],[a*(d-.036),.031]],18)
+  for(let i=0;i<10;i++){
+    const c=cos(i*tau/10),s=sin(i*tau/10)
+    g.tube(m.iron,[[c*.24*a,.991,s*.24*a,.022],[c*.473*a,1.171,s*.473*a,.025],[c*.502*a,1.421,s*.502*a,.015]],6)
+    g.oval(m.coal,c*.29*a,1.311,s*.29*a,.127,.063,.137,0xff5522,.36+.5*r.random(),6,4)
+  }
+  fire(x,y+1.34,z,size)
+}
 
 
 
