@@ -28,4 +28,14 @@ export const coins = [
     reverseCaption: 'A seated figure and the standing emperor meet at a globe. Look below their feet for the letters PTR.',
     note: 'The coin shows how Constantine presented himself before the new capital was dedicated. The arrival scene in the model is an interpretation.'
   }),
+  object('theodosius', cma, '1968.54', '1968.54', {
+    year: 413,
+    title: 'Solidus of Theodosius II',
+    date: '408–425 CE',
+    material: 'Gold',
+    details: 'Constantinople · 23 mm',
+    caption: 'Theodosius II looks straight out at the viewer. Two rows of pearls curve across his helmet. The capital’s new land walls took shape during his reign.',
+    reverseCaption: 'The larger seated emperor is Theodosius II. Beside him sits the much smaller Valentinian III. Look for CONOB along the lower edge.',
+    note: 'The year 413 refers to the land walls. The museum gives a broader date range for this coin.'
+  }),
 ]
