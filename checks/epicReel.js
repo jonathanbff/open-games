@@ -56,6 +56,29 @@ function size(small){
  last=-1;film.hidden=false
 }
 const all=Array.from({length:end},(_,i)=>i)
+async function capture(numbers,offset,small=false,poster=false){
+ abort=false;const start=performance.now()
+ const controls=bar.querySelectorAll('button')
+ controls.forEach(b=>b.disabled=b.textContent!=='Stop')
+ const queue=[]
+ let total=0
+ try{
+    size(small)
+    for(const [k,n] of numbers.entries()){
+      if(abort)break
+      render(n,small,poster)
+      const id='reel-'+String(offset+(offset>0?k:n)).padStart(4,'0')
+      const data=await new Promise(resolve=>film.toBlob(resolve,'image/jpeg',small?.95:.975))
+      queue.push(fetch('/__frame',{method:'POST',headers:{'X-Frame':id},body:data}).then(async r=>{if(!r.ok)throw Error(id);spool=await r.text()}))
+      if(queue.length>=3)await queue.shift()
+      total++
+      if(total%6===0||total===3)status.value=id+' • '+spool+' • '+(total*1000/(performance.now()-start)).toFixed(1)+' fps '
+    }
+    await Promise.all(queue)
+    status.value=(abort?'Stopped ':'Saved ')+total+' in '+spool+' • '+Math.round((performance.now()-start)/1000)+'s '
+ }catch(e){status.value=String(e);console.error(e)}
+ finally{controls.forEach(b=>b.disabled=false)}
+}
 function button(label,action){const el=document.createElement('button');el.textContent=label;el.onclick=action;bar.appendChild(el)}
 if(new URLSearchParams(location.search).has('trials')){
  const {trials}=await import('./trials.js')
