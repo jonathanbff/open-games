@@ -48,6 +48,9 @@ const sequence = [
   ['higher-dome', 562, '562', 'sophia', 'rebuild', 4, 85.78,
     'A higher crown',
     'Isidore the Younger rebuilt the dome with a steeper curve. When the church reopened in 562, its crown stood several metres higher.'],
+  ['apse', 867, '843–867', 'sophia', 'mosaic', 4, null,
+    'An image above the altar',
+    'After decades of conflict over sacred images, worshippers looked up to see the Virgin and Child against a field of gold.'],
 ]
 
 const bibliography = {
