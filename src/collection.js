@@ -61,6 +61,19 @@ export function collection({pause,visit}){
     adjust(0)
     if(motion)pic.animate([{opacity:.38},{opacity:1}],{duration:230})
   }
+  function open(item){
+    pause()
+    if(!shelf.open)shelf.showModal()
+    items=item?.reverse?coins:plates
+    tabs.forEach(t=>t.setAttribute('aria-pressed',(t.dataset.set==='coins')===(items===coins)))
+    rail.replaceChildren(...items.map((entry,j)=>{
+      const b=document.createElement('button'),thumb=new Image()
+      b.title=b.ariaLabel=entry.title;thumb.alt='';thumb.src=photo(entry.image)
+      b.append(thumb);b.onclick=()=>show(j)
+      return b
+    }))
+    show(Math.max(0,items.indexOf(item)))
+  }
   tabs[0].onclick=()=>open(plates[0]);tabs[1].onclick=()=>open(coins[0])
   $('Flip').onclick=()=>show(index,!reverse)
   $('Visit').onclick=()=>{shelf.close();visit(items[index].year)}
