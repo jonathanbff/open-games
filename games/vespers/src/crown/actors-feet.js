@@ -1,3 +1,4 @@
+import {ankleLift} from './capture.js'
 // World-space foot contacts. The root is driven by the simulation, so the
 // planner measures its displacement (including collision response) instead
 // of assuming a step takes the character a fixed distance.
