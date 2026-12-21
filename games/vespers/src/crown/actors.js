@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {performancePose} from './capture.js'
 import {footwork,supportHeight} from './actors-feet.js'
 import {breastplate, sleeve, leg, mantle, LEG, TAU} from './actors-rig.js'
 import {blade, shield, face, regalia} from './actors-smith.js'
@@ -11,68 +12,6 @@ const mix=(a,b,t)=>a+(b-a)*t
 const ease=(x,a,b)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
 const bell=(x,a,b,c,d)=>ease(x,a,b)*(1-ease(x,c,d))
 const approach=(x,y,k,dt)=>mix(x,y,1-exp(-k*dt))
-
-// Each recovery feeds the next chamber. The shoulders lead the edge and
-// the elbow yields as the weapon slows. Avoid sweeping back to a neutral
-// position between chained attacks.
-// u, grip xyz in breastplate space, bearing / elevation / edge, torso YXZ,
-// pelvis drive and compression in metres. u=.5 is the impact in simulation.
-const low=[.38,.24,-.34, .37,.065,.38, -.13,-.095,.012,0,0]
-const inside=[.112,.201,-.446,-.516,-.36,.107,.273,-.141,.023,-.01,.018]
-const shoulder=[.476,.39,-.265,.849,.436,.264,-.281,-.059,-.024,0,.012]
-const cuts=[
-  [ // shoulder cut down and across
-    [0,...low],
-    [.16,.452,.397,-.304, .81,.486,.32, -.324,-.071,-.024,.017,.019],
-    [.285,.548,.585,-.186, 1.247,.79,.284, -.517,-.037,-.054,.026,.043],
-    [.374,.526,.576,-.37, 1.065,.706,.266, -.278,-.086,-.031,-.014,.038],
-    [.452,.363,.493,-.651, .488,.312,.328, .095,-.159,.024,-.067,.051],
-    [.5,.192,.417,-.764, .009,.015,.392, .305,-.204,.057,-.096,.059],
-    [.586,-.077,.29,-.62, -.761,-.363,.513, .593,-.239,.076,-.104,.081],
-    [.698,-.12,.232,-.503,-1.057,-.478,.531, .606,-.207,.068,-.079,.078],
-    [.838,-.019,.185,-.469,-.805,-.478,.332,.438,-.174,.049,-.04,.047],
-    [1,...inside]
-  ],[ // gather below the shield, rising return to the sword side
-    [0,...inside],
-    [.16,.053,.207,-.467,-.707,-.406,-.051,.35,-.14,.033,.001,.026],
-    [.28,-.097,.206,-.49,-1.064,-.488,-.282,.584,-.183,.048,.011,.068],
-    [.372,-.062,.251,-.567,-.904,-.401,-.286,.604,-.188,.065,-.025,.082],
-    [.457,.099,.355,-.729,-.392,-.15,-.268,.442,-.178,.046,-.078,.062],
-    [.5,.234,.422,-.76,0,.03,-.249,.286,-.163,.022,-.095,.05],
-    [.608,.525,.55,-.49,.931,.364,-.192,-.213,-.117,-.047,-.072,.032],
-    [.698,.59,.558,-.308,1.216,.455,-.124,-.416,-.096,-.052,-.039,.028],
-    [.855,.524,.431,-.252,.968,.39,.109,-.338,-.081,-.023,-.011,.016],
-    [1,...shoulder]
-  ],[ // high guard, descending finishing blow
-    [0,...shoulder],
-    [.14,.455,.521,-.294,.61,.761,.784,-.263,-.018,-.022,.012,.014],
-    [.287,.411,.916,-.116,.368,1.794,1.385,-.348,.068,-.047,.034,.022],
-    [.345,.366,.934,-.183,.222,1.876,1.491,-.252,.025,-.035,.018,.032],
-    [.436,.282,.676,-.625,.093,.871,1.53,.074,-.132,.027,-.064,.062],
-    [.5,.172,.415,-.762,.012,-.022,1.546,.316,-.244,.046,-.109,.087],
-    [.582,.11,.235,-.675,-.081,-.636,1.546,.47,-.335,.065,-.132,.123],
-    [.681,.106,.201,-.623,-.169,-.704,1.466,.484,-.324,.06,-.117,.118],
-    [.831,.244,.175,-.503,.086,-.46,.914,.198,-.203,.033,-.052,.055],
-    [1,...low]
-  ]
-]
-// Monotone cubic interpolation limits wrist overshoot on the short reversal
-// between winding a cut and accelerating its edge toward the target.
-function slope(a,b,c,i) {
-  const x=(b[i]-a[i])/(b[0]-a[0]),y=(c[i]-b[i])/(c[0]-b[0])
-  return x*y<=0?0:2*x*y/(x+y)
-}
-function track(keys,u,out) {
-  let i=1
-  while(i<keys.length-1 && keys[i][0]<u)i++
-  const a=keys[i-1],b=keys[i],span=b[0]-a[0]
-  const t=sat((u-a[0])/span),w=t*t*(3-2*t)
-  for(let j=1;j<a.length;j++){
-    const m=i===1?0:slope(keys[i-2],a,b,j)
-    const n=i===keys.length-1?0:slope(a,b,keys[i+1],j)
-    out[j]=mix(a[j],b[j],w)+span*t*(1-t)*((1-t)*m-t*n)
-  }
-}
 
 const temp=new T.Vector3(),delta=new T.Vector3(),pole=new T.Vector3()
 const first=new T.Vector3(),last=new T.Vector3(),bind=new T.Vector3()
