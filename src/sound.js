@@ -183,10 +183,10 @@ export class Acoustics{
     const water=Math.hypot(p.x-(modern?103:-4.7),p.z-(modern?34:68.5))
     this.avenue.gain.setTargetAtTime(a,t,.29)
     this.spray.gain.setTargetAtTime(Math.min(1,Math.max(0,((modern?37:13)-water)/(modern?24:9))),t,.2)
-    this.theater.gain.setTargetAtTime(this.historical?0:(1-a)**2,t,.18)
+    this.theater.gain.setTargetAtTime(this.historical?0:(1-a)**2*(this.praying?.34:1),t,.45)
     const ramp=Math.max(0,Math.min(1,(-p.x-31)*.39))
     const open=Math.min(1,Math.max(.25,(41-p.z)*.14))
-    this.room.gain.setTargetAtTime((1-ramp)*open*.78*(1-a),t,.46)
+    this.room.gain.setTargetAtTime((1-ramp)*open*.78*(1-a)*(this.praying?.66:1),t,.46)
     this.stairs.gain.setTargetAtTime((1-open+ramp)*.47*(1-a),t,.33)
   }
 }
