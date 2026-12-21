@@ -27,5 +27,12 @@ function button(label,action){
   b.type='button';b.textContent=label;b.onclick=action
   return b
 }
+function thumb(frame){
+  const canvas=document.createElement('canvas')
+  const f=Math.min(1,420/frame.width,330/frame.height)
+  canvas.width=Math.round(frame.width*f);canvas.height=Math.round(frame.height*f)
+  canvas.getContext('2d').drawImage(frame,0,0,canvas.width,canvas.height)
+  return canvas.toDataURL('image/jpeg',.87)
+}
 
 
