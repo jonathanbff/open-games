@@ -318,6 +318,19 @@ function waterfront(m,year,horn){
       }
     })
   }
+  function shed(x,z,w,d,angle,flat=false){
+    at(x,0,z,angle,()=>{
+      const h=flat?3.25:4.59
+      solid(0,0,w,d);box(0,h*.5,0,w,h,d,'plaster',pick([ash,plaster,sand]))
+      roof(w,d,h,d*.19,flat?0x804530:clay)
+      for(let j=-1;j<=1;j++)for(const s of signs){
+        const x=j*w*.304,z=s*(d*.5+.014)
+        beam(x,h*.399,z,j?1.17:1.78,j?h*.298:h*.798,.098,nut)
+        if(j)panel(x,h*.415,z+s*.058,1.009,h*.25,'plain',ink)
+      }
+      for(const s of signs)beam(s*(w*.5-.103),h*.5,d*.5,.165,h,.205,nut)
+    })
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
