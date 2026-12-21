@@ -163,3 +163,42 @@ function lightsInAir(scene,flames,rand){
   return (time,age)=>{uniforms.time.value=time;uniforms.age.value=age}
 }
 
+export function buildCrypt(scene,materials,renderer){
+  let seed=19311
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  scene.background=new T.Color(0x112e36)
+  scene.fog=new T.FogExp2(0x194454,.039)
+  scene.environmentIntensity=.114
+  const target=new T.Vector3(0,1.527,-35)
+  const pool=buildPool(scene,renderer)
+  const mats=palette(materials,pool)
+  const shafts=buildCistern(scene,mats)
+  const fog=mist(scene,shafts)
+  const {lamps,flames}=dressCrypt(scene,mats,rand)
+  sanctuary(scene,mats,flames,rand)
+  const glow=lightsInAir(scene,flames,rand)
+  const lights=buildLights(scene,target)
+  const amber=new T.Color(0xff851a)
+  let start=null
+  function update(time,dt,player,camera,lit){
+    if(lit){if(start===null||time<start)start=time}
+    else start=null
+    const age=start===null?-1:time-start
+    const rise=T.MathUtils.smoothstep(age,0,.33)
+    const surge=rise*(1+1.34*Math.exp(-Math.max(0,age-.33)*1.45))
+    pool.update(time,player)
+    fog(time)
+    glow(time,age)
+    mats.awakening.color.copy(amber).multiplyScalar(.95+surge*6.2)
+    lights.heart.intensity=3.9+surge*17.5+.214*Math.sin(time*7.22)
+    lights.high.intensity=3.55+surge*5.5
+    for(const p of lamps)p.distance=Math.abs(player.z-p.z)
+    lamps.sort((a,b)=>a.distance-b.distance)
+    for(let i=0;i<lights.lamps.length;i++){
+      const light=lights.lamps[i],p=lamps[i]
+      light.position.set(p.x,p.y,p.z)
+      light.intensity=(8.2+.59*Math.sin(8.31*time+p.x)+.24*Math.sin(17*time+p.z))*(1-T.MathUtils.smoothstep(p.distance,5.2,7.42))
+    }
+  }
+  return {sun:lights.sun,update,target}
+}
