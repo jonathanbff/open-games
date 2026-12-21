@@ -108,4 +108,32 @@ function daylight(scene) {
   return sun
 }
 
+function petals(group) {
+  const rand=seedRandom(612)
+  const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),
+    new T.MeshLambertMaterial({side:T.DoubleSide}),285)
+  mesh.name='Falling petals'
+  mesh.frustumCulled=false
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  const matrix=new T.Object3D()
+  const bits=Array.from({length:mesh.count},(_,i)=>{
+    const z=rand()*38-4
+    mesh.setColorAt(i,new T.Color([0xffd6cd,0xe28784,0xffc969,0xfff7cf][i%4]))
+    return {x:spine(z)+(rand()-.5)*9,z:-z,y:rand()*5.3,k:rand(),r:rand()*.028+.009}
+  })
+  group.add(mesh)
+  return time=>{
+    for(let i=0;i<bits.length;i++) {
+      const {x,y,z,k,r}=bits[i]
+      const t=time*(.53+.73*k)+z
+      const h=5.3-(y+time*(.261+k*.208))%5.3
+      matrix.position.set(x+.713*Math.sin(t+5*k),h,z+.512*Math.cos(t+k))
+      matrix.rotation.set(t*1.5,k+t*.61,t*2.57)
+      matrix.scale.set(r*.71,r,1)
+      matrix.updateMatrix()
+      mesh.setMatrixAt(i,matrix.matrix)
+    }
+    mesh.instanceMatrix.needsUpdate=true
+  }
+}
 
