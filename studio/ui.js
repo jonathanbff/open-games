@@ -89,6 +89,18 @@ function update(){
   row('Package','Game director')
   show()
 }
+function sheet(title,exportable=false){
+  const body=$('paper')
+  body.replaceChildren()
+  filename='The-Last-Dawn-Brief.md'
+  $('download').textContent='Save .md';$('copy').textContent='Copy brief'
+  $('download').disabled=$('copy').disabled=false
+  $('status').textContent=''
+  $('sheetTitle').textContent=title
+  $('export').hidden=!exportable
+  dialog.showModal();body.scrollTop=0
+  return body
+}
 $('context').onclick=()=>{
   const body=sheet('Project context')
   const numbers=create(body,'div',null,'stats')
