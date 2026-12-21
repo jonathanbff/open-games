@@ -83,6 +83,27 @@ export class Acoustics{
     }).catch(e=>console.warn('The vocal layers did not load',e))
     this.started=true
   }
+  chant(index){
+    this.cue=index
+    if(!this.duet)return
+    const ctx=this.ctx,time=ctx.currentTime
+    for(const [voice,fader] of this.activeVoices){
+      fader.gain.cancelScheduledValues(time)
+      fader.gain.setTargetAtTime(0,time,.068)
+      voice.stop(time+.39)
+    }
+    const start=time+.065,offset=canticles[index].start
+    this.activeVoices=this.duet.map((buffer,i)=>{
+      const voice=ctx.createBufferSource(),fader=ctx.createGain()
+      fader.gain.setValueAtTime(0,time);fader.gain.linearRampToValueAtTime(1,time+.28)
+      voice.buffer=buffer;voice.loop=true;voice.loopEnd=duration
+      voice.connect(fader);fader.connect(this.singers[i])
+      voice.onended=()=>{voice.disconnect();fader.disconnect()}
+      voice.start(start,offset)
+      return [voice,fader]
+    })
+    this.origin=start-offset
+  }
   mute(s){
     this.muted=s
     if(this.master)this.master.gain.setTargetAtTime(s?0:.81,this.ctx.currentTime,.07)
