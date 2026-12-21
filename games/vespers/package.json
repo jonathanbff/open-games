@@ -1,0 +1,8 @@
+{
+ "name": "vespers",
+ "description": "An original interactive knight's procession through a Gothic abbey.",
+ "private": true, "version": "1.0.0", "type": "module",
+ "scripts":{"dev":"vite --host 127.0.0.1", "build":"node tools/build.mjs", "test":"node --test tests/*.test.js"},
+ "dependencies":{"three":"0.180.0"},
+ "devDependencies":{"esbuild":"0.28.1","vite":"8.4.2"}
+}
