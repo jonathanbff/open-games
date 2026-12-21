@@ -33,6 +33,15 @@ export function letters(c,n,s,cover=false){
    sh.addColorStop(0,'#fdf3d300');sh.addColorStop(.5,'#fff9dae3');sh.addColorStop(1,'#fff0b500')
    c.shadowBlur=0;line(str,y-.42,size,track,sh,600,'Cinzel',fit);c.restore()
  }
+ function rules(y,r,t){
+    for(const dir of [-1,1]){
+       const x=X+dir*r
+       const g=c.createLinearGradient(x,y,x+dir*181,y)
+       g.addColorStop(0,'#f8d696');g.addColorStop(1,'#fbc17600')
+       c.fillStyle=g;c.fillRect(x+dir*12,y,dir*168*ease(t),1.9)
+       c.save();c.translate(x,y);c.rotate(.7854);c.fillRect(-4,-4,8,8);c.restore()
+    }
+ }
  if(n<91||cover){
    const t=cover?1:ease((n+4)/13)*ease((91-n)/13)
    const g=c.createLinearGradient(0,708,0,1854)
