@@ -85,3 +85,39 @@ test('The recorded sparring sequence shows actual blocks, ripostes, a feint and 
   }
 })
 
+test('the guard’s blade stays on the far side of the buckler through contact and recoil',async()=>{
+  const {makeFighter}=await import('../src/crown/actors.js')
+  const {Vector3}=await import('three')
+  const hero=makeFighter(),foe=makeFighter('guard')
+  const grip=new Vector3(),tip=new Vector3(),point=new Vector3(),prev=new Vector3()
+  for(const hz of [30,60,120])for(const shot of [0,1,2]){
+    const g=new Campaign()
+    g.startPractice()
+    const p=g.p,enemy=g.lock,dt=1/hz
+    let samples=0
+    for(let n=0;n<shots[shot][0]*hz/60;n++){
+      g.step(dt,inputs(shot,Math.round(n*60/hz)))
+      for(const [actor,model] of [[p,hero],[enemy,foe]]){
+        model.root.position.set(actor.x,0,actor.z)
+        model.root.rotation.y=actor.yaw
+      }
+      const guard=p.action==='block'||p.action==='parry'
+      const d=Math.hypot(p.x-enemy.x,p.z-enemy.z)
+      hero.update(dt,n*dt,p,null,d,false)
+      foe.update(dt,n*dt,enemy,hero.buckler,d,guard)
+      foe.tip.getWorldPosition(tip)
+      if(guard&&n>0)assert.ok(tip.distanceTo(prev)*hz<24,'blade snapped during a catch')
+      prev.copy(tip)
+      if(!guard||!['attack','stun'].includes(enemy.action))continue
+      hero.buckler.worldToLocal(tip)
+      hero.buckler.worldToLocal(foe.tip.parent.getWorldPosition(grip))
+      for(let sample=10;sample<=100;sample++){
+        point.copy(grip).lerp(tip,sample/100)
+        if(Math.hypot(point.x,point.y)>.275)continue
+        assert.ok(point.z<0,'sword passed through guard in shot '+shot+' at '+hz+' Hz')
+        samples++
+      }
+    }
+    assert.ok(samples>100,'expected contact across the face of the buckler')
+  }
+})
