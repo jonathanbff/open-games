@@ -280,6 +280,12 @@ export function witness(api){
    hide()
    if(opening&&impactAt===null)newIntro=true
  }
+ function attack(t){
+   if(impactAt!==null)return
+   api.impact()
+   impactAt=t
+   if(!reduce())hud.animate([{background:'#ffa14925'},{background:'transparent'}],{duration:510})
+ }
  function prompt(text,verb){
     action=verb;cue.dataset.action=verb
     if(lastCue===text)return
