@@ -3,6 +3,7 @@ import vm from 'node:vm'
 import {build} from 'esbuild'
 
 const bundle=await build({
+  define:{DUEL_FILM:JSON.stringify(process.argv.includes('--duel'))},
   entryPoints:['tools/crown-film.js'],bundle:true,write:false,minify:true,
   target:'es2022',format:'iife',loader:{'.jpg':'dataurl','.woff2':'dataurl'}
 })
