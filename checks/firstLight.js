@@ -10,6 +10,33 @@ const game=await create()
 const {camera,light}=game
 await fonts()
 let hour,width,height,last=-1,spool
+function draw(n,i,N,warm){
+ const s=shot(n)
+ const {pt,fov,taper,sun,day,oil,exposure}=s
+ const change=s.j!==last
+ last=s.j
+ if(sun!==hour){light.setSun(sun);hour=sun}
+ light.setLight(day,oil,exposure)
+ const [x,y,z,pitch,yaw,roll]=pt
+ camera.position.set(x,y,z);camera.rotation.set(pitch,yaw,roll,'YXZ')
+ camera.fov=fov;camera.updateProjectionMatrix()
+ if(taper>=0)leanToStand(camera,shrines[0],{yaw,pitch},taper)
+ // Off-axis thin lens samples converge on the 3D focal target.
+ if(s.iris&&N>1){
+   const a=2*Math.PI*i/N,dx=s.iris*Math.cos(a),dy=s.iris*Math.sin(a)
+   camera.translateX(dx);camera.translateY(dy)
+   const e=camera.projectionMatrix.elements
+   e[8]-=dx*e[0]/s.focus;e[9]-=dy*e[5]/s.focus
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+ }
+ if(change)for(let j=0;j<warm;j++)light.city.prepare(camera)
+ const t=n/30+2
+ game.animate(t,-1,t)
+ light.draw(t,change?10:1/(30*N),null,taper<0?undefined:{age:taper,index:0,lit:0})
+ ink.globalAlpha=1/(1+i)
+ ink.drawImage(source,0,0,width,height)
+ ink.globalAlpha=1
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
