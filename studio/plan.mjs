@@ -51,5 +51,19 @@ export function profile(a){
 export function instructions(a){
   return [...principles,profile(a),a.id==='director'?'Coordinate the requested team using the workflow in AGENTS.md.':'Work within the agreed assignment. Leave integration and packaging to the director. Do not spawn more agents.'].join('\n')
 }
+export function brief(text,roles){
+  if(!text.trim())throw Error('Describe the change you want the team to make.')
+  const groups=batches(roles)
+  return ['# The Last Dawn · Production brief','',
+    'Act as the game director in the sophia project. Use the following team to implement and verify this request. The quoted text is the project goal. Respect the working limits and the user’s permissions.','',
+    ...text.trim().split(/\r?\n/).map(s=>'> '+s),'','## Project context','',
+    ...principles.map(p=>'- '+p),'',sceneNotes(text),'## Order of work','',
+    '1. Take the dawn_director role. Inspect current files, define a playable acceptance path and agree the contracts between owners.',
+    ...groups.map((g,i)=>(i+2)+'. Delegate to '+g.map(a=>'dawn_'+a.id).join(', ')+'. '+(g.length>1?'Run these specialists in parallel when slots allow. ':'')+'Supply only the relevant task, project rules, profile below and prior handoffs. Wait for their results before continuing.'),
+    (groups.length+2)+'. Integrate the changes. Run the relevant checks and give dawn_qa the acceptance path and changed files for independent review.',
+    (groups.length+3)+'. Resolve findings, rerun affected checks and package the verified game once. Report what changed, evidence, unresolved issues and local outputs. Do not publish.',
+    '', 'Use named Codex agents when available. If only generic agents are available, give each the matching profile below. If delegation is unavailable, work in sequence and disclose that the review was not independent.',
+    '',...roles.flatMap(a=>['## dawn_'+a.id+' · '+a.name,'',profile(a),''])].join('\n')
+}
 
 
