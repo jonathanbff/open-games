@@ -71,6 +71,37 @@ function stack(m,x,y,z,c,w=.58){
   }
 }
 
+// Counters just inside the wall plane. Different shops specialise in
+// vessels, cloth or bread, with one or two bundles left on a back shelf.
+function counter(m,x,w,kind,dye,rich){
+  const base=.83,top=2.6,mid=1.574
+  const z=-.782
+  m.panel(x,(base+top)/2,z,w,top-base,'timber',0x34231c)
+  for(const s of sides)m.box(x+s*(w*.5+.035),1.706,.028,.135,1.927,.18,'timber',beam)
+  m.box(x,top+.06,.025,w+.496,.19,.278,'timber',oak)
+  m.box(x,base,-.076,w+.23,.137,.54,'timber',oak)
+  m.box(x,mid,-.424,w,.071,.697,'timber',beam)
+  const n=rich?Math.max(3,Math.floor(w/.78)):2
+  for(let i=0;i<n;i++){
+    const a=x+w*((i+.5)/n-.5),y=i%2?mid+.036:base+.07
+    const Z=i%2?-.292:-.055
+    if(kind===0||kind===1&&i%2){
+      vessel(m,a,y,Z,.416+.21*Math.abs(sin(5.21*i+w)),jars[(i+n)%5],i%2)
+    }else if(kind===1){
+      loaf(m,a,y,Z,.151)
+      if(rich)loaf(m,a+.273,mid+.036,-.357,.117)
+    }else stack(m,a,y,Z-.08,fabric[(i+kind)%6],Math.min(.64,w/n-.059))
+  }
+  if(rich){
+    // Fabric travels over the front edge of the counter.
+    for(const [a,b,c] of [[0,.07,chalk],[.07,.11,dye],[.11,.14,bone],[.14,1,dye]]){
+      m.surface(13,1,(u,v)=>{
+        const t=a+v*(b-a)
+        return [x+w*(u-.5)*.762,.908-.556*(1-t)+.026*cos(u*11),.215+.024*(1-t)*sin(21*u)]
+      },'linen',c)
+    }
+  }
+}
 
 
 
