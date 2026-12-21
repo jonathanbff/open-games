@@ -157,6 +157,12 @@ function build(scene,noise,facing){
     box(0,y-.14,0,w+.36,.105,d+.36,old,BRICK)
     box(0,y+.047,0,w+.56,.231,d+.56,c)
   }
+  function flat(w,d,y){
+    cornice(w,d,y-.215)
+    box(0,y,0,w+.49,.18,d+.49,lead,ROOF)
+    for(let i=-Math.floor(w*.32);i<=Math.floor(w*.32);i++)
+      box(i*1.5,y+.113,0,.064,.075,d+.51,edge,PLAIN)
+  }
   function cross(x,y,z,h){
     cyl(x,y+.15,z,.64,.31,bronze,PLAIN,.39)
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
