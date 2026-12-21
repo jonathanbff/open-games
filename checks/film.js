@@ -45,6 +45,15 @@ async function save(){
  if(!resp.ok)throw Error(label)
  status.value=label
 }
+async function batch(){
+ for(year of [537,1453,2026]){
+  setup(year,58)
+  for(angle of Object.keys(views)){
+    point(views[angle]);await save()
+  }
+ }
+ status.value='30 stills captured'
+}
 for(const y of [537,1453,2026])button(labels[y],()=>{year=y;preview()})
 button('Capture all',batch)
 button('Light',()=>{clock=clock===58?245:58;preview()})
