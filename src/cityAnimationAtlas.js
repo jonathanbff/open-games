@@ -372,5 +372,28 @@ function mosque(b,x,z,angle,blue){
   b.round(gold,0,75,12,1,6)
   b.round(chalk,0,2,-90,8,7);b.cap(lead,0,9,-90,9,6)
 }
+function topkapi(b){
+  b.origin(40,-413,36,.18)
+  for(let i=0;i<3;i++){
+    const z=129-i*139,w=118-i*11
+    b.delay=.17*i
+    b.box(0x7c9155,0,-31,z,w*2,33,145)
+    b.box(sand,0,2,z,16,1,144)
+    for(const s of both){
+      b.box(chalk,s*w,1,z,13,12,145)
+      b.roof(lead,s*w,13,z,146,6,16,PI/2)
+      hall(b,s*w*.56,z+66,w*.9,22,16,lead)
+      b.round(cream,s*16,1,z+66,5,27)
+      b.cone(lead,s*16,28,z+66,5,12)
+    }
+    if(i>0) for(let j=0;j<7;j++)for(const s of both){
+      b.cap(lead,w*s,15,z+j*17-48,9,8)
+      b.cap(lead,j*23-69,17,z+65,9,7)
+    }
+  }
+  b.box(cream,-74,0,-57,22,48,22)
+  b.roof(lead,-74,48,-57,25,11,25)
+  hall(b,0,-232,160,52,21,lead)
+}
 const seen=new Set()
 
