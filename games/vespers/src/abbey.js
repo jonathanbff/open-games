@@ -131,6 +131,40 @@ function column({lathe,frame,face}){
 // Radial offsets from the diagonal intrados; built from the back arris
 // across two fluted shoulders and the roll at the centre.
 const ogive=[[.14,-.124],[-.054,-.124],[-.092,-.095],[-.092,-.061],[-.122,-.061],[-.163,-.031],[-.163,.031],[-.122,.061],[-.092,.061],[-.092,.095],[-.054,.124],[.14,.124]]
+function vault({frame,face,rail,lathe}){
+  const n=12
+  // The web between ogives is laid out as a curved triangular sail.
+  // Each panel shares its diagonal edge and springs from the same pier.
+  const ribs=arch(3,4.35,3.45,n,.21)
+  for(let side=0;side<4;side++){
+    frame(side*PI/2)
+    for(const sign of [-1,1]){
+      let v=0,prev
+      for(let i=0;i<=n;i++){
+        const [x,y,nx,ny]=ribs[i]
+        const normal=new T.Vector3(sign*(.10*ny-nx),-ny,-.10*ny).normalize()
+        if(i)v+=hypot(x-ribs[i-1][0],y-ribs[i-1][1])
+        const next=Array.from({length:5},(_,j)=>{
+          const w=j/4,z=x+(3-x)*w
+          return {p:[x*sign,y-(z-x)*.10,z],uv:[z,v],k:(.63+.29*sin(PI*w))*(.78+.22*i/n),normal}
+        })
+        if(prev)for(let j=0;j<4;j++){
+          const corners=i===1?[prev[j],next[j+1],next[j]]:[prev[j],prev[j+1],next[j+1],next[j]]
+          if(sign<0)corners.reverse()
+          face('stone',corners.map(e=>e.p),corners.map(e=>e.uv),corners.map(e=>e.k),corners.map(e=>e.normal))
+        }
+        prev=next
+      }
+    }
+  }
+  for(let dir of [-PI/4,PI/4]){
+    frame(dir)
+    rail('trim',ribs.map(([x,y,u,v])=>[x*Math.SQRT2,y,u,v]),ogive)
+  }
+  frame()
+  lathe('trim',0,0,[[.002,7.45],[.102,7.475],[.132,7.541],[.207,7.57],[.227,7.635],[.19,7.72],[.19,7.83]],10)
+  for(let i=0;i<8;i++)lathe('trim',.142*cos(i*PI/4),.142*sin(i*PI/4),[[.025,7.493],[.074,7.56],[.051,7.62]],5)
+}
 function crossArch({rail}){
   const path=arch(3,4.35,3.15,12,.26)
   rail('trim',path,[[.24,-.194],[-.07,-.194],[-.11,-.153],[-.11,-.115],[-.153,-.102],[-.153,-.06],[-.185,-.04],[-.185,.04],[-.153,.06],[-.153,.102],[-.11,.115],[-.11,.153],[-.07,.194],[.24,.194]])
