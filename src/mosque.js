@@ -26,6 +26,14 @@ export function mosque(m){
     face(2*n,1,(u,v,i)=>circle(u,r*((i%2?.49:.91)-v*.16),z+.007+.016*v),k,c)
     face(2*n,1,(u,v,i)=>circle(u,r*(i%2?.17:.49)*v,z+.011+.034*(1-v)),k,c)
   }
+  function fret(w,h,count,r,k=stone,c){
+    // Two intersecting arrays clipped to a rectangular opening in local XY.
+    const pitch=w/count,l=Math.max(1,Math.round(h/pitch)),step=h/l
+    for(let j=-l+1;j<count;j++){
+      const a=Math.max(0,-j),b=Math.min(l,count-j)
+      for(const s of sides)rod([s*((j+a)*pitch-w/2),a*step,0],[s*((j+b)*pitch-w/2),b*step,0],r,k,c,4)
+    }
+  }
   // A continuous carpeted apse, with three marble risers before the prayer area.
   const base=.428
   for(let j=0;j<3;j++){
