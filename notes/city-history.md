@@ -162,3 +162,11 @@ The forces of the Empire of Nicaea recovered Constantinople for Michael VIII Pal
 
 [Smarthistory · Late Byzantine church architecture](https://smarthistory.org/late-byzantine-church-architecture/) · [Smarthistory · The Deësis mosaic in the south gallery](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) · [The Cambridge History of Christianity · Byzantium and the West](https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1)
 
+## 20 · 1346 · The eastern arch breaks
+
+In 1346, the eastern arch failed again, taking part of the dome with it. The struggling empire sought help abroad for repairs.
+
+Earthquakes had weakened the eastern end. As the empire struggled to pay for repairs, Genoese merchants across the Golden Horn fortified Galata and built its great tower in 1348. In 1350, the grand duke of Moscow sent a donation for Hagia Sophia.
+
+[Interparliamentary Assembly on Orthodoxy · Hagia Sophia, p. 32](https://eiao.org/wp-content/uploads/2022/11/HAGIA-SOPHIA-EN.pdf#page=32) · [Foundation of the Hellenic World · Financing repairs in 1350](https://www.ime.gr/chronos/10/en/o/oc/oc2c.html) · [The Byzantine Legacy · Byzantine and Genoese Galata](https://www.thebyzantinelegacy.com/galata)
+
