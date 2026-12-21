@@ -327,4 +327,41 @@ function roseBay(g){
   rect('rose',-1.75,1.75,y-1.75,y+1.75,-.387)
 }
 
+// Thin lead cames and the irregular amber, pearl and ruby of mouth-blown
+// glass. The luminous panes sit behind real stone tracery; only the stone
+// casts a shadow. A generated texture keeps the glass a single draw per wing.
+function glass(rose=false){
+  const size=512,buf=new Uint8Array(size*size*4)
+  const line=t=>Math.abs(t-Math.round(t))
+  for(let i=0;i<size*size;i++){
+    const u=(i%size+.5)/size,v=(Math.floor(i/size)+.5)/size
+    const x=(u-.5)*2.5,y=(v-.5)*2.5
+    const jitter=.004*sin(31*x+17*y)
+    let a=(x+y)*4+jitter,b=(x-y)*4+jitter
+    let tint=[1,.935,.766],lead=.018
+    if(rose){
+      const r=hypot(x,y),angle=Math.atan2(y,x)*6/PI
+      b=r*7+jitter
+      a=angle*(r>.5?4:2)+.29*sin(PI*b)+jitter
+      const red=(r>.8&&r<.9)||(r<.246&&r>.146)
+      const blue=(r>.46&&r<.635&&line(angle)<.27)||(r>.964&&r<1.065)
+      tint=red?[.92,.194,.086]:blue?[.215,.426,.57]:line(a)>.29?[1,.879,.587]:[1,.668,.249]
+      lead=.036
+    }
+    const ripples=.019*sin(32*x+5*cos(9*y))+.012*sin(68*y+19*x)+rnd(i)*.035
+    let light=.86+.147*rnd(92*Math.floor(a)+Math.floor(b))+ripples
+    if(Math.min(line(a),line(b))<lead) light*=rose ? .207 : .46
+    for(let j=0;j<3;j++)buf[4*i+j]=Math.min(255,255*light*tint[j])
+    buf[4*i+3]=255
+  }
+  const map=new T.DataTexture(buf,size,size)
+  map.colorSpace=T.SRGBColorSpace
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  map.needsUpdate=true
+  if(rose){map.repeat.setScalar(2.5/3.5);map.offset.set(.5,.5-4.77/3.5)}
+  return new T.MeshBasicMaterial({map,color:new T.Color().setScalar(rose?2.24:2.86),fog:false})
+}
 
