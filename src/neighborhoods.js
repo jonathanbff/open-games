@@ -175,6 +175,117 @@ function roof(m,w,d,h,r,tint){
    m.surface(1,1,(u,t)=>[k*e*(1-t*.46),h+r*t,(2*u-1)*f*(1-t)],'shingles',tint)
  }
 }
+function building(m,b,year,rich){
+ const {w,d,h,seed,tint,main,floors}=b
+ const today=year===2026,flat=today&&seed%4!==0
+ const roll=rng(seed+year),half=w*.5
+ m.at(b.x,b.y,b.z,b.a,()=>{
+   // Windows and lintels at all distances use metres on the local face.
+   for(let i=0;i<4;i++){
+     const sx=i%2?d:w,sz=i%2?w:d
+     const count=max(2,Math.round(sx/3.15))
+     m.at(0,0,0,i*PI/2,()=>{
+       m.surface(1,1,(s,t)=>[(s-.5)*sx,-4+(h+4)*t,.5*sz,s*count,(t*(h+4)-4)/3.14],main&&i===0?'shop':'house',tint)
+     })
+   }
+   m.box(0,h-.08,0,w+.59,.22,d+.59,'timber',flat?stone:oak)
+   if(!flat)roof(m,w,d,h+.03,min(d*.31,2.84),b.roof)
+   if(b.type===2){
+     m.cyl(0,h+1.84,0,2.83,4,'masonry',stone,2.83,16)
+     m.sphere(0,h+3.8,0,2.94,2.31,2.94,'lead',0xa09f9c,12)
+     if(today){
+       m.cyl(half-1,h*.88,0,.79,h*2,'ashlar',ivory,.67,12)
+       m.cyl(half-1,2.14*h,0,1.04,5.3,'lead',0x708086,.03,12)
+     }else{
+       m.box(0,h+6.9,0,.14,1.8,.14,'brass',0xdfb86e)
+       m.box(0,h+7.22,0,1.06,.14,.14,'brass',0xdfb86e)
+     }
+   }
+   if(!rich)return
+   const paint=[0x754633,0x554732,0x375756,0x414b52,0x79483c][seed%5]
+   for(const k of signs){
+      m.box(0,.39,k*(d*.5+.02),w+.1,1.01,.2,'ashlar',stone)
+      m.box(k*(w*.5+.018),.39,0,.22,1.01,d+.1,'ashlar',stone)
+   }
+   const z=d*.5+.12
+   const count=max(2,Math.round(w/3.15)),gap=w/count
+   for(let i=0;i<count;i++){
+     const x=(i+.5)*gap-half
+     for(let j=0;j<floors;j++){
+       const y=3.14*(j+.51)
+       const door=j===0&&i===floor(count/2)
+       if(door){
+         m.box(x,1.09,z,1.61,2.65,.19,'timber',paint)
+         m.box(x,2.53,z,1.95,.25,.49,'ashlar',ivory)
+         for(const side of signs)m.box(x+side*.89,1.11,z,.17,2.64,.24,'ashlar',stone)
+         m.sphere(x+.53,1.1,z+.114,.062,.066,.064,'brass',ivory,5)
+       }else if(j<4){
+         const market=main&&!today&&j===0
+         if(market){
+           const width=gap*.72
+           m.box(x,1.28,z,width,2.53,.124,'timber',0x231b17)
+           m.box(x,2.62,z,width+.36,.224,.31,'timber',oak)
+           for(const side of signs)m.box(x+side*width/2,1.31,z,.135,2.61,.17,'timber',paint)
+           m.box(x,.856,z+.16,width+.086,.109,.47,'timber',oak)
+           m.box(x,1.44,z+.084,width,.079,.28,'timber',paint)
+           const stock=[0xa24e36,0xcfa052,0xb98852,0xcfa783,0x9c6353]
+           for(let a=0;a<4;a++){
+             const u=x+width*(a-1.5)*.218
+             const height=.245+roll()*.165
+             m.cyl(u,.91+height*.44,z+.198,.081,height*.88,'plaster',stock[(seed+a)%5],.152,7)
+             m.cyl(u,.91+height,z+.198,.151,.24*height,'plaster',stock[(seed+a)%5],.088,7)
+             m.box(u,1.53,z+.163,width*.186,.12,.19,'linen',stock[(seed*2+a)%5])
+           }
+           continue
+         }
+         m.box(x,y-.805,z,1.61,.12,.39,'ashlar',stone)
+         if(main&&!today&&j>0){
+           m.box(x,y+.876,z-.04,1.734,.174,.35,'ashlar',ivory)
+           if(year===537){
+             m.cyl(x,y,z-.023,.064,1.66,'masonry',stone,.061,6)
+             m.box(x,y+.666,z,.27,.156,.196,'ashlar',stone)
+           }else if(i===1&&seed%3===0){
+             m.box(x,y-.743,z+.278,gap,.23,.976,'timber',oak)
+             m.box(x,y+.061,z+.684,gap,.116,.11,'timber',paint)
+             for(let a=-4;a<=4;a++)m.box(x+a*gap*.122,y-.34,z+.648,.084,.84,.073,'timber',oak)
+             for(const k of signs){
+               m.box(x+k*gap*.49,y+.048,z+.367,.102,.091,.74,'timber',oak)
+               m.rod([x+k*.99,y-1.47,z],[x+k*.99,y-.78,z+.633],.088,'timber',oak,5)
+             }
+           }
+         }
+         for(const side of signs){
+           if(seed%3!==0)m.box(x+side*.874,y,z,.475,1.48,.079,'timber',paint,[0,side*.276,0])
+           if(today)m.box(x+side*.54,y,z,.081,1.51,.09,'plaster',ivory)
+         }
+       }
+     }
+   }
+   for(let i=1;i<floors;i++)m.box(0,3.14*i,z-.086,w+.12,.15,.224,'timber',today?stone:paint)
+   if(main&&seed%7!==0||seed%4===0){
+     const cloth=[0x995833,0x91352c,0x345951,0x938164,0xd8ac7a,0x87432f][seed%6]
+     const deep=main?1.31+(seed%8)*.173:1.04
+     m.surface(7,3,(u,v)=>[(u-.5)*w,3.16-v*.62-.1*sin(PI*v),z+v*deep],'linen',cloth)
+     m.box(0,2.45,z+deep,w,.19,.053,'linen',cloth)
+     for(const side of signs)m.rod([side*(half-.31),2.11,z],[side*(half-.31),2.56,z+deep],.044,'timber',oak)
+   }
+   if(main&&!today){
+     if(seed%3===0)for(const k of signs){
+       const u=k*(half-.27)
+       m.box(u,1.68,z,.245,3.4,.282,'ashlar',stone)
+       m.box(u,3.03,z,.46,.312,.532,'masonry',ivory)
+     }
+     for(const dir of signs){
+       if(seed%4===0&&dir===1)continue
+       const px=dir*(w*.5-1.2)
+       for(let i=0;i<1+seed%3;i++){
+         const r=.17+roll()*.22,hh=(1.8+roll()*.66)*r
+         m.skin(px+i*.58-.56,.01,z+.48+roll()*.39,[[r*.44,0],[r,hh*.55],[r*.74,hh],[r*.34,hh*1.27],[r*.42,hh*1.38],[r*.23,hh*1.38],[r*.24,hh]],'plaster',b.roof,9)
+       }
+     }
+   }
+ })
+}
 export function tile(lots,year,rich,emit){
  const m=new Model();m.patch=220
  for(const b of lots)if(b.type===1)plant(m,b,rich);else building(m,b,year,rich)
