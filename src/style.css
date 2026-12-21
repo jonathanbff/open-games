@@ -1,6 +1,7 @@
 @import '@fontsource/cinzel/latin-400.css';
 @import '@fontsource/cinzel/latin-500.css';
 @import '@fontsource-variable/manrope/index.css';
+@import './guide.css';
 :root{color-scheme:dark;--gold:#edcd98;--serif:Cinzel,Georgia,serif;font:14px "Manrope Variable",Arial,sans-serif;color:#f6e8ce;background:#080909}
 *{box-sizing:border-box}
 body{margin:0;user-select:none;overflow:hidden;touch-action:none}
