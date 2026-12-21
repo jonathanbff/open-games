@@ -74,6 +74,18 @@ function dispatch(type,a,n){
   win=Array.from(new Set([...win,n]));store.set('victories',win)
  }
 }
+function layers(which){
+ layer=which
+ show('hud',which==='play'&&!hidden)
+ show('home',which==='title')
+ show('veil',which==='modal')
+ if(which!=='play')$('red').style.opacity='0'
+ input?.clear()
+ $('game').style.cursor=which==='play'?'crosshair':'default'
+ if(which!=='modal')document.activeElement?.blur()
+ if(audio.ctx)audio.pause(which==='modal'&&page!=='won')
+ clock()
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
