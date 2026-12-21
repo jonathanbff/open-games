@@ -105,6 +105,176 @@ export function hippodrome(m,year){
     box(x,y+h,z,w-Math.min(depth*.67,w*.28),.19,.19,k,c)
   }
 
+  // The circus occupied a long terrace above the Marmara. The two straight
+  // seating banks and the southern curve use the same section. Vertical
+  // faces have separate normals so afternoon light catches the front edges.
+  function grandstand(){
+    const radius=65,start=-196,center=155.1,front=41,turns=25
+    const colors=[0xd9cab0,0xddc8ac,0xd4bda0,0xe6d6bc,0xc5af91]
+    const random=rng(647)
+    function bay(arc,gate,broken,stage,dy,phase,seatColor){
+      const width=arc?2*radius*Math.tan(PI/(2*turns)):8
+      const scale=t=>arc?t/radius:1
+      const panel=(r1,y1,r2,y2,k,c,span=1)=>{
+        sheet(1,1,(u,v)=>{
+          const t=r1+(r2-r1)*v
+          return [(u-.5)*width*span*scale(t),y1+(y2-y1)*v,t]
+        },k,c)
+      }
+      const end=(x,k,c)=>{
+        sheet(1,1,(u,v)=>{
+          const t=front+u*24
+          return [x*width*scale(t),v*(3.65+(stage-3.65)*u),t]
+        },k,c)
+      }
+      if(gate){
+        const d=24.2,w=arc?4.16:6
+        const h=5.9+w/2
+        vault(0,4.05,53,w,h-4.05,d,true,cut)
+        for(const side of both){
+          const q=(w*.5+width*.5)*.5
+          const wid=(width-w)*.5
+          // Splay the entrance cheeks at the curve.
+          const inner=arc?(front*scale(width)-w)*.5:wid
+          box(side*(w+inner)*.5,2.05,53,inner,4.1,d,cut,cream)
+          stop(side*(w+inner)*.5,53,inner,d)
+          if(arc){
+            box(side*q,2.04,60,wid,4.08,10,cut,grey)
+            stop(side*q,60,wid,10)
+          }
+          box(side*(w*.5+inner*.5),(h+4)/2,53,inner,h-4,d,wall,cream)
+          for(const j of both){
+            box(side*(w*.5+.23),2.08,53+12*j,.48,4.16,.55,stone,iv)
+            box(side*(w*.5+.23),4.032,53+12*j,.69,.29,.76,stone,white)
+          }
+        }
+        panel(front-.2,h,65.2,h,cut,warm)
+        panel(front-.15,h,front-.15,h+.68,stone,cream)
+        panel(front-.15,h+.68,65.2,h+.68,stone,white)
+        box(0,h+.12,65,width+.1,.46,1.1,cut,iv)
+        if(early){
+          for(let j=0;j<4;j++)pillar((j-1.5)*width/3.79,h+.65,63.45,4.75,.28,stone,7)
+          canopy(0,h+5.9,62,width+1,6.39,1.87)
+        }
+        return
+      }
+      if(broken){
+        const t=.3+dy*2.6
+        box(0,t*.5,62.88,width-.3,t,4,wall,grey)
+        stop(0,62.88,width-.3,4)
+        // Roughly stepped surviving brick courses and loose coping stones.
+        const rise=1+wear()*2.3
+        for(let i=0;i<5;i++){
+          const h=rise*(1-i*.19)*(.72+wear()*.53)
+          box(i*1.51-3,t+h/2,62.67,1.509,h,3.39,wall,pale)
+          box(i*1.51-3,t+h,62.43,1.39,.291,3.156,rock,grey,[.052,wear()*.13,wear()*.26])
+          weeds(i*1.52-3,0,60.21,.61+wear())
+        }
+        if(phase%4===0)spolia(1,t,64.54,3.51)
+        for(let i=0;i<3;i++){
+          const x=(i-1)*width*.273,z=58+2*random(),a=random()*.55
+          box(x,.185,z,1.46,.65,1,rock,grey,[a,a,-a])
+          stop(x,z,1.5,1.25)
+        }
+        return
+      }
+      stop(0,53,width*(arc?.89:1),24.5)
+      if(arc)stop(0,62.5,width,5.6)
+      panel(front,0,front,3.38,late?rock:cut,seatColor)
+      panel(front-.127,.075,front-.127,.63,cut,grey)
+      panel(front-.176,3.17,front-.176,3.48,stone,iv)
+      panel(front-.176,3.48,front+.13,3.69,stone,cream)
+      if(early){
+        // Monolithic parapet with book-matched green and porphyry revetment.
+        for(const side of both){
+          const a=side*width*.25*scale(front)
+          const d=width*.438*scale(front)
+          box(a,1.918,40.947,d,2.088,.138,stone,iv)
+          box(a,1.918,40.869,d-.284,1.81,.074,phase%4?'green':'purple',white)
+          box(a,1.918,40.815,1.03,1.03,.05,cut,cream,[0,0,PI*.25])
+          box(a,1.918,40.782,.787,.787,.057,phase%4?'purple':'green',white,[0,0,PI*.25])
+        }
+      }else if(!arc&&phase%3!==1){
+        // Broken cornices and column drums left on the lower benches.
+        if(phase%4===0)spolia(0,3.71,41.89,4.166)
+        for(let j=0;j<8;j++){
+          const x=(wear()-.5)*6,z=42+wear()*13
+          const y=3.71+(z-41.11)*(stage-3.65)/18.7
+          box(x,y,z,.531+wear()*1.5,.314+wear()*.62,1.24,j%3?rock:cut,j%2?grey:pale,[.36*wear(),wear(),.54*wear()])
+          weeds(x,y-.17,z-.49,.71+wear()*.7)
+        }
+        for(let i=0;i<4;i++){
+          const x=width*(random()-.5)*.8
+          const z=40+random()*.7
+          for(let j=0;j<3;j++)at(x,0,z,j*1.04,()=>sheet(1,1,(u,v)=>[(u-.5)*1.56,v*1.119,.114*v,.01+u*.426,.026+v*.45],'canopyLeaf',0xe2bd72))
+        }
+      }
+      // A service arch on the terrace exterior, in front of a recessed wall.
+      panel(59,0,59,stage,wall,grey)
+      const arch=stage>8.2
+      if(arch){
+        const w=width-2.21
+        vault(0,3.86,63.56,w,stage-3.86,2.82,false,wall,10)
+        for(const a of both){
+          box(a*(width*.5-.55),stage*.5,63.61,1.126,stage,2.85,wall,cream)
+          box(a*(width*.5-.554),3.85,63.61,1.46,.38,3.14,cut,warm)
+        }
+        box(0,3.34,60.85,width,6.7,1.04,wall,0x977c64)
+        panel(65.08,stage-.84,65.08,stage-.33,cut,iv)
+        panel(65.23,stage-.36,65.23,stage,cut,white)
+      }else panel(65,0,65,stage,wall,pale)
+      end(-.5,wall,cream)
+      end(.5,wall,cream)
+      const levels=late?Math.max(3,Math.round((stage-3.63)/.461)):29
+      const stair=phase%5===0
+      for(let i=0;i<levels;i++){
+        const h=(stage-3.65)/levels
+        const y=3.65+i*h,run=18.7/levels,t=41.11+i*run
+        // Independently shaded risers, treads and intermittent stairs.
+        const rise=late&&i>levels-4&&random()<.5?-.19:0
+        panel(t,y,t,y+h+rise,cut,seatColor)
+        panel(t,y+h+rise,t+run,y+h+rise,stone,i%6===0?warm:seatColor)
+        if(stair){
+          panel(t-run*.5,y,t-run*.5,y+.5*h,cut,warm,.23)
+          panel(t-run*.5,y+.5*h,t,y+.5*h,stone,white,.23)
+        }
+      }
+      panel(59.77,stage,65.25,stage,cut,iv)
+      if(early||arc&&phase%5!==1&&phase%5!==4){
+        // The upper portico follows the curve of the arena. The back wall
+        // is open between the piers so that the sky is visible from below.
+        for(const j of [-.25,.25]){
+          const x=j*width
+          cyl(x,stage+2.64,60.73,.358,5.28,stone,iv,.306,8)
+          box(x,stage+5.19,60.73,.94,.43,.94,stone,cream)
+          if(early&&phase%3===1){
+            const col=phase>22?green:blue
+            sheet(6,1,(u,v)=>[x+1.72*(u-.5),stage+1.61+3.39*v,60.17+.159*sin(19*u)],'linen',col)
+            box(x,stage+1.765,59.978,1.73,.075,.024,'brass',gilt)
+          }
+        }
+        box(0,stage+5.64,60.85,width,.57,.92,cut,cream)
+        if(early){
+          box(0,stage+2.71,64.22,1.13,5.54,1.07,wall,cream)
+          panel(59.68,stage+6.09,62.65,stage+7.4,tile,clay)
+          panel(62.65,stage+7.4,65.47,stage+6.09,tile,clay)
+          panel(59.64,stage+5.89,59.64,stage+6.11,'timber',oak)
+          panel(65.47,stage+5.75,65.47,stage+6.11,'timber',oak)
+          panel(59.61,stage+5.9,65.45,stage+5.9,'timber',ochre)
+        }
+      }
+    }
+    for(const s of both)for(let j=0;j<44;j++){
+      const x=start+(j+.5)*8,dy=random()
+      const broken=late&&Math.abs(x)>8&&(dy<.24||x< -140)
+      const stage=early?14.59:5.8+3*(1+sin(j*.48+s))+.91*dy
+      at(x,0,0,s===1?0:PI,()=>bay(false,x===0,broken,stage,dy,j,colors[Math.floor(5*random())]))
+    }
+    for(let i=0;i<turns;i++){
+      const a=PI*(i+.5)/turns,dy=random()
+      at(center,0,0,a,()=>bay(true,i===12,false,early?14.59:10.9+dy,dy,44+i,colors[Math.floor(5*random())]))
+    }
+  }
 
 
 
