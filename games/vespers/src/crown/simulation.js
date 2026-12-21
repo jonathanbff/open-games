@@ -370,8 +370,21 @@ export class Campaign{
   if(hero){
    const angle=abs(arc(bearing(a,from)-a.yaw))
    const guarded=(a.action==='block'||a.action==='parry')&&angle<1.77
+   // The interception applies only to this one swing. Another foe can
+   // still interrupt the attack, and damage still needs the release frame.
+   if(a.action==='attack'&&a.counter&&a.pending&&from===this.interceptTarget&&
+      from.action==='attack'&&angle<1.12){
+    act(from,'stun',.92)
+    this.run.parries++
+    this.interceptTarget=null
+    this.hitStop=.025
+    this.emit('counter',from)
+    return
+   }
    if(guarded&&this.parryTime>0&&from.action==='attack'){
-    act(a,'parry',.39);act(from,'stun',king?1.3:1.65)
+    act(a,'parry',.30);act(from,'stun',1.34)
+    this.riposteTarget=from;this.riposteTime=.82
+    this.parryTime=0;this.recovery=0
     this.run.parries++;a.invuln=.33
     a.focus=min(100,a.focus+38);a.stamina=min(100,a.stamina+22)
     this.hitStop=.031
@@ -379,13 +392,15 @@ export class Campaign{
     this.emit('parry',from)
     return
    }
-   if(guarded&&a.stamina>=15){
-    a.stamina-=15;this.staminaDelay=.7
+   const cost=from.action==='attack'&&a.guardLine===from.line?9:15
+   if(guarded&&a.stamina>=cost){
+    a.stamina-=cost;this.staminaDelay=.42
     if(from.action==='attack')from.blocked=true
     shove(a,bearing(from,a),force*.49)
     this.emit('block',a)
     return
    }
+   this.riposteTime=0;a.sequence=0
    dmg=Math.round(dmg*[.56,1,1.4][this.run.difficulty]*a.armor*(1+.08*this.run.cycle))
    a.invuln=.66
    this.emit('hurt',a,dmg)
