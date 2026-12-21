@@ -96,6 +96,24 @@ export function banner(r,x,y,z,w,h) {
   })
 }
 
+export function column(r,x,z,h,w=.3,gilt=false) {
+  const {g,m}=r
+  g.box(m.dark,x,.176,z,w*2.7,.372,w*2.7)
+  g.box(m.trim,x,.382,z,w*2.86,.106,w*2.86)
+  g.lathe(m.trim,x,0,z,[[w*1.36,.433],[w*1.31,.513],[w*1.1,.562],
+    [w*1.14,.642],[w*.96,.71],[w*.844,h-.821],[w*.997,h-.767],[w*1.01,h-.677],
+    [w*.98,h-.584],[w*1.32,h-.325],[w*1.347,h-.253]],14,0xe1ded7)
+  for(const y of [.683,h-.71]){
+    g.lathe(gilt?m.gold:m.dark,x,y,z,[[w,-.052],[w*1.161,-.021],[w*1.151,.03],[w,.061]],14)
+  }
+  for(let i=0;i<8;i++){
+    const a=i*PI/4
+    g.lathe(m.trim,x+w*.851*cos(a),.63,z+w*.851*sin(a),[[w*.165,.03],[w*.17,h-1.38]],6,0xccc3ae)
+    g.oval(gilt?m.gold:m.trim,x+w*1.11*cos(a),h-.39,z+w*1.115*sin(a),w*.216,.153,w*.226,0xffe7ac,.85,6,4)
+  }
+  g.box(m.dark,x,h-.226,z,w*2.943,.124,w*2.943)
+  g.box(m.trim,x,h-.101,z,w*3.113,.134,w*3.113)
+}
 
 
 
