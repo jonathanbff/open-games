@@ -36,6 +36,12 @@ export function graphics(c,s,poster=false,story=false){
     for(const [p,a] of [[0,0],[.19,.13],[.37,.65],[.5,.85],[.66,.77],[1,0]])g.addColorStop(p,'rgba(4,7,14,'+a+')')
     paint(alpha,g)
  }
+ function txt(str,y,px,style,tracking=0,fit=846,face='Manrope Variable',bold=800,x=X){
+   c.save();c.fillStyle=style;c.font=bold+' '+px+'px "'+face+'"'
+   c.textAlign='center';c.textBaseline='middle';c.letterSpacing=tracking+'px'
+   const wd=c.measureText(str).width
+   c.translate(x+tracking*.5,y);c.scale(min(1,fit/wd),1);c.fillText(str,0,0);c.restore()
+ }
  const pap='#fff8eb',amber='#ffda8a'
  if(poster){
     if(j===0){
