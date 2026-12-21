@@ -77,7 +77,8 @@ function material(noise,plane,facing){
 
 // Merge indexed primitives by construction phase. A moving section plane
 // uncovers masonry upwards, preserving the scale and proportions of every bay.
-function build(scene,noise,facing){
+function build(scene,noise,facing,walkStage=-1){
+  const walk=walkStage>=0
   let frame=new T.Matrix4(),seq=3125
   const rand=()=>((seq=(Math.imul(seq,1664525)+1013904223)>>>0)/4294967296)
   const groups=[],shapes=new Map(),colors=new Map()
@@ -85,6 +86,7 @@ function build(scene,noise,facing){
   const point=v(),nn=new T.Matrix3()
   let xyz,norm,tint,surf,idx
   function layer(start,end,fn){
+    if(walk&&(walkStage<start||walkStage>end))return
     xyz=[];norm=[];tint=[];surf=[];idx=[]
     fn()
     const g=new T.BufferGeometry()
@@ -93,6 +95,9 @@ function build(scene,noise,facing){
     g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
     g.setAttribute('fabric',new T.Float32BufferAttribute(surf,1))
     g.setIndex(idx);g.computeBoundingBox()
+    // The full-size shell shares these elevations. Its ground, near-field
+    // entrance and courtyard are separately modelled to allow free passage.
+    if(walk){g.rotateY(PI/2);groups.push(g);return}
     const plane=new T.Plane(v(0,-1,0),100)
     const mesh=new T.Mesh(g,material(noise,plane,facing))
     mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false
@@ -111,6 +116,7 @@ function build(scene,noise,facing){
     fn();frame=prev
   }
   function put(g,c,k,x=0,y=0,z=0,w=1,h=1,d=1,q=null){
+    if(walkStage===3&&k===BRICK){k=STONE;c=0xe1d6c3}
     const m=frame.clone().multiply(new T.Matrix4().compose(v(x,y,z),q||new T.Quaternion(),v(w,h,d)))
     nn.getNormalMatrix(m)
     const offset=xyz.length/3,p=g.attributes.position,n=g.attributes.normal
@@ -254,6 +260,7 @@ function build(scene,noise,facing){
       }
     })
   }
+  if(!walk){
   layer(0,5,()=>plinth(-22,0,151,101))
   layer(6,7,()=>plinth(-9,6.5,132,122))
   layer(0,7,()=>{
@@ -374,6 +381,7 @@ function build(scene,noise,facing){
     }
     box(-90.23,1.43,0,1.16,3.39,68.21,brick,BRICK)
   })
+  }
   function sideFacade(s,masonry,k){
     at(0,0,s*34.09,s===1?0:PI,()=>{
       for(const y of [5.4,16.46])for(let i=-4;i<=4;i++){
@@ -396,7 +404,8 @@ function build(scene,noise,facing){
       for(const deck of [1.4,12.2]){
         // Corner access towers and the long sloping side roofs.
         for(const e of signs){
-          const x=e===1?-37.39:31.02
+          const x=(e===1?-37.39:31.02)*(walk?s:1)
+          if(walk&&deck<2)box(x,.32,-.04,9.12,.78,8.8,limestone)
           box(x,deck+4.87,-.04,8.88,11.93,8.46,masonry,k)
           for(let j=-1;j<=1;j++)light(x+2.06*j,deck+4.37+j,4.26,.96,2.57,limestone,1)
           if(deck>2)at(x,0,-.04,0,()=>flat(9.11,8.9,23.31))
@@ -423,14 +432,16 @@ function build(scene,noise,facing){
         }))
         cap(0,18.24,0,9.14,7.13,13,true,-PI*.5)
       }else{
-        box(0,11.56,4.41,69.2,23.11,9.72,masonry,k)
+        if(walk)box(0,17.025,4.41,69.2,12.18,9.72,masonry,k)
+        else box(0,11.56,4.41,69.2,23.11,9.72,masonry,k)
         at(0,0,4.41,0,()=>flat(69.55,10.38,23.21))
-        box(0,5.42,11.66,68.74,10.82,5.87,masonry,k)
+        if(!walk)box(0,5.42,11.66,68.74,10.82,5.87,masonry,k)
         at(0,0,11.66,0,()=>flat(69.02,6.13,11.21))
         for(let i=-4;i<=4;i++){
           const x=i*7.46
           for(let j=-1;j<=1;j++)light(x+j*1.73,13.73,9.36,1.26,6.93,cream,2)
           arch(x,18.09,9.39,2.92,.41,.59,cream,STONE,3.15)
+          if(walk)continue
           light(x,.36,14.71,i?3.09:4.19,i?6.25:7.29,cream,2,true)
           arch(x,6.28,14.86,2.67,.41,.47,limestone)
         }
@@ -551,7 +562,7 @@ function build(scene,noise,facing){
   layer(3,3,()=>cross(0,51.64,0,3.56))
   layer(4,5,()=>cross(0,57,0,3.56))
   // Portico surrounding the western court.
-  layer(3,5,()=>{
+  if(!walk)layer(3,5,()=>{
     box(-70.27,-.105,0,41.38,.38,67.93,cream)
     function portico(w,n){
       arcade(w,n,0,5.18,.39,white,.88,1.3)
@@ -682,6 +693,7 @@ function build(scene,noise,facing){
   })
   layer(7,7,()=>{
     tomb(-21,54,8.49,9.1)
+    if(walk)return
     // The pointed roof of Mahmud I's fountain in the western courtyard.
     at(-61.5,0,19,0,()=>{
       cyl(0,.08,0,7.51,.47,limestone)
@@ -694,6 +706,12 @@ function build(scene,noise,facing){
     })
   })
   return groups
+}
+
+// Keep the interactive construction study independent of the material
+// and collision pipeline used by the full-scale surrounding scene.
+export function elevationSkin(year){
+  return build(null,null,null,year===537?3:year===1453?5:7)
 }
 
 

@@ -347,7 +347,7 @@ export function basilica(m){
   shape.holes.push(new T.Path(perimeter.filter((p,i)=>!i||p.distanceTo(perimeter[i-1])>.01)))
   const gallery=new T.ShapeGeometry(shape).rotateX(-PI/2)
   m.put(gallery,'top',iv,0,G,0);m.put(gallery,'stone',charcoal,0,G-.29,0)
-  box(0,-.17,.5,66.7,.34,87,'floor')
+  box(0,-.17,.865,66.7,.34,87.73,'floor')
   // Side aisles, additional rows of columns, groin vaults and exterior openings.
   for(const side of signs){
     at(33.41*side,0,0,-side*PI/2,()=>{
@@ -455,7 +455,18 @@ export function basilica(m){
       })
       at(0,f,9.35,PI,()=>{
         if(f)windowBay(w*2,1.27,6.51,1.55,12,'stone',.74)
-        else{
+        else if(!i){
+          // Through passage between the two narthexes. The jambs continue up
+          // to the ceiling. Leave the centre and its floor unobstructed.
+          for(const side of signs){
+            box(side*(w+2.05)*.5,6,0,w-2.05,12,.76,'stone',iv)
+            for(let j=0;j<3;j++)box(side*(2.105+j*.135),2.73,.405,.12,5.46,.19+j*.11,j===1?'green':'stone',iv)
+          }
+          box(0,8.69,0,4.1,6.62,.76,'stone',iv)
+          for(let j=0;j<3;j++)box(0,5.45+j*.139,.41,4.99,.14,.2+j*.09,j===1?'green':'band')
+          box(0,7.52,.397,w*2,2.82,.11,'green')
+          box(0,9.04,.444,w*2,.19,.29,'lace')
+        }else{
           box(0,6,0,w*2,12,.76,'stone')
           at(0,0,.389,0,()=>panels(w*2,9))
           if(i%2===0)for(const s of signs)box(s*.83,2.69,.65,1.64,5.38,.14,'door')

@@ -1,7 +1,7 @@
 uniform sampler2D zBuffer,shadowMapSun;
 uniform mat4 viewInv,sunSpace;
 uniform vec3 eye,sun;
-uniform float steps,time;
+uniform float steps,time,inside;
 varying vec2 uv0;
 float rnd(vec2 p){return fract(52.982*fract(.06711056*p.x+.00583715*p.y));}
 vec3 positionAt(vec2 uv){
@@ -32,6 +32,10 @@ void main(){
   vec4 end=viewInv*vec4(uv0*2.-1.,depth*2.-1.,1.);
   vec3 delta=end.xyz/end.w-eye;
   float distanceEye=min(length(delta),98.);
+  if(inside<.5){
+    gl_FragColor=vec4(0.,0.,ambient(eye+delta,distanceEye),1.);
+    return;
+  }
   vec3 ray=normalize(delta);
   vec3 raySun=(sunSpace*vec4(ray,0.)).xyz*.5;
   vec3 start=(sunSpace*vec4(eye,1.)).xyz*.5+.5;

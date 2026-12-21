@@ -1,6 +1,6 @@
 # Image sources
 
-The built-in imagegen tool generated thirteen images for this project. Each heading names a JPEG file in public/art. Four additional textures prefixed with surviving- are photographs. See [photograph credits](lettering.md). FFmpeg encoded the JPEGs.
+The built-in imagegen tool generated fifteen images for this project. Each heading names an image file in public/art. Four additional textures prefixed with surviving- are photographs. See [photograph credits](lettering.md). FFmpeg encoded the JPEGs.
 
 ## dawn.jpg
 
@@ -78,3 +78,11 @@ UPPER RIGHT quadrant: full surface sample of pale golden yellow ochre mottled pl
 LOWER LEFT quadrant: replica of the exquisite intricate mid-19th-century Ottoman floral stenciled painting on vaulted ceilings in Hagia Sophia Istanbul; on a light straw-yellow old plaster ground a very large CENTERED exquisite eight-pointed dark indigo and oxidized vermilion symmetrical Ottoman floral filigree rosette of scrolling rumi leaves, corollas with many petals, warm ochre gold decoration. Spidery fine ornamental radiating arabesques around the outer circle, centered at the center of lower left quadrant with gold plaster surrounding it. 
 LOWER RIGHT quadrant: a repeating seamless tightly woven soft deep jade TURQUOISE TEAL wool mosque prayer carpet, subtle quiet tone-on-tone continuous small swirling Ottoman paisley foliage pattern in very similar shades of turquoise, the pile is visible. No borders. Full, deep saturated turquoise, low contrast. This must feel like a real tightly-knotted plush mosque carpet. 
 The cross where the textures meet is exactly at the center of the square image. No baked shadows. No words.
+
+## city.jpg
+
+A game development asset, square 2x2 four equal quadrants seamless texture atlas of four true photogrammetric ultra detailed material scans from the old city of Istanbul, edge to edge no gaps no border no labels. Orthographic photographed exactly straight on, flat overcast albedo with detailed local ambient occlusion in gaps. UPPER LEFT: antique creamy pale silvery limestone street flagstones, 5 courses rectangular slabs, weathered porous surface and chipped rounded corners, bits of grit, thin moss in cracks. UPPER RIGHT: Byzantine Roman Byzantine-era wall, 14 horizontal courses of flat thin ancient warm red terracotta BRICKS and pale sand mortar beds of almost equal thickness. LOWER LEFT: pale natural grey tan aged limewash plaster, salt efflorescence, fine crackle, areas of patches worn away. LOWER RIGHT: deep dark brown ancient oak straight vertical plank wood boards, vertical grain, sun worn edges and marks. Even exposure and tileable repeating pattern in every quadrant. Each quadrant fills exactly its own quarter of image. Incredibly realistic macro material details. 1:1.
+
+## foliage.png
+
+Transparent alpha game asset atlas of foliage on a transparent background, 1:1 square with four independent photoreal botanical cutouts in a 2 by 2 grid. Each fits neatly inside its own quarter with transparent edges; no labels. Top left: side view of a full mature Mediterranean dark green slender upright Italian cypress tree tall textured taper with trunk visible at bottom. Top right: side view of a lush dense bushy umbrella-shaped broadleaf tree canopy with lots of tiny distinct leaves and dark branching twigs, isolated from trunk underneath. Bottom left: isolated roughly circular clump of a small olive tree branch system with fine twigs and airy groups of several hundred sage green leaves, very fine gaps through foliage, no trunk. Bottom right: shrub of many colorful red and pale pink roses and small shiny dark green leaves, full bush for palace park garden. Soft natural skylight from above, no ground, realistic AAA game vegetation material library, high resolution individual leaves. Ensure the four objects do not touch.

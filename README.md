@@ -4,9 +4,9 @@ Run `npm ci` and `npm run standalone` to build the offline file. Open **The-Last
 
 ## Stand in one place
 
-Choose **537**, **1453** or **Today** on the title screen. Press **2** to stand in the nave, then **Q** to move forward in time or **Shift Q** to move back. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date. The same controls work on the gallery and during the ramp ascent.
+Choose **537**, **1453** or **Today** on the title screen. You begin at the west approach. Hold **W** to follow the central path through the open doors into Hagia Sophia. Hold **Shift** to move faster. Press **K** for the interactive district map or **O** to return to the entrance approach. Press **2** to stand in the nave, then **Q** to move forward in time or **Shift Q** to move back. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date. The same controls work on the gallery and during the ramp ascent.
 
-The three rooms share a common coordinate system. Your heading, pitch, floor, elevation and sun angle carry over. When a new solid occupies the same floor point, the engine searches outward for clear floor at the same elevation. Return before walking to recover the original position. A time change may reset a candlelight-only preset when the destination has no candles.
+The streets, court and three interiors share a common coordinate system. Your heading, pitch, floor, elevation and sun angle carry over. When a new solid occupies the same floor point, the engine searches outward for clear floor at the same elevation. Return before walking to recover the original position. A time change may reset a candlelight-only preset when the destination has no candles.
 
 ![A single view in three periods](stills/three-eras.jpg)
 
@@ -28,15 +28,23 @@ Observe the prayer rows and direction of the mihrab, the minbar, imperial lodge,
 
 Press **2**, then **V** to compare the same view of the nave. **G** hides or restores the people within the liturgy while retaining the portable furnishings and audio. If adding figures or furniture would put you inside an object, the program moves you to a nearby clear viewpoint.
 
+## A walk around the church
+
+**Shift + 1–6** takes you to the west approach, forecourt, southern square, east end, market and north lane. Press **K** to open the map. Select a number or its legend to travel there. The red marker and arrow show your current position and bearing. East is at the top, along the main axis of the church. The dashed line traces an open walk. **1** takes you directly into the narthex. Set your direction with mouse drag, the arrow keys or a slide on the right of a touch screen.
+
+Try **Shift + 3** and **Q** to compare the southern square. Span the centuries at **Shift + 5** to compare the storefronts. Step into the open court at **Shift + 2** and walk straight forward. Turn around to see the street from the narthex. The outdoor sound recedes as you enter. Spring water and gull calls are synthesized. A warm-up pause may occur on the first switch to each date.
+
+The walk has a 369 × 343 m boundary including the building footprints. The [historical notes on the square and streets](notes/city.md) explain the compressed spacing and reconstructed monuments. You can circle the Great Church. The outer residential streets, roofs, houses, stall layouts, greenery and terrain are interpretive scenery. The other buildings have no playable interiors. Visitors, merchants, modern crowds, traffic and distant districts are omitted. The open gate in 1453 permits a continuous walk. The chapter on refugees discusses the closing of the doors. These exterior choices also apply in architectural study mode.
+
 ## A route through 1453
 
 1. At the entrance press **B** to look up at the emperor kneeling before Christ. Press **1** to face the open doors. In the liturgy, walk forward a few steps and turn toward the candle stands. Press **E** when the prompt appears.
 2. Enter the nave. **J** brings you close to the Hodegetria. Press **3** to study the ring of windows, then **2** and **Y** to see the light travel across the nave. The time control spans 5 minutes to 4 hours 45 minutes after geometric sunrise. Try **4h 05m** to see the beams high in the dome. **0** restores the initial sun, light and exposure.
 3. At **5**, look down at the Omphalion pavement. **R** takes you to the imagined service. The sanctuary approach ends at the screen.
 4. Return to the narthex. Facing the open doors, turn left to reach the ramp or press **6**. Walk around the stone core to the upper level. Cross the gallery over the entrance hall, then follow the south gallery to the Deësis and donor mosaics. **M** opens the clickable [floor plan](notes/plan.svg). **H** opens the [longitudinal section](notes/section.svg).
-5. Use **N** to browse 20 subjects and historical questions. Each essay has source links and a button for a relevant view. **T** opens the exterior model. Select an era, use the arrow keys or press **Play**. Drag to orbit, Shift-drag to pan, scroll or pinch to zoom and double-click for the initial view.
+5. Use **N** to browse 26 subjects and historical questions. Each essay has source links and a button for a relevant view. **T** opens the exterior model. Select an era, use the arrow keys or press **Play**. Drag to orbit, Shift-drag to pan, scroll or pinch to zoom and double-click for the initial view.
 
-The exterior has eight stages. The first three separate the footprint, piers and vaults to explain the building process. The first dome, higher replacement, late Byzantine repairs, Ottoman additions and present silhouette follow. The model is a simplified study. Construction order, decorative finishes, the lost atrium, the first dome and auxiliary buildings include conjecture. **Walk inside** names the available interior for each stage. Footprint through 537 opens the first church. 562 and 1453 lead to the late Byzantine interior. The Ottoman and final stages lead to Today. Enter from the launcher for the nave, or from a walk to retain your viewpoint.
+The separate construction model has eight stages. The first three separate the footprint, piers and vaults to explain the building process. The first dome, higher replacement, late Byzantine repairs, Ottoman additions and present silhouette follow. The model is a simplified study. Construction order, decorative finishes, the lost atrium, the first dome and auxiliary buildings include conjecture. **Walk inside** names the available interior for each stage. Footprint through 537 opens the first church. 562 and 1453 lead to the late Byzantine interior. The Ottoman and final stages lead to Today. Enter from the launcher for the nave, or from a walk to retain your viewpoint.
 
 ## Controls
 
@@ -44,6 +52,8 @@ The exterior has eight stages. The first three separate the footprint, piers and
 
 | Key or gesture | Action |
 | --- | --- |
+| K, O | District map, return to the west approach |
+| Shift + 1–6 | West approach, forecourt, southern square, east end, market, north lane |
 | Q, Shift Q | Next or previous era at this spot |
 | Z, X, F | 537, 1453 or Today |
 | WASD, Shift | Walk, walk faster |
@@ -72,11 +82,13 @@ The late Byzantine scene uses metre units, a 55.60 m dome crown, a 31.87 m nomin
 
 The historical sources support subjects and dimensions to varying degrees. The painted panels, carved ornament, mosaic faces and Greek lettering were generated for this interpretation. The inscriptions are unsuitable for transcription. The 62 animated figures share four principal portrait textures. Facial animation, hair, hands, robes and crowd interaction remain simplified. Some poses may intersect at close range. The broad gestures follow the musical phrases. The four chant studies use synthesized vowels, melodic lines and responses in a 156-second cycle. They suggest the Kyrie, Trisagion, Alleluia and Doxa. The words are incomplete and the melodies are original. A synthetic reverberation tail reaches 10.6 seconds in the nave.
 
+The outdoor renderer shares the HDR buffer and depth with the hall at the west entrance. A 4096-pixel sunlight shadow map works alongside a 2048-pixel nearby map. The exterior uses hemisphere light, directional illumination, footprint occlusion and the sky for reflections. The indoor indirect calculation does not extend across the whole city.
+
 The WebGL 2 renderer uses half-float HDR, tone mapping, depth-based volume scattering and contact occlusion. Half-metre voxels feed an offline diffuse light calculation. Each era has an independent 84 × 60 × 92 grid that records sky, lamp and six indirect sunlight fields. The renderer interpolates these as the sun moves. The solar direction uses an approximate declination, the latitude of Constantinople and a church axis about 33.5° south of geographic east. A depth map provides direct shadows. A reflected camera supplies the main floor image. A parallax-corrected cube map supplies the reflections in bronze and marble. The last taper lit supplies extra local light. Older flames remain visible. The atmospheric conditions, glazing, reflected light and shadows are approximations.
 
 ## Source and checks
 
-Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The portable build checks the embedded resources against the originals.
+Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, six map positions and six outdoor story views, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The portable build checks the embedded resources against the originals.
 
 To rebuild assets, run `node checks/plan.mjs` for the drawings. Run `node checks/bake.mjs 537`, `node checks/bake.mjs 1453` and `node checks/bake.mjs 2026` for the three diffuse fields. The optional `node checks/voices.mjs` rebuilds the audio with FFmpeg. The included assets are ready to use.
 
@@ -84,6 +96,6 @@ Desktop WebGL checks used the in-app browser at 1280 × 720. The portable file w
 
 ## Film production
 
-The films use a separate capture tool. The walkthrough contains no scripted camera. In development visit `/checks/film.html?survey` on the local server. **Comparison** records the two triptychs. **Proof** writes representative frames. **Render movie** captures two complete 900-frame sequences with a 30 fps animation clock. The status text gives a local temporary directory. Pass that path to `sh ../Sophia-Films/encode.sh "/path/to/frames"` from the sophia directory to synthesize the score and encode both cuts with FFmpeg. This rewrites the two film files. The production tools and capture endpoints are excluded from the standalone build.
+The films use a separate capture tool. The walkthrough contains no scripted camera. In development visit `/checks/film.html?survey` on the local server. **Comparison** records the two district triptychs. **Proof** writes representative frames. **Render movie** captures two complete 720-frame sequences with a 30 fps animation clock. The status text gives a local temporary directory. Pass that path to `sh ../Sophia-Films/encode-city.sh "/path/to/frames"` from the sophia directory to apply loudness normalization to The Great Church and encode both cuts with FFmpeg. This writes City-Instagram.mp4 and City-X.mp4. The previous edit is preserved in checks/director-original.js. The production tools and capture endpoints are excluded from the standalone build.
 
 [Historical sources](notes/research.md) · [Image prompts](notes/prompts.md) · [Licenses](notes/licenses.txt)

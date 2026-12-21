@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090a0b">
-<meta name="description" content="Walk through Hagia Sophia in 537, at first light on 29 May 1453 and in present-day Istanbul. A first-person historical experience.">
 <title>The Last Dawn · Hagia Sophia</title>
+<meta name="description" content="Walk through Hagia Sophia and the district around it in 537, 1453 and Istanbul today. Change eras at the same spot and explore the historical evidence.">
 <link rel="icon" href="./seal.svg">
 <link rel="preload" as="image" href="./art/dawn.jpg">
 <link rel="stylesheet" href="./src/style.css">
@@ -29,7 +29,7 @@
    <button id="service" class="path"><svg viewBox="0 0 36 36"><path d="M18 2c1 4-5 6-5 11a5 5 0 1 0 10 0q0-4-5-11Zm0 16v3m-4-1h8v10h-8zM8 30h20m-18 3h16M5 12l3 1M7 6l3 2m21 4-3 1m1-7-3 2"/></svg><span>1453<small>The last Byzantine dawn</small></span></button>
    <button id="today" class="path"><svg viewBox="0 0 36 36"><path d="M2 31h32M6 28V13l-2 5h4l-2-5V8M30 28V13l-2 5h4l-2-5V8M10 28v-9a8 8 0 0 1 16 0v9M9 19h18M14 28v-6m4 6v-6m4 6v-6M18 11V8m2-5a3 3 0 1 1-4-1 3 3 0 0 0 4 1Z"/></svg><span>Today<small>Ayasofya Mosque</small></span></button>
   </nav>
-  <span id="trail">Walk with WASD &nbsp; · &nbsp; Switch eras with Q &nbsp; · &nbsp; Controls with P</span>
+  <span id="trail">WASD to walk &nbsp; · &nbsp; Q eras &nbsp; · &nbsp; K city map &nbsp; · &nbsp; P controls</span>
   <button id="enter"><span></span><em>Resume</em><span></span></button>
   <p id="message" role="status"></p>
  </section>
@@ -48,11 +48,9 @@
     <div id="timeSwitch"></div>
     <div id="choice" title="V to switch reconstructions"></div>
     <p id="modeNote"></p>
-    <h3>Viewpoints</h3><div id="destinations"></div>
-    <div id="shortcuts">
-      <button id="seePlan"><kbd>M</kbd> Floor plan</button><button id="seeSection"><kbd>H</kbd> Section</button>
-      <button id="seeCommands"><kbd>/</kbd> Commands</button><button id="seeHistory"><kbd>N</kbd> Notes</button>
-    </div>
+    <h3>Outdoors <kbd>Shift + 1–6</kbd></h3><div id="cityStops"></div>
+    <button id="seeCity"><kbd>K</kbd> District map</button>
+    <h3>Inside Hagia Sophia</h3><div id="destinations"></div>
   </div>
   <div class="controlColumn">
     <h3>Light &amp; sound <kbd>L</kbd></h3>
@@ -65,6 +63,10 @@
     <div class="rows"><select id="voices" aria-label="Choose chant"></select><button id="nextVoice">Next <kbd>C</kbd></button></div>
     <div class="rows"><label for="quality">Rendering</label><select id="quality"><option value="auto">Adaptive</option><option value="high">High</option><option value="low">Performance</option></select></div>
     <button id="toTimeline">Construction history <kbd>T</kbd></button>
+    <div id="shortcuts">
+      <button id="seePlan"><kbd>M</kbd> Floor plan</button><button id="seeSection"><kbd>H</kbd> Section</button>
+      <button id="seeCommands"><kbd>/</kbd> Commands</button><button id="seeHistory"><kbd>N</kbd> Notes</button>
+    </div>
   </div>
  </div>
  <dl class="movement">

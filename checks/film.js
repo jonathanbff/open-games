@@ -6,6 +6,18 @@ const {camera,light}=game
 const blob=(canvas,q=.956)=>new Promise(ok=>canvas.toBlob(ok,'image/jpeg',q))
 const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('bar').append(b)}
 const views={
+ west:[0,1.65,112,.306,0],
+ plaza:[82,1.65,73,.239,.84],
+ square:[82,1.65,73,.24,-.39],
+ market:[38,1.65,148,.095,1.72],
+ east:[-65,1.65,-70,.27,-2.395],
+ north:[-74,1.65,-13,.31,-1.74],
+ court:[0,1.65,68,.31,0],
+ gate:[0,1.65,53,.131,0],
+ portal:[0,1.65,46,.08,0],
+ park:[83,1.65,34,.118,-1.74],
+ vista:[119.7,1.65,34,.245,1.628],
+ arch:[85,1.65,119,.38,0],
  nave:[0,1.65,26,.404,0],
  entry:[0,1.65,39.27,.115,0],
  gallery:[0,13.65,32.83,.219,0],
@@ -48,11 +60,11 @@ async function save(){
 async function batch(){
  for(year of [537,1453,2026]){
   setup(year,58)
-  for(angle of Object.keys(views)){
+  for(angle of Object.keys(views).slice(0,12)){
     point(views[angle]);await save()
   }
  }
- status.value='30 stills captured'
+ status.value='36 stills captured'
 }
 for(const y of [537,1453,2026])button(labels[y],()=>{year=y;preview()})
 button('Capture all',batch)
@@ -72,7 +84,7 @@ async function compare(gallery){
  light.resize('high',1,panel,h)
  for(const [i,era] of [537,1453,2026].entries()){
    setup(era,58)
-   point(gallery?[20,13.65,3.2,.238,Math.PI]:[0,1.65,26,.379,0],gallery?67:88)
+   point(gallery?views.plaza:[-129,38,94,-.032,-.94],gallery?79:53)
    draw(5.1)
    const x=i*panel
    pen.drawImage(canvas,x,0)
@@ -82,10 +94,10 @@ async function compare(gallery){
    pen.textAlign='center';pen.fillStyle='#ffedce';pen.font='500 52px Cinzel'
    pen.fillText(era===2026?'Today':String(era),x+panel/2,h-77)
    pen.fillStyle='#edcf9c';pen.font='600 21px "Manrope Variable"'
-   pen.fillText((gallery?['South gallery','Deësis · conjectural','Deësis · surviving mosaic']:['Justinian’s church','The last Byzantine dawn','Ayasofya Mosque'])[i],x+panel/2,h-35)
+   pen.fillText((gallery?['Constantinople','Constantinople','Istanbul']:['Justinian’s church','The last Byzantine dawn','Ayasofya Mosque'])[i],x+panel/2,h-35)
    if(i){pen.fillStyle='#322919';pen.fillRect(x-1,0,2,h)}
  }
- const resp=await fetch('/__capture',{method:'POST',headers:{'X-View':gallery?'gallery-compare':'three-eras'},body:await blob(film,.96)})
+ const resp=await fetch('/__frame',{method:'POST',headers:{'X-Frame':gallery?'wide-8898':'wide-8897'},body:await blob(film,.96)})
  if(!resp.ok)throw Error('Sheet did not save')
  light.resize('auto',1,1984,1116)
 }

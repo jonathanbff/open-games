@@ -10,7 +10,7 @@ import {gather} from './people'
 import {atmosphere} from './air'
 
 export async function create(){
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.038,149)
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.095,645)
   const m=new Model()
   basilica(m)
   const light=await renderHall(m,scene,camera,document.querySelector('#world'))
@@ -53,6 +53,7 @@ export async function create(){
     live=year===537?early:late
     const active=rooms[mode]
     m.bounds=active.bounds
+    m.bounds.city=light.city.select(year)
     m.wicks=mode===4?old.wicks:ceremonial.visible?furniture.wicks:[]
     const moved=player?settle(player,m.bounds):0
     light.switchRoom(active,mode!==0&&mode!==3,live.group,year)

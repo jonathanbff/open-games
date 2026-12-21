@@ -1,3 +1,5 @@
+import {drawCity} from './citymap.js'
+import {cityPlaces,outdoor} from './district.js'
 import {years,eraName,yearLabel} from './chronology.js'
 import {museum} from './museum.js'
 import {walker} from './walk'
@@ -139,6 +141,7 @@ function refreshMenu(){
     'The architecture of the first church. The lost dome profile and early ornament are estimates.'):service?
     '29 May 1453. The people, service and portable icons are an imagined gathering at dawn.':
     'Study surviving architecture and mosaic subjects. Geometry, colors and light are approximations.'
+  $('modeNote').textContent+=' The district is an interpretation.'
   const stops=panels('destinations')
   names().forEach((name,i)=>{stops[i].lastChild.textContent=name})
   for(const i of [9,10])stops[i].lastChild.textContent=(i===9?'Service':'Icons')+(service?'':' · 1453')
@@ -250,6 +253,19 @@ for(const [i,y] of years.entries())addControl('timeSwitch',yearLabel(y),eraKeys[
   changeEra(y);dialog.close();begin()
 })
 for(const [i,label] of ['Documented','Liturgy'].entries())addControl('choice',label,i?'V':'',()=>changeEra(year,!!i))
+function streetKey(e){
+  const dest=e.code==='KeyO'?0:e.shiftKey&&/^Digit[1-6]$/.test(e.code)?Number(e.code.at(-1))-1:-1
+  if(dest<0&&e.code!=='KeyK')return false
+  e.stopPropagation();e.preventDefault()
+  if(!e.repeat){
+    if(dest<0)openBook(3)
+    else if(dialog.open)visit(cityPlaces[dest])
+    else {place(player,cityPlaces[dest]);notice(cityPlaces[dest][0]+' · '+yearLabel(year))}
+  }
+  return true
+}
+for(const [i,stop] of cityPlaces.entries())addControl('cityStops',stop[0],i?'⇧'+(i+1):'O',()=>visit(stop))
+$('seeCity').onclick=()=>openBook(3)
 for(const [i,[name]] of places.entries())addControl('destinations',name,String(i+1),()=>visit(i))
 addControl('destinations','Service','R',()=>visit(3,true,'service',1453))
 addControl('destinations','Icons','J',()=>visit(1,true,'icons',1453))
@@ -273,6 +289,7 @@ $('first').onclick=()=>{changeEra(537,true);begin()}
 $('today').onclick=()=>{changeEra(2026);begin()}
 dialog.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||['SELECT','INPUT'].includes(e.target.tagName))return
+  if(streetKey(e))return
   if(eraKey(e)){dialog.close();begin();return}
   if(e.code==='KeyP'||e.code==='Escape'&&paused){e.preventDefault();e.stopPropagation();dialog.close();begin()}
   else if(/^Digit[1-9]$/.test(e.code)){e.preventDefault();e.stopPropagation();visit(Number(e.code.slice(-1))-1)}
@@ -357,17 +374,29 @@ function openBook(showMap){
 function changePage(showMap){
   mapPage=showMap
   guidebook.classList.toggle('wide',!!showMap)
-  $('bookTitle').textContent=showMap?yearLabel(year)+(showMap===2?' · Section':' · Floor plan'):'Commands'
+  $('bookTitle').textContent=showMap?yearLabel(year)+(showMap===3?' · District':showMap===2?' · Section':' · Floor plan'):'Commands'
   $('charts').hidden=!showMap
-  $('charts').textContent=showMap===2?'Floor plan':'Section'
+  $('charts').textContent=showMap===3||showMap===2?'Floor plan':'Section'
   $('plan').hidden=$('location').hidden=showMap===2
   $('sectionDrawing').hidden=showMap!==2
   $('switchPage').textContent=showMap?'Commands':'Floor plan'
   $('pages').hidden=!showMap;$('commands').hidden=showMap
   query.value=''
+  if(showMap===3){
+    point.style.display=''
+    lastChart=null
+    const p=player?.p||{x:0,z:112,yaw:0}
+    mapStops=drawCity($('plan'),point,p,game?.m.bounds.city?.bounds,year,dest=>{
+      guidebook.close();document.body.classList.remove('reading');visit(dest)
+    })
+    $('location').textContent='Red marks your position. Select a number or a place name to travel.'
+    $('dismiss').focus()
+    return
+  }
   if(showMap){
     drawPlan()
     const p=player?.p||{x:0,y:0,z:39.27,yaw:0}
+    point.style.display=outdoor(p)?'none':''
     const level=p.y>6
     point.setAttribute('transform','translate('+((level?1022:377)+p.x*7.22)+' '+(524+p.z*7.22)+') rotate('+(-p.yaw*180/Math.PI)+')')
     for(const [i,g] of mapStops.entries()){
@@ -380,7 +409,7 @@ function changePage(showMap){
       g.setAttribute('tabindex',here?-1:0)
       g.style.pointerEvents=here?'none':'auto'
     }
-    $('location').textContent=(p.angle!=null?'Ramp':level?'Gallery':'Ground floor')+' · '+yearLabel(year)+' · Select a number to visit that position.'
+    $('location').textContent=(outdoor(p)?'Outdoors · K for district map':p.angle!=null?'Ramp':level?'Gallery':'Ground floor')+' · '+yearLabel(year)+' · Select a number to visit that position.'
     $('dismiss').focus()
   }else{filter();query.focus()}
 }
@@ -397,6 +426,8 @@ const actions=[
   ['Experience','1453 · Documented features','architecture evidence',()=>chooseMode(false)],
   ['Experience','1453 · Imagined liturgy','worship',()=>chooseMode(true,true)],
   ['Experience', 'Toggle worshippers','hide show people congregation',()=>chooseMode(true,!service||!people),'G'],
+  ['City','District map','outdoor city streets',null,'K'],
+  ...cityPlaces.map(([name,,,,,,alias],i)=>['City',name,alias,()=>place(player,cityPlaces[i]),i?'⇧'+(i+1):'O']),
   ['Visit','Imagined service','mass prayer clergy',()=>{chooseMode(true,true);place(player,special.service)},'R'],
   ['Visit','Painted icons','Virgin Christ panel Hodegetria',()=>{chooseMode(true,true);place(player,special.icons)},'J'],
   ['Visit','Lunette','emperor portal',()=>place(player,special.door),'B'],
@@ -420,7 +451,7 @@ function runAction(a){
       guidebook.close();document.body.classList.remove('reading')
       chapterOrigin=resumeAfterBook;fromControls=fromInfo
       openMuseum(a[4]==='T')
-    }else changePage(a[4]==='H'?2:1)
+    }else changePage(a[4]==='K'?3:a[4]==='H'?2:1)
     return
   }
   if(!ready){status.textContent='Preparing the cathedral…';return}
@@ -452,18 +483,18 @@ query.addEventListener('input',filter)
 $('search').onsubmit=e=>{e.preventDefault();list.querySelector('button')?.click()}
 $('dismiss').onclick=()=>closeBook()
 $('switchPage').onclick=()=>changePage(mapPage?0:1)
-$('charts').onclick=()=>changePage(mapPage===2?1:2)
-$('seePlan').onclick=()=>openBook(true)
+$('charts').onclick=()=>changePage(mapPage===1?2:1)
+$('seePlan').onclick=()=>openBook(1)
 $('seeSection').onclick=()=>openBook(2)
 $('seeCommands').onclick=()=>openBook(false)
 guidebook.addEventListener('cancel',e=>{e.preventDefault();closeBook()})
 guidebook.addEventListener('keydown',e=>{
   e.stopPropagation()
   if(e.repeat&&mapPage)return
-  if(mapPage&&/^[1-9]$/.test(e.key)){mapStops[+e.key-1].dispatchEvent(new MouseEvent('click'));return}
-  if(mapPage&&(e.code==='KeyM'||e.code==='KeyH')){
+  if(mapPage&&/^[1-9]$/.test(e.key)){mapStops[+e.key-1]?.dispatchEvent(new MouseEvent('click'));return}
+  if(mapPage&&(e.code==='KeyK'||e.code==='KeyM'||e.code==='KeyH')){
     e.preventDefault()
-    const dest=e.code==='KeyM'?1:2
+    const dest=e.code==='KeyK'?3:e.code==='KeyM'?1:2
     if(Number(mapPage)===dest)closeBook()
     else changePage(dest)
     return
@@ -487,7 +518,7 @@ function launch(){
   if(pendingPlace!==null){place(player,pendingPlace);pendingPlace=null}
   wanted=false;running=true;status.textContent='';veil.classList.add('away');veil.inert=true
   last=performance.now();frames=seconds=0
-  notice(modeName()+(relocated?' · Moved to clear floor':paused?'':matchMedia('(pointer:coarse)').matches?' · Two fingers for controls':' · Q to switch · P for controls'))
+  notice(modeName()+(relocated?' · Moved to clear floor':paused?'':matchMedia('(pointer:coarse)').matches?' · Two fingers for controls':outdoor(player.p)?' · Shift + W to enter · K map':' · Q to switch · P for controls'))
   relocated=false
   frameHandle=requestAnimationFrame(loop)
 }
@@ -564,7 +595,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pause();openControls();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return
   if(measure&&measure.key(e.key))return
-  if(eraKey(e))return
+  if(streetKey(e)||eraKey(e))return
   if(e.repeat&&!e.code.startsWith('Arrow')){e.preventDefault();return}
   if(e.key==='/'||['Slash','Backquote','KeyM','KeyH'].includes(e.code)){
     e.preventDefault();openBook(e.code==='KeyH'?2:e.code==='KeyM'?1:0);return
@@ -645,8 +676,8 @@ function loop(now){
   }
   player.step(dt)
   const {p}=player
-  if(service&&entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
-  if(service&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
+  if(service&&!outdoor(p)&&entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
+  if(service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
   game.animate(t,boom>=0?t-boom:-1,sound.phase);sound.update(p)
   interaction()
   game.light.draw(t,dt)
@@ -666,6 +697,8 @@ function loop(now){
 async function prepare(){
   game=await create()
   player=walker(game.m,game.camera,sound)
+  if(!(import.meta.env.DEV&&new URLSearchParams(location.search).has('survey')))place(player,cityPlaces[0])
+  if(guidebook.open&&mapPage===3)changePage(3)
   if(sunMinutes!==58)game.light.setSun(sunMinutes)
   game.light.setLight(presets[lighting][1],presets[lighting][2],2**ev)
   if(quality!=='auto')game.light.resize(quality)
