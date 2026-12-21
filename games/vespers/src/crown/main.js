@@ -314,17 +314,25 @@ function cycle(stamp){
 async function boot(){
  stage=await makeStage(canvas)
  hud=makeHud(stage)
+ duel=makeDuelHud(stage)
  audio.sites=stage.keep.fires
  game=new Campaign(stage.keep.obstacles,null,dispatch)
  poses=makePresentation(game)
- input=controls({view:stage.focus,isPlaying:()=>layer==='play'&&!director,shortcut,unlock:()=>{if(ready)audio.unlock()}})
+ input=controls({view:stage.focus,isPlaying:()=>layer==='play'&&!director,
+  dueling:()=>game.practice||!!game.lock,
+  closeFight:()=>!!game.nearest(3.3),
+  opening:()=>game.riposteTime>0||game.counterLine===input.weapon.line,
+  shortcut,unlock:()=>{if(ready)audio.unlock()}})
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(b&&!b.disabled)action(b.dataset.act||b.id)
  })
  window.addEventListener('resize',resize)
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&layer==='play'&&!director)pause()
+  if(document.hidden&&layer==='play'&&!director){
+   if(game.practice)input.clear()
+   else pause()
+  }
   if(audio.ctx)audio.pause(document.hidden||layer==='modal')
   clock()
  })
@@ -333,7 +341,8 @@ async function boot(){
  resize()
  sound()
  home()
- stage.draw(game,1/60,'title')
+ if(location.hash==='#practice')practice()
+ stage.draw(game,1/60,layer)
  ready=true
  $('load').classList.add('loaded')
  setTimeout(()=>show('load',false),800)
