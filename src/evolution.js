@@ -193,6 +193,23 @@ function build(scene,noise,facing){
       if(i<n)arch(x+step/2,y+h,0,step/2,.37,d,brick,BRICK,arc)
     }
   }
+  function scaffold(x,y,z,w,h,rot=0){
+    at(x,y,z,rot,()=>{
+      const n=Math.ceil(w/4),m=Math.ceil(h/3.4)
+      for(let j=0;j<=n;j++){
+        const a=w*(j/n-.5),b=a+w/n
+        for(const s of signs)box(a,h*.5,s*.75,.154,h+.6,.154,oak,WOOD)
+        for(let k=0;k<m;k++){
+          const f=k*h/m
+          box(a,f+.42,0,.167,.137,1.96,bronze,WOOD)
+          if(j<n){
+            bar([a,f+.46,.87],[b,f+.46+h/m,.87],.113,oak,WOOD)
+            box((a+b)*.5,f+.43,0,w/n,.12,1.52,k%3===0?oak:ashlar,WOOD)
+          }
+        }
+      }
+    })
+  }
   function cross(x,y,z,h){
     cyl(x,y+.15,z,.64,.31,bronze,PLAIN,.39)
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
