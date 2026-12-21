@@ -76,6 +76,23 @@ atlas.style.cssText='width:540px;height:960px';area.appendChild(atlas);document.
 const city=await createCityAnimation(atlas,()=>{},2)
 const coin=await coinRig()
 let eventId=0,prevBuilding=-1
+function building(n,small){
+ const t=n/fps
+ if(n<=prevBuilding||prevBuilding===-1){
+    prevBuilding=491
+    for(let i=0;i<39;i++)study.shot(0,.435,.893,1.28,width,height)
+ }
+ for(let m=prevBuilding+1;m<=n;m++){
+   const dt=m/fps-8.2,p=dt/8.05,stage=dt<.39?0:dt<1.2?1:dt<2.05?2:dt<5.79?3:4
+   const cut=ease((dt-3.86)/.79)*(1-ease((dt-5.7)/.74))
+   study.illustrate({cut})
+   const a=.435+1.056*p,b=.893-.46*ease(p*1.93)+.125*ease((p-.43)*2.4)
+   const k=1.24+.295*ease(p*2.26)+.29*ease((p-.36)*3.9)-.37*ease((p-.724)*3.94)
+   study.shot(stage,a,b,k,width,height)
+ }
+ prevBuilding=n
+ ink.drawImage(model,0,0)
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
