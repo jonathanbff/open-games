@@ -142,3 +142,15 @@ Byzantine accounts and later descriptions associate Christ Pantokrator, Christ a
 
 [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
 
+### The Virgin and Child
+
+c. 867 · View 4 · Sanctuary
+
+Look above the windows at the eastern end of the nave. The Virgin sits on a throne in a field of gold, holding Christ on her lap. The curved surface gives both figures a commanding place above the sanctuary.
+
+The patriarch Photios preached on an image of the Virgin and Child in 867. Scholars connect that sermon with this mosaic. An inscription around the apse celebrated the return of sacred images after Byzantine Iconoclasm, the long dispute over whether such images belonged in worship.
+
+The inscription makes a claim about restoration. Historians still ask whether a comparable figure ever occupied this particular surface before the controversy. Even a public declaration in mosaic needs to be read in context.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117)
+
