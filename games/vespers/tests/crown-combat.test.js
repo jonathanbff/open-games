@@ -69,6 +69,33 @@ test('all three cuts register once, only after crossing the contact phase', () =
   }
 })
 
+test('walls interrupt strikes, and a timed parry stuns only a frontal attacker', () => {
+  const wall = { x: 0, z: 5.11, w: 3.1, d: .28 }
+  const blocked = duel([wall])
+  blocked.game.step(dt, { attack: true })
+  runFor(blocked.game, .54)
+  assert.equal(blocked.foe.hp, blocked.foe.maxHp)
+
+  const { game, p, foe, events } = duel()
+  game.step(dt, { block: true })
+  foe.action = 'attack'
+  game.wound(p, foe.damage, foe)
+  assert.equal(p.hp, p.maxHp)
+  assert.equal(foe.action, 'stun')
+  assert.equal(game.run.parries, 1)
+  assert.equal(p.focus, 60)
+  assert.equal(events.at(-1).type, 'parry')
+  game.wound(foe, 20, p)
+  assert.equal(foe.hp, foe.maxHp - Math.round(20 * 1.48))
+
+  const behind = duel()
+  behind.game.step(dt, { block: true })
+  behind.foe.z = behind.p.z + 1
+  behind.foe.action = 'attack'
+  behind.game.wound(behind.p, 17, behind.foe)
+  assert.equal(behind.game.run.parries, 0)
+  assert.equal(behind.p.hp, behind.p.maxHp - 17)
+})
 
 
 
