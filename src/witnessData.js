@@ -158,4 +158,15 @@ export const leaves = [
     url: sources.galataTower.url,
     stage: null, event: 'second-east-fall'
   },
+  {
+    id: 'city-water-road',
+    title: 'Water overhead',
+    clue: 'Stand below the Aqueduct of Valens. Look up at both tiers of arches.',
+    entry: 'We used to count the arches as we walked. I always lost my place where the second row began. My pen has done the very same thing.',
+    document: 'A channel through the hills',
+    extract: 'The bridge was a small part of a much longer water supply. Engineers brought spring water from Thrace through roughly 250 kilometres of channels in the fourth century alone.',
+    source: 'Martin Crapper · Water History',
+    url: sources.waterHistory.url,
+    stage: null, event: 'valens'
+  },
 ]
