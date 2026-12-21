@@ -117,3 +117,9 @@ body.reading .pause{visibility:hidden;opacity:0;transition:none}
  #prayer p,#prayer p[lang]{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){#prayer,#prayer.still,.gesture circle{transition:none}}
+#prayer:not(.guided){padding:clamp(25px,6vh,62px) 11px max(2.8vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#090604a8 76%,#080605de)}
+#prayer:not(.guided) .gesture{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#prayer:not(.guided) p{font-size:clamp(16px,2.36vh,21px);margin:.12em 0}
+#prayer:not(.guided) p[lang]{font-size:clamp(17px,2.8vh,25px)}
+#prayer:not(.guided) small{font-size:12px;margin-top:1.35vh;opacity:.9}
+@media(max-height:500px){#prayer:not(.guided) small{display:none}}
