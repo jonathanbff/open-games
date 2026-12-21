@@ -39,3 +39,50 @@ function chirp(audio,t,pan,f,end,length,amp,drop=false){
   v.connect(p)
   audio.play(s,v,t,length+.01)
 }
+export function atmosphere(audio,index){
+  const c=audio.ctx
+  if(!c)return
+  audio.playerBus.gain.value=[.34,.43,.29][index]
+  audio.guideBus.gain.value=.29
+  audio.choirBus.gain.value=[.55,.87,.69][index]
+  audio.bellBus.gain.value=.71
+  function bed(kind,volume){
+    const s=c.createBufferSource()
+    s.buffer=buffer(c,9,kind)
+    s.loop=true
+    const g=c.createGain()
+    g.gain.value=volume
+    g.connect(audio.master)
+    audio.play(s,g,c.currentTime)
+    return g.gain
+  }
+  bed(['leaves','cavern','pass'][index],.84)
+  const near=bed(index===2?'embers':'water',0)
+  let next=c.currentTime+[.64,1.42,2][index],level=-1
+  return function advance({progress,lit}){
+    const now=c.currentTime
+    const close=progress/32
+    const volume=index===2?.055+.25*Math.sin(4*Math.PI*close)**8+(lit?.89:0):
+      index===1?.37+.13*Math.sin(close*5):.06+.32*close**4+(lit?.72:0)
+    if(Math.abs(volume-level)>.012){
+      near.setTargetAtTime(volume,now,.17)
+      level=volume
+    }
+    if(now+.12<next||index===2)return
+    const t=Math.max(now+.01,next)
+    const side=(Math.random()>.5?1:-1)*(.36+.48*Math.random())
+    if(index===0){
+      const a=2130+Math.random()*800
+      chirp(audio,t,side,a,a*1.26,.24,.017)
+      chirp(audio,t+.156,side,a*1.26,a*.9,.27,.014)
+      if(Math.random()>.43)chirp(audio,t+.45,side,a*.94,a*1.16,.25,.009)
+      next=t+2.2+Math.random()*3.5
+    }else{
+      const a=465+Math.random()*500
+      chirp(audio,t,side,a,a*1.6,.25,.075,true)
+      chirp(audio,t+.167,-side,a,a*1.6,.29,.022,true)
+      chirp(audio,t+.383,side,a,a*1.6,.36,.012,true)
+      next=t+.71+Math.random()*2.44
+    }
+  }
+}
