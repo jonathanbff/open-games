@@ -84,8 +84,9 @@ export class KeepSound extends AbbeyAudio{
    if(type==='parry')note(790,1660,.69,.16,.034,1.6,true)
   }else if(type==='swing'||type==='dodge'||type==='windup'){
    const wind=type==='windup'
-   note(270,wind?1240:2500,.42,.19,wind?0:a===p?.092:0,1.08)
-   note(1510,174,.43,.13,wind?.18:a===p?.19:.05,1.25)
+   const lead=a===p&&type==='swing'?a.period*.48-.124:0
+   note(270,wind?1240:2500,.42,.19,lead,1.08)
+   note(1510,174,.43,.13,wind?.18:lead+.059,1.25)
    if(wind)note(440,588,.44,.036,.1,0,true)
   }else if(type==='gate'){
    for(let j=0;j<11;j++)note(1470-j*66,72,.53,.29,j*.164,.69,true)
