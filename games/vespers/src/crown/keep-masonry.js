@@ -1,0 +1,93 @@
+import {tau} from '../lands/court-batch.js'
+const {sin,cos,PI,floor,abs,max,min,hypot}=Math
+const sides=[-1,1]
+
+// The camera can approach every wall. Even the stone floor uses actual cuts,
+// shallow bevels, staggered bonds and dark mortar under the chipped edges.
+export function ground(r,zone) {
+  const {g,m,random}=r,{quad,grid,box}=g
+  const link=zone===3
+  const width=link?5:26,depth=link?8:24
+  const rows=link?12:[59,39,29][zone],rh=depth/rows
+  const palette=[
+    [0xb7a697,0xd3c5b4,0xcac5bd,0xc9beb0,0xe9d5bc,0xbab1aa],
+    [0xb8b9ad,0x919786,0xc7c7b4,0xb7b5a1],
+    [0xb3bac7,0xb6adad,0xc5c6ce,0xaeb4b8],
+    [0x9c8d82,0xaaa19c,0xbab1a2]
+  ][zone]
+  const mat=zone===2?m.polished:m.cobble
+  box(m.dark,0,-.121,0,width,.19,depth,0x5c4c44)
+  for(let j=0;j<rows;j++) {
+    const z=depth*.5-j*rh,front=z-.003,back=z-rh+.003
+    let x=-width/2
+    while(x<width*.5-.01){
+      const w0=rh*(1.1+random()*.78),w=width*.5-x<w0+.261?width*.5-x:w0
+      const a=x+.003,b=x+w-.003,h=.005*random()-.003
+      const c=palette[floor(random()*palette.length)],shade=.72+.36*random()
+      const u=random(),v=random(),e=.008+random()*.011
+      const p=(X,Z,Y,light)=>[X,Y,Z,X*.4+u,Z*.4+v,light]
+      const path=[[a,front],[b,front],[b,back],[a,back],[a,front]]
+      grid(mat,4,1,(s,t,i)=>{
+        const [X,Z]=path[i]
+        return p(X+(X===a?e:-e)*t,Z+(Z===front?-e:e)*t,t?h:-.028,t?1:.38)
+      },c,shade)
+      quad(mat,p(a+e,front-e,h,1),p(b-e,front-e,h,1),p(b-e,back+e,h,1),p(a+e,back+e,h,1),c,shade)
+      x+=w
+    }
+  }
+  const strip=(a,b,x0,x1,material,tint,h=.005)=>{
+    const p=(x,z)=>[x,h,z,x*.69,z*.38]
+    quad(material,p(x0,b),p(x1,b),p(x1,a),p(x0,a),tint)
+  }
+  for(const s of sides) {
+    const u=link?2.11:zone===0?1.942:zone===1?2.26:8.66
+    for(let j=0;j<depth;j++){
+      if(!link&&abs(j-depth/2+.5)<[3,3,0][zone])continue
+      const a=j-depth/2+.006,b=a+.987
+      strip(a,b,s*u-.183,s*u+.183,m.dark,0xada3a2)
+      const edge=zone===2?m.gold:m.trim
+      for(const d of sides)strip(a,b,s*u+.127*d-.023,s*u+.127*d+.023,edge,0xdca761,.007)
+      if(zone===2||j%2===0) {
+        const x=s*u,z=a+.498
+        quad(edge,[x-.099,.008,z],[x,.008,z+.295],[x+.099,.008,z],[x,.008,z-.295],0xe4b666,.7)
+      }
+    }
+  }
+  if(link)return
+  const radius=zone===2?7.65:3.779
+  const pt=(a,d,h=.008)=>[cos(a)*d,h,-sin(a)*d,cos(a)*d*.44,sin(a)*d*.44]
+  function ring(mat,a,b,c,h=.008) {
+    grid(mat,112,1,(u,v)=>pt(tau*u,v?a:b,h),c)
+  }
+  ring(m.dark,radius-.47,radius,0x948782)
+  const gild=zone===2?m.gold:m.trim
+  for(const d of [.026,.394])ring(gild,radius-d-.05,radius-d,0xc3a26e,.01)
+  const n=zone===2?72:36
+  for(let j=0;j<n;j++){
+    const a=j*tau/n,d=radius-.231
+    quad(gild,pt(a-.034,d,.011),pt(a,d+.126,.011),pt(a+.034,d,.011),pt(a,d-.126,.011),0xe3ac68,.8)
+  }
+  const R=zone===2?4.53:zone===0?1.39:1.89
+  ring(m.dark,.001,R,0xaa9e98,.004)
+  if(zone===2) {
+    ring(gild,5.161,5.237,0xe8a645)
+    ring(m.maroon,4.535,5.14,0xa65241)
+    ring(gild,R-.101,R,0xfeb854)
+  }
+  for(let j=0;j<16;j++) {
+    const a=j*PI/8,rad=R*(j%2?.66:.912)
+    quad(gild,pt(a,.001,.007),pt(a-.192,.35*R,.007),pt(a,rad,.007),pt(a,.35*R,.007),0xdca568,.85)
+    quad(m.trim,pt(a,.001,.007),pt(a,.35*R,.007),pt(a,rad,.007),pt(a+.192,.35*R,.007),0xb59775,.62)
+  }
+  ring(m.dark,.001,R*.239,0xbfa998,.009)
+  ring(gild,R*.135,R*.171,0xf8c66d,.011)
+}
+
+
+
+
+
+
+
+
+
