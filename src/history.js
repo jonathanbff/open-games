@@ -1,5 +1,18 @@
 // References belong to individual chapters. Keep stable source keys in the notes.
 export const sources = {
+  atriumStudy: {title:'Lethaby and Swainson · The Church of Sancta Sophia', url:'https://www.gutenberg.org/files/66302/66302-h/66302-h.htm'},
+  thresholdStudy: {title:'Middle East Technical University · The atrium and doors', url:'https://etd.lib.metu.edu.tr/upload/12624167/index.pdf#page=64'},
+  senate: {title:'Procopius · Buildings I.10, the Senate and Chalke', url:'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1C%2A.html'},
+  horse: {title:'Procopius · Buildings I.2, the bronze rider', url:'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1B%2A.html'},
+  bronzeHorse: {title:'Elena Boeck · Chronology of the bronze horseman', url:'https://assets.cambridge.org/97811071/97275/frontmatter/9781107197275_frontmatter.pdf#page=25'},
+  milion: {title:'Byzantium 1200 · A reconstruction of the Milion', url:'https://byzantium1200.com/milion.html'},
+  marker: {title:'Middle East Technical University · Site inventory', url:'https://etd.lib.metu.edu.tr/upload/12624985/index.pdf#page=307'},
+  houses: {title:'Exploring Byzantium · Domestic architecture', url:'https://exploringbyzantium.gr/EKBMM/Page?id=36&lang=en&level=1&name=ypomeleti&sub=530&template=accessible'},
+  retail: {title:'Journal of Medieval History · Shops and commerce', url:'https://www.sciencedirect.com/science/article/pii/S0304418104000120'},
+  street: {title:'ICONARP · Soğukçeşme Street', url:'https://iconarp.ktun.edu.tr/index.php/iconarp/article/download/291/197/1551'},
+  park: {title:'Sultan Ahmet Park · Photographs of the fountain', url:'https://commons.wikimedia.org/wiki/Category:Fountain_in_Sultan_Ahmet_Park'},
+  sultan: {title:'Archnet · Sultan Ahmed Mosque', url:'https://www.archnet.org/sites/2026'},
+  ablution: {title:'Edinburgh University Press · Mahmud I and Hagia Sophia', url:'https://academic.oup.com/edinburgh-scholarship-online/book/58259/chapter-abstract/484248472'},
   archive0: {title:'Myrabella · Deësis · CC0', url:'https://commons.wikimedia.org/wiki/File:Deesis_mosaic_Hagia_Sophia.jpg'},
   archive1: {title:'Myrabella · Zoe and Constantine IX · CC0', url:'https://commons.wikimedia.org/wiki/File:Empress_Zoe_mosaic_Hagia_Sophia.jpg'},
   archive2: {title:'Myrabella · John II Komnenos and Irene · CC0', url:'https://commons.wikimedia.org/wiki/File:Comnenus_mosaics_Hagia_Sophia.jpg'},
@@ -207,7 +220,7 @@ export const eras = [
   }
 ]
 
-// place indexes the walkable stops in places.js, starting at zero. era is the
+// An outdoor place holds its complete camera pose. An indoor place indexes the walkable stops in places.js, starting at zero. era is the
 // interior to visit. year describes the subject, which can predate that view.
 export const entries = [
   {
@@ -389,5 +402,47 @@ Look up toward the apse. During the June 2024 visit the inspectors found the ent
 
 This study shows the apse covered. It leaves out worshippers, visitor barriers and temporary conservation structures, including the steel platform installed high inside the mosque for work on the dome. The route through the model is freer than a visit on site.`,
     sources: ['pavement','mosque','care','status']
+  },
+  {
+    id:'court', era:537, place:["Forecourt",0,0,70,0.14,0.88], year:'Sixth century', title:'Water before the doors',
+    body:`Step into the open court and listen for falling water. The forecourt of the Byzantine church had a fountain where worshippers could wash. The outline of the lost atrium and the number of openings can be studied from descriptions, plans and the fabric of the west entrance.
+
+The model places the fountain 4.7 metres to the side to keep the central walk open. Its bowls and water jets are an interpretation. The open gates let visitors cross all three periods freely, including the morning when the refugees are reported to have closed the doors.`,
+    sources:["atriumStudy","thresholdStudy","fabric","fall"]
+  },
+  {
+    id:'augustaion', era:537, place:["Augustaion",82,0,73,0.21,-0.21], year:'Justinian’s capital', title:'A square for the emperor',
+    body:`Stand south of Hagia Sophia and look across the Augustaion. Procopius described the white columns of the Senate portico and the domed entrance to the imperial palace, the Chalke. He was looking back on the rebuilding of Constantinople. We cannot establish how much of this work was complete when the church opened.
+
+One detail helps date this view. The famous horseman of Justinian went up around 543. In 537 we show a smaller porphyry column with an imagined statue of Helena. Its appearance and location remain uncertain. Switch to 1453 and look up.`,
+    sources:["senate","horse","bronzeHorse"]
+  },
+  {
+    id:'rider', era:1453, place:["Bronze rider",53,0,43,0.66,-1.5196], year:'c. 543–1453', title:'The emperor’s globe',
+    body:`The mounted emperor above the square extends his right hand toward the east. Look for the globe in his left. It fell and was restored more than once, most recently around 1430–35. The bronze figure was still standing when the city fell.
+
+The high base and raised foreleg follow the description by Procopius. The column’s height and the extent of surviving metal cladding are estimates. Its placement here lets you compare the two imperial monuments. Their foundations may have differed.`,
+    sources:["horse","bronzeHorse"]
+  },
+  {
+    id:'milestone', era:537, place:["Milion",85,0,119,0.38,0], year:'Byzantine roads', title:'Where journeys began',
+    body:`Walk through the four arches of the Milion. This monument marked a point from which road distances were reckoned. Its roof and supports are a reconstruction based on descriptions.
+
+We have kept a weathered form of the monument in 1453. Its survival to that date is uncertain. Today a fragment stands near Hagia Sophia. The model brings it closer to the park so that you can find it on the same walk.`,
+    sources:["milion","marker"]
+  },
+  {
+    id:'market', era:1453, place:["Market",37,0,148,0.09,1.72], year:'Across three eras', title:'Behind the shopfronts',
+    body:`Compare the stone arcades in the early scene with the shuttered shopfronts in 1453. The market in this model brings together features of houses and shops from different sources. Look for the projecting rooms above street level. In the modern view, wooden houses draw on the nearby example of Soğukçeşme Street.
+
+Individual stalls, plots and goods are invented. The common street alignment lets us compare building types. There is no evidence that this particular row stood here unchanged through fifteen centuries.`,
+    sources:["houses","retail","street"]
+  },
+  {
+    id:'fountain', era:2026, place:["Park",119.7,0,34,0.245,1.628], year:'Istanbul today', title:'Between two mosques',
+    body:`Look past the sprays of the park fountain to Hagia Sophia. Turn around to see the six minarets of Sultanahmet Mosque. Its prayer hall has four minarets with three balconies each. The other two shafts have two balconies each. The view ends before the mosque.
+
+The park pool is separate from the historic ablution fountain in the western court of Hagia Sophia. Plantings, jets and distances between landmarks are approximate. The modern view omits crowd barriers, visitors and temporary works.`,
+    sources:["park","sultan","ablution"]
   }
 ]
