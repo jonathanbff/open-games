@@ -37,6 +37,28 @@ test('every retargeted channel has a source and a continuous 60 Hz sample range'
   }
 })
 
+test('practice can repeat indefinitely without campaign damage, items or saves',()=>{
+  const events=[]
+  const game=new Campaign([],null,type=>events.push(type))
+  game.startPractice()
+  const p=game.p,enemy=game.lock
+  for(let i=0;i<900;i++)game.step(1/60,{attack:i%240<120,block:i%240>170,use:true})
+  game.checkpoint()
+  assert.equal(game.mode,'play')
+  assert.ok(Math.abs(enemy.x)<1e-9)
+  assert.equal(p.hp,p.maxHp);assert.equal(enemy.hp,enemy.maxHp)
+  assert.ok(events.includes('hit'))
+  assert.equal(events.includes('save'),false)
+  assert.deepEqual(game.run.kills,[])
+  game.startPractice(true)
+  assert.equal(game.lock,null)
+  assert.equal(game.nearest(),undefined)
+  for(let i=0;i<90;i++)game.step(1/60,{attack:true})
+  assert.equal(game.p.combo,1)
+  game.newGame(1)
+  assert.equal(game.practice,false)
+  assert.equal(events.at(-1),'save')
+})
 
 
 
