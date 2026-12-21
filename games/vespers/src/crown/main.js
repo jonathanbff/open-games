@@ -66,6 +66,8 @@ function dispatch(type,a,n){
   }
   return
  }
+ if(game.practice&&type==='hit')hits++
+ duel.event(type)
  stage.effect(type,a,n)
  audio.sound(type,a,game.p,n??a.id??0,stage.focus.yaw)
  hud.alert(type,a,n)
