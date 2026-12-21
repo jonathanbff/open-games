@@ -1,0 +1,108 @@
+/* The atlas shares the guide dialog with the floor plan and sections. */
+#book.wide:has(#pages:not([hidden]) #plan:not([hidden]) .atlasMap){
+  width:min(1210px,calc(108dvh + 128px));
+  padding:16px 20px 12px;
+  background:radial-gradient(ellipse at 72% 0,#27231e,#171717 65%,#111416);
+}
+#plan:has(.atlasMap){overflow:visible}
+#plan .atlasMap{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(243px,22vw,294px);
+  gap:20px;
+  border-block:1px solid #e8c99638;
+  line-height:1.3;
+  --rule:#dfc29436;
+}
+.atlasMap button:focus-visible{outline-offset:-2px}
+.atMain{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.atModes{display:flex;gap:6px;justify-content:center;padding:10px 0}
+.atModes button{
+  font-weight:500;letter-spacing:.035em;font-size:13px;
+  padding:9px 20px;border-radius:2px;
+  color:#ded2bb;border:1px solid transparent;
+}
+.atModes button[aria-pressed="true"]{
+  color:#ffe4b5;background:#f4c77f16;
+  border-color:#d8ac627a;
+}
+.atModes button:hover,.atGroup button:hover{color:#fff6d9;background:#efd0961d}
+.atPaper{position:relative;background:#ddd1b0;box-shadow:0 4px 24px #0a070444}
+#plan .atPaper svg{display:block;min-width:0;width:100%;height:auto}
+.atPaper::after{
+  content:"";position:absolute;inset:0;
+  pointer-events:none;
+  box-shadow:inset 0 0 38px #4e372f3a,inset 0 0 4px #36220e4f;
+}
+.atPin{cursor:pointer}
+.atName{fill:#fff6de;stroke:#8b6b43;stroke-width:1.7}
+.atDisc{fill:#263d42;stroke:#ffefc9;stroke-width:2}
+.atDigit{font:700 23px "Manrope Variable",Arial,sans-serif;text-anchor:middle;fill:#fff4d2}
+.atPin:hover .atName{stroke:#a24017;stroke-width:3;fill:#fffaf0}
+.atPin:hover .atDisc{fill:#a24017}
+.atLegend{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 0;color:#d8ceb9;font-size:12px;
+}
+.atHere{padding:5px 4px;display:flex;align-items:center;text-align:left;gap:9px}
+.atHere:hover{color:#ffde9b}
+.atHere::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#c34128;border:2px solid #fff2da}
+.atLegend span{white-space:nowrap;display:flex;align-items:center;gap:8px}
+.atLegend span::before{content:"";width:30px;border-top:3px dashed #d57e50}
+.atIndex{display:flex;flex-direction:column;padding:13px 0 10px 18px;border-left:1px solid var(--rule)}
+.atTown{font:400 clamp(17px,1.7vw,23px) var(--serif);color:#fff2d5;letter-spacing:.055em}
+.atFollow{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:12px;padding:0 15px;min-height:41px;
+  color:#292016;background:linear-gradient(112deg,#f1d8a6,#caa469);
+  box-shadow:inset 0 0 0 1px #f4d7a3b8;
+  font-weight:750;font-size:14px;letter-spacing:.035em;
+}
+.atFollow span{font:24px Georgia,serif}
+.atFollow:hover{background:#ffe8bc;box-shadow:0 0 22px #ffd78626}
+.atStops{display:flex;flex-direction:column;flex:1}
+.atGroup{display:flex;flex-direction:column;flex:auto}
+.atGroup>div{
+  text-transform:uppercase;letter-spacing:.2em;
+  color:#d4b787;font-size:10px;font-weight:700;
+  margin:clamp(10px,1.45vh,18px) 0 4px;
+  display:flex;align-items:center;gap:12px;
+}
+.atGroup>div::after{content:"";height:1px;background:var(--rule);flex:1}
+.atGroup button{
+  flex:auto;display:flex;align-items:center;text-align:left;gap:10px;
+  padding:3px 2px;min-height:31px;
+  font-weight:500;font-size:clamp(12px,1vw,14px);color:#e9dfce;
+}
+.atGroup span{
+  width:22px;height:22px;display:grid;place-items:center;flex:none;
+  border-radius:50%;border:1px solid #eedab451;color:#eed3a3;
+  font-size:11px;font-weight:650;
+}
+.atGroup:first-child span{color:#221e18;background:#e1c393;border-color:transparent}
+.atGroup button:hover span{background:#ffdda1;color:#2c2015}
+#plan:has(.atlasMap) ~ #location{line-height:1.5;margin:10px 0 1px}
+@media(max-width:840px){
+  #book.wide:has(#pages:not([hidden]) #plan:not([hidden]) .atlasMap){width:94vw;padding:12px}
+  #plan .atlasMap{display:block}
+  .atIndex{padding:10px 0;border-left:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:0 6px;align-items:center}
+  .atFollow{margin:0;gap:15px;padding:0 12px;font-size:13px}
+  .atStops{grid-column:1/-1}
+  .atGroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .atGroup>div{grid-column:1/-1}
+  .atGroup button{min-height:37px;gap:7px}
+  .atModes button{font-size:12px;padding:9px 11px}
+  .atLegend{font-size:11px;padding:4px 0}
+}
+@media(max-width:465px){
+  .atModes{gap:0;padding:7px 0;justify-content:space-around}
+  .atModes button{padding:9px 6px;font-size:11px;letter-spacing:0}
+  .atTown{font-size:15px;letter-spacing:.02em}
+  .atFollow{gap:6px;font-size:12px;padding:0 8px}
+  .atGroup button{font-size:12px}
+  .atLegend span::before{width:15px}
+}
+@media(max-width:368px){
+  .atTown{font-size:13px}
+  .atModes button,.atLegend,.atFollow{font-size:10px}
+  .atFollow span{font-size:18px}
+}
