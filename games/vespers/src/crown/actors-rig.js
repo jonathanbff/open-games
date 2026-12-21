@@ -481,8 +481,8 @@ function leg(root,s,guide) {
     [-.298,.071,.084,0,.005],[-.382,.063,.073],[-.404,.059,.071]
   ],18)
   shin.band(iron,edge,-.087,.085,.095,.016)
-  shin.band(hide,white,-.141,.088,.101,.032,0,.006)
-  shin.band(hide,white,-.332,.069,.078,.026)
+  binding(shin,s,guide,-.141,.088,.101,.032,white,.006)
+  binding(shin,s,guide,-.332,.069,.078,.026,white)
   shin.band(iron,dark,-.393,.062,.072,.02)
   shin.stud(s*.073,-.139,.061,.006)
   shin.stud(s*.057,-.331,.04,.006)
