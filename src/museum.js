@@ -47,7 +47,7 @@ export function museum(onExit,onVisit){
   const guide=tour(renderStage,()=>model)
   const city=chronicle(dialog,{
     showBuilding:item=>show('building',item),
-    walk:year=>enter(cityPlaces[0],true,'',year)
+    walk:(year,stop=0)=>enter(cityPlaces[stop],true,'',year)
   })
   const nav=el('nav')
   nav.id='museumNav'
