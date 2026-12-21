@@ -35,6 +35,37 @@ const controls=team.map(a=>{
   }
   return {line,select,tick,a}
 })
+function show(){
+  const a=focusRole,inTeam=chosen.includes(a),panel=$('panel')
+  $('folio').textContent=String(team.indexOf(a)+1).padStart(2,'0')+'  /  '+team.length
+  $('discipline').textContent=a.group+'   ·   dawn_'+a.id
+  $('title').textContent=a.name
+  $('mission').textContent=a.brief
+  if($('scene').getAttribute('src')!==plates[a.image])$('scene').src=plates[a.image]
+  $('assign').textContent=fixed(a.id)?'Required':inTeam?'− Remove':'+ Assign'
+  $('assign').disabled=fixed(a.id)
+  $('assign').onclick=()=>choose(a)
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
+  panel.replaceChildren()
+  if(tab==='role'){
+    create(panel,'p',a.skill,'intro')
+    const steps=create(panel,'ol')
+    for(const step of a.steps)create(steps,'li',step)
+  }else if(tab==='files'){
+    for(const [title,paths] of [['Read first',a.context],['Edit scope',a.own]]){
+      create(panel,'h3',title)
+      if(!paths.length)create(panel,'p','Read-only reviewer')
+      for(const f of paths)create(panel,'code',f)
+    }
+  }else{
+    create(panel,'h3','Acceptance check')
+    create(panel,'p',a.verify,'intro')
+    create(panel,'h3','Return to the director')
+    create(panel,'p','Changed files, exact checks and results, screenshots for visual changes, limitations and outstanding questions.')
+  }
+  const hits=matched(a,task.value)
+  $('why').textContent=fixed(a.id)?a.name+' is included in every brief.':hits.length?a.name+' matched “'+hits.slice(0,3).join('”, “')+'”.':inTeam?a.name+' was assigned manually.':'Select the box beside a specialist to include them.'
+}
 $('context').onclick=()=>{
   const body=sheet('Project context')
   const numbers=create(body,'div',null,'stats')
