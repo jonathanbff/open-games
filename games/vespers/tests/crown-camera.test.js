@@ -65,4 +65,20 @@ test('Sweeping the boom catches thin doors and round pillars regardless of strid
   near(boomLimit({x:0,z:-75},0,-4,[],.2),.2)
 })
 
+test('The camera anticipates a pillar at sprint speed and returns gradually',()=>{
+  const {game,move,camera,focus}=setup()
+  const pillar={x:0,z:2,r:.61}
+  game.colliders=[pillar]
+  let shortest=Infinity,largest=0
+  for(let i=0;i<180;i++) {
+    game.p.x=-4+i*(3.75/60)
+    const before=focus.arm
+    move(game,1/60,'play')
+    largest=Math.max(largest,Math.abs(focus.arm-before))
+    shortest=Math.min(shortest,focus.arm)
+    assert.ok(!inObstacle(camera.position.x,camera.position.z,.18,pillar))
+  }
+  assert.ok(shortest<1.3&&largest<.19)
+  near(focus.arm,4.08,.01)
+})
 
