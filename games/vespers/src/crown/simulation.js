@@ -601,6 +601,12 @@ export class Campaign{
    a.oldX=a.x;a.oldZ=a.z
    advance(a,dt)
   }
+  if(this.practice){
+   // A practice bout never modifies progression or fires an interaction.
+   p.stamina=100
+   this.lock=this.solo?null:this.stage[0]
+   i={attack:i.attack,block:i.block,dodge:i.dodge,x:i.x,z:i.z,yaw:this.solo?0:undefined}
+  }
   if(p.hp>0)this.control(dt,i)
   else if(this.killing&&(this.delay-=dt)<=0)this.mode='dead'
   for(const a of active){
