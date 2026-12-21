@@ -149,6 +149,34 @@ export function gothic(r,x,y,z,half,height,weight,cap=0,gilt=false) {
   }
 }
 
+export function lancet(r,x,y,z,w,h,glass=false) {
+  const {g,m}=r
+  const rad=w*.5,rise=rad*1.39,spring=y+h-rise
+  const panel=glass?m.glass:m.light
+  const uv=(u,v)=>[x+u*rad,v,z, .481*u,(1.5+4.28*(v-y)/h)/2.5]
+  g.quad(panel,uv(-1,y),uv(1,y),uv(1,spring),uv(-1,spring))
+  g.grid(panel,16,1,(u,v)=>{
+    const k=u*2-1
+    return uv(k,spring+rise*v*Math.sqrt(max(0,1-(abs(k)*.62+.38)**2))/Math.sqrt(1-.38**2))
+  })
+  for(const k of [-1,1])g.box(m.trim,x+k*(rad+.071),(spring+y)/2,z,.16,spring-y,.264)
+  gothic(r,x,spring,z+.03,rad,rise,.219)
+  g.box(m.trim,x,y-.084,z,w+.533,.18,.37)
+  g.box(m.dark,x,y-.22,z-.016,w+.383,.101,.271)
+  g.box(m.dark,x,y+h*.449,z+.067,w*.051,.897*h,.103)
+  for(let j=1;j<=3;j++)g.box(m.iron,x,y+j*(spring-y)*.25,z+.059,w,.035,.068)
+  if(glass) {
+    const ring=(a,d)=>[x+.188*w*cos(a),y+h*.785+.188*w*sin(a),z+.077,d]
+    g.tube(m.trim,Array.from({length:33},(_,i)=>ring(i*tau/32,.051)),7)
+    for(const s of sides){
+      const pts=Array.from({length:16},(_,i)=>{
+        const a=i*PI/15
+        return [x+s*w*.25+.249*w*cos(a),y+.48*h+.22*h*sin(a),z+.068,.043]
+      })
+      g.tube(m.trim,pts)
+    }
+  }
+}
 
 
 
