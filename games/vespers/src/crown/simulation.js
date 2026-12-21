@@ -141,7 +141,11 @@ export class Campaign{
   this.bossRage=false
   this.lock=null
   this.queued=0
+  this.queuedLine=null
+  this.recovery=this.guardBuffer=this.parryCooldown=0
   this.parryTime=0
+  this.riposteTime=0
+  this.riposteTarget=this.interceptTarget=this.sequenceTarget=null
   this.staminaDelay=0
   this.hitStop=0
   this.chain=0;this.comboTime=0;this.killing=false
