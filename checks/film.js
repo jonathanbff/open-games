@@ -68,6 +68,14 @@ async function batch(){
 }
 for(const y of [537,1453,2026])button(labels[y],()=>{year=y;preview()})
 button('Capture all',batch)
+button('Interiors',async()=>{
+ for(year of [537,2026]){
+   setup(year,58)
+   for(angle of Object.keys(views).slice(12)){point(views[angle]);await save()}
+ }
+ status.value='20 interiors saved'
+})
+button('Nave comparison',async()=>{await compare('nave');status.value='Nave comparison saved'})
 button('Light',()=>{clock=clock===58?245:58;preview()})
 for(const [i,key] of Object.keys(views).entries())button(i+' '+key,()=>{angle=key;preview()})
 light.resize('auto',1,1984,1116)
@@ -84,7 +92,8 @@ async function compare(gallery){
  light.resize('high',1,panel,h)
  for(const [i,era] of [537,1453,2026].entries()){
    setup(era,58)
-   point(gallery?views.plaza:[-129,38,94,-.032,-.94],gallery?79:53)
+   if(gallery==='nave')point([0,1.65,26,.395,0],89)
+   else point(gallery?views.plaza:[-129,38,94,-.032,-.94],gallery?79:53)
    draw(5.1)
    const x=i*panel
    pen.drawImage(canvas,x,0)
@@ -94,10 +103,10 @@ async function compare(gallery){
    pen.textAlign='center';pen.fillStyle='#ffedce';pen.font='500 52px Cinzel'
    pen.fillText(era===2026?'Today':String(era),x+panel/2,h-77)
    pen.fillStyle='#edcf9c';pen.font='600 21px "Manrope Variable"'
-   pen.fillText((gallery?['Constantinople','Constantinople','Istanbul']:['Justinian’s church','The last Byzantine dawn','Ayasofya Mosque'])[i],x+panel/2,h-35)
+   pen.fillText((gallery===true?['Constantinople','Constantinople','Istanbul']:['Justinian’s church','The last Byzantine dawn','Ayasofya Mosque'])[i],x+panel/2,h-35)
    if(i){pen.fillStyle='#322919';pen.fillRect(x-1,0,2,h)}
  }
- const resp=await fetch('/__frame',{method:'POST',headers:{'X-Frame':gallery?'wide-8898':'wide-8897'},body:await blob(film,.96)})
+ const resp=gallery==='nave'?await fetch('/__capture',{method:'POST',headers:{'X-View':'three-eras'},body:await blob(film,.96)}):await fetch('/__frame',{method:'POST',headers:{'X-Frame':gallery?'wide-8898':'wide-8897'},body:await blob(film,.96)})
  if(!resp.ok)throw Error('Sheet did not save')
  light.resize('auto',1,1984,1116)
 }
