@@ -82,3 +82,9 @@ The western arch and part of the dome fell in 989. The Armenian architect Trdat 
 
 [Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+### 7 · c. 1600 · The Ottoman mosque
+
+After the conquest of Constantinople on 29 May 1453, Mehmed II converted Hagia Sophia into a mosque. A prayer niche marked the direction of Mecca. Minarets rose in stages. In the sixteenth century, the architect Sinan strengthened the building and designed the tomb of Selim II. The familiar skyline took generations to form.
+
+[Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
+
