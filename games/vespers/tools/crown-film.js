@@ -1,4 +1,5 @@
 import {makeStage} from '../src/crown/stage.js'
+import {makePresentation} from '../src/crown/presentation.js'
 import {Campaign} from '../src/crown/simulation.js'
 import {Champion} from '../src/crown/champion.js'
 import {KeepSound} from '../src/crown/sound.js'
@@ -9,22 +10,23 @@ const canvas=$('view')
 const status=text=>{$('status').textContent=text}
 const wait=()=>new Promise(resolve=>setTimeout(resolve,1))
 const {smoothstep}=MathUtils
-const width=1920,height=1080,fps=30,rate=48000
+const width=1920,height=1080,fps=60,rate=48000
 const dt=1/fps,substep=1/60
 const preview=new URLSearchParams(location.search).has('preview')
-const intro=99
-// Source frames, at 30 fps, from an ordinary Knight run. The last shot stays
-// on the King after the final blow instead of following the route to the chest.
+const intro=195
+// Real time, one captured image for every 60 Hz step. Keep each exchange
+// unbroken from the approach to the recovery.
 const shots=[
-  [0,117,'Outer ward'],
-  [309,533,'Signal fires'],
-  [555,750,'Cloister gate'],
-  [971,1119,'The counterstroke'],
-  [1372,1759,'The Hollow King']
+  [0,465,'Outer ward'],
+  [840,1155,'Ashblade'],
+  [2310,2715,'Cloister gate'],
+  [3345,3660,'The counterstroke'],
+  [6165,6495,'The quickstep'],
+  [6855,7170,'The Hollow King']
 ]
 const frameCount=intro+shots.reduce((a,[i,j])=>a+j-i,0)
 const duration=frameCount/fps
-const config={width,height,framerate:fps,bitrate:24_000_000,latencyMode:'realtime',
+const config={width,height,framerate:fps,bitrate:27_000_000,latencyMode:'realtime',
   codec:'avc1.64002a',avc:{format:'annexb'}}
 
 function compositor() {
