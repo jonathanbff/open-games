@@ -270,5 +270,23 @@ test('a sparring partner signals all four lines before the active counter window
   assert.equal(seen.size, 4)
 })
 
+test('an opposite-line attack intercepts all four incoming lines at 30, 60 and 120 Hz', () => {
+  for (const hz of [30, 60, 120]) for (const line of lines) {
+    // Check both edges of the 190 ms window, including a blow that
+    // will land during the same simulation step as the player's input.
+    for (const remaining of [.189, .14, .008]) {
+      const { game, p, foe, events } = duel()
+      windUp(foe, line, remaining)
+      assert.equal(game.counterLine, opposite[line])
+      game.step(1 / hz, { attack: true, line: opposite[line] })
+      assert.equal(p.counter, true)
+      assert.ok(p.stamina <= 82)
+      for (let i = 0; i < hz; i++) game.step(1 / hz)
+      assert.equal(events.filter(e => e === 'counter').length, 1)
+      assert.equal(p.hp, p.maxHp)
+      assert.ok(foe.hp < foe.maxHp)
+    }
+  }
+})
 
 
