@@ -85,6 +85,22 @@ export function witness(api){
    hide();active=opening=false;newIntro=false
    close();setLabel();api.resume()
  }
+ function show(page){
+   ink?.destroy();ink=null
+   if(!dialog.open){
+     api.hold()
+     document.body.classList.add('reading')
+   }
+   hide()
+   left.replaceChildren();right.replaceChildren()
+   dialog.dataset.page=page
+   $('wsContents').disabled=page==='index'
+   $('wsContents').textContent=page==='index'?'My diary':'Contents'
+   status()
+   if(!dialog.open)dialog.showModal()
+   spread.scrollTop=0
+   spread.focus({preventScroll:true})
+ }
  function resume(){
    close();api.resume()
  }
