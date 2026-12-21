@@ -113,6 +113,17 @@ function occlusion(bounds){
  }
  const tex=new T.CanvasTexture(canvas);tex.flipY=false;return tex
 }
+function surface(body){
+ const {color,fabric}=body.attributes
+ const group=[50,52,55,65,56,53],tints=new Float32Array(4*color.count)
+ for(let i=0;i<color.count;i++){
+   for(let j=0;j<3;j++)tints[4*i+j]=Math.pow(color.array[3*i+j],1/2.2)
+   tints[4*i+3]=fabric.array[i]===3&&color.array[3*i]<.03?57:group[fabric.array[i]]??65
+ }
+ body.setAttribute('tint',new T.BufferAttribute(tints,4))
+ body.deleteAttribute('color');body.deleteAttribute('fabric')
+ return body
+}
 function shadowTarget(n){
  return new T.WebGLRenderTarget(n,n,{depthTexture:new T.DepthTexture(n,n,T.UnsignedIntType),format:T.RedFormat})
 }
