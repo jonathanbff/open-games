@@ -509,6 +509,46 @@ export function forum(m,year){
      for(let j=0;j<48;j++)b(x-8.29+j*.339,.123,z-.13,.291,.031,.356,'plain',0xe0bf58)
    }
  }
+ function today(){
+   disk(107,.023,'flags',0xc3b7a8)
+   for(let i=-8;i<=8;i++)terrace(i*10,0,.189,128,.031,0x8e8279)
+   for(let i=-7;i<=7;i++)terrace(0,i*10,144,.178,.033,0x988b7d)
+   bath();mosque();tram()
+   for(const s of sides){
+     for(let i=0;i<5;i++)house(s*(13.25+i*13.59),-34.99,13.44,15.41,0,3+i%3,true)
+     for(let i=0;i<4;i++)house(s*(14.69+16.596*i),64.13,15.75,19.89,.011,3+(i+1)%3,true)
+     for(let i=0;i<4;i++)house(s*(17+i*15),-62,14.67,17.44,0,3+i%2)
+     for(const z of [-42,-24,22,41])house(s*83,z,14.7,14.47,PI/2,4,true)
+     for(const x of [12.82,20.53,28.78]){
+       const z=s>0?x*.97+1:x*.99
+       if(x>25&&s<0)continue
+       evergreen(s*13.9,z,11+(x%4),true)
+       c(s*13.9,.144,z,1.41,.259,'masonry',cream,1.41,16)
+       c(s*13.9,.278,z,1.26,.043,'turf',base,1.256,16)
+       foot(s*13.9,z,2.625,2.625)
+     }
+     for(const i of [0,1,2]){
+       const x=s*11.39,z=11.7+9.03*i
+       at(x,0,z,-s*PI/2,()=>{
+         for(const t of sides)b(t*.751,.268,0,.09,.481,.477,'iron',metal)
+         for(let j=0;j<4;j++){
+           b(0,.498,-.209+j*.144,2.24,.071,.111,'timber',wood)
+           b(0,.618+.119*j,-.32-.029*j,2.24,.094,.068,'timber',oak)
+         }
+         for(const t of sides)b(t*.751,.722,-.341,.068,.542,.057,'iron',iron,[-.22,0,0])
+         foot(0,0,2.24,.736)
+       })
+     }
+     for(let i=0;i<3;i++){
+       const x=s*(8.67+i*8.173),z=11.09
+       c(x,1.963,z,.112,3.926,'iron',iron,.061,8)
+       c(x,.46,z,.176,.85,'iron',metal,.142,8)
+       c(x,4.03,z,.136,.439,'pane',cream,.333,6)
+       c(x,4.399,z,.424,.304,'iron',iron,.024,6)
+       foot(x,z,.381,.381)
+     }
+   }
+ }
  column()
  if(now)today()
  else antiquity()
