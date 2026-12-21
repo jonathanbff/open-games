@@ -716,7 +716,7 @@ function loop(now){
   if(prayer.active&&entered>=0&&boom<0)entered=Math.max(entered+dt,t-5.85)
   if(service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
   game.animate(t,boom>=0?t-boom:-1,sound.phase);sound.update(p)
-  game.light.draw(t,dt)
+  game.light.draw(t,dt,prayer.handTime)
   frames++;seconds+=elapsed
   if(seconds>2.45){
     const fps=frames/seconds,{scale}=game.light
