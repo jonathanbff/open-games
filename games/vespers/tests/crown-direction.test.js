@@ -76,6 +76,27 @@ test('guard cancels a drawn stroke and its later key-up cannot launch a cut', ()
   assert.ok(!events.includes('swing'))
 })
 
+test('the incoming and counter marks show opposite lines and a timed tap only fires once', () => {
+  for (const line of lines) {
+    const { game, p, foe, events } = duel()
+    const weapon = weaponInput()
+    weapon.pick(opposite[line])
+    windUp(foe, line, .43)
+    const early = readWeapon(game, weapon)
+    assert.equal(early.incoming, line)
+    assert.equal(early.own, opposite[line])
+    assert.ok(!early.ready)
+    until(game, () => readDuel(game).signal === 'counter')
+    assert.equal(readDuel(game).ready, true)
+    weapon.press(true)
+    readWeapon(game, weapon)
+    assert.equal(p.counter, true)
+    weapon.release()
+    for (let i = 0; i < 74; i++) readWeapon(game, weapon)
+    assert.equal(events.filter(e => e === 'counter').length, 1)
+    assert.equal(events.filter(e => e === 'hit').length, 1)
+  }
+})
 
 
 
