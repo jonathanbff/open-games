@@ -74,3 +74,11 @@ Under Theodosius II, the prefect Anthemius oversaw a line of towers roughly a ki
 
 [The Byzantine Legacy · The Theodosian land walls](https://www.thebyzantinelegacy.com/theodosian-walls)
 
+## 09 · 415 · Lambs in marble
+
+In 415, the Great Church opened again. Fragments of its entrance still survive, carved with a procession of lambs.
+
+Theodosius II inaugurated the rebuilt church on 10 October 415. Excavations west of the present entrance in 1935 revealed parts of a monumental portico. Scholars read the lambs as the Apostles. The remains leave much of the building’s layout open to interpretation.
+
+[Cambridge University Press · The first two churches, p. 25](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25) · [Turkish Journal of Archaeology and Ethnography · Excavating the entrance](https://taed.ktb.gov.tr/Eklenti/102400%2C82turk-arkeolojii-ve-etnografya-dergisieng82pdf.pdf?0=#page=11) · [The Decline and Afterlife of the Roman Entablature · Figs. 35–37](https://www.academia.edu/37190433/The_Decline_and_Afterlife_of_the_Roman_Entablature_The_Collection_of_the_Archaeological_Museum_Istanbul_and_other_Byzantine_Epistyles_and_Cornices_from_Constantinople)
+
