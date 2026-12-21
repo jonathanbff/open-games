@@ -46,6 +46,16 @@ function entrance(m,x,h,w,tone,rich){
   }
 }
 
+function vessel(m,x,y,z,h,c,style=0){
+  const r=h*(style?.4:.267)
+  const profile=style?
+    [[.5,0],[.95,.25],[1,.61],[.51,.75],[.64,.89],[.58,.91],[.42,.71]]:
+    [[.4,0],[.64,.13],[1,.55],[.86,.73],[.39,.81],[.38,.95],[.53,.98],[.5,1],[.31,1],[.31,.84]]
+  m.skin(x,y,z,profile.map(([a,b])=>[a*r,b*h]),'plaster',c,8)
+  if(!style)for(const s of sides){
+    m.surface(4,3,(u,v)=>[x+s*r*(.392+.563*sin(PI*u)+.475*u+.078*cos(TAU*v)),y+h*(.919-.193*u+.028*cos(TAU*v)),z+.091*r*sin(TAU*v)],'plaster',c)
+  }
+}
 
 
 
