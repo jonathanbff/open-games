@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 920" width="1360" height="920">
+<defs>
+ <pattern id="cut" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2M0 7L7 0M5 9L9 5" fill="none" stroke="#b9ad93" stroke-width="1.6"/></pattern>
+ <pattern id="lancet" width="16" height="32" patternUnits="userSpaceOnUse"><path d="M4 30V11A4 4 0 0 1 12 11V30Z" fill="#fffdf9" stroke="#8b6a49" stroke-width="1.4"/></pattern>
+ <g id="colonnade" fill="#e1d5bb" stroke="#453a2c" stroke-width="1.8">
+   <path d="M0 0V-37H58V0A29 29 0 0 0 0 0Z"/>
+   <path d="M-7 0H7L9 82H-9ZM-10 -4H10V4H-10ZM-11 82H11V89H-11Z" fill="#497572"/>
+ </g>
+ <g id="gBay" fill="#f1e1c7" stroke="#64503c" stroke-width="1.6">
+  <path d="M0 0V-58H41.43V0A20.715 20.715 0 0 0 0 0Z"/>
+  <path d="M-4.5 0H4.5L6 64H-6ZM-6 -4H6V2H-6Z" fill="#497572"/>
+ </g>
+ <style>svg text:not([font-family]){font-family:Arial,sans-serif;fill:#273039} svg text.accent{fill:#93451e}svg text.ser{font-family:Georgia,serif} .small{font-size:15px} svg text.craft{font-size:18px;fill:#744328} svg text.num{font-size:21px;fill:#93451e;font-family:Georgia,serif}</style>
+</defs>
+<rect width="1360" height="920" fill="#f6f2e9"/>
+<text x="65" y="62" class="accent" font-size="16">THE LAST DAWN    /    HAGIA SOPHIA</text>
+<text x="65" y="116" class="ser" font-size="43">From the narthex to the apse</text>
+<text x="1295" y="62" text-anchor="end" class="small">CONSTANTINOPLE     ·     537</text>
+<text x="1295" y="112" text-anchor="end" class="ser" font-size="18">Longitudinal section of the model</text>
+<path d="M65 143H1295M65 844H1295" stroke="#ad9977"/>
+<!-- Inside face in model coordinates. Longitudinal origin at (650,775). 10.5 pixels per metre. -->
+<g transform="translate(650 775) scale(10.5 -10.5)">
+ <path d="M-44 0V24H-31.87V28.44A15.935 11.595 0 0 0 -15.935 40.035V43.25A15.935 6.11 0 0 0 15.935 43.25V40.035A15.935 11.595 0 0 0 31.87 28.44V24H35A7.97 6.46 0 0 0 42.97 17.54V0Z" fill="#fffcf5" stroke="#34302c" stroke-width=".44"/>
+ <path d="M-15.935 40.035V43.25A15.935 6.11 0 0 0 15.935 43.25V40.035Z" fill="#e1c389" stroke="#735c3f" stroke-width=".15"/>
+ <g fill="none" stroke="#a68151" stroke-width=".11">
+ <path d="M-13 43.25A13 6.11 0 0 0 13 43.25M-9 43.25A9 6.11 0 0 0 9 43.25M-4.5 43.25A4.5 6.11 0 0 0 4.5 43.25"/>
+ </g>
+ <path d="M-15.935 24.1A15.935 15.935 0 0 0 15.935 24.1Z" fill="#f2dfb7" stroke="#78512f" stroke-width=".23"/>
+ <path d="M-31.87 28.44A15.935 11.595 0 0 0 -15.935 40.035V28.44ZM31.87 28.44A15.935 11.595 0 0 1 15.935 40.035V28.44Z" fill="#e8d7b7" stroke="#78512f" stroke-width=".15"/>
+ <path d="M-31.87 24.1H-15.93M15.93 24.1H31.87M35 17.54H42.97M-44 12H-29.7" stroke="#443626" stroke-width=".4"/>
+ <path d="M-44 0V24H-42.97V0ZM-35 7V12H-34V7ZM-31.9 12V24H-29.7V19H-30.5V12Z" fill="#ae936d"/>
+ <path d="M-34.4 0V7Q-34.4 11 -30 11H-29.7M-43.6 8.54Q-39.45 14.5 -34.4 8.54M-43.6 20Q-39.45 26.7 -34.4 20M-29.7 12V17.46Q-22 30 -15.94 17.46V12M29.7 12V17.46Q22 30 15.94 17.46V12" fill="none" stroke="#78512f" stroke-width=".26"/>
+ <path d="M-29.7 0V8.1A2.3 2.9 0 0 0 -25.1 8.1V0M-25.1 8.1A2.3 2.9 0 0 0 -20.5 8.1V0M-20.5 8.1A2.3 2.9 0 0 0 -15.9 8.1M29.7 0V8.1A2.3 2.9 0 0 1 25.1 8.1V0M25.1 8.1A2.3 2.9 0 0 1 20.5 8.1V0M20.5 8.1A2.3 2.9 0 0 1 15.9 8.1" stroke="#7d4240" stroke-width=".42" fill="none"/>
+ <path d="M-29.7 12H-15.93M29.7 12H15.93" stroke="#875c39" stroke-width=".26"/>
+ <path d="M22.8 0V.4H35M23 .4V4.1H24V.4M29 .4V6.6H34V.4M28 6.6L31.5 9.2L35 6.6ZM1 0L4 1.6H6L9 0M4 1.6V5H6V1.6M8.9 .7H22.8" fill="none" stroke="#a76426" stroke-width=".29"/>
+</g>
+<rect x="484" y="320" width="332" height="32" fill="url(#lancet)"/>
+<g fill="#fbf7eb" stroke="#967650" stroke-width="2">
+ <path id="twin" d="M516 466V442A7 7 0 0 1 530 442V466ZM542 466V442A7 7 0 0 1 556 442V466ZM568 466V442A7 7 0 0 1 582 442V466ZM594 466V442A7 7 0 0 1 608 442V466ZM620 466V442A7 7 0 0 1 634 442V466ZM646 466V442A7 7 0 0 1 660 442V466Z"/>
+ <use href="#twin" transform="translate(1306 0) scale(-1 1)"/><use href="#twin" transform="translate(134 -109) scale(.86 1.14)"/>
+</g>
+<g transform="translate(505 686)">
+ <use href="#colonnade"/><use href="#colonnade" x="58"/><use href="#colonnade" x="116"/><use href="#colonnade" x="174"/><use href="#colonnade" x="232"/>
+</g>
+<g transform="translate(505 582)">
+ <use href="#gBay"/><use href="#gBay" x="41.43"/><use href="#gBay" x="82.86"/><use href="#gBay" x="124.29"/><use href="#gBay" x="165.72"/><use href="#gBay" x="207.15"/><use href="#gBay" x="248.58"/>
+</g>
+<path d="M483 775V522H505V775ZM795 775V522H817V775Z" fill="url(#cut)" stroke="#664d35" stroke-width="2"/>
+<path d="M477 649H823M477 522H823" stroke="#6a5843" stroke-width="5"/>
+<path d="M140 775H1120" stroke="#283039" stroke-width="4"/>
+<g stroke="#a37851" stroke-width="1.5" fill="none">
+ <path d="M649 257H1192M1102 775H1192M1184 257V775M1176 265L1192 249M1176 783L1192 767M816 522H1134M1126 523V775M1118 531L1134 515M1118 783L1134 767"/>
+ <path d="M483 328H348L301 281H153M649 275V246M116 649H188M116 775H188M125 649V775M117 657L133 641M117 783L133 767M905 408L951 362H1058"/>
+</g>
+<text x="152" y="267" class="craft">Inferred window ring</text>
+<text x="650" y="232" class="num" text-anchor="middle">31.87 m span</text>
+<text x="1058" y="349" text-anchor="end" class="craft">Eastern semi-dome</text>
+<text x="1200" y="454" class="small">CROWN</text><text x="1200" y="484" class="num">c. 49 m</text>
+<text x="1160" y="649" text-anchor="middle" transform="rotate(-90 1160 649)" class="num">24.10 m springing</text>
+<text x="103" y="751" transform="rotate(-90 103 751)" class="num">12.00 m</text>
+<g text-anchor="middle" font-size="18">
+ <text x="242" y="631">West gallery</text><text x="241" y="807">Narthex</text>
+ <text x="650" y="807">Central nave</text><text x="954" y="807">Sanctuary</text><text x="1060" y="807">Apse</text>
+</g>
+<text x="65" y="882" class="small">WEST</text><text x="1295" y="882" text-anchor="end" class="small">LITURGICAL EAST</text>
+<text x="680" y="882" text-anchor="middle" class="small">Inferred first dome  ·  Intermediate heights are estimates  ·  Openings are simplified</text>
+</svg>
