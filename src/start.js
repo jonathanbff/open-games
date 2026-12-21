@@ -214,6 +214,13 @@ enter.onclick=begin
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',()=>{player?.stop();pressed=false;if(running&&!measure)pause()})
 window.addEventListener('resize',()=>{if(ready)game.light.resize(quality)})
+function ignite(){
+  if(!running||nearest<0||lit.has(nearest))return
+  const p=game.m.wicks[nearest]
+  game.ignite(nearest);game.light.U.wick.value.copy(p)
+  lit.add(nearest);litAt=t;nearest=-1;hint.style.opacity=0
+  sound.catchFlame()
+}
 window.addEventListener('keydown',e=>{
   if(dialog.open||guidebook.open||e.defaultPrevented)return
   if(!running){
