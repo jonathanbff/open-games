@@ -1,3 +1,4 @@
+import {witness} from './witness.js'
 import {openTimeLens} from './timeLens.js'
 import {createJournal} from './journal.js'
 import {openViews} from './views.js'
@@ -377,10 +378,73 @@ sunStudy.addEventListener('keydown',e=>{
   if(e.code==='KeyY'||e.code==='KeyP'){e.preventDefault();closeSun()}
 })
 sunStudy.addEventListener('cancel',e=>{e.preventDefault();closeSun()})
+// The story shares the walker's real position and the live prayer and sound
+// clocks. The book never borrows the field journal's discovery state.
+const witnessStory=witness({
+ time:()=>t,pose:()=>({year,style:service,p:player?.p}),capture:photo,
+ praying:()=>prayer.active,
+ pray(){
+   sound.resetInterrupt()
+   entered=t;boom=-1
+   clearInteraction()
+   $('notice').classList.remove('show')
+   prayer.start(0,player.p,t,touchInput(),true)
+ },
+ impact(){
+   clearInteraction();entered=t;boom=t;sound.interrupt()
+ },
+ go(target,first=false){
+   if(dialog.open)dialog.close()
+   if(first){sunMinutes=58;lighting=ev=0;game?.light.setLight(1,1,1);game?.light.setSun(58)}
+   changeEra(1453,true,true)
+   if(!first&&boom<0)boom=t-90
+   if(ready)place(player,target)
+   else pendingPlace=target
+   begin()
+ },
+ turn(yaw,pitch){
+   player.stop();player.p.yaw=yaw;player.p.pitch=pitch
+   player.step(0)
+ },
+ hold(){if(dialog.open)dialog.close();if(running)pause()},
+ resume:begin,
+ history:(kind,value)=>read(kind==='building'?'building':true,kind==='building'?{stage:value}:value),
+ sound:paperSound
+})
+let scratchTime=0,deskAudio
+function paperSound(kind){
+ if(sound.muted)return
+ const now=performance.now()
+ if(kind==='scratch'&&now-scratchTime<64)return
+ scratchTime=now
+ try{
+   const ctx=deskAudio??=new AudioContext()
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+   const start=ctx.currentTime,d=kind==='page'?.295:kind==='scratch'?.081:.173
+   const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),v=b.getChannelData(0)
+   let run=0
+   for(let i=0;i<v.length;i++){
+     const x=i/v.length,t=i/ctx.sampleRate,n=Math.random()*2-1
+     run+=(n-run)*(.045+.11*x)
+     const paper=kind==='scratch'?(n*.011+run*.065)*Math.sin(17*x):kind==='page'?
+      (run*.21+n*.008)*(.56+.4*Math.sin(x*6.6)):(run*.24+.22*Math.sin(t*604))*Math.exp(-19*x)
+     v[i]=paper*Math.min(1,x*38)*Math.sin((1-x)*1.73)
+   }
+   const node=ctx.createBufferSource();node.buffer=b;node.connect(ctx.destination);node.start(start)
+ }catch{}
+}
+function enterWitness(){
+ if(wanted)return
+ if(failed){location.reload();return}
+ if(dialog.open)dialog.close()
+ witnessStory.start()
+}
+$('openWitness').onclick=$('menuWitness').onclick=enterWitness
 const openMuseum=museum(()=>{
+  if(witnessStory.returnFromHistory())return
   if(fromControls)openControls()
   else if(chapterOrigin)begin()
-},visit)
+},(...args)=>{witnessStory.leaveHistory();visit(...args)})
 function read(construction,topic){
   chapterOrigin=running
   fromControls=dialog.open
@@ -631,6 +695,7 @@ function closeBook(enterScene=false){
 const actions=[
   ...years.map((y,i)=>['Switch era',eraName(y),'time year '+y+' '+(y===2026?'today mosque modern':''),()=>changeEra(y),eraKeys[i]]),
   ['Switch era','Next era','cycle time',()=>changeEra(years[(years.indexOf(year)+1)%3]),'Q'],
+  ['Story','The Last Witness','story diary write drawing document preserve book','witness'],
   ['Explore','Field journal','discover walks notebook sources',null,'⇧ J'],
   ['Explore','Time lens','compare eras slider then now photo',null,'⇧ L'],
   ['Explore','Saved views','save views camera bookmark photo screenshot',null,'⇧ B'],
@@ -661,6 +726,9 @@ const actions=[
 ]
 function runAction(a){
   if(!a||!cityOpen(year)&&(a[0]==='City'||a[0]==='Close views'))return
+  if(a[0]==='Story'){
+    guidebook.close();document.body.classList.remove('reading');enterWitness();return
+  }
   if(a[0]==='Explore'){
     guidebook.close();document.body.classList.remove('reading')
     openTool(a[4].at(-1),resumeAfterBook?'walk':fromInfo?'controls':'title');return
@@ -746,6 +814,7 @@ function launch(){
   relocated=false
   if(player.detail)detailNotice()
   if(walkRequested){walkRequested=false;followPath()}
+  witnessStory.launch(t)
   frameHandle=requestAnimationFrame(loop)
 }
 function requestLook(){
@@ -763,6 +832,7 @@ function begin(){
 }
 function pause(){
   if(!running&&!wanted)return
+  witnessStory.afterPause()
   wanted=running=false;paused=true;cancelAnimationFrame(frameHandle);inspect(false)
   player?.stop();screenTouches.clear();pressed=false;clearInteraction();sound.pause()
   if(document.pointerLockElement)document.exitPointerLock()
@@ -836,6 +906,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pause();openControls();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return
   if(measure&&measure.key(e.key))return
+  if(witnessStory.key(e,t))return
   if(streetKey(e)||eraKey(e))return
   if(e.code==='Comma'||e.code==='Period'){e.preventDefault();if(!e.repeat)cycleDetail(e.code==='Comma'?-1:1);return}
   if(e.code==='Space'&&outdoor(player.p)){e.preventDefault();if(!e.repeat)followPath();return}
@@ -877,7 +948,7 @@ world.addEventListener('mousedown',e=>{
   if(!running||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return
   pressed=true
   dragDistance=0
-  pressTarget=prayer.active?'finish':nearestIcon>=0?'icon':nearest>=0?'taper':null
+  pressTarget=witnessStory.clickable?'story':prayer.active?'finish':nearestIcon>=0?'icon':nearest>=0?'taper':null
   if(!pressTarget&&!locked&&!measure)requestLook()
 })
 window.addEventListener('mouseup',e=>{
@@ -885,6 +956,7 @@ window.addEventListener('mouseup',e=>{
   const tap=pressed&&dragDistance<8&&pressTarget
   pressed=false;pressTarget=null
   if(!running||!tap)return
+  if(tap==='story'){witnessStory.interact(t);return}
   if(tap==='finish'?prayer.active:tap==='icon'?nearestIcon>=0:nearest>=0)interact()
 })
 world.addEventListener('touchstart',e=>{
@@ -910,7 +982,10 @@ function endTouch(e){
    if(a.walk)player.touch.x=player.touch.z=0
    if(Math.hypot(pos.clientX-a.ox,pos.clientY-a.oz)<9&&performance.now()-a.start<282){
      if(screenTouches.size>1){pause();openControls();return}
-     if(e.type!=='touchcancel')interact()
+     if(e.type!=='touchcancel'){
+       if(witnessStory.opening)witnessStory.interact(t)
+       else interact()
+     }
    }
    screenTouches.delete(pos.identifier)
  }
@@ -946,9 +1021,12 @@ function loop(now){
   }
   if(service&&!outdoor(p)&&entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
   interaction()
-  if(!prayer.active)journal.sample(year,player,furnished())
+  if(witnessStory.active){
+    witnessStory.frame(t,player,year,service,camera)
+    if(!running)return
+  }else if(!prayer.active)journal.sample(year,player,furnished())
   if(prayer.active&&entered>=0&&boom<0)entered=Math.max(entered+dt,t-5.85)
-  if(service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
+  if(!witnessStory.active&&service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
   game.animate(t,boom>=0?t-boom:-1,sound.phase);sound.update(p)
   game.light.draw(t,dt,prayer.handTime,prayer.offering)
   frames++;seconds+=elapsed
@@ -989,6 +1067,9 @@ async function prepare(){
 }
 // A direct link opens the city room, with no autoplay or forced pointer lock.
 function openHistoryLink(){
+  if(location.hash==='#witness'&&!running&&!document.querySelector('dialog[open]')){
+    $('openWitness').focus({preventScroll:true});return
+  }
   const key=({'#journal':'J','#lens':'L','#views':'B'})[location.hash]
   if(key&&!document.querySelector('dialog[open]')){openTool(key);return}
   if((location.hash==='#city'||location.hash==='#details')&&!document.querySelector('dialog[open]')){openBook(location.hash==='#city'?3:4);return}
