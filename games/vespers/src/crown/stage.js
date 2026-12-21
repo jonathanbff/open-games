@@ -4,11 +4,12 @@ import {createFinish} from '../finish.js'
 import {buildKeep} from './keep.js'
 import {buildFire} from './fire.js'
 import {makeFighter} from './actors.js'
+import {groundShadows} from './grounding.js'
 import {regalia} from './regalia.js'
-import {arc,clamp,distance,bearing,inObstacle} from './simulation.js'
-const {sin,cos,min,max,exp,atan2,PI}=Math
+import {distance} from './simulation.js'
+import {createCameraRig} from './camera.js'
+const {sin,cos}=Math
 const smooth=T.MathUtils.smoothstep
-const ease=(v,b,k,dt)=>v+(b-v)*(1-exp(-k*dt))
 
 export async function makeStage(canvas){
  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',antialias:false})
