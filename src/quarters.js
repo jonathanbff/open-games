@@ -66,3 +66,14 @@ export function windowDress(m,x,y,w,h,style,detailed,blind){
     for(const s of [-1,1])m.box(x+s*w*.501,base+.56,.167,.069,.065,.327,'timber',oak)
   }
 }
+export function tiledEave(m,w,h,seed){
+  const n=Math.ceil((w+.575)/.29),step=(w+.575)/n
+  const clay=[0xb25237,0xb46742,0xa95835,0xc16f48,0x9a4c39]
+  m.box(0,h-.116,.298,w+.551,.087,.159,'timber',wood)
+  for(let j=0;j<n;j++){
+    const x=(j-(n-1)/2)*step
+    const c=clay[(j+seed)%5],d=.434+.024*sin(j*13.287+seed)
+    m.surface(5,1,(u,v)=>[x+.076*cos(u*PI),h+.047+.076*sin(u*PI)+.134*v,d-.42*v],'shingles',c)
+    m.surface(5,1,(u,v)=>[x+(.076-.018*v)*cos(u*PI),h+.047+(.076-.018*v)*sin(u*PI),d+.004],'plain',c)
+  }
+}
