@@ -57,14 +57,10 @@ function spray(scene,uniforms,random) {
       vec3 white=vec3(8.,4.56,1.25);
       vec3 copper=vec3(5.54,1.03,.072);
       vec3 color=mix(white,copper,smoothstep(.0,.529,u));
-      if(mode>=6.){
-        // A flash at blade contact, shield break, ignition or healing.
-        if(mode<7.)color=vec3(4.6,2.04,.43);
-        else if(mode<8.)color=vec3(3.62,.39,.037);
-        else if(mode<9.)color=vec3(.42,2.06,1.17);
-        else color=vec3(3.45,1.42,.13);
-        brightness=exp(-u*4.2);
-        if(mode>=8.)brightness*=.315;
+      if(mode>=8.){
+        // Only supernatural events light the scene.
+        color=mode<9.?vec3(.42,2.06,1.17):vec3(3.45,1.42,.13);
+        brightness=.315*exp(-u*4.2);
         vec4 eye=viewMatrix*vec4(p,1.);
         local=position.xy;
         eye.xy+=local*radius*(.77+.53*u);
@@ -84,10 +80,10 @@ function spray(scene,uniforms,random) {
           vel.y*=-.174;
           brightness*=.38;
         }
-        streak=.019;
+        streak=.006;
         if(mode>.5) {
           color=mix(vec3(5.8,1.3,.106),vec3(1.89,.091,.008),s*.71+u*.29);
-          streak=.012;
+          streak=.004;
         }
       } else if(mode<2.5){
         // Two counter-rotating trails around the heal.
@@ -139,14 +135,8 @@ function spray(scene,uniforms,random) {
     void main(){
       float radius=length(local);
       float f;
-      if(mode>=6.){
-        f=exp(-5.81*radius);
-        if(mode<8.){
-          float a=abs(local.y-.15*local.x);
-          float b=abs(local.x+.23*local.y);
-          f+=.38*exp(-a*68.)+.19*exp(-b*38.);
-        }
-        f*=1.-smoothstep(.37,.98,radius);
+      if(mode>=8.){
+        f=exp(-5.81*radius)*(1.-smoothstep(.37,.98,radius));
       }else{
         f=(1.-smoothstep(.045,1.,radius))*(.72+.28*local.y);
       }
@@ -166,11 +156,11 @@ function spray(scene,uniforms,random) {
     until=Math.max(until,start+life)
   }
   function launch(kind,x,y,z,size,time){
-    const n=[32,25,42,84,68,177][kind]
-    if(kind!==4){
-      const flash=[.78,.68,1.06,1.65,0,2.46][kind]*Math.min(1.45,size)
-      const duration=[.169,.218,.77,.45,0,.42][kind]
-      put(x,y,z,time,[6,7,8,9,0,9][kind],0,0,0,duration,flash,1)
+    const n=[Math.round(7*size),2,42,84,36,177][kind]
+    if(kind>=2&&kind!==4){
+      const flash=[0,0,1.06,1.65,0,2.46][kind]*Math.min(1.45,size)
+      const duration=[0,0,.77,.45,0,.42][kind]
+      put(x,y,z,time,kind===2?8:9,0,0,0,duration,flash,1)
     }
     for(let j=0;j<n;j++){
       const a=random()*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a)
@@ -185,10 +175,12 @@ function spray(scene,uniforms,random) {
         const height=(kind===4?(random()-.5)*1.07:0)*size
         put(x,y+height,z,time+.218*random(),kind,r*dx,vy*size,r*dz,.54+random()*.91,(.007+.016*random())*size,size)
       }else{
-        const speed=(kind===0?7.25:4.18)*(.24+.83*random())*size
-        const vy=kind===0?random()*1.255-.347:random()*1.2-.46
+        // A handful of incandescent filings. Brief streaks clear the rim
+        // before cooling, with no radial flare or impact light.
+        const speed=(kind===0?4.35:2.61)*(.61+.42*random())*(.67+.33*size)
+        const vy=random()*1.46-.67
         const radial=speed*Math.sqrt(1-vy*vy)
-        put(x,y,z,time+random()*.045,kind,dx*radial,vy*speed,dz*radial,.12+random()*.29,(.005+.008*random())*size,size)
+        put(x,y,z,time+random()*.009,kind,dx*radial,vy*speed,dz*radial,.105+random()*.093,.002+.0018*random(),size)
       }
     }
     geometry.instanceCount=count
