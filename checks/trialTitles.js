@@ -60,4 +60,39 @@ function label(c,str){
  c.fillStyle='#ffdf9c';c.fillText(str,long?2:4,m.actualBoundingBoxAscent*.5)
  rule(c,long?104:158,m.width*.5+24)
 }
+export function titleHook(c,t,id){
+ const second=t>=2.81
+ const [tag,...lines]=cards[id][Number(second)]
+ const base=second?2.81:0,dt=t-base
+ const end=second?5.39:2.81
+ const y=second?1218:555
+ const alpha=ease((end-t)/(second?.29:.123))
+ const back=c.createLinearGradient(0,y-467,0,y+513)
+ for(const [a,b] of [[0,0],[.19,.08],[.32,.5],[.44,.79],[.58,.83],[.7,.73],[.865,.23],[1,0]])back.addColorStop(a,'rgba(4,7,16,'+b+')')
+ c.save()
+ const k=c.canvas.width/W;c.scale(k,k)
+ c.globalAlpha=(second?.94*ease((5.55-t)/.43)*ease(dt/.12):.96*ease((end-t)/.16))
+ c.fillStyle=back;c.fillRect(0,0,W,H)
+ c.restore()
+ if(!alpha)return
+ c.save();c.scale(k,k);c.globalAlpha=alpha
+ c.translate(second?X:540,y+(tag?33:0))
+ const spacing=99
+ const dyn=second?ease(dt/.235):ease(dt/.39)
+ c.scale(1+.014*(1-dyn),1+.014*(1-dyn))
+ if(tag){
+   c.save();c.translate(0,-(lines.length-1)*spacing/2-91+7*(1-dyn))
+   if(second)c.globalAlpha*=ease(dt/.115)
+   label(c,tag);c.restore()
+ }
+ for(const [i,[words,px,accent]] of lines.entries()){
+   const s=ease((dt-.032*i+(second?0:.089))/.16)
+   c.save()
+   c.globalAlpha*=second?s:.97+.03*s
+   c.translate(0,spacing*(i-(lines.length-1)*.5)+(second?19:9)*(1-s)-9*(1-alpha))
+   type(c,words,px,accent)
+   c.restore()
+ }
+ c.restore()
+}
 
