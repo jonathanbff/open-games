@@ -5,6 +5,16 @@ const chord=R*cos(PI/6), span=R*.5, crown=H+R
 export function basilica(m){
   const random=rng(209)
   const box=m.box.bind(m),rod=m.rod.bind(m),panel=m.panel.bind(m),at=m.at.bind(m),sheet=m.surface.bind(m)
+  function trim(w,y,d,z=0){
+    // Projecting ledge, a dark shadow line, carved roll and polished lip.
+    for(const [dy,h,b,k,col] of [[-.82,.12,.04,'green'],[-.74,.05,.06,'stone'],[-.635,.17,.075,'band'],[-.516,.044,.13,'stone'],[-.275,.087,.17,'green'],[-.246,.039,.182,'stone']])
+      box(0,y+dy,z,w+2*b,h,d+2*b,k,col)
+    if(w>20)for(let i=-39;i<=39;i++){
+      box(i*w/80,y-.134,z,.136,.127,d+.44,'stone',iv)
+    }
+    for(const [dy,h,b,k,c] of [[-.39,.36,.09,'lace',iv],[-.18,.08,.18,'brass'],[-.06,.18,.23,'stone',iv],[.06,.06,.26,'brass']])
+      box(0,y+dy,z,w+2*b,h,d+2*b,k,c)
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
