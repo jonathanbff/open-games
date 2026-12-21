@@ -201,7 +201,7 @@ export const eras = [
   {
     year: '562', title: 'A higher crown',
     body: 'Damage from earthquakes in 557 preceded a partial collapse in 558. Isidore the Younger, a nephew of the original architect, directed the reconstruction. Workers rebuilt the dome with a higher profile and altered its supports. The church reopened in 562. Soon afterwards the poet Paul the Silentiary described its gold vaults and the lamps that hung beneath them.',
-    sources: ['first','fabric','paul']
+    sources: ['first','structure','fabric','paul']
   },
   {
     year: '1453', title: 'A cathedral repaired',

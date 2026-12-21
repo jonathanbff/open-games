@@ -89,10 +89,19 @@
   <div id="maquette">
    <canvas id="exterior" aria-label="Rotatable model of Hagia Sophia"></canvas>
    <div id="orbiter"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="homeOrbit">Reset view</button></div>
+   <div id="moment" hidden></div>
+   <div id="subtitle" hidden></div>
    <p id="gesture">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Shift-drag to pan</p>
   </div>
   <article id="era"></article>
-  <nav id="periods" aria-label="Stages of construction"><button id="autoplay">▶ Play</button><div id="stages"></div></nav>
+  <div id="audioGuide" aria-label="Narrated construction tour">
+   <button id="autoplay">Play tour</button>
+   <output id="tourClock">0:00 / 2:40</output>
+   <input type="range" id="tourSeek" min="0" max="160.32" step=".1" value="0" aria-label="Narration position">
+   <button id="tourCaptions" aria-pressed="true" title="Toggle captions" aria-label="Captions">CC</button>
+   <button id="tourVoice" aria-pressed="true" aria-label="Narration audio">Voice on</button>
+  </div>
+  <nav id="periods" aria-label="Stages of construction"><div id="stages"></div></nav>
  </section>
  <section id="notesView"><nav id="library" aria-label="Chapters"></nav><article id="page"></article></section>
 </dialog>

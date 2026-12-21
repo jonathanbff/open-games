@@ -1,3 +1,4 @@
+import {tour,moments} from './tour.js'
 import lettering from './art-credits.json'
 import {evolution} from './evolution.js'
 import {entries,eras,sources} from './history.js'
@@ -40,27 +41,33 @@ const sourceList=(item,compact)=>{
 const stages=['Footprint','Piers','Vaults','537','562','1453','c. 1600','Today']
 export function museum(onExit,onVisit){
   const dialog=$('museum'),canvas=$('exterior')
-  let mode=0,index=0,chapter=0,model,timer
-  const stop=()=>{clearInterval(timer);timer=null;$('autoplay').textContent='▶ Play'}
+  let mode=0,index=0,chapter=0,model
+  const guide=tour(renderStage,()=>model)
+  const stop=guide.exit
+  const stage=i=>guide.jump(i)
   function enter(place,service,id,year){
     stop();dialog.close();onVisit(place,service,id,year)
   }
-  function stage(i,automatic=false){
-    if(!automatic)stop()
+  function renderStage(i){
     index=(i+eras.length)%eras.length
     const data=eras[index],panel=$('era')
-    model.show(index)
     const nav=el('div',null,'paging')
     const prev=button('Prev',()=>stage(index-1)),next=button('Next',()=>stage(index+1))
     prev.ariaLabel='Previous stage';next.ariaLabel='Next stage'
     nav.append(prev,el('small','0'+(index+1)+'  /  08'),next)
     panel.replaceChildren(nav,el('h3',data.year+'   ·   Model study'),el('h2',data.title),el('p',data.body))
+    const events=el('div');events.id='milestones'
+    events.setAttribute('aria-label','Explore this chapter')
+    for(const [time,name,desc,offset] of moments[index]){
+      const b=button(name,()=>guide.locate(time,offset))
+      b.title=desc;events.append(b)
+    }
+    panel.insertBefore(events,panel.querySelector('p'))
     const year=index<=3?537:index<=5?1453:2026
     panel.append(button('Walk inside · '+(year===2026?'Today':year),()=>enter(null,true,'',year),'visit'),sourceList(data,true))
     panel.scrollTop=0
     for(const [j,b] of [...$('stages').children].entries())b.setAttribute('aria-pressed',index===j)
     $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
-    if(index===7)stop()
   }
   function note(i){
     chapter=(i+entries.length)%entries.length
@@ -100,18 +107,14 @@ export function museum(onExit,onVisit){
   }
   $('museumSwap').onclick=()=>open(!mode)
   $('exitMuseum').onclick=close
-  $('autoplay').onclick=()=>{
-    if(timer){stop();return}
-    if(index===eras.length-1)stage(0)
-    timer=setInterval(()=>stage(index+1,true),5200)
-    $('autoplay').textContent='Ⅱ Pause'
-  }
   $('zoomIn').onclick=()=>model.zoom(1.22)
   $('zoomOut').onclick=()=>model.zoom(1/1.22)
   $('homeOrbit').onclick=()=>model.reset()
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
   dialog.addEventListener('keydown',e=>{
     e.stopPropagation()
+    if(e.target.tagName==='INPUT')return
+    if(mode&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();guide.play();return}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       const d=e.key==='ArrowRight'?1:-1;e.preventDefault()
       if(mode)stage(index+d)
@@ -125,6 +128,6 @@ export function museum(onExit,onVisit){
       model.capture(blob=>fetch('/__capture',{method:'POST',headers:{'X-View':'stage'+index},body:blob}))
     }
   })
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.pause()})
   return open
 }
