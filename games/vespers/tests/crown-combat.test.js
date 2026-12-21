@@ -97,6 +97,18 @@ test('walls interrupt strikes, and a timed parry stuns only a frontal attacker',
   assert.equal(behind.p.hp, behind.p.maxHp - 17)
 })
 
+test('holding the shield beyond the parry window costs stamina and cannot guard when depleted', () => {
+  const { game, p, foe } = duel()
+  runFor(game, .35, { block: true })
+  foe.action = 'attack'
+  game.wound(p, 21, foe)
+  assert.equal(p.hp, p.maxHp)
+  assert.equal(p.stamina, 85)
+  assert.equal(game.run.parries, 0)
+  p.stamina = 10
+  game.wound(p, 21, foe)
+  assert.equal(p.hp, p.maxHp - 21)
+})
 
 
 
