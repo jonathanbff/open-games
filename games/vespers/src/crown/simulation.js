@@ -302,11 +302,27 @@ export class Campaign{
   while(best!==from){path.unshift({x:best%27-13,z:Math.floor(best/27)-76});best=prev[best]}
   return path
  }
- integrate(a,dt,vx,vz,response=12){
-  a.vx+=(vx-a.vx)*(1-exp(-dt*response));a.vz+=(vz-a.vz)*(1-exp(-dt*response))
-  a.x+=(a.vx+a.impulseX)*dt;a.z+=(a.vz+a.impulseZ)*dt
-  a.impulseX*=exp(-dt*8);a.impulseZ*=exp(-dt*8)
+ integrate(a,dt,vx,vz){
+  const dx=vx-a.vx,dz=vz-a.vz
+  const braking=dx*a.vx+dz*a.vz<0
+  const acceleration=a===this.p?(braking?8:6.3):a.kind==='king'?3.6:a.kind==='hound'?5.7:4.5
+  const response=min(1-exp(-10*dt),acceleration*dt/max(.0001,hypot(dx,dz)))
+  a.vx+=dx*response;a.vz+=dz*response
+  a.x+=a.vx*dt;a.z+=a.vz*dt
+  if(a.recoil<1){
+   const phase=min(1,a.recoil+dt/.26)
+   const delta=ease(phase)-ease(a.recoil)
+   a.x+=a.impulseX*delta;a.z+=a.impulseZ*delta
+   a.recoil=phase
+  }
+  const x=a.x,z=a.z
   this.confine(a)
+  // Cancel velocity into masonry while retaining motion along its face.
+  const nx=a.x-x,nz=a.z-z,n2=nx*nx+nz*nz
+  if(n2>1e-12){
+   const lost=min(0,(a.vx*nx+a.vz*nz)/n2)
+   a.vx-=nx*lost;a.vz-=nz*lost
+  }
  }
  wound(a,power,from,force=2,stagger=false){
   if(a.hp<=0||a.invuln>0)return
