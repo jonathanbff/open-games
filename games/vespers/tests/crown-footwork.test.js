@@ -51,3 +51,28 @@ test('loaded soles stay in world space while stepping, strafing and pivoting', (
   }
 })
 
+test('a cut lands on one step, an evasion gathers the second foot, and pooling resets contacts', () => {
+  const actor = makeFighter('hero')
+  for (const [input, expected] of [
+    [{attack: true}, [1]],
+    [{x: -1, dodge: true}, [-1, 1]],
+    [{x: 1, dodge: true}, [1, -1]],
+    [{dodge: true}, [-1, 1]]
+  ]) {
+    const game = new Campaign()
+    for (const enemy of game.stage) enemy.hidden = true
+    const contacts = []
+    for (let i = 0; i < 92; i++) {
+      if (i) game.step(1 / 60, i === 1 ? input : {})
+      const p = game.p
+      actor.root.position.set(p.x, 0, p.z)
+      actor.root.rotation.y = p.yaw
+      actor.update(1 / 60, game.time, p)
+      if (actor.contact) {
+        assert.ok(i > 0)
+        contacts.push(actor.contact)
+      }
+    }
+    assert.deepEqual(contacts, expected)
+  }
+})
