@@ -2,6 +2,18 @@
 
 Run `npm ci` and `npm run standalone` to build the offline file. Open **The-Last-Dawn-Sophia.html** in a desktop browser with hardware acceleration and WebGL 2. The file includes the renderer, fonts, art, music, diagrams and historical essays. The links to external references require a connection. Headphones help locate the voices and the sound at the western doors.
 
+## New in the ninth edition
+
+Open **Field journal** for four walks with 27 stops. Choose a stop, examine its picture or drawing and select **Compare this view across eras** for an interior comparison. Select **Visit this stop** to enter the scene. Look toward the subject for a moment to record your visit. Discovery alerts are optional and start off. There is no required order.
+
+**Time lens** holds the viewpoint still while you drag the boundary between two reconstructions. Choose either year, swap the sides or enter a reconstruction. The centre of the nave is used from the title or the street. Inside the church the lens uses your current pose. Use the arrow keys to refine the split or Home and End to isolate an era. Save a labelled comparison as a PNG, or move fully to one side for a clean photograph. Escape returns to the original view.
+
+**Saved views** keeps up to eight local viewpoints with a thumbnail, camera direction, period, furnishings, people, sun, lighting and exposure. Reopen a photograph to return. **Download PNG** saves a clean frame. Visits and saved views are local to this browser and page location. If storage is unavailable they last only for the current session. The mood and time of day are recalled, while the animation and audio clocks keep their own state.
+
+In **1453**, approach the doves outside the western doors or visit the two waterfronts to follow the striped sail and watch the gulls. The birds, boatman and vessel movements are [imagined details](notes/livingCity.md).
+
+**Agent Studio** is a separate local workspace for the team. See the [factory guide](studio/README.md) for the 11 project roles, task matching, historical context, custom Codex profiles, command-line runs and regression testing.
+
 ## Follow the city from Byzantion to Istanbul
 
 Choose **Construction history** or press **T**. Play the 4 minute 14 second guide, or explore its 27 events in any order. Select **All events** for titles. Click a map label to visit a landmark. Drag the relief to orbit and scroll or pinch to zoom. The date rail spaces each story equally.
@@ -81,7 +93,7 @@ The separate construction model has eight stages. The first three separate the f
 
 | Key or gesture | Action |
 | --- | --- |
-| K, O | City map, return to the west approach in 1453 |
+| Shift + J | Field journal and four walks |\n| Shift + L | Time lens and comparison photographs |\n| Shift + B | Save, revisit or download a view |\n| K, O | City map, return to the west approach in 1453 |
 | Shift + I | Open six close views in 1453 |
 | Comma, period | Previous or next close view in 1453 |
 | Shift + 1–6 | West approach, forecourt, southern square, east end, market, north lane |
@@ -133,3 +145,4 @@ Desktop WebGL checks used the in-app browser at 1280 × 720. The portable file w
 The films use a separate capture tool. Free exploration leaves the camera with the visitor. Offering a candle adds a short lean and the prayer includes a bow. In development visit `/checks/film.html?survey` on the local server. **City film** draws 6,110 frames following the timed chapter cues. **Candle clip** draws 630 portrait frames and mixes the Greek invocation and room sound. **Comparison** records the two district triptychs. **Proof** writes representative frames. **Render movie** captures two complete 720-frame sequences with a 30 fps animation clock. The status text gives a local temporary directory. Pass that path to `sh ../Sophia-Films/encode-city.sh "/path/to/frames"` from the sophia directory to apply loudness normalization to The Great Church and encode both cuts with FFmpeg. This writes City-Instagram.mp4 and City-X.mp4. The previous edit is preserved in checks/director-original.js. The production tools and capture endpoints are excluded from the standalone build.
 
 [Historical sources](notes/research.md) · [Image prompts](notes/prompts.md) · [Licenses](notes/licenses.txt)
+
