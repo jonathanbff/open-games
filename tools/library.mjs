@@ -35,6 +35,12 @@ function build() {
     asset(href,'text/html',gameFile(folder,output))
     return {id,title,genre,description,controls,image,href}
   })
+  for (const family of ['Cinzel','Manrope']) {
+    for (const ext of ['.woff2','-LICENSE.txt']) {
+      const file = family + ext
+      asset(file,ext === '.woff2' ? 'font/woff2' : 'text/plain',join(root,'games','vespers','assets',file))
+    }
+  }
   // Keep the launcher readable over file URLs. It fetches no scripts or JSON.
   const layout = name => readFileSync(join(root,'library',name),'utf8')
   const html = layout('index.html').replace('/* STYLE */',()=>layout('style.css'))

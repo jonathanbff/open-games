@@ -7,7 +7,7 @@
     "entry": "index.html",
     "build": "standalone",
     "output": "The-Last-Dawn-Sophia.html",
-    "cover": "stills/1453-nave.jpg",
+    "cover": "public/art/dawn.jpg",
     "guide": "GUIDE.md",
     "controls": [
       [
