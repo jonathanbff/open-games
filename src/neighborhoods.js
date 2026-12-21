@@ -149,6 +149,25 @@ export function terrain(){
  }
  return result
 }
+function plant(m,b,rich){
+ const {x,z,y,h,seed}=b,slim=seed%5===0
+ m.at(x,y,z,0,()=>{
+   m.cyl(0,h*.26-.48,0,.19,h*.52+1,'timber',0x67503a,.083,6)
+   const rnd=rng(seed),paint=grove[seed%grove.length]
+   function leaf(a,j=0){
+     const [u,v,w,d]=slim?[.139,.496,.208,.499]:[.392,.574,.606,.39]
+     const width=h*(slim?.77:.88)*(j?.52:1)
+     const Y=h*(slim?.06:.29)+j*h*.21,H=h*(slim?1:.76)*(j?.65:1)
+     m.at(j?sin(a)*h*.26:0,0,j?cos(a)*h*.26:0,a,()=>m.surface(1,1,(s,t)=>[(s-.5)*width,Y+H*t,0,u+w*s,v+d*t],'canopyLeaf',paint))
+   }
+   for(let j=0;j<4;j++)leaf(j*PI/4+.07)
+   if(rich&&!slim)for(let j=0;j<5;j++){
+     const a=j*2.4+rnd()
+     m.rod([0,h*.23,0],[h*.227*sin(a),h*.61,h*.227*cos(a)],.057,'timber',oak,5,.02)
+     leaf(a,1)
+   }
+ })
+}
 export function tile(lots,year,rich,emit){
  const m=new Model();m.patch=220
  for(const b of lots)if(b.type===1)plant(m,b,rich);else building(m,b,year,rich)
