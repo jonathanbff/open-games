@@ -10,13 +10,14 @@ Open **The-Ashen-Crown.html** in a desktop browser with WebGL 2 and hardware acc
 
 | Action | Keyboard or mouse |
 | --- | --- |
-| Move and sprint | WASD and Shift |
+| Walk | WASD. A and D sidestep, S backpedals |
+| Run | Hold Shift while moving forward with the target lock off |
 | Look around | Drag the scene or use arrow keys |
 | Lock or unlock an enemy | Tab, L or middle click |
 | Cycle nearby targets | R |
 | Sword strike | J or left click. Hold to chain three strikes |
 | Guard and parry | Hold K or right click. Begin guarding just before a blow to parry |
-| Dodge | Space with a direction, or Space alone to retreat |
+| Quickstep | Space with a direction, or Space alone to retreat while facing the enemy |
 | Light a brazier, search a chest or open a gate | E at the prompt |
 | Heal | F |
 | Radiance blast | Q with a full gold meter |
@@ -26,9 +27,15 @@ Open **The-Ashen-Crown.html** in a desktop browser with WebGL 2 and hardware acc
 | Hide the interface or save a clean picture | H or C |
 | Show performance | P |
 
-Health is red. Running, rolling, shielding and sword attacks consume green stamina. Let it recover before attempting another combo. A timed parry opens a longer counterattack window. Watch the growing ring beneath the king and dodge as it reaches the outer edge.
+Health is red. Running, evading, shielding and sword attacks consume green stamina. Let it recover before attempting another combo. A timed parry opens a longer counterattack window. Watch the growing ring beneath the king and dodge as it reaches the outer edge.
 
 On touchscreens, move with the left pad, drag the scene to aim, and tap the buttons or interaction prompt. Tap the flask or Radiance icon to use it. Keyboard and mouse were used for browser testing.
+
+## Movement
+
+The knight builds speed into a 1.65 m/s walk or a 3.75 m/s run. Release the movement keys early to let the armor settle before an exchange. A quickstep covers up to 1.65 m in 0.68 seconds, including the trailing foot coming back under the body. A locked target keeps the knight facing into the fight. To turn the camera freely again, release the lock.
+
+Hold J to chain a descending cut, an upward return and an overhead finish. The second cut starts on the side where the first one ended. The first two blows take about 0.8 seconds each and the final blow takes just over a second. Allow enough time for recovery before guarding. A parry grants time for a counter.
 
 ## Saves and performance
 
@@ -47,8 +54,8 @@ npm test
 npm run crown
 ```
 
-Open `/crown.html` on the development server. The build produces The-Ashen-Crown.html and checks the embedded script, maps and fonts. Campaign logic lives in src/crown/simulation.js. Actor rigs and fire effects use the actors and fire modules. The keep modules generate the architecture and scenery. The camera and renderer are in stage.js. The simulation uses 60 fixed steps per second, while rendering adapts to the display.
+Open `/crown.html` on the development server. The build produces The-Ashen-Crown.html and checks the embedded script, maps and fonts. Campaign logic lives in src/crown/simulation.js. Actor rigs and fire effects use the actors and fire modules. The keep modules generate the architecture and scenery. The camera is in src/crown/camera.js and the renderer is in src/crown/stage.js. The simulation uses 60 fixed steps per second. The presentation module interpolates poses for faster displays. See [movement notes](MOVEMENT.md) for test coverage and tuning.
 
-To reproduce the separate 39-second gameplay video, run `node tools/build-crown-film.mjs` and open `/dist/crown-film.html` on the local server in an AVC WebCodecs browser. Save the master recording and run `sh tools/crown-mp4.sh video/Ashen-Crown-HD.vrec` with FFmpeg installed. The film uses an automated Knight run with editing cuts and hidden HUD. It contains spoilers.
+To reproduce the separate 39-second 1080p60 gameplay video, run `node tools/build-crown-film.mjs` and open `/dist/crown-film.html` on the local server in an AVC WebCodecs browser. Save the master recording and run `sh tools/crown-mp4.sh video/Ashen-Crown-60.vrec` with FFmpeg installed. The film uses an automated Knight run with editing cuts and hidden HUD. It contains spoilers.
 
 See README.md for material credits and assets for software and font licenses. All environments, characters, action animation and sounds were built for this project. The medieval reel provided the visual starting point.
