@@ -64,3 +64,9 @@ Four arches span the piers. Between them, curved triangles of masonry called pen
 
 [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+### 4 · 537 · The first dome
+
+The cathedral opened on 27 December 537, less than six years after the fire. Worshippers approached from a colonnaded courtyard on the west. Inside, colored marbles met gold vaults. The first dome probably rose about six metres less than its successor. Its exact curve remains a matter of debate, so this silhouette shows one possible solution.
+
+[The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37) · [Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
