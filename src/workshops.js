@@ -473,3 +473,45 @@ export function chapel(m,b,rich){
   })
 }
 
+// Small street access to stored water. The bucket's handle sits directly
+// under the rope wound around the spindle. The shaft is shaded at depth.
+export function cisternHead(m,x,z,a,roofed){
+  m.at(x,0,z,a,()=>{
+    m.obstacle(0,0,2.56,2.12)
+    m.cyl(0,.081,0,1.192,.162,'masonry',bone,1.16,12)
+    m.skin(0,.155,0,[[.994,0],[1.03,.081],[.91,.161],[.868,.648],[.94,.724],[.914,.809],[.681,.809],[.624,.774],[.623,.121]],'ashlar',0xc1aa82,20)
+    m.cyl(0,.231,0,.66,.118,'plain',0x121a1d,.659,18)
+    for(let i=0;i<12;i++)m.at(0,0,0,i*TAU/12,()=>{
+      m.panel(0,.578,.889,.228,.271,'roman',brick)
+      m.box(0,.566,.915,.048,.247,.046,'ashlar',bone,[0,0,.742])
+      m.box(0,.566,.915,.048,.247,.046,'ashlar',bone,[0,0,-.742])
+    })
+    const height=roofed?2.713:1.968
+    for(const s of sides){
+      m.box(s,1.026,0,.349,2.052,.312,'timber',beam)
+      m.box(s,height*.5,0,.21,height,.206,'timber',oak)
+      m.box(s,.291,0,.478,.582,.489,'masonry',bone)
+      m.box(s,1.788,0,.356,.181,.326,'iron',iron)
+    }
+    m.rod([-1.268,1.798,0],[1.294,1.798,0],.113,'timber',oak,10)
+    m.box(1.248,1.63,0,.117,.493,.094,'iron',iron)
+    m.rod([1.217,1.401,0],[1.489,1.401,0],.041,'timber',oak,8)
+    for(let i=0;i<17;i++){
+      const u=(i-8)*.029
+      m.rod([u-.012,1.798,0],[u+.012,1.798,0],.135,'linen',0xbaa077,10)
+    }
+    m.rod([.071,1.777,.127],[.038,1.262,.132],.018,'linen',bone,5)
+    m.skin(.038,.743,.132,[[.136,0],[.191,.327],[.168,.338],[.12,.018],[0,.018]],'timber',oak,12)
+    for(const t of [.061,.287])m.cyl(.038,.743+t,.132,.148+t*.17,.044,'iron',iron,.155+t*.17,12,true)
+    for(const s of sides)m.rod([.038,1.273,.132],[.038+s*.194,1.044,.132],.014,'iron',iron,5)
+    if(!roofed)return
+    for(const s of sides){
+      m.box(0,2.776,s*.562,2.916,.129,1.308,'shingles',brick,[s*.459,0,0])
+      m.box(0,2.447,s*1.087,2.851,.119,.129,'timber',oak)
+      m.box(s,2.462,0,.136,.177,2.335,'timber',oak)
+      for(const t of sides)m.rod([s,2.028,0],[s,2.457,t*.795],.094,'timber',beam,4)
+      m.surface(2,1,(u,v)=>[s*1.325,2.493+v*(.523-.523*Math.abs(2*u-1)),(u-.5)*2.161],'timber',oak)
+    }
+    m.rod([-1.512,3.079,0],[1.512,3.079,0],.088,'shingles',brick,9)
+  })
+}
