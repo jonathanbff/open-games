@@ -133,6 +133,31 @@ class Builder{
     return g
   }
 }
+function landscape(){
+  const spread=(radius,start,end,n)=>{
+    const out=[]
+    for(let i=-n;i<=n;i++){
+      const f=i/n
+      out.push(radius*f+(f<0?start:end)*f**3)
+    }
+    return out
+  }
+  const longitude=spread(2120,7100,6800,185),latitude=spread(1860,7900,5060,159)
+  const colors=[],positions=[],indices=[],g=new T.BufferGeometry(),temp=new T.Color()
+  const meadow=new T.Color(0x778356),olive=new T.Color(0x455a45),dust=new T.Color(0xbea272),bay=new T.Color(0x5e9388)
+  for(const [i,z] of latitude.entries())for(const [j,x] of longitude.entries()){
+    const d=coast(x,z),y=height(x,z,d),k=positions.length/3
+    positions.push(x,y,z)
+    const shift=.4+.17*sin(.014*x+.018*z)+.12*cos(.027*z-.034*x)+.21*sin(x*.005)
+    temp.copy(olive).lerp(meadow,shift).lerp(dust,.16+.26*sin(.0035*x-.005*z)**2+.39*(1-ease(d/125))+.29*(1-ease(hypot(x,z)/700))).lerp(bay,1-ease((y+6)/6))
+    colors.push(temp.r,temp.g,temp.b)
+    if(i&&j){const q=k-longitude.length;indices.push(k-1,k,q,k-1,q,q-1)}
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  g.setIndex(indices);g.computeVertexNormals()
+  return g
+}
 
 const seen=new Set()
 
