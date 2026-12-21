@@ -154,6 +154,29 @@ export function square(m,year){
       at(0,0,1.73,0,()=>arch(4,8.17,16,5.84,13.31,24,iv,'purple'))
     })
   }
+  function milion(){
+    at(85,0,109,0,()=>{
+      for(const s of both)for(const t of both){
+        const x=4.18*s,z=4.18*t
+        box(x,3.14,z,2.42,6.28,2.42,cut);block(x,z,2.86,2.86)
+        box(x,.46,z,2.856,.92,2.856,iv)
+        box(x,6.14,z,2.792,.39,2.792,iv)
+        for(const j of both)at(x,0,z,j<0?(s*PI/2):(t===1?0:PI),()=>{
+          box(0,3.48,1.221,1.72,4.46,.122,iv)
+          for(const h of [1.21,5.76])box(0,h,1.306,2.01,.184,.304,iv)
+          for(let k=0;k<9;k++)box(0,4.712-k*.328,1.292,1.256,.035,.028,gilt,grey)
+        })
+      }
+      round(4,()=>at(0,0,4.18,0,()=>arch(2.981,6.281,10.78,2.42,9.838,20,cut,iv)))
+      box(0,9.987,0,11.15,.38,11.15,iv)
+      box(0,10.54,0,10.9,.74,10.9,late?'roman':'purple')
+      box(0,11.02,0,11.32,.25,11.32,iv)
+      dome(0,11.09,0,5.42,3.61)
+      cyl(0,14.82,0,.46,.41,gilt)
+      box(0,15.8,0,.139,1.86,.143,gilt)
+      box(0,16.12,0,1.26,.133,.144,gilt)
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
