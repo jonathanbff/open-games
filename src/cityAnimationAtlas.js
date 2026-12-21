@@ -200,5 +200,23 @@ function obelisk(b){
   b.round(0x457460,0,0,51,1,9)
   b.box(stone,0,0,87,4,29,4)
 }
+function forum(b){
+  b.origin(-635,74)
+  b.round(cream,0,-10,0,109,11)
+  b.round(sand,0,1,0,85,.8)
+  for(let i=0;i<76;i++){
+    const a=TAU*i/76,x=97*sin(a),z=97*cos(a)
+    if(abs(z)<20)continue
+    b.round(chalk,x,1,z,2,18)
+    b.box(cream,x,19,z,8.5,3,19,a)
+    b.box(red,x,22,z,8.55,1.7,19,a)
+    b.box(stone,1.08*x,1,1.08*z,9.5,18,3,a)
+  }
+  b.box(cream,0,1,0,18,6,18)
+  b.round(0x83382e,0,7,0,4,46)
+  for(let i=0;i<=8;i++) b.round(i===8?gold:bronze,0,6+i*5.85,0,4.4,.87)
+  b.round(gold,0,54,0,1.6,6)
+  b.cap(gold,0,60,0,1.45,2)
+}
 const seen=new Set()
 
