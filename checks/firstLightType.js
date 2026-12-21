@@ -12,6 +12,16 @@ export function letters(c,n,s,cover=false){
  function shade(strength,color){
    c.save();c.globalAlpha*=Math.min(1,strength);c.fillStyle=color;c.fillRect(0,0,W,H);c.restore()
  }
+ function line(str,y,sz,tracking,col,bold=500,face="Cinzel",fit=892){
+   c.save()
+   c.fillStyle=col;c.font=bold+' '+sz+'px '+face
+   c.textAlign='center';c.textBaseline='middle';c.letterSpacing=tracking+'px'
+   const wd=c.measureText(str).width
+   c.translate(X+tracking/2,y)
+   c.scale(min(1,fit/wd),1)
+   c.fillText(str,0,0)
+   c.restore()
+ }
  if(n<91||cover){
    const t=cover?1:ease((n+4)/13)*ease((91-n)/13)
    const g=c.createLinearGradient(0,708,0,1854)
