@@ -135,6 +135,16 @@ export function shell(m,year){
     archivolt(0,h+.483,z+.081,r+.14,arc,.238,.272)
     if(rich)voussoirs(h+.483,z+.219,r+.155,arc+.008,.196)
   }
+  function halfWindow(z,y,w,h){
+    const r=w*.5,sy=y+h-r
+    box(0,(sy+y)/2,z,w,sy-y,.059,'pane',0x8e9695)
+    fanlight(sy,z+.025,r,r,'pane',0x929fa0,5)
+    archivolt(0,sy,z+.08,r,r,.163,.189,'ashlar',cream,14)
+    for(const side of signs)box(side*(r+.077),(sy+y)/2,z+.073,.167,sy-y,.186,'ashlar',cream)
+    box(0,y-.068,z+.087,w+.54,.173,.33,'ashlar',ivory)
+    for(let i=1;i<6;i++)box((i/6-.5)*w,(sy+y)/2,z+.081,.036,sy-y,.044,'iron',0x6d6053)
+    for(let i=y+.48;i<sy;i+=.501)box(0,i,z+.084,w,.033,.051,'iron',0x695948)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
