@@ -117,6 +117,11 @@ export const sources = {
 // The middle construction stages share a date range. We have no reliable dates
 // for an individual arch or work platform, and the sequence is illustrative.
 export const eras = [
+  {
+    year: '532', title: 'The third church',
+    body: 'Two churches had already stood on this site. The first opened in 360 and burned in 404. Its successor, dedicated in 415, fell to fire during the Nika revolt of 532. Justinian commissioned a new cathedral almost immediately. The model begins with its footprint. Remains of the earlier entrance still lie west of the building.',
+    sources: ['met','fabric']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
