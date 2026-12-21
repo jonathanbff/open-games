@@ -45,6 +45,9 @@ const sequence = [
   ['east-fall', 558, '558', 'sophia', 'collapse', 4, 79.52,
     'The first dome gives way',
     'Months after a severe earthquake, the eastern side of the dome gave way. Masonry fell into the sanctuary below.'],
+  ['higher-dome', 562, '562', 'sophia', 'rebuild', 4, 85.78,
+    'A higher crown',
+    'Isidore the Younger rebuilt the dome with a steeper curve. When the church reopened in 562, its crown stood several metres higher.'],
 ]
 
 const bibliography = {
