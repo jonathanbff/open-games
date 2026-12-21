@@ -63,5 +63,53 @@ function scattering(scene,n,uniforms,random) {
   scene.add(mesh)
 }
 
+function hearthGlow(scene,sites,uniforms,starts) {
+  // Low, unshadowed bounce from all hearths, including those outside the
+  // point-light pool. This plane is just above the courtyard pavement.
+  const quad=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2)
+  const geo=new T.InstancedBufferGeometry()
+  const positions=new Float32Array(sites.length*4)
+  sites.forEach((s,i)=>positions.set([s.x,s.y,s.z,s.size],4*i))
+  geo.setIndex(quad.index)
+  geo.setAttribute('position',quad.attributes.position)
+  geo.setAttribute('hearth',new T.InstancedBufferAttribute(positions,4))
+  geo.setAttribute('fired',starts)
+  geo.instanceCount=sites.length
+  const mat=new T.ShaderMaterial({
+    uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+    vertexShader:`
+      attribute vec4 hearth;
+      attribute float fired;
+      uniform float time;
+      varying vec2 uvGlow;
+      varying float power;
+      void main(){
+        float age=time-fired;
+        if(hearth.y>3.35||age<=0.){gl_Position=vec4(3.,3.,3.,1.);return;}
+        float width=min(5.9,1.14+hearth.w*1.19+hearth.y*.29);
+        float pulse=.95+.046*sin(time*7.47+hearth.x)+.056*sin(time*11.75+hearth.z);
+        power=pulse*smoothstep(0.,.37,age)*min(.19,.087*hearth.w)/(1.+hearth.y*.68);
+        vec3 p=vec3(hearth.x,.019,hearth.z)+position*width;
+        power*=1.-smoothstep(21.,47.,distance(cameraPosition,p));
+        uvGlow=position.xz;
+        gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 uvGlow;
+      varying float power;
+      void main(){
+        float r=dot(uvGlow,uvGlow);
+        float halo=power*exp(-4.9*r)*(1.-smoothstep(.63,1.,r));
+        gl_FragColor=vec4(1.,.237,.027,halo);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+  const mesh=new T.Mesh(geo,mat)
+  mesh.renderOrder=1
+  mesh.name='Siege · Low hearth bounce'
+  mesh.frustumCulled=false
+  scene.add(mesh)
+}
 
 
