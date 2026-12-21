@@ -15,6 +15,19 @@ export function basilica(m){
     for(const [dy,h,b,k,c] of [[-.39,.36,.09,'lace',iv],[-.18,.08,.18,'brass'],[-.06,.18,.23,'stone',iv],[.06,.06,.26,'brass']])
       box(0,y+dy,z,w+2*b,h,d+2*b,k,c)
   }
+  // A semicircular intrados with deep reveals and independent springing height.
+  function arch(y,r,d,band=.25,k='band',rise=r,wall=0,material='gold',n=22){
+    const z=d/2
+    sheet(n,1,(u,t)=>[r*cos(PI*u),y+rise*sin(PI*u),d*(t-.5),u*r,t],'gold')
+    for(const side of signs){
+      if(wall>0)sheet(n,1,(u,t)=>{
+        const h=y+rise*sin(PI*u)
+        return [r*cos(PI*u),h+(wall-h)*t,side*z,u,t]
+      },material)
+      sheet(n,1,(u,t)=>[(r+band*t)*cos(PI*u),y+(rise+band*t)*sin(PI*u),side*(z+.018),u*PI*r/band/3,t],k)
+      if(r>1)sheet(n,1,(u,t)=>[(r+band+.055*t)*cos(PI*u),y+(rise+band+.055*t)*sin(PI*u),side*(z+.025),u,t],'brass')
+    }
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
