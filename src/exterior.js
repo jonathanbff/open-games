@@ -2,7 +2,11 @@ import * as T from 'three'
 import fragmentShader from './city.frag?raw'
 import {skin} from './shell.js'
 import {district,cityIndex,outdoor} from './district.js'
-import {rng} from './model.js'
+import {rng,Model} from './model.js'
+import {segments,ws,ground,segment,itinerary} from './peninsula.js'
+import {terrain,tile,tileCenter} from './neighborhoods.js'
+import {northShore} from './horizon.js'
+import {coastStone} from './boulevard.js'
 const u=value=>({value})
 const vertexShader=`
 attribute vec4 tint;
@@ -10,6 +14,7 @@ varying vec3 P,N;varying vec2 U;varying vec4 shade;
 uniform float epoch,time;
 void main(){
   shade=tint;U=uv;N=normal;P=position;
+  if(tint.a==59.&&P.y>-21.6&&length(P.xz-vec2(2078.8,1238.34))<289.)P.x+=.057*sin(P.z*1.91+P.y*1.21+time*2.6);
   if(tint.a==66.)P.x+=.048*sin(.7*P.x+.6*P.z+time*1.32)*sin(.48*P.y);
   if(tint.a==65.&&epoch>1.5&&length(P.xz-vec2(103.,34.))<11.&&P.y>.8)
    P+=vec3(.064*sin(time*4.+P.z),.085*sin(time*7.+P.x+P.y),.04*cos(time*6.+P.y));
@@ -90,6 +95,7 @@ function birds(U){
     p.y+=abs(p.x)*(.1+.48*flap);
     vec3 loc=vec3(orbit.w,21.+orbit.y+2.1*sin(spin*3.),0.)+p;
     vec3 pt=vec3(loc.x*cos(spin)-loc.z*sin(spin),loc.y,loc.x*sin(spin)+loc.z*cos(spin)+25.);
+    if(distance(cameraPosition.xz,vec2(2078.8,1238.34))<413.)pt+=vec3(2078.,-25.,1213.);
     gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);
     v=.11+.09*flap+.00185*distance(pt,cameraPosition);
    }`,
@@ -97,21 +103,80 @@ function birds(U){
  }))
  b.frustumCulled=false;return b
 }
-function occlusion(bounds){
+function occlusion(){
  const canvas=document.createElement('canvas')
- canvas.width=canvas.height=1536
- const c=canvas.getContext('2d')
- c.fillStyle='#000';c.fillRect(0,0,1536,1536)
- c.scale(1536/414,1536/414);c.translate(187,173)
- for(const [blur,alpha] of [[14,.57],[3,.89]]){
-   c.shadowBlur=blur;c.fillStyle=c.shadowColor='rgba(255,255,255,'+alpha+')'
-   for(const {x,z,c:cos,s,w,d,y} of bounds){
-    if(y>2)continue
-    c.save();c.translate(x,z);c.rotate(-Math.atan2(s,cos))
-    c.fillRect(-w,-d,w*2,d*2);c.restore()
+ canvas.width=canvas.height=768
+ const ctx=canvas.getContext('2d')
+ const tex=new T.CanvasTexture(canvas);tex.flipY=false
+ const focus=new T.Vector2(-999,-999)
+ function rebuild(index,x,z){
+   focus.set(x,z)
+   ctx.setTransform(1,0,0,1,0,0)
+   ctx.shadowBlur=0
+   ctx.fillStyle='#000';ctx.fillRect(0,0,768,768)
+   ctx.scale(4,4);ctx.translate(96-x,96-z)
+   const local=new Set()
+   for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++)for(const b of index(x+i*16,z+j*16))local.add(b)
+   // Draw all footprints as a compound path to run each blur only once.
+   ctx.beginPath()
+   for(const b of local){
+    if(b.y>2||b.w+b.d<.33)continue
+    ctx.save();ctx.translate(b.x,b.z);ctx.rotate(-Math.atan2(b.s,b.c))
+    ctx.rect(-b.w,-b.d,2*b.w,2*b.d);ctx.restore()
    }
+   for(const [blur,alpha] of [[15,.61],[3,.84]]){
+    ctx.shadowBlur=blur;ctx.fillStyle=ctx.shadowColor='rgba(255,255,255,'+alpha+')';ctx.fill()
+   }
+   tex.needsUpdate=true
  }
- const tex=new T.CanvasTexture(canvas);tex.flipY=false;return tex
+ return {tex,focus,rebuild}
+}
+function roadMap(){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=3072
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,3072,3072)
+ ctx.scale(3072/5400,3072/5400);ctx.translate(600,3000)
+ ctx.lineCap='round';ctx.lineJoin='round'
+ for(const line of segments){
+    ctx.beginPath()
+    ctx.moveTo(...ws(line.x,line.z));ctx.lineTo(...ws(...line.pos(line.len)))
+    for(const [offset,color] of [[6,'#714200'],[2,'#db7500'],[0,'#ffe300']]){
+      ctx.lineWidth=(line.i===0?18:line.i<3?13:9)+offset;ctx.strokeStyle=color;ctx.stroke()
+    }
+ }
+ const image=new T.CanvasTexture(canvas);image.flipY=false
+ return image
+}
+function routes(){
+  // Directional marks on the paving only when explicitly requested.
+  const points=[]
+  let d=1
+  for(let i=1;i<itinerary.length;i++){
+    const line=segment(itinerary[i-1],itinerary[i])
+    for(;d<line.len;d+=4.5){
+      const [x,z]=line.pos(d)
+      const height=ground(x,z)+.154
+      for(const k of [-1,1])for(const [u,v] of [[0,0],[-.43,k*.31],[-.25,k*.31],[0,0],[-.25,k*.31],[.18,0]]){
+        points.push(x+line.u*u-line.v*v,height,z+line.v*u+line.u*v)
+      }
+    }
+    d-=line.len
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  const strip=new T.Mesh(g,new T.ShaderMaterial({
+    side:T.DoubleSide,transparent:true,depthWrite:false,
+    vertexShader:`varying vec3 at;
+      void main(){at=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 at;void main(){
+      float d=distance(at,cameraPosition);
+      gl_FragColor=vec4(2.6,1.42,.28,.93*smoothstep(.75,2.4,d)*(1.-smoothstep(16.,39.,d)));
+    }`
+  }))
+  strip.renderOrder=11
+  strip.visible=false
+  return strip
 }
 function surface(body){
  const {color,fabric}=body.attributes
@@ -137,28 +202,85 @@ export async function exterior(renderer,base){
  }))
  atlas[1].wrapS=T.RepeatWrapping
  const broad=shadowTarget(4096),near=shadowTarget(2048)
- const U={sun:base.sun,stoneMap:base.stoneMap,daylight:base.daylight,epoch:base.epoch,time:base.time,inside:base.inside,
-  streetsMap:u(atlas[0]),skyMap:u(atlas[1]),foliageMap:u(atlas[2]),contact:u(null),
+ const ao=occlusion()
+ const U={contactCenter:u(ao.focus),roadMap:u(roadMap()),floorAltitude:u(0),sun:base.sun,stoneMap:base.stoneMap,daylight:base.daylight,epoch:base.epoch,time:base.time,inside:base.inside,
+  streetsMap:u(atlas[0]),skyMap:u(atlas[1]),foliageMap:u(atlas[2]),contact:u(ao.tex),
   citySpace:u(new T.Matrix4()),closeSpace:u(new T.Matrix4()),shadowMapCity:u(broad.depthTexture),shadeNear:u(near.depthTexture)}
  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,uniforms:U})
  const depth=new T.ShaderMaterial({vertexShader,side:T.DoubleSide,colorWrite:false,uniforms:U,
    fragmentShader:`varying vec2 U;varying vec4 shade;uniform sampler2D foliageMap;
    void main(){if(shade.a>65.5&&shade.a<66.5&&texture2D(foliageMap,U).a<.52)discard;gl_FragColor=vec4(1.);}`})
  const vault=sky(U),gulls=birds(U);scene.add(vault,gulls)
+ const landscape=new T.Group()
+ for(const g of terrain())landscape.add(new T.Mesh(g,mat))
+ const arrows=routes()
+ const sea=new T.PlaneGeometry(13200,13200,1,1)
+ sea.rotateX(-Math.PI/2);sea.translate(1400,-27.1,1520)
+ sea.setAttribute('tint',new T.Float32BufferAttribute(Array(4).fill([.3,.4,.6,71]).flat(),4))
+ const ocean=new T.Mesh(sea,mat)
+ scene.add(landscape,ocean,arrows)
+ const stone=new Model()
+ coastStone(stone)
+ stone.finish(g=>scene.add(new T.Mesh(g,mat)))
  let active,dirty=true,focus=new T.Vector3(),prior=new T.Vector3(),activeYear
+ const shadowOrigin=new T.Vector3(-800,0,-900)
+ const stream=new Map(),quarters=new T.Group()
+ scene.add(quarters)
+ function free(key){
+   const batch=stream.get(key)
+   for(const mesh of batch.group.children)mesh.geometry.dispose()
+   quarters.remove(batch.group)
+   stream.delete(key)
+ }
  function select(year){
    if(activeYear===year)return active.index
    activeYear=year
-   if(active)scene.remove(active.group)
+   if(active)scene.remove(active.group,active.shore)
+   for(const key of stream.keys())free(key)
    if(!sets.has(year)){
      const group=new T.Group()
-     function emit(g){group.add(new T.Mesh(g,mat))}
+     function emit(g,kind){
+        if(kind==='port')g.translate(0,-26,0)
+        if(kind==='relief'){
+          const p=g.attributes.position
+          for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+ground(p.getX(i),p.getZ(i)))
+        }
+        group.add(new T.Mesh(g,mat))
+     }
      const bounds=district(year,emit)
      for(const g of skin(year))emit(surface(g))
-     sets.set(year,{group,index:cityIndex(bounds),shade:occlusion(bounds)})
+     sets.set(year,{group,index:cityIndex(bounds),lots:bounds.lots,shore:northShore(year,U)})
    }
-   active=sets.get(year);scene.add(active.group);U.contact.value=active.shade;dirty=true
+   active=sets.get(year);scene.add(active.group,active.shore);dirty=true
    return active.index
+ }
+ let nextWork=[],streamX=1e4,streamZ=1e4
+ function populate(x,z){
+    const d=Math.hypot(x-streamX,z-streamZ)
+    if(d>15||dirty){
+      streamX=x;streamZ=z;nextWork=[]
+      const cx=Math.floor(x/84),cz=Math.floor(z/84)
+      for(const [id,b] of stream)if(Math.hypot(x-b.x,z-b.z)>471)free(id)
+      for(let i=cx-5;i<=cx+5;i++)for(let j=cz-5;j<=cz+5;j++){
+        const id=i*1024+j,lots=active.lots.get(id)
+        if(!lots)continue
+        const px=tileCenter(i),pz=tileCenter(j),dist=Math.hypot(x-px,z-pz)
+        if(dist>421)continue
+        const current=stream.get(id),rich=dist<(current?.rich?181:125)
+        if(current&&current.rich===rich)continue
+        nextWork.push({id,lots,x:px,z:pz,dist,rich})
+      }
+      nextWork.sort((a,b)=>b.dist-a.dist)
+    }
+    const until=performance.now()+3.6
+    while(nextWork.length){
+      if(nextWork.at(-1).dist>183&&performance.now()>until)break
+      const b=nextWork.pop()
+      if(stream.has(b.id))free(b.id)
+      const group=b.group=new T.Group()
+      tile(b.lots,activeYear,b.rich,g=>group.add(new T.Mesh(g,mat)))
+      stream.set(b.id,b);quarters.add(group)
+    }
  }
  function cast(center,radius,target,matrix){
     const cam=new T.OrthographicCamera(-radius,radius,radius,-radius,.4,750)
@@ -177,15 +299,26 @@ export async function exterior(renderer,base){
      const gate=new T.Vector3(0,2.64,44.73).sub(eye)
      if(gate.length()>4.2&&gate.normalize().dot(facing)<-.05)return 0
    }
-   const next=dirty||prior.distanceToSquared(U.sun.value)>.000003
+   populate(eye.x,eye.z)
+   U.floorAltitude.value=out?ground(eye.x,eye.z):0
+   if(dirty||Math.hypot(eye.x-ao.focus.x,eye.z-ao.focus.y)>53)ao.rebuild(active.index,eye.x,eye.z)
+   const next=dirty||prior.distanceToSquared(U.sun.value)>.000003||eye.distanceToSquared(shadowOrigin)>3600
    if(next||focus.distanceToSquared(eye)>81){
      scene.overrideMaterial=depth;vault.visible=gulls.visible=false
-     if(next)cast(new T.Vector3(21,8,34),269,broad,U.citySpace.value)
+     active.shore.visible=landscape.visible=ocean.visible=arrows.visible=false
+     if(next){
+       shadowOrigin.copy(eye)
+       cast(shadowOrigin,240,broad,U.citySpace.value)
+     }
      focus.copy(eye);cast(focus,37,near,U.closeSpace.value)
      prior.copy(U.sun.value);dirty=false
-     scene.overrideMaterial=null;vault.visible=gulls.visible=true
+     scene.overrideMaterial=null;vault.visible=gulls.visible=landscape.visible=ocean.visible=true
    }
+   const [w,h]=ws(eye.x,eye.z)
+   active.shore.visible=out&&h<(-210-w*.235)
+   arrows.visible=guided&&out
    return out?2:1
  }
- return {select,prepare,scene}
+ let guided=false
+ return {select,prepare,scene,get guided(){return guided},guide(value){guided=value}}
 }
