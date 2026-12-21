@@ -58,4 +58,14 @@ export const coins = [
     reverseCaption: 'The bearded Basil II appears on the left and his brother Constantine VIII on the right. They share the shaft of a cross.',
     note: 'The 989 earthquake occurred within the museum’s date range. The coin carries no scene of the damage.'
   }),
+  object('john', cma, '1974.109', '1974.109', {
+    year: 1453,
+    title: 'Portrait medal of John VIII',
+    date: 'c. 1438–1439',
+    material: 'Lead',
+    details: 'Pisanello · 104 mm',
+    caption: 'A Greek inscription frames John VIII and his high, pointed hat. Pisanello made this design to commemorate the emperor’s visit to Ferrara in 1438.',
+    reverseCaption: 'John appears on horseback in a rocky landscape. His distinctive hat makes him easy to recognise in the much smaller scene.',
+    note: 'This commemorative medal predates the siege of 1453. John VIII died in 1448. His successor Constantine XI was the last Byzantine emperor.'
+  }),
 ]
