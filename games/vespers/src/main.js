@@ -46,6 +46,24 @@ function resize() {
   slow=fast=0
 }
 
+function stats(real) {
+  if(grace>0){grace-=real;span=0;frames=0;return}
+  span+=real
+  frames++
+  if(span<1)return
+  const fps=frames/span
+  if(!$('perf').hidden){
+    const info=renderer.info.render
+    $('perf').textContent=Math.round(fps)+' fps · '+canvas.width+' × '+canvas.height+' · '+info.calls+' draws · '+Math.round(info.triangles/1000)+'k tris · '+route.progress.toFixed(1)+' m'
+  }
+  if(settings===0){
+    slow=fps<38?slow+1:0
+    fast=fps>56?fast+1:0
+    if(slow>=2&&scale>.66){scale=max(.66,scale-.12);resize()}
+    else if(fast>=6&&scale<1){scale=min(1,scale+.06);resize()}
+  }
+  span=0;frames=0
+}
 
 function showNotice(text,duration=2.3) {
   $('announcement').textContent=text
