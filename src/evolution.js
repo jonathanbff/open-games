@@ -630,6 +630,28 @@ function build(scene,noise,facing){
       })
     }
   })
+  function minaret(x,z,r,redBrick,h){
+    at(x,0,z,0,()=>{
+      const stone=redBrick?red:white,k=redBrick?BRICK:STONE
+      box(0,5.83,0,7.02,12.03,7.02,limestone)
+      cornice(7,7,11.73)
+      cyl(0,15.47,0,3.88,7.43,stone,k,r,12)
+      cyl(0,(19+h)/2,0,r,h-19,stone,k,r*.86,24)
+      for(const y of [18.66,19.13,h-3.14,h-2.71])cyl(0,y,0,r+.221,.239,cream,STONE,r+.221,24)
+      for(let j=0;j<24;j++)at(0,0,0,turn*j/24,()=>{
+        bar([0,19.12,r],[0,h-3.11,r*.86],.111,redBrick?old:limestone)
+        box(0,h+.65,r+1.05,.139,1.51,.169,white)
+      })
+      for(let i=0;i<7;i++)cyl(0,h-2.29+i*.343,0,r-.22+i*.218,.361,i===6?white:limestone,STONE,r+.06+i*.218,24)
+      cyl(0,h+.59,0,r+1,.91,cream,STONE,r+1,24)
+      cyl(0,h+1.19,0,r+1.22,.21,white,STONE,r+1.22,24)
+      cyl(0,h+4.51,0,r*.779,9.47,stone,k,r*.779,24)
+      for(let j=0;j<8;j++)at(0,0,0,j*PI/4,()=>light(0,h+6.23,r*.778,.36,1.57,cream,1))
+      cyl(0,h+9.13,0,r*.92,.49,cream)
+      cyl(0,h+14.29,0,r,10.37,lead,ROOF,.089,28)
+      finial(0,h+19.43,0,1.87)
+    })
+  }
   layer(6,6,()=>{
     // Surviving wings of the portico suggest the court's gradual loss.
     for(const s of signs){
