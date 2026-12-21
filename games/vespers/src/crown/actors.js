@@ -271,19 +271,25 @@ export function makeFighter(kind='hero') {
   const cloth=mantle(body,kind)
   const main=blade(frame,kind),offhand=agile?blade(frame,kind):null
   const buckler=hero||kind==='guard'?shield(frame,kind):null
-  const trail=edgeTrail(root,!hero,king)
   const orb=hero||king?votive(frame):null
   const strike=new Float32Array(12),left=new T.Vector3(),right=new T.Vector3()
+  const pose=new Float64Array(20),blend=transitionPose()
+  let owner
   const startPhase=hero?0:king?1.2:agile?2.5:.46
+  const feet=footwork(root,frame.scale,legs,hero)
+  let lateralShift=0,pelvis=0,extension=.976
   let walk=0,run=0,gait=startPhase,turn=0,lastDistance=0,guard=0,ready=0
   let lastAction='idle',lastTime=-1,fallen=false
 
   function update(dt,t,state={}) {
-    const {speed=0,distance=0,moveAngle=0,turnRate=0,action='idle',alert=false}=state
+    const {distance=0,turnRate=0,action='idle',alert=false}=state
+    const changed=owner!==(state.actor||state)||t<lastTime||distance<lastDistance-.01
+    owner=state.actor||state
     const p=sat(state.phase||0),combo=(state.combo||0)%3
     const dead=action==='dead'
-    if(dead && p===1 && fallen)return
-    if(t<lastTime||distance<lastDistance-.01||(!dead&&lastAction==='dead')) {
+    if(dead && p===1 && fallen&&!changed)return
+    const reset=changed||(!dead&&lastAction==='dead')
+    if(reset) {
       lastDistance=distance
       walk=run=guard=ready=turn=0
       gait=startPhase
@@ -294,75 +300,82 @@ export function makeFighter(kind='hero') {
     const attack=action==='attack', evading=action==='dodge', parry=action==='parry'
     const casting=action==='cast',healing=action==='heal'
     const contact=hero?.48:.64
-    const a=attack ? (p<contact?.5*p/contact:.5+.5*(p-contact)/(1-contact)):0
-    const motion=bell(a,0,.231,.762,1)
-    const force=bell(a,.33,.49,.676,.966)
-    const load=bell(a,.018,.245,.4,.501)
-    const evade=evading?bell(p,0,.236,.691,1):0
-    const recoil=action==='hit'?bell(p,0,.195,.254,1):0
-    const stagger=action==='stun'?bell(p,0,.147,.737,1):0
+    // A differentiable time warp keeps edge speed continuous through contact.
+    const cutTime=attack?p+(.5-contact)*p*(1-p)/(contact*(1-contact)):0
+    // The longer, heavier axe accelerates earlier. Spend more time in the
+    // striking arc, with the blade still crossing its target at exactly .64.
+    const a=king?cutTime+.33*sin(TAU*cutTime)/TAU:cutTime
+    const motion=!attack?0:(combo===0?ease(a,0,.185):1)*(combo===2?1-ease(a,.828,1):1)
+    const force=bell(a,.279,.515,.635,.962)
+    const load=bell(a,.018,.232,.332,.505)
+    const evade=evading?bell(p,0,.283,.564,1):0
+    const recoil=action==='hit'?bell(p,0,.342,.413,1):0
+    const stagger=action==='stun'?bell(p,0,.173,.641,1):0
     const death=dead?ease(p,0,.242):0
     const collapse=dead?ease(p,.134,.895):0
     const finality=dead?ease(p,.41,.955):0
     const spell=casting?bell(p,.009,king?.46:.281,king?.623:.417,1):0
-    const release=casting?bell(p,king?.565:.324,king?.726:.466,king?.812:.59,1):0
+    const release=casting?bell(p,king?.52:.237,king?.726:.51,king?.795:.568,1):0
     const drink=healing?bell(p,.011,.331,.593,1):0
-    const deflect=parry?bell(p,0,.164,.344,1):0
-    guard=approach(guard,action==='block'||parry?1:0,action==='block'?23:17,dt)
-    ready=approach(ready,alert||attack?1:0,7,dt)
+    const deflect=parry?bell(p,0,.256,.404,1):0
+    guard=approach(guard,action==='block'||parry?1:0,action==='block'?16:12,dt)
+    ready=approach(ready,alert||attack||state.engaged?1:0,alert||attack||state.engaged?5.8:2.25,dt)
     const brace=max(guard,deflect)*(1-death)
     const free=1-max(motion,evade,death,spell,drink,recoil,stagger)
-    const tempo=abs(speed)/scale
-    walk=approach(walk,sat(tempo/1.17),14,dt)
-    run=approach(run,ease(tempo,1.33,3.25),8.1,dt)
-    turn=approach(turn,Math.tanh(turnRate*.4),8.5,dt)
-    const stride=1.32+.524*run+.843*ease(tempo,2.47,5.77)
-    const distanceStep=(distance-lastDistance)/scale
-    if(abs(distanceStep)<1.3)gait+=TAU*distanceStep/stride
+    const {tempo,sx,cz,swing,transfer,bob}=feet.step(dt,state,reset,brace,evade)
+    walk=approach(walk,sat(tempo/1.24),10,dt)
+    run=approach(run,ease(tempo,1.84,3.62),7,dt)
+    turn=approach(turn,Math.tanh(turnRate*.33),7,dt)
+    gait+=TAU*dt*min(tempo/(1.35+.94*run),1.76)
     lastDistance=distance
     const w=walk*free,r=run*w
-    const sx=sin(moveAngle),cz=cos(moveAngle)
-    const swing=cos(gait-.18),transfer=sin(gait-.12)
     const breath=sin(t*(king?1.732:agile?2.831:2.174)+startPhase)*(1-death)
     const idle=free*(1-w)
     if(attack)track(cuts[combo],a,strike)
     const strafe=w*sx
-    const lean=(-.028*transfer*w+.009*idle)*cos(moveAngle)-.058*evade*sx
-    const drive=(attack?strike[10]*motion:0)+.067*recoil-.05*brace+.043*collapse-.036*evade*cz
-    const compress=(attack?strike[11]*motion:0)+.086*brace+.041*recoil+.118*stagger
-      +.306*evade+.091*release+.034*drink+(agile?.058:0)+.029*ready
-    const maxL=plant(legs[0],-1,gait,stride,w,r,motion,a,brace,sx,cz,evade)
-    const maxR=plant(legs[1],1,gait+PI,stride,w,r,motion,a,brace,sx,cz,evade)
-    const height=1-.005+.0012*breath-w*(.037+.029*cos(gait*2-.26))+.015*r
-    const hip=mix(min(maxL,maxR,height-compress),.225,collapse)
-    const leftLeg=placeLeg(legs[0],-1,lean,hip,drive,sx,w,collapse)
-    const rightLeg=placeLeg(legs[1],1,lean,hip,drive,sx,w,collapse)
+    // Keep weight travelling through an interruption. The pelvis trails
+    // the changing guard, then settles towards the supporting leg.
+    const shift=-.031*transfer*(1-.53*r)+.008*idle-.032*evade*sx
+    const thrust=(attack?strike[10]*motion:0)+.049*recoil-.034*brace-.021*evade*cz
+    const compress=(attack?strike[11]*motion:0)+.047*brace+.032*recoil+.082*stagger
+      +.135*evade+.072*release+.019*drink+(agile?.041:0)+.018*ready
+    const height=.979+.0012*breath-w*(.039+.025*abs(sx)-.017*bob)-.021*r-compress
+    lateralShift=reset?shift:approach(lateralShift,shift,15,dt)
+    pelvis=reset?thrust:approach(pelvis,thrust,21,dt)
+    const lean=lateralShift*(1-collapse),drive=mix(pelvis,.043,collapse)
+    const supported=supportHeight(legs[0],-1,lean,drive,
+      supportHeight(legs[1],1,lean,drive,height))
+    extension=reset?supported:min(approach(extension,supported,18,dt),
+      supportHeight(legs[0],-1,lean,drive,supportHeight(legs[1],1,lean,drive,1.24)))
+    const hip=mix(extension,.225,collapse)
+    const leftLeg=placeLeg(legs[0],-1,lean,hip,drive,collapse)
+    const rightLeg=placeLeg(legs[1],1,lean,hip,drive,collapse)
 
     // Project the driving shoulder forward, counter-rotate the gaze and
     // transfer weight into the cut. The fallen pose is time-independent.
-    const yaw=mix(-.165+.131*cz*w*swing+.092*w+turn*.087-.136*brace-.18*deflect
-          +.337*recoil+.131*stagger-.27*spell+.194*drink+.226*sx*evade, strike[7], motion)
-    const pitch=mix(-.089-.046*w-.116*r+.008*breath-.469*evade-.092*brace+.313*recoil
-          -.458*stagger+.265*spell-.486*release+.116*drink-(agile?.092:0),strike[8],motion)
-    const roll=mix(.019-.031*transfer*w+turn*.083+.101*strafe+.31*evade*sx
-          +.109*recoil-.209*stagger+.033*spell,strike[9],motion)
+    const yaw=mix(-.128+.067*cz*w*swing+.051*w+turn*.081-.082*brace-.093*deflect
+          +.147*recoil+.113*stagger-.146*spell+.131*drink+.118*sx*evade, strike[7], motion)
+    const pitch=mix(-.061-.028*w-.103*r+.005*breath-.175*evade-.069*brace+.196*recoil
+          -.284*stagger+.145*spell-.277*release+.069*drink-(agile?.067:0),strike[8],motion)
+    const roll=mix(.011-.018*transfer*w+turn*.061+.046*strafe+.126*evade*sx
+          +.068*recoil-.118*stagger+.031*spell,strike[9],motion)
     body.rotation.set(mix(pitch+.244*death,1.625,collapse),
       mix(yaw,-.159,death),mix(roll,-.122,death),'YXZ')
     const shellHeight=hero?.204:agile?.267:.235
     body.position.set(mix(lean,0,death),hip-.049+.002*breath+(shellHeight-.176)*collapse,drive)
-    drape(max(-.52,min(1.13,leftLeg-body.rotation.x)),max(-.52,min(1.13,rightLeg-body.rotation.x)),collapse)
-    head.rotation.set(mix(-pitch*.595-.024+.031*breath-.256*stagger-.243*evade
-        +.13*drink+.19*recoil,king?.025:agile?.108:.274,death),mix(-yaw*.73+.038*idle*sin(t*.87)+.096*turn,.43,death),
-        mix(-roll*.617+.016*sin(t*.83),-.161,death))
+    head.rotation.set(mix(-pitch*.595-.024+.012*breath-.144*stagger-.098*evade
+        +.13*drink+.19*recoil,king?.025:agile?.108:.274,death),mix(-yaw*.73+.024*idle*sin(t*.87)+.155*turn,.43,death),
+        mix(-roll*.617+.007*sin(t*.83),-.161,death))
 
     // Sword hand. The blade is oriented separately so the edge leads the
     // cut while the pommel and quillons stay centred in the clenched hand.
     const counter=w*swing*cz
-    right.set(.438+.033*breath+.067*r,.201+.127*r+.039*ready+.017*breath+.054*counter,
-      -.221-.246*counter-.112*ready+.099*r)
-    let az=.996+.166*counter+.196*breath-.407*ready+.438*r
-    let elevation=(king?-.247:agile?.51:-.474)+.075*counter+.579*ready-.188*r
-    let edge=.542-.063*breath
+    const carry=1-.68*ready
+    right.set(.36+.007*breath+.039*r+.02*ready,.113+.101*r+.127*ready+.006*breath+.031*counter*carry,
+      -.176-.114*counter*carry-.164*ready+.051*r)
+    let az=.57+.049*counter+.032*breath-.20*ready+.193*r
+    let elevation=(king?-.228:agile?.244:-.61)+.044*counter*carry+(king?.49:agile?.32:.675)*ready-.098*r
+    let edge=.409-.016*breath
     right.x=mix(right.x,strike[1],motion)
     right.y=mix(right.y,strike[2],motion)
     right.z=mix(right.z,strike[3],motion)
@@ -374,33 +387,33 @@ export function makeFighter(kind='hero') {
       right.set(mix(right.x,x,k),mix(right.y,y,k),mix(right.z,z,k))
       az=mix(az,a,k);elevation=mix(elevation,e,k);edge=mix(edge,b,k)
     }
-    adjustSword(.378,.414,-.369,.348,1.201,.389,brace)
-    adjustSword(.646,.158,-.086,1.58,-.394,.263,stagger)
-    adjustSword(.663,.302,.18,1.985,.194,.32,recoil)
-    adjustSword(.532,.217,.016,1.75,.129,.571,evade)
-    adjustSword(.681,.799,-.067,.774,1.647,1.117,spell)
-    adjustSword(.194,.262,-.761,.056,-.317,1.344,release)
-    adjustSword(.637,.33,.067,2.161,-.413,.114,drink)
+    adjustSword(.372,.361,-.404,.337,.924,.353,brace)
+    adjustSword(.468,.119,-.176,.949,-.531,.316,stagger)
+    adjustSword(.51,.231,-.212,1.025,.038,.34,recoil)
+    adjustSword(.396,.225,-.212,.831,.102,.521,evade)
+    adjustSword(.529,.682,-.208,.614,1.275,.948,spell)
+    adjustSword(.269,.323,-.659,.101,-.155,1.146,release)
+    adjustSword(.432,.202,-.11,.997,-.458,.274,drink)
     adjustSword(.757,.21,.312,1.95,.242,.037,death)
     adjustSword(.781,(king?.097:.065)-shellHeight,.472,1.834,king?-.006:-.078,0,finality)
 
     // Shield or offhand, tucked while travelling, brought squarely over
     // the breastplate on a deflection. A hound carries a second curved fang.
-    left.set(-.457-.062*r,.265+.091*r+.048*ready-.054*counter,-.298+.242*counter-.104*ready)
+    left.set(-.398-.027*r,.247+.051*r+.066*ready-.028*counter*carry,-.275+.099*counter*carry-.127*ready)
     const reachLeft=(x,y,z,k)=>{
       if(k<=0)return
       left.set(mix(left.x,x,k),mix(left.y,y,k),mix(left.z,z,k))
     }
-    reachLeft(-.611,.172,-.126,motion)
-    reachLeft(-.498,.346,-.308,load*(combo===1?.08:1))
-    reachLeft(-.728,.316,.091,force)
-    reachLeft(-.094,.493,-.608,brace)
-    reachLeft(-.226,.523,-.709,deflect)
+    reachLeft(-.441,.248,-.272,motion)
+    reachLeft(-.394,.34,-.379,load*(combo===1?.18:1))
+    reachLeft(-.507,.289,-.187,force)
+    reachLeft(-.162,.451,-.568,brace)
+    reachLeft(-.23,.492,-.647,deflect)
     reachLeft(-.366,.388,-.477,evade)
-    reachLeft(-.564,.121,.071,stagger)
-    reachLeft(-.605,.198,-.154,recoil)
-    reachLeft(-.433,.894,-.384,spell)
-    reachLeft(-.189,.274,-.681,release)
+    reachLeft(-.443,.136,-.138,stagger)
+    reachLeft(-.47,.231,-.246,recoil)
+    reachLeft(-.398,.732,-.368,spell)
+    reachLeft(-.217,.345,-.592,release)
     reachLeft(-.054,.724,-.279,drink)
     reachLeft(-.649,.237,.443,death)
     reachLeft(-.708,(buckler?.233:.068)-shellHeight,.613,finality)
@@ -416,27 +429,32 @@ export function makeFighter(kind='hero') {
       left.set(mix(left.x,-right.x,motion),mix(left.y,right.y,motion),mix(left.z,right.z,motion))
       right.set(mix(right.x,-temp.x,motion),mix(right.y,temp.y,motion),mix(right.z,temp.z,motion))
     }
+    const mirror=reverse?motion:0
+    pose[12]=mix(az,.721,mirror)
+    pose[13]=mix(elevation,.243,mirror)
+    pose[14]=edge
+    pose[15]=mix(mix(-.79,-1.825,collapse),-az,mirror)
+    pose[16]=mix(mix(.172+.216*ready-.212*force+.052*counter,-.067,collapse),elevation,mirror)
+    pose[17]=mix(mix(-.41,-.023,collapse),-edge,mirror)
+    pose[18]=mix(.999+.345*force+.061*counter-.231*ready,.089,brace)+.702*max(drink,spell,release)
+    pose[19]=.122+.243*deflect
+    blend(dt,state,p,changed,body,head,right,left,pose)
+    drape(max(-.52,min(1.13,leftLeg-body.rotation.x)),max(-.52,min(1.13,rightLeg-body.rotation.x)),collapse)
     aimArm(arms[0],body,-1,left,finality)
     aimArm(arms[1],body,1,right,finality)
     const restClearance=mix(king?.262:.041,king?.085:.008,finality)
     const groundAngle=-Math.asin(sat((right.y-restClearance)/main.length))
-    if(cos(elevation)>0)elevation=max(groundAngle,elevation)
-    const mirror=reverse?motion:0
-    pointBlade(main,right,mix(az,.966,mirror),mix(elevation,.243,mirror),edge)
-    if(offhand)pointBlade(offhand,left,mix(mix(-1.009,-1.825,collapse),-az,mirror),
-      mix(mix(.186+.327*ready-.349*force+.128*counter,-.067,collapse),elevation,mirror),
-      mix(mix(-.41,-.023,collapse),-edge,mirror))
+    pointBlade(main,right,pose[12],max(groundAngle,pose[13]),pose[14])
+    if(offhand)pointBlade(offhand,left,pose[15],pose[16],pose[17])
     if(buckler){
-      const turn=mix(-1.054-.472*force-.164*counter,.01,brace)
-      buckler.rotation.set(mix(.053+.11*brace,-1.532,finality),-turn,.122+.493*deflect,'YXZ')
+      buckler.rotation.set(mix(.053+.11*brace,-1.532,finality),pose[18],pose[19],'YXZ')
       temp.set(0,0,-.113).applyQuaternion(buckler.quaternion)
       buckler.position.copy(left).add(temp)
       buckler.position.y=max(buckler.position.y,mix(.321,.162,finality))
       if(finality>0)buckler.position.y=max(buckler.position.y,support(buckler,buckler.quaternion))
-      if(drink||spell||release)buckler.rotation.y+=.807*(max(drink,spell,release))
     }
     if(orb)orb(left,max(spell,drink,release),t,healing)
-    const warning=(hero?.085:.782)*load+.181*force+.308*deflect+.51*spell
+    const warning=(hero?.038:.482)*load+.059*force+.167*deflect+.398*spell
     main.material.emissiveIntensity=warning*(reverse?.38:1)
     if(offhand)offhand.material.emissiveIntensity=(reverse?1:.38)*warning
     for(const eye of eyes){
@@ -444,11 +462,13 @@ export function makeFighter(kind='hero') {
       eye.material.color.setRGB(3.65*hot,.257*hot,.011*hot)
       eye.visible=death<.978
     }
-    const clothTurn=turnRate+(attack?-.756*yaw:0)
+    const clothTurn=turnRate-.45*body.rotation.y
     cloth(dt,t,gait,w,r,clothTurn,max(0,legs[0].z),max(0,legs[1].z),arms,
-      max(0,-pitch),yaw*motion,collapse,strafe)
-    trail(reverse?offhand:main,t,a,attack&&a>.356&&a<.743)
+      max(0,-body.rotation.x),body.rotation.y*(1-death),collapse,strafe)
   }
   update(0,0,{})
-  return {root,update,tip:main.socket}
+  return {root,update,tip:main.socket,boots:legs.map(leg=>leg.boot),
+    get contact(){return feet.pose.contact},
+    get impact(){return feet.pose.impact}
+  }
 }
