@@ -82,3 +82,11 @@ Theodosius II inaugurated the rebuilt church on 10 October 415. Excavations west
 
 [Cambridge University Press · The first two churches, p. 25](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25) · [Turkish Journal of Archaeology and Ethnography · Excavating the entrance](https://taed.ktb.gov.tr/Eklenti/102400%2C82turk-arkeolojii-ve-etnografya-dergisieng82pdf.pdf?0=#page=11) · [The Decline and Afterlife of the Roman Entablature · Figs. 35–37](https://www.academia.edu/37190433/The_Decline_and_Afterlife_of_the_Roman_Entablature_The_Collection_of_the_Archaeological_Museum_Istanbul_and_other_Byzantine_Epistyles_and_Cornices_from_Constantinople)
 
+## 10 · January 532 · The Nika uprising
+
+In January 532, rival racing factions joined forces in the Hippodrome. As the uprising spread, the second Hagia Sophia burned.
+
+The Blues and Greens usually supported opposing chariot teams. Their shared cry of “Nika”, meaning “Win!”, gave the revolt its name. Justinian survived the challenge to his throne and commissioned a third church on the burnt site.
+
+[De Imperatoribus Romanis · Justinian and the Nika revolt](https://roman-emperors.sites.luc.edu/justinia.htm) · [The Byzantine Legacy · Hippodrome of Constantinople](https://www.thebyzantinelegacy.com/hippodrome) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
+
