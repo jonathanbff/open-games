@@ -21,6 +21,36 @@ function model(build){
  return mesh
 }
 
+// Local +Z is the direction of flight. The pigment attribute's spare fourth
+// component names rigid parts. 65 is the body, 56 head, 58 legs, 59 primaries.
+function bird(gull){
+ return model(m=>{
+   const belly=gull?0xf4f3e8:0x81838d,cap=gull?0xfffcf4:0x434352
+   const back=gull?0xa8b4bc:0x686b7a,dark=gull?0x292d39:0x30313b
+   const feet=gull?0xc79342:0x924544
+   m.sphere(0,.112,0,.063,.068,.129,'plain',belly,8,[-.22,0,0])
+   m.sphere(0,.139,-.023,.065,.045,.128,'plain',back,7)
+   m.sphere(0,.166,.078,.048,.074,.052,'timber',gull?belly:0x39615e,7,[.32,0,0])
+   m.sphere(0,.217,.103,.042,.043,.05,'timber',cap,8)
+   m.rod([0,.21,.14],[0,.203,gull?.212:.176],.014,'timber',gull?0xdea73b:dark,6,.004)
+   for(const s of [-1,1]){
+     m.sphere(s*.037,.224,.116,.006,.007,.007,'timber',gull?dark:0xdb9240,5)
+     m.sphere(s*.041,.224,.117,.004,.004,.004,'timber',0x161623,4)
+     m.rod([s*.021,.078,0],[s*.027,.008,.005],.005,'iron',feet,4)
+     for(const k of [-1,1])m.rod([s*.027,.008,.005],[s*.027+k*.012,.003,.033],.003,'iron',feet,3)
+     // Inner vanes, swept hand, and splayed dark flight feathers.
+     const wing=(u,v)=>[s*(.031+u*.35),.14+.022*sin(u*PI),
+       .069+.042*sin(PI*u)-.168*u*u-v*(.196-.071*u)]
+     for(let k=0;k<3;k++)m.surface(6,1,(u,v)=>wing(.8*u,(k+v)/3),'linen',k===2&&!gull?dark:back)
+     for(let i=0;i<6;i++)m.surface(2,1,(u,v)=>{
+       const p=wing(.73+.27*u*(1-.044*i),.166*(i+v*(1.24-.63*u)))
+       p[1]+=.001*i
+       return p
+     },'linen',i<2&&!gull?back:dark)
+   }
+   m.surface(5,1,(u,v)=>[(u-.5)*(.07+.041*v),.109-.028*v,-.071-.143*v+.019*(u-.5)**2],'plain',gull?belly:dark)
+ })
+}
 
 const light = `
 uniform float daylight;
