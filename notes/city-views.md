@@ -82,3 +82,10 @@ Sixteenth century
 
 The Süleymaniye complex dominates the hillside across the Golden Horn. The boats and timber houses are an interpretation.
 
+## A bridge to Galata
+
+Mid-nineteenth century
+
+![A bridge to Galata](../public/art/view-bridge.jpg)
+
+This view imagines the early timber crossing during the years when the Fossati brothers were restoring Hagia Sophia.
