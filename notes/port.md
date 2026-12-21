@@ -20,3 +20,6 @@ Sediment from the Lykos and coastal processes steadily filled the harbour. A chu
 
 Modern engineering has pushed the waterfront farther out. A [UNESCO and ICOMOS monitoring report](https://whc.unesco.org/document/157965#page=21) describes the completion of a major reclamation project in 2014. [Earlier plans](https://whc.unesco.org/document/123045#page=36) place it between the Yenikapı ferry terminal and Samatya. The contemporary view combines elements of the promenade, reclaimed open space and ferry terminal. The boats, buildings, plants and street furniture are representative.
 
+## What the walk compresses
+
+The three scenes share a local coordinate frame. The harbour district spans 540 model metres. At the centre the shoreline advances by 29 metres for the late Byzantine view and 65 metres in all for the present. These are design distances for comparison. Real shoreline changes were much larger, irregular and spread over different areas. The piers and vessels are scenery beyond the walking edge. The visitor can follow the shore and the changing approaches on land.
