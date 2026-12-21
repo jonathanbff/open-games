@@ -81,6 +81,9 @@ const sequence = [
   ['museum', 1935, '1935', 'sophia', 'museum', 7, 143.16,
     'The museum opens',
     'In 1935, Hagia Sophia opened as a museum. Conservators were uncovering tiny glass tiles that brought faces back into the light.'],
+  ['istanbul', 2020, '2020–today', 'peninsula', 'today', 7, 152.41,
+    'A living monument',
+    'In 2020, Hagia Sophia returned to use as a mosque. In Istanbul today, its dome still marks the headland where this story began.']
 ]
 
 const bibliography = {
