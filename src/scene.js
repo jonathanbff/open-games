@@ -35,6 +35,7 @@ export async function create(){
     return {group,air}
   }
   const late=particles(furniture,congregation),early=particles(old)
+  light.mountVotives(late.group)
   early.air.people(false)
   function room(...items){
     const layers=[m,...items]
