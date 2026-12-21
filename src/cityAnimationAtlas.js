@@ -403,5 +403,13 @@ function bridge(b){
     for(const s of both)b.box(stone,0,9,s*16,d+.5,2,1.4)
   })
 }
+function growth(shader,u){
+  shader.uniforms.phase=u
+  shader.vertexShader='attribute vec2 rise; uniform float phase;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    float built=smoothstep(rise.y,1.,phase);
+    transformed.y=mix(rise.x-2.,position.y,built);
+  `)
+}
 const seen=new Set()
 
