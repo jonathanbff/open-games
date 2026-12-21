@@ -10,3 +10,9 @@ A protective mole ran out from the west with a tower at the entrance. The fifth-
 
 The merchant hulls have rising ends, external rubbing strakes and paired steering oars. Follow the inclined yard across the mast to the sail. Its short, forward edge gives it four corners. This *settee* sail draws on late antique eastern Mediterranean imagery, particularly the Kelenderis mosaic discussed by [Julian Whitewright in *The Mediterranean Lateen Sail in Late Antiquity*](https://www.ancientportsantiques.com/wp-content/uploads/Documents/ETUDESarchivees/Navires/Documents/LateenSail-Whitewright2009.pdf#page=4). The view proposes one possible rig. Archaeology cannot tell us how every vessel here was rigged in 537.
 
+## The basin in 1453
+
+Sediment from the Lykos and coastal processes steadily filled the harbour. A church of the twelfth or thirteenth century within the former basin attests to a change in land use. The model suggests a shoreline with remnant piles, garden plots and small craft offshore. The particular beds and trees extend the later tradition of the Vlanga gardens back into the late Byzantine period as a hypothesis. The evidence cannot establish whether any boats were present on the morning of the conquest.
+
+[Coastal sediment study in *Quaternary Research*](https://www.sciencedirect.com/science/article/pii/S0033589411000457) · [The archaeological sequence of silting and abandonment](https://www.tandfonline.com/doi/full/10.1111/1095-9270.12084)
+
