@@ -42,13 +42,42 @@ export async function makeStage(canvas){
    case 'relic':fire.burst('heal',a.x,.76,a.z,.86);break
    case 'ignite':fire.burst('ignite',a.x,1.56,a.z,1.55);break
    case 'gate':fire.burst('spark',0,1.2,a.z,1.4);break
-   case 'parry':case 'block':case 'hit':case 'hurt': {
-    const amount=kind==='parry'?1.5:kind==='block'?.64:kind==='hurt'?.89:1
-    const x=a.x-sin(a.yaw)*.35,z=a.z-cos(a.yaw)*.35
-    fire.burst(kind==='hurt'||kind==='hit'?'hit':'spark',x,a.kind==='king'?1.48:1.12,z,amount)
+   case 'parry':case 'block': {
+    // A parry event identifies the attacker. A block identifies the bearer.
+    // Use the last drawn pose before recoil begins, including an offhand cut.
+    let shield,weapon=kind==='parry'?active.get(a):null
+    for(const [actor,model] of active){
+     if(actor.kind==='hero')shield=model.root.getObjectByName('Pilgrim buckler')
+     else if((actor.actor||actor)===a||kind==='block'&&actor.action==='attack'&&
+       actor.blocked&&actor.phase>=.60&&actor.phase<.69)weapon=model
+    }
+    if(!shield||!weapon)break
+    const contact=new T.Vector3(0,0,-.15)
+    if(weapon){
+     const edge=new T.Line3(),point=new T.Vector3(),boss=contact.clone()
+     let closest=Infinity
+     for(const tip of weapon.root.getObjectsByProperty('name','Blade tip')){
+      shield.worldToLocal(tip.parent.getWorldPosition(edge.start))
+      shield.worldToLocal(tip.getWorldPosition(edge.end))
+      edge.closestPointToPoint(boss,true,point)
+      const d=point.distanceToSquared(boss)
+      if(d<closest){contact.copy(point);closest=d}
+     }
+     if(closest>.32**2)break
+     // Keep the scrape on the convex iron face even at a low drawing rate.
+     const radius=Math.hypot(contact.x,contact.y)
+     contact.multiplyScalar(Math.min(1,.267/Math.max(.001,radius)))
+     const r=Math.min(1,radius/.276)
+     contact.z=-.082+.05*r*r-.079*Math.max(0,1-8*r*r)
+    }
+    shield.localToWorld(contact)
+    fire.burst('spark',contact.x,contact.y,contact.z,kind==='parry'?1:.54)
     break
    }
-   case 'death':case 'heal':case 'summon':case 'victory':
+   case 'death':
+    if(a.kind==='king')fire.burst('death',a.x,1.24,a.z,1.12)
+    break
+   case 'heal':case 'summon':case 'victory':
     fire.burst(kind==='summon'||kind==='victory'?'ignite':kind,a.x,.93,a.z,a.kind==='king'?1.84:1)
     break
    case 'nova':fire.burst('nova',a.x,.1,a.z,size);break
@@ -76,13 +105,18 @@ export async function makeStage(canvas){
    active.delete(a);m.root.visible=false
    ;(pool[a.kind]??=[]).push(m)
   }
+  let measure=Infinity
+  for(const a of visible)if(a!==p&&a.action==='attack')
+   measure=Math.min(measure,distance(a,p)/(a.kind==='king'?1.21:1))
+  const guarding=p.action==='block'||p.action==='parry'
   for(const a of visible){
    let m=active.get(a)
    if(!m){m=acquire(a.kind);active.set(a,m);m.root.visible=true}
    const sink=a.hp===0?smooth(a.elapsed,6,9)*1.91:0
    m.root.position.set(a.x,-sink,a.z)
    m.root.rotation.y=a.yaw
-   m.update(dt,t,a)
+   // The bearer is first in the set so opponents can use the live shield.
+   m.update(dt,t,a,a===p?null:active.get(p).buckler,a===p?measure:distance(a,p),guarding)
    if(m.contact&&a.hp>0)contacts.push({actor:a,side:m.contact,impact:m.impact})
    m.root.visible=a!==p||focus.arm>.8
   }
