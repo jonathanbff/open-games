@@ -178,3 +178,15 @@ Nearly nine centuries separate Paul from the siege. The screen, individual icons
 
 [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) · [Templon · Sanctuary screens in the Orthodox Church, p. 56](https://velimezisicons.gr/wp-content/uploads/2021/01/TEMPLON_book_low.pdf#page=56) · [Orthodox Church in America · The Divine Liturgy today](https://www.oca.org/cdn/PDFs/evangelization/pamphlets/divine-liturgy-bw.pdf#page=2) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117)
 
+### The route upstairs
+
+Sixth century onward · View 6 · Ramp
+
+Turn left when facing the Imperial Door and follow the narthex toward the northwest corner. The ramp there offers a gradual ascent to the west gallery. The building originally had four corner ramps. The model condenses the climb into one winding route with an estimated slope.
+
+Above the entrance hall, turn toward the apse. From here the lower arcades disappear behind the balustrade and the canopy of the dome comes into view. Continue along the south gallery to reach the imperial portraits.
+
+Ceremonial use once shaped who could go where. Parts of the south gallery had close connections to the imperial court. The freedom to wander between all these places is a privilege of this reconstruction.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/)
+
