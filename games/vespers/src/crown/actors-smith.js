@@ -137,6 +137,57 @@ export function face(body,kind) {
   return {head:base,eyes}
 }
 
+export function regalia(body,kind) {
+  const king=kind==='king',light=kind==='hound'
+  if(kind==='hero')return
+  const b=bone(body,0,0,0,'Order of the Cinder')
+  for(const d of [-1,1]) {
+    // Lacquered diagonal harness. Each fastener follows the convex chest.
+    const line=t=>[d*(.177-t*.301),.526-.405*t,-.119-.071*sin(t*PI),.018]
+    b.surface(hide,shade(.71),4,14,(j,u,v)=>{
+      const [x,y,z]=line(v)
+      return [x+(u-.5)*.046,y,z-.006*sin(PI*u),u===0||u===1?.53:1]
+    })
+    for(let i=1;i<7;i++){
+      const [x,y,z]=line(i/7)
+      b.stud(x,y,z-.009,.00411,brass)
+    }
+    if(light)continue
+    // Riveted ridges and swept pointed shoulders.
+    for(let j=0;j<(king?4:2);j++){
+      const x=(.265+j*.017)*d,h=.593-.049*j
+      b.loft(iron,king?soot:dark,[
+        [h+.054,.011,.01,x],[h+.037,.096,.104,x],[h,.153,.168,x],
+        [h-.031,.173,.19,x,0,.03],[h-.051,.144,.161,x,0,.03,.53]
+      ],18)
+      b.band(brass,king?gold:shade(.621),h-.026,.174,.192,.015,x,0,.03)
+      b.studs(h-.02,.174,.192,10,.006,x,0,.03,brass,gold)
+    }
+    if(!king) continue
+    for(let j=0;j<5;j++){
+      const z=(j-2)*.049,x=.31+.031*(j%2)
+      wire(b,brass,gold,[[x*d,.547,z,.044],[(x+.057)*d,.626,z,.026],[(x+.114)*d,.747-.042*abs(j-2),z+.048,.001]],7)
+    }
+    for(let i=0;i<5;i++){
+      const a=.16+i*.176
+      wire(b,brass,shade(.85,gold),[
+        [.038*d,.27+i*.019,-.18,.008],[d*.143,.36+i*.033,-.169,.007],
+        [d*.21,.449+i*.017,-.114,.004]
+      ])
+      wire(b,brass,gold,[[.202*d,.043,-a*.15,.008],[d*.241,-.16,-a*.15,.008],[d*.201,-.227,-a*.135,.002]])
+    }
+  }
+  if(!light){
+    const h=king?.378:.372
+    for(const r of [.102,.089,.064])ring(b,brass,king?gold:white,0,h,-.205,r,r,.007)
+    ellipse(b,iron,velvet,0,h,-.213,.067,.086,.033)
+    for(let i=0;i<14;i++){
+      const a=i*TAU/14,dx=sin(a),dy=cos(a)
+      wire(b,brass,gold,[[.093*dx,h+.093*dy,-.207,.009],[.141*dx,h+.141*dy,-.18,.001]],5)
+    }
+  }
+  b.finish()
+}
 
 
 
