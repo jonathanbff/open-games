@@ -374,6 +374,37 @@ function build(scene,noise,facing){
     }
     box(-90.23,1.43,0,1.16,3.39,68.21,brick,BRICK)
   })
+  function sideFacade(s,masonry,k){
+    at(0,0,s*34.09,s===1?0:PI,()=>{
+      for(const y of [5.4,16.46])for(let i=-4;i<=4;i++){
+        const x=7.57*i
+        box(x,y,-.35,7.59,11.1,1.62,masonry,k)
+        for(const f of signs)light(x+1.42*f,y-3.45,.481,2.29,6.83,limestone,2)
+        arch(x,y+1.19,.67,2.97,.36,.389,cream,STONE,3.11)
+        for(const f of signs)box(x+3.46*f,y,.51,.51,10.94,.53,limestone)
+      }
+      box(0,22.81,-.34,68.93,1.85,1.61,masonry,k)
+      for(const y of [1.21,11.31,12.08,22.91])box(0,y,.51,68.9,.32,1.02,cream)
+      box(0,.62,.49,69,1.19,1.47,ashlar)
+      for(const x of [-17.8,17.8]){
+        box(x,12.05,.87,7.71,24.6,3.29,masonry,k)
+        box(x,25.25,-7.74,7.73,2.92,20.8,masonry,k)
+        box(x,26.92,-7.74,8.01,.45,21.19,lead,ROOF)
+        for(let j=-1;j<=1;j++)light(x+j*1.62,19.29,2.56,1,3,cream,1)
+        for(const y of [1.2,11.31,23.51,26.3])box(x,y,2.58,7.95,.34,.67,cream)
+      }
+      for(const deck of [1.4,12.2]){
+        // Corner access towers and the long sloping side roofs.
+        for(const e of signs){
+          const x=e===1?-37.39:31.02
+          box(x,deck+4.87,-.04,8.88,11.93,8.46,masonry,k)
+          for(let j=-1;j<=1;j++)light(x+2.06*j,deck+4.37+j,4.26,.96,2.57,limestone,1)
+          if(deck>2)at(x,0,-.04,0,()=>flat(9.11,8.9,23.31))
+        }
+      }
+      at(0,0,-9.12,0,()=>flat(69.22,20.04,24.24))
+    })
+  }
   for(const [from,to,c,k] of [[2,6,brick,BRICK],[7,7,0xbd6b51,PLASTER]])layer(from,to,()=>{
     for(const s of signs){sideFacade(s,c,k);terminal(s,c,k)}
   })
