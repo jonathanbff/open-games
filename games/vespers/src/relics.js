@@ -134,4 +134,86 @@ function candleBake(records) {
   return {map,bake};
 }
 
+// Billboarded flames, halos and rising sparks occupy one draw call. Offsets are
+// in metres so at a distance each flame recedes with its physical candle.
+function addFire(scene, records) {
+  const quad = new THREE.PlaneGeometry(1,1);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setIndex(quad.index);
+  geo.setAttribute('position', quad.attributes.position);
+  geo.setAttribute('origin', new THREE.InterleavedBufferAttribute(
+    new THREE.InstancedInterleavedBuffer(new Float32Array(records),7,1),3,0));
+  const buf = geo.getAttribute('origin').data;
+  geo.setAttribute('params', new THREE.InterleavedBufferAttribute(buf,4,3));
+  geo.instanceCount = records.length / 7;
+  const uniforms = {
+    clock: {value:0}, ignition: {value:new THREE.Vector3(-1,-1,-1)}
+  };
+  const material = new THREE.ShaderMaterial({
+    uniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:`
+      attribute vec3 origin;
+      attribute vec4 params;
+      uniform float clock;
+      uniform vec3 ignition;
+      varying vec2 p;
+      varying vec3 light;
+      void main(){
+        float age = params.y < .5 ? 99. :
+          (params.y < 1.5 ? ignition.x : (params.y < 2.5 ? ignition.y : ignition.z));
+        if (age < 0.) { gl_Position=vec4(2.,2.,2.,1.); return; }
+        float seed = params.z;
+        float ph = seed + clock * (6.+fract(seed)*3.);
+        float flicker = .93+.12*sin(ph)+.06*sin(2.7*ph);
+        float power = smoothstep(0.,.2,age)*(1.+1.24*exp(-5.*abs(age-.26)));
+        vec4 eye = viewMatrix * vec4(origin,1.);
+        p = position.xy * 7.;
+        light = vec3(flicker*power,sin(ph*.75)*.08+.035*sin(ph*3.),params.w);
+        if (params.w > 0.5) {
+          float f = fract(age*(.35+.5*fract(seed))+seed);
+          float opacity = min(age-f, 1.);
+          light.x *= smoothstep(0.,.1,opacity) * sin(3.14159*f);
+          eye.xy += vec2(.09*sin(seed*13.+f*5.)*(.2+f), .12+f*.59);
+          eye.xy += p * params.x;
+          eye.z += .12*sin(seed);
+        } else {
+          eye.xy += p * params.x * vec2(1.,flicker) * (.72+.28*power);
+          eye.y += .34*params.x;
+        }
+        gl_Position = projectionMatrix * eye;
+      }
+    `,
+    fragmentShader:`
+      varying vec2 p;
+      varying vec3 light;
+      void main(){
+        float r = length(p), a = 1.-smoothstep(2.4,3.5,r);
+        float stem = clamp(p.y+.34,0.,1.);
+        vec2 q = vec2((p.x-light.y*stem*stem)/(1.-.73*stem),p.y);
+        float d = length(q*vec2(5.8,2.2));
+        if(light.z > .5) d = r*2.;
+        vec3 glow = vec3(1.,.31,.035)*(.29*exp(-1.3*r) + .12*exp(-.44*r));
+        glow += vec3(1.,.35,.045)*1.1*exp(-1.25*d);
+        glow += vec3(1.,.81,.43)*3.1*(1.-smoothstep(.45,1.06,d));
+        gl_FragColor = vec4(glow*light.x,a*mix(1.,.22,smoothstep(.26,1.52,r)));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const mesh = new THREE.Mesh(geo,material);
+  mesh.name = 'Waxlight & embers';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 4;
+  scene.add(mesh);
+  const starts = [-1,-1,-1];
+  return function update(time,litCount) {
+    uniforms.clock.value = time;
+    for (let i=0; i<3; i++) {
+      if (litCount <= i) starts[i] = -1;
+      else if (starts[i] < 0) starts[i] = time;
+      uniforms.ignition.value.setComponent(i, starts[i] < 0 ? -1 : time-starts[i]);
+    }
+  };
+}
 
