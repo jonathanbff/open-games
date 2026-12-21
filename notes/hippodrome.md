@@ -20,3 +20,7 @@ The four main entrances, the open lanes through the starting stalls and the gap 
 
 The [imperial box and starting stalls](https://penelope.uchicago.edu/thayer/e/roman/texts/secondary/burlat/3%2A.html) helped turn the racecourse into a place where the emperor and the city could see one another. The [racing factions](https://penelope.uchicago.edu/~grout/encyclopaedia_Romana/circusmaximus/nika.html) carried political as well as sporting importance. The Nika uprising damaged the stands in 532. This reconstruction assumes a substantial renewal of the terraces and colonnades by the dedication of Hagia Sophia five years later. The tier count, coloured hangings, marble panels and gate architecture are proposals. The group of four bronze horses recalls a tradition linking the horses now in Venice with the Hippodrome. Its precise setting here is speculative.
 
+## 1453
+
+The late Byzantine scene imagines lengths of seating lost, rubble collecting in recesses and columns standing above the southern curve. The early fifteenth-century report of thirty columns, collected in the [Sphendone survey](https://penelope.uchicago.edu/encyclopaedia_romana/circusmaximus/sphendone.html), informs the thirty shafts along that curve. The intervals between surviving groups, the condition of the lodge and the distribution of debris are conjectural. The sequence invites comparison of the fabric over time. It makes no claim about the exact activity here on the morning of the conquest.
+
