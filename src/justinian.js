@@ -12,6 +12,20 @@ export function justinian(m,rich=true){
   function orbit(n,fn,phase=0){
     for(let i=0;i<n;i++)fn(phase+TAU*i/n,i)
   }
+  // A small relief with splayed terminals, edged in gilt. A radial profile
+  // permits more detail at the centre without expensive torus geometry.
+  function cross(x,y,z,r,mat=gold,color=gilt,stipe=1){
+    for(const s of pair){
+      const lower=s<0?stipe:1
+      for(const vertical of [true,false]){
+        const a=vertical?[0,lower*s,0]:[s,0,0]
+        const tip=[x+a[0]*r,y+a[1]*r,z]
+        rod([x,y,z],tip,r*.124,mat,color,8,r*.213)
+        if(r>.15)m.sphere(...tip,(vertical?.222:.054)*r,(vertical?.054:.222)*r,.22*r,mat,color,7)
+      }
+    }
+    m.sphere(x,y,z,.224*r,.224*r,.249*r,silverwork,silver,7)
+  }
 
   bema()
   screen()
