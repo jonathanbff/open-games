@@ -53,8 +53,12 @@ test('practice can repeat indefinitely without campaign damage, items or saves',
   game.startPractice(true)
   assert.equal(game.lock,null)
   assert.equal(game.nearest(),undefined)
-  for(let i=0;i<90;i++)game.step(1/60,{attack:true})
-  assert.equal(game.p.combo,1)
+  const first=Math.ceil(.54*60),second=Math.ceil(.57*60)
+  for(let i=0;i<=first+second;i++){
+    game.step(1/60,{attack:true})
+    assert.equal(game.p.action,'attack')
+    assert.equal(game.p.combo,i<first?0:i<first+second?1:2)
+  }
   game.newGame(1)
   assert.equal(game.practice,false)
   assert.equal(events.at(-1),'save')
