@@ -229,8 +229,9 @@ export function chronicle(dialog,{showBuilding,walk}){
     // Offer only the three full-size reconstructions. Name the destination
     // year explicitly so it cannot be confused with the selected event.
     const era=item.year<=562?537:item.year<=1453?1453:2026
-    $('Walk').innerHTML='<span>Walk<span class="cityWide"> the city</span> · '+(era===2026?'Today':era)+'</span>'+forwardIcon
-    $('Walk').onclick=()=>walk(era)
+    const [stop,where]=({arena:[6,'the Hippodrome'],constantine:[7,'the Forum'],valens:[11,'the aqueduct'],theodosius:[8,'the harbour'],'land-walls':[10,'the walls'],nika:[6,'the Hippodrome'],'fourth-crusade':[9,'the Golden Horn'],conquest:[10,'the walls'],recovery:[10,'the walls'],fossati:[9,'the Golden Horn'],sultanahmet:[6,'the square']})[item.id]||[0,'the city']
+    $('Walk').innerHTML='<span>Walk<span class="cityWide"> '+where+'</span> · '+(era===2026?'Today':era)+'</span>'+forwardIcon
+    $('Walk').onclick=()=>walk(era,stop)
     entry.scrollTop=0
     if(motion)entry.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
     for(const container of [rail,list]){
