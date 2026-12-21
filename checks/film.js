@@ -37,6 +37,14 @@ function draw(t){
 function preview(){
  point(views[angle]);setup(year,clock);draw(5.1);status.value=year+' '+angle+' · '+clock+'m'
 }
+async function save(){
+ draw(5.1)
+ const data=await blob(canvas)
+ const label=labels[year]+'-'+angle
+ const resp=await fetch('/__capture',{method:'POST',headers:{'X-View':label},body:data})
+ if(!resp.ok)throw Error(label)
+ status.value=label
+}
 for(const y of [537,1453,2026])button(labels[y],()=>{year=y;preview()})
 button('Capture all',batch)
 button('Light',()=>{clock=clock===58?245:58;preview()})
