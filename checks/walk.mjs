@@ -76,10 +76,10 @@ console.log('All eras. Nave, north aisle, both ramp directions, gallery crossing
 import {readFileSync} from 'node:fs'
 import {entries,eras,sources} from '../src/history.js'
 import {morning,sunKeys,solarWeights} from '../src/sun.js'
-const research=readFileSync('notes/research.md','utf8')+readFileSync('notes/city.md','utf8')
+const research=readFileSync('notes/research.md','utf8')+readFileSync('notes/city.md','utf8')+readFileSync('notes/peninsula.md','utf8')
 const references=new Set()
 assert.equal(eras.length,8)
-assert.equal(new Set(entries.map(x=>x.id)).size,26)
+assert.equal(new Set(entries.map(x=>x.id)).size,32)
 for(const entry of [...eras,...entries]){
  assert(entry.sources.length)
  for(const key of entry.sources){
