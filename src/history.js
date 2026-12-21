@@ -222,4 +222,13 @@ In 563 the poet Paul the Silentiary described a screen with twelve silver-clad c
 Nearly nine centuries separate Paul from the siege. The screen, individual icons and vestments in the imagined service offer one possible arrangement. Their exact appearance and placement in May 1453 remain unknown.`,
     sources: ['paul','screens','rite','herbst']
   },
+  {
+    id: 'gallery', place: 5, year: 'Sixth century onward', title: 'The route upstairs',
+    body: `Turn left when facing the Imperial Door and follow the narthex toward the northwest corner. The ramp there offers a gradual ascent to the west gallery. The building originally had four corner ramps. The model condenses the climb into one winding route with an estimated slope.
+
+Above the entrance hall, turn toward the apse. From here the lower arcades disappear behind the balustrade and the canopy of the dome comes into view. Continue along the south gallery to reach the imperial portraits.
+
+Ceremonial use once shaped who could go where. Parts of the south gallery had close connections to the imperial court. The freedom to wander between all these places is a privilege of this reconstruction.`,
+    sources: ['fabric','arch','icons']
+  },
 ]
