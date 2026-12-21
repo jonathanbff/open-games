@@ -236,6 +236,69 @@ function birds(group,U){
  }
 }
 
+// A modest double-ended vessel with a raking yard. Its passenger stays
+// seated within the coaming. Sources for the shore are in notes/port.md.
+function boat(U){
+ const hull=model(m=>{
+   const tar=0x3c2920,oak=0x90603a,red=0x963e27
+   const point=(u,v,side)=>{
+     const t=2*u-1,h=.62+.63*t**4
+     return [side*1.29*(1-t*t)*(.53+.47*Math.sin(v*1.78)),v*(h+.8)-.8,t*(4.24+.55*v)]
+   }
+   for(const side of [-1,1]){
+     for(const [lo,hi,c] of [[0,.57,tar],[.57,.76,oak],[.76,.92,red],[.92,.965,0xe2be8d],[.965,1,tar]])
+       m.surface(18,1,(u,v)=>point(u,lo+v*(hi-lo),side),'timber',c)
+     m.rod([0,-.28,4.4*side],[0,1.52,4.88*side],.098,'timber',tar,6,.061)
+   }
+   m.surface(18,1,(u,v)=>point(u,.89,2*v-1),'timber',0x66432f)
+   // Steering oar and cloak, head and cap of the seated boatman.
+   m.rod([.18,1.23,-2.8],[1.11,-.42,-4.81],.041,'timber',oak,5,.088)
+   m.sphere(.35,.97,-3.01,.25,.41,.21,'plain',0x786150,7)
+   m.sphere(.35,1.39,-2.96,.114,.15,.116,'plain',0x935733,6)
+   m.sphere(.35,1.49,-2.96,.141,.088,.14,'plain',0x624039,6)
+   const head=[0,6.7,-.05]
+   m.rod([0,.32,.75],head,.09,'timber',tar,7,.044)
+   for(const side of [-1,1]){
+     m.rod([0,1.25,side*4.76],head,.024,'timber',tar,4)
+     m.rod([side*1.24,.61,.2],head,.021,'timber',tar,4)
+   }
+   // Reef seams are cut in local coordinates. Vertex displacement dies
+   // away along all edges, so the foot, yard and sheets stay attached.
+   const sail=(u,v)=>[.105+.81*sin(PI*u)*sin(PI*v),2.1+u*5.86-v*(.73+u*5.49),
+      4.25-u*8.4+v*(-.88+u*2.4),u,v]
+   m.rod(sail(-.046,0).slice(0,3),sail(1.045,0).slice(0,3),.068,'timber',oak,8,.054)
+   for(const u of [0,1])m.rod(sail(u,1).slice(0,3),[0,1.26,4.63-9.26*u],.02,'timber',tar,4)
+   for(let i=0;i<14;i++)
+     m.surface(2,8,(u,v)=>sail((i+u)/14,v),'linen',
+        i===1||i===12?red:i%2?0xe7d6b7:0xf3e0bd)
+ })
+ const material=new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,
+   vertexShader:`
+   uniform float time;
+   varying vec3 P,pigment;
+   varying float linen;
+   attribute vec4 tint;
+   void main(){
+     vec3 p=position;
+     linen=step(58.5,tint.a)*(1.-step(59.5,tint.a));
+     float t=time*2.5;
+     float ripple=sin(uv.x*19.+uv.y*3.-t*1.8);
+     if(linen>.5)p.x+=sin(uv.x*3.141593)*sin(uv.y*3.141593)*(.22*sin(t-uv.x*3.)+.067*ripple);
+     pigment=tint.rgb;
+     P=(modelMatrix*vec4(p,1.)).xyz;
+     gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+   }`,
+   fragmentShader:light+`
+   varying float linen;
+   void main(){
+     vec3 n=normalize(cross(dFdx(P),dFdy(P)));
+     gl_FragColor=vec4(tintAt(n,.58*linen,1.),1.);
+   }`
+ })
+ const mesh=new T.Mesh(hull,material)
+ mesh.name='Coastal sailboat'
+ return mesh
+}
 
 
 // Separate lanes avoid the surviving breakwater, shoal, and anchored craft.
