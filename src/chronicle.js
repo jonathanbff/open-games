@@ -183,6 +183,14 @@ export function chronicle(dialog,{showBuilding,walk}){
       if(caption.textContent!==line?.text)caption.textContent=line?.text||''
     }
   }
+  function browse(show){
+    if(show)pause()
+    entry.hidden=show
+    list.hidden=!show
+    $('Browse').setAttribute('aria-expanded',show)
+    $('Browse').innerHTML=show?'Back to event':listIcon+' All events'
+    if(show)align(list,list.children[index],true)
+  }
   function pause(){
     after(false)
     request++;voice.pause()
