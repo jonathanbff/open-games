@@ -147,6 +147,11 @@ function build(scene,noise,facing){
     const mid=v(...a).addScaledVector(dir,.5)
     box(mid.x,mid.y,mid.z,w,l,depth,c,k,new T.Quaternion().setFromUnitVectors(yAxis,dir.normalize()))
   }
+  function arch(x,y,z,r,t,d,c,k=STONE,rise=r,bands=14){
+    const p=(u,f,s)=>[x+(r+t*f)*cos(u*PI),y+(rise+t*f)*sin(u*PI),z+d*s]
+    for(const s of [-.5,.5])sheet(bands,1,(u,v)=>p(u,v,s),c,k)
+    for(const t of [0,1])sheet(bands,1,(u,v)=>p(u,t,v-.5),c,k)
+  }
   function cornice(w,d,y,c=cream){
     box(0,y-.31,0,w+.28,.26,d+.28,c)
     box(0,y-.14,0,w+.36,.105,d+.36,old,BRICK)
