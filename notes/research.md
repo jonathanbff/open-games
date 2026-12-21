@@ -44,3 +44,11 @@ Photographs of the [Imperial Door, apse and donor mosaics](https://smarthistory.
 
 The museum opening in 1935 followed a 1934 decision. See the [Turkish ministry’s museum-era account](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) for the opening, and [UNESCO’s statement](https://whc.unesco.org/en/news/2197) for the change of use in 2020. The [ministry’s conservation report in Turkish](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html) describes work on the dome and minarets. The exterior model omits temporary scaffolding. It is an architectural study, independent of current visitor access.
 
+## Construction chapters
+
+### 1 · 532 · The third church
+
+Two churches had already stood on this site. The first opened in 360 and burned in 404. Its successor, dedicated in 415, fell to fire during the Nika revolt of 532. Justinian commissioned a new cathedral almost immediately. The model begins with its footprint. Remains of the earlier entrance still lie west of the building.
+
+[The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
