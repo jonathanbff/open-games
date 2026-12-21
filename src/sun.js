@@ -8,3 +8,11 @@ export function solarWeights(minutes){
   const w=(t-sunKeys[hi-1])/(sunKeys[hi]-sunKeys[hi-1])
   return sunKeys.map((_,i)=>i===hi?w:i===hi-1?1-w:0)
 }
+export function morning(minutes){
+  const rad=Math.PI/180,lat=41*rad,dec=22.7*rad,axis=33.5*rad
+  const angle=-Math.acos(-Math.tan(lat)*Math.tan(dec))+minutes*Math.PI/720
+  const east=-Math.cos(dec)*Math.sin(angle)
+  const north=Math.cos(lat)*Math.sin(dec)-Math.sin(lat)*Math.cos(dec)*Math.cos(angle)
+  const up=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(angle)
+  return new Vector3(-east*Math.sin(axis)-north*Math.cos(axis),up,-east*Math.cos(axis)+north*Math.sin(axis)).normalize()
+}
