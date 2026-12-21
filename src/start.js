@@ -79,6 +79,15 @@ const point=document.createElementNS('http://www.w3.org/2000/svg','g')
 point.innerHTML='<circle r="10" fill="#aa291c" stroke="white" stroke-width="3"/><path d="M0 -26L-8 -12H8Z" fill="#aa291c"/>'
 $('plan').querySelector('svg').appendChild(point)
 function inspect(state){inspecting=state}
+function openBook(showMap){
+  resumeAfterBook=running
+  fromInfo=dialog.open
+  if(fromInfo)dialog.close()
+  if(running)pause()
+  document.body.classList.add('reading')
+  guidebook.showModal()
+  changePage(showMap)
+}
 const actions=[
   ...places.map(([name,,,,,,aliases],i)=>['Visit',name,aliases,()=>place(player,i),String(i+1)]),
   ...canticles.map(({name},i)=>['Listen',name,'chant '+(i+1)+' '+name,()=>sound.chant(i)]),
