@@ -380,6 +380,25 @@ export function streets(m,year){
       }
     })
   }
+  function cart(x,z,a){
+    at(x,0,z,a,()=>{
+      block(0,-.34,1.876,3.49)
+      shade(0,0,1.53,2.021)
+      box(0,.69,0,1.521,.191,2.049,'timber',walnut)
+      for(const s of leftRight){
+        rod([.569*s,.7,.273],[.569*s,.089,-2.102],.051,'timber',walnut,5)
+        for(let j=0;j<3;j++)box(.731*s,.846+.137*j,0,.087,.123,2.047,'timber',timber)
+        for(const t of leftRight)box(.697*s,.949,.956*t,.076,.664,.114,'timber',walnut)
+        box(0,.909,1.003*s,1.334,.374,.081,'timber',timber)
+        at(s*.886,.568,0,s*PI/2,()=>{
+          m.ring(0,0,0,.506,.063,'timber',walnut,16,true)
+          rod([0,0,-.239],[0,0,.142],.121,'timber',timber,8)
+          for(let i=0;i<8;i++)rod([0,0,0],[.492*cos(i*PI/4),.492*sin(i*PI/4),0],.036,'timber',timber,4)
+        })
+      }
+      for(let j=0;j<5;j++)at(.337*(j%2?1:-1),.781,(Math.floor(j/2)-1)*.612,0,()=>jar(0,0,between(.734,1.14),pick(tiles)))
+    })
+  }
   if(now){
     for(const [x,z,a,c,taxi] of [
       [-116.56,-24,0,0xf2b72c,true],[-116.49,-17,0,0xc6c8ca],[-123.68,15,PI,0x425062],
