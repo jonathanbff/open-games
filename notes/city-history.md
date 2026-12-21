@@ -122,3 +122,11 @@ The earthquake of December 557 damaged the church. In May 558, part of the easte
 
 [History of Istanbul · The dedication, collapse and reopening (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4) · [Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+## 15 · 562 · A higher crown
+
+Isidore the Younger rebuilt the dome with a steeper curve. When the church reopened in 562, its crown stood several metres higher.
+
+Isidore the Younger, nephew of the original designer, raised the crown by roughly six metres. The rebuilt profile helps explain the height of the nave today, about 56 metres. Paul the Silentiary described the renewed church and its lamps in a poem.
+
+[The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) · [History of Istanbul · The dedication, collapse and reopening (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4)
+
