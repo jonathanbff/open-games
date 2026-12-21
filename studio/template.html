@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Dawn · Agent Factory</title>
+<link rel="icon" href="@@seal@@">
+<style>
+@font-face{font-family:Cinzel;src:url("@@serif@@") format("woff2");font-weight:500}
+@font-face{font-family:Manrope;src:url("@@sans@@") format("woff2");font-weight:200 800}
+@@css@@
+</style>
+</head>
+<body>
+<header class="mast">
+  <img src="@@seal@@" alt="">
+  <div class="brand">The Last Dawn</div><h1>Agent Factory</h1>
+  <a href="#assignment" id="goBrief">Brief ↓</a>
+  <button id="context"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Project context</button>
+</header>
+<main>
+  <nav aria-label="Agent roster">
+    <div class="section"><h2>Agents</h2><span id="count" aria-live="polite"></span></div>
+    <div id="roster"></div>
+    <div class="legend"><span>✓</span> Assigned to this brief</div>
+  </nav>
+  <article id="profile">
+    <div id="image">
+      <img id="scene" alt="">
+      <div id="folio"></div>
+      <div class="caption">
+        <span class="eyebrow" id="discipline"></span>
+        <h2 id="title"></h2><p id="mission"></p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button data-tab="role">Expertise</button>
+      <button data-tab="files">Files</button>
+      <button data-tab="test">Verification</button>
+      <button id="assign"></button>
+    </div>
+    <section id="panel"></section>
+    <button id="createAgent"><span>＋</span> Create agent from this role</button>
+  </article>
+  <aside id="assignment">
+    <div class="section"><h2>New assignment</h2></div>
+    <label for="task">What should change in the game?</label>
+    <textarea id="task" rows="5" spellcheck="true" placeholder="Describe an improvement in English or Portuguese"></textarea>
+    <div id="examples"></div>
+    <button id="preview" class="gold">Review brief <span>→</span></button>
+    <small>Review and export here. Run in Codex.</small>
+    <div id="routeHead"><h3>Work order</h3><button id="auto" title="Restore the suggested team">Auto</button></div>
+    <ol id="route"></ol>
+    <button id="locations"></button>
+    <p id="why" aria-live="polite"></p>
+  </aside>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="section"><h2 id="sheetTitle"></h2><button id="close" aria-label="Close dialog">×</button></div>
+  <div id="paper"></div>
+  <div id="export">
+    <span role="status" id="status"></span>
+    <button id="download">Save .md</button><button id="copy" class="gold">Copy brief</button>
+  </div>
+</dialog>
+<script type="module">@@script@@</script>
+<script type="text/plain" id="licenses">@@licenses@@</script>
+</body>
+</html>
+
+
+

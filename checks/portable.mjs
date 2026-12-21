@@ -14,4 +14,7 @@ for(const [path,uri] of Object.entries(manifest)){
 }
 assert(!/<script [^>]*src=|<link [^>]*stylesheet|<img [^>]*src="(?!data:)/.test(html))
 assert(!html.includes('__capture'))
+assert(!html.includes('../art/dawn.jpg'))
+for(const id of ['openJournal','openLens','openViews'])assert(html.includes('id="'+id+'"'),id)
 console.log(Object.keys(manifest).length,'embedded resources match the source files. Cover, fonts and seal present. No development capture route.')
+

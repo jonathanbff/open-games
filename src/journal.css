@@ -1,0 +1,164 @@
+/* The field journal lives in the top layer. Nothing is drawn over the walk. */
+#fieldJournal {
+  --rule:#d5b1703b;
+  --paper:#e9e1cf;
+  --sub:#c7bda8;
+  --gutter:clamp(20px,3vw,38px);
+  width:min(1010px,95vw);
+  height:min(750px,93dvh);
+  max-width:none;max-height:none;
+  padding:0;margin:auto;
+  overflow:hidden;touch-action:auto;
+  color:var(--paper);font-size:14px;line-height:1.55;
+  border:1px solid #cbaa7191;
+  background:radial-gradient(ellipse at 0 0,#292727,transparent 45%),#111416;
+  box-shadow:0 35px 120px #000c;
+}
+#fieldJournal[open] {
+  display:grid;
+  grid-template-columns:clamp(267px,29vw,304px) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"header header" "index paper" "save nav";
+}
+#fieldJournal::backdrop { background:#040507bd;backdrop-filter:blur(9px) }
+#fieldJournal :is(h2,h3,p) { margin:0;text-align:left;letter-spacing:0 }
+#fieldJournal button { min-height:44px;padding:0 10px;line-height:1.3 }
+#fieldJournal button:not([hidden]) { display:flex;align-items:center;justify-content:center;gap:10px }
+#fieldJournal :is(button,a,summary):focus-visible { outline:2px solid var(--gold);outline-offset:-3px }
+#fieldJournal button:hover { color:#fff2db;background:#ceb38214 }
+#fieldJournal button svg { width:19px;height:19px;flex-shrink:0 }
+#fieldJournal .fj-head { grid-area:header;display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--rule);padding:0 14px 0 26px }
+#fieldJournal h2 { display:flex;gap:12px;align-items:center;font-size:23px;letter-spacing:.04em;color:#ffe5b7 }
+#fieldJournal h2 svg { width:25px;height:25px;fill:none;stroke:#eac383;stroke-width:1.25 }
+#fieldJournal .fj-walks { display:flex;align-items:stretch;margin-left:auto }
+#fieldJournal .fj-walks button { position:relative;height:70px;font:500 15px var(--serif);letter-spacing:.08em;min-width:74px;padding-inline:18px;color:var(--sub) }
+#fieldJournal .fj-walks button[aria-pressed=true] { color:#ffdd98;background:linear-gradient(0deg,#d8ac5819,transparent);box-shadow:inset 0 -2px #dfb371 }
+#fieldJournal #journalClose { color:#f7dfb7;width:44px;border-radius:50% }
+#fieldJournal .fj-index { grid-area:index;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--rule) }
+#fieldJournal .fj-intro { padding:26px 12px 15px 26px }
+#fieldJournal .fj-label { color:var(--gold);font-size:10.5px;letter-spacing:.14em;font-weight:650;text-transform:uppercase }
+#fieldJournal #journalCount { color:var(--sub);white-space:pre }
+#fieldJournal #journalWalk { color:var(--paper);font-size:19px;line-height:1.3;letter-spacing:.02em;margin-top:8px }
+#fieldJournal :is(#journalStops,.fj-sheet) { overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#886d46 #0c0e0f;touch-action:pan-y }
+#fieldJournal #journalStops { padding:0 12px 12px;overflow-y:auto }
+#fieldJournal #journalStops button {
+  position:relative;justify-content:flex-start;gap:15px;min-height:47px;
+  padding:11px 26px 11px 14px;text-align:left;font-size:13.5px;color:#d1c8b8;width:100%;
+}
+#fieldJournal #journalStops button span { color:#bda884;font:400 13px var(--serif) }
+#fieldJournal #journalStops button[aria-current=step] { color:#ffe5b6;background:linear-gradient(90deg,#cea8642e,#cea8640b);box-shadow:inset 2px 0 #d9ad65 }
+#fieldJournal #journalStops button[data-visited=true]::after {
+  content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;
+  background:#e5bd7a;transform:translateY(-50%) rotate(45deg);box-shadow:0 0 9px #dfb97788;
+}
+#fieldJournal .fj-key { margin-top:auto;padding:12px 14px 18px 26px;color:var(--sub);font-size:12px }
+#fieldJournal .fj-key::before { content:"";display:inline-block;width:6px;height:6px;margin:0 12px 1px 0;background:#e5bd7a;transform:rotate(45deg) }
+#fieldJournal .fj-sheet { grid-area:paper;overflow:auto;background:linear-gradient(112deg,#1e2021,#131617);user-select:text }
+#fieldJournal .fj-sheet:focus-visible { outline:1px solid #f2d39b;outline-offset:-2px }
+#fieldJournal .fj-illustration {
+  position:relative;isolation:isolate;overflow:hidden;height:clamp(145px,30dvh,280px);
+  background:radial-gradient(ellipse,#273337,#11171c 78%);border-bottom:1px solid var(--rule);
+}
+#fieldJournal .fj-illustration span {
+  position:absolute;left:0;right:0;bottom:0;
+  padding:18px 16px 9px;
+  color:#f9e9d1;font-size:11px;letter-spacing:.04em;text-shadow:0 1px 3px black;
+  background:linear-gradient(0deg,#080907cc,transparent);
+}
+#fieldJournal .fj-plate { fill:none;stroke:currentColor;stroke-width:1;display:block;width:100%;height:96%;color:#e1c794 }
+#fieldJournal .fj-plate text { fill:currentColor;stroke:none;font:12px var(--serif);letter-spacing:1px }
+#fieldJournal .fj-illustration img { width:100%;height:100%;object-fit:cover;object-position:50% 42% }
+/* Keep the complete composition in view for photo comparisons. The other
+   sacred images are quadrants in the existing material atlases. */
+#fieldJournal .fj-illustration:not([data-plate^=detail],[data-plate^=view],[data-plate=plan],[data-plate=section]) {
+  background:radial-gradient(ellipse,#513516 2%,#251c13 64%,#100e0c);
+}
+#fieldJournal .fj-illustration:not([data-plate^=detail],[data-plate^=view],[data-plate=plan],[data-plate=section])::before {
+  content:"";position:absolute;inset:11px 11px 27px;z-index:-1;border-block:1px solid #9e835080;
+}
+#fieldJournal :is([data-plate=lunette],[data-plate=deesis],[data-plate^=surviving]) img { object-fit:contain }
+#fieldJournal .fj-cut { margin:auto;overflow:hidden;height:100%;aspect-ratio:1 }
+#fieldJournal .fj-cut img { width:200%;height:200% }
+#fieldJournal :is([data-plate=portable],[data-plate=donors]) .fj-cut { aspect-ratio:1.6 }
+#fieldJournal :is([data-plate=portable],[data-plate=donors]) img { width:100% }
+#fieldJournal .fj-body { padding:16px var(--gutter) 20px }
+#fieldJournal .fj-line { min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px }
+#fieldJournal #journalCompare { min-height:40px;white-space:nowrap;letter-spacing:.02em;color:#f3d094;font-size:12px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#e9c48266 }
+#fieldJournal #journalHeading { font:400 clamp(23px,2.15vw,32px)/1.25 var(--serif);color:#ffe8c5 }
+#fieldJournal #journalPrompt { margin:10px 0 15px;line-height:1.7;font-size:15px;color:#f0e9da }
+#fieldJournal #journalEvidence { border-left:2px solid #dec18b63;padding-left:15px;color:#d3cab9;font-size:13.5px;line-height:1.65 }
+#fieldJournal #journalReferences { margin-top:10px;font-size:13px }
+#fieldJournal summary { width:fit-content;cursor:pointer;padding:10px 4px;color:var(--gold) }
+#fieldJournal summary::marker { font-size:.8em }
+#fieldJournal #journalReferences a { display:block;color:#e7d9bd;border-top:1px solid var(--rule);padding:11px 4px;text-decoration:none }
+#fieldJournal #journalReferences a:hover { color:white;text-decoration:underline;text-underline-offset:4px }
+#fieldJournal .fj-save { grid-area:save;display:flex;flex-direction:column;justify-content:center;padding:2px 26px 13px;border:solid var(--rule);border-width:1px 1px 0 0 }
+#fieldJournal #journalAlerts { justify-content:flex-start;padding:0;gap:10px;color:var(--paper);font-size:13px }
+#fieldJournal #journalAlerts span { width:28px;height:16px;display:block;position:relative;border:1px solid #cba8709e;border-radius:20px }
+#fieldJournal #journalAlerts span::after { content:"";position:absolute;left:3px;top:2px;width:10px;height:10px;border-radius:50%;background:#bbb2a2 }
+#fieldJournal #journalAlerts[aria-pressed=true] span::after { left:13px;background:#f9d595 }
+#fieldJournal #journalAlerts[aria-pressed=true] span { background:#624c2c;border-color:#f9d595 }
+#fieldJournal #journalSave { color:#bcb2a3;font-size:11px }
+#fieldJournal .fj-nav { grid-area:nav;display:flex;align-items:center;gap:4px;border-top:1px solid var(--rule);padding:12px var(--gutter) }
+#fieldJournal .fj-nav button { width:44px }
+#fieldJournal #journalPage { font:400 14px var(--serif);letter-spacing:.06em;color:#e1c694 }
+#fieldJournal #journalPrev svg { transform:rotate(180deg) }
+#fieldJournal #journalVisit { background:linear-gradient(115deg,#f3d6a1,#dfb671);color:#211a11;font-weight:750;margin-left:auto;width:auto;padding-inline:24px;gap:21px }
+#fieldJournal #journalVisit:hover { background:#ffe7ba }
+@media (max-width:760px) {
+  #fieldJournal[open] {
+    width:100vw;height:100dvh;border:none;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:"header" "index" "paper" "save" "nav";
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #fieldJournal .fj-head { flex-wrap:wrap;gap:0;padding:3px 12px 0 16px;justify-content:space-between }
+  #fieldJournal h2 { font-size:19px }
+  #fieldJournal .fj-walks { order:3;width:100%;justify-content:space-between }
+  #fieldJournal .fj-walks button { height:44px;font-size:14px;min-width:0;flex:1;padding-inline:7px }
+  #fieldJournal .fj-index { border:none }
+  #fieldJournal .fj-key { display:none }
+  #fieldJournal .fj-intro { display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:5px;padding:10px 16px 3px }
+  #fieldJournal #journalWalk { font-size:14px;margin-top:0 }
+  #fieldJournal #journalCount { font-size:9px;letter-spacing:.04em }
+  #fieldJournal #journalStops { display:flex;padding:0 8px 6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none }
+  #fieldJournal #journalStops button { flex-shrink:0;min-height:44px;white-space:nowrap;width:auto;padding-right:18px;gap:8px;font-size:12px }
+  #fieldJournal #journalStops button[data-visited=true]::after { right:5px;width:5px;height:5px }
+  #fieldJournal .fj-illustration { height:clamp(134px,23dvh,45vw) }
+  #fieldJournal .fj-body { padding-block:8px 14px }
+  #fieldJournal .fj-save { flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;border-width:1px 0 0 }
+  #fieldJournal #journalSave { font-size:10.5px;text-align:right }
+  #fieldJournal #journalAlerts { flex-shrink:0;font-size:12px }
+  #fieldJournal .fj-nav { padding:8px 14px;gap:0 }
+  #fieldJournal #journalVisit { padding-inline:14px;gap:12px }
+  #fieldJournal #journalPage { font-size:12px }
+  #fieldJournal #journalPrompt { font-size:14px }
+}
+@media (max-height:560px) {
+  #fieldJournal { width:100vw;height:100dvh }
+  #fieldJournal .fj-walks button { height:46px }
+  #fieldJournal .fj-intro { padding-block:10px 4px }
+  #fieldJournal .fj-nav { padding-block:6px }
+  #fieldJournal .fj-save { padding-block:0 }
+  #fieldJournal .fj-illustration { height:138px }
+  #fieldJournal #journalSave { display:none }
+}
+@media (max-height:560px) and (max-width:760px) and (min-width:505px) {
+  #fieldJournal .fj-head { flex-wrap:nowrap;padding-top:0 }
+  #fieldJournal .fj-walks { order:0;width:auto }
+  #fieldJournal .fj-walks button { padding-inline:10px }
+  #fieldJournal .fj-intro { display:none }
+  #fieldJournal #journalStops { padding-bottom:0 }
+  #fieldJournal .fj-save { position:absolute;left:35%;bottom:6px;border:0;padding:0 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #fieldJournal[open] { animation:journalEnter .22s ease-out }
+  @keyframes journalEnter { from { opacity:0;transform:translateY(6px) } }
+}
+
+#fieldJournal #journalLens{min-height:42px;border:1px solid #c9a97455;padding:8px 14px;line-height:1.4;font-size:13px;color:var(--gold);background:#c7934411;margin:16px 0 4px;gap:15px}
+#fieldJournal #journalLens:hover{background:#c7934428}
+#fieldJournal #journalLens:disabled{opacity:.45}
+#fieldJournal #journalLens[hidden]{display:none}
+

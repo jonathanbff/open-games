@@ -2,7 +2,9 @@ import * as T from 'three'
 import fragmentShader from './city.frag?raw'
 import {skin} from './shell.js'
 import {district,cityIndex,outdoor} from './district.js'
-import {rng,Model} from './model.js'
+import {cityOpen} from './access.js'
+import {Model} from './model.js'
+import {livingCity} from './livingCity.js'
 import {segments,ws,ground,segment,itinerary} from './peninsula.js'
 import {terrain,tile,tileCenter} from './neighborhoods.js'
 import {northShore} from './horizon.js'
@@ -80,35 +82,6 @@ function sky(U){
  }))
  mesh.frustumCulled=false;mesh.renderOrder=6
  return mesh
-}
-function birds(U){
- const rnd=rng(143),vertices=[],times=[]
- for(let j=0;j<49;j++){
-   const phase=rnd()*6.283,ht=rnd()*14,turn=rnd()*6.28,d=47+rnd()*48
-   for(const s of [-1,1])for(const [x,y,z] of [[0,0,.186],[.37,.124,.06],[0,0,-.282],[.37,.124,.06],[.82,.018,-.168],[0,0,-.282]]){
-     vertices.push(s*x,y,z)
-     times.push(phase,ht,turn,d)
-   }
- }
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
- g.setAttribute('orbit',new T.Float32BufferAttribute(times,4))
- const b=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,
-  vertexShader:`uniform float time;attribute vec4 orbit;varying float v;
-   void main(){
-    vec3 p=position;
-    float spin=orbit.z+time*.095;
-    float flap=sin(time*15.4+orbit.x)*smoothstep(-.62,.4,sin(time*1.6+orbit.z*7.));
-    p.y+=abs(p.x)*(.1+.48*flap);
-    vec3 loc=vec3(orbit.w,21.+orbit.y+2.1*sin(spin*3.),0.)+p;
-    vec3 pt=vec3(loc.x*cos(spin)-loc.z*sin(spin),loc.y,loc.x*sin(spin)+loc.z*cos(spin)+25.);
-    if(distance(cameraPosition.xz,vec2(2078.8,1238.34))<413.)pt+=vec3(2078.,-25.,1213.);
-    gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);
-    v=.11+.09*flap+.00185*distance(pt,cameraPosition);
-   }`,
-  fragmentShader:`varying float v;uniform float inside;void main(){if(inside>.5)discard;gl_FragColor=vec4(v,v,v,1.);}`
- }))
- b.frustumCulled=false;return b
 }
 function occlusion(){
  const canvas=document.createElement('canvas')
@@ -221,7 +194,7 @@ export async function exterior(renderer,base){
  const depth=new T.ShaderMaterial({vertexShader,side:T.DoubleSide,colorWrite:false,uniforms:U,
    fragmentShader:`varying vec2 U;varying vec4 shade;uniform sampler2D foliageMap;
    void main(){if(shade.a>65.5&&shade.a<66.5&&texture2D(foliageMap,U).a<.52)discard;gl_FragColor=vec4(1.);}`})
- const vault=sky(U),gulls=birds(U);scene.add(vault,gulls)
+ const vault=sky(U),life=livingCity(U);scene.add(vault,life.group)
  const landscape=new T.Group()
  for(const g of terrain())landscape.add(new T.Mesh(g,mat))
  const arrows=routes()
@@ -327,7 +300,7 @@ export async function exterior(renderer,base){
        if(l)lanterns[j].set(l.x,l.y,l.z)
        else lanterns[j].set(0,-500,0)
      }
-     scene.overrideMaterial=depth;vault.visible=gulls.visible=false
+     scene.overrideMaterial=depth;vault.visible=life.group.visible=false
      active.shore.visible=landscape.visible=ocean.visible=arrows.visible=false
      if(next){
        shadowOrigin.copy(eye)
@@ -335,11 +308,12 @@ export async function exterior(renderer,base){
      }
      focus.copy(eye);cast(focus,37,near,U.closeSpace.value)
      prior.copy(U.sun.value);dirty=false
-     scene.overrideMaterial=null;vault.visible=gulls.visible=landscape.visible=ocean.visible=true
+     scene.overrideMaterial=null;vault.visible=landscape.visible=ocean.visible=true
    }
    const [w,h]=ws(eye.x,eye.z)
    active.shore.visible=out&&h<(-210-w*.235)
    arrows.visible=guided&&out
+   life.update(eye,out&&cityOpen(activeYear),U.time.value)
    return out?2:1
  }
  let guided=false

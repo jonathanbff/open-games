@@ -1,0 +1,143 @@
+/* The glass covers the full image. Both frame canvases keep one projection. */
+#timeLens {
+  --reveal:50%;
+  --edge:clamp(18px,3vw,62px);
+  --left:max(var(--edge),env(safe-area-inset-left));
+  --right:max(var(--edge),env(safe-area-inset-right));
+  --grip:52px;
+  margin:0;padding:0;border:none;position:fixed;inset:0;
+  width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+  background:#090909;color:#fff2d6;line-height:1.3;isolation:isolate;
+  text-shadow:0 1px 3px #0009
+}
+#timeLens::backdrop {background:#090909;backdrop-filter:none}
+#timeLens [hidden] {display:none!important}
+#timeLens .lensFrames,#timeLens .lensFrames canvas,#lensSplit,#timeLens .lensBoundary {
+  position:absolute;inset:0;width:100%;height:100%;margin:0
+}
+#timeLens .lensFrames canvas {object-fit:cover}
+#timeLens .lensFrames canvas:first-child {z-index:1;clip-path:inset(0 calc(100% - var(--reveal)) 0 0)}
+#timeLens .lensFrames {isolation:isolate}
+#timeLens[aria-busy=true] .lensFrames {opacity:.4}
+#lensSplit {
+  appearance:none;-webkit-appearance:none;opacity:0;cursor:ew-resize;
+  border:none;outline:none;padding:0;touch-action:none;background:none
+}
+#lensSplit::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:1px;height:100dvh}
+#lensSplit::-moz-range-thumb {width:1px;height:100dvh;border:0}
+#timeLens .lensBoundary {pointer-events:none}
+#lensSplit:disabled + .lensBoundary {display:none}
+#timeLens .lensBoundary i {
+  position:absolute;left:var(--reveal);top:0;bottom:0;width:2px;transform:translateX(-1px);
+  background:#f9deab;box-shadow:0 0 8px #150c04bc;
+  mask-image:linear-gradient(transparent,#000 18%,#000 74%,transparent 90%)
+}
+#timeLens .lensBoundary span {
+  position:absolute;top:50%;left:clamp(var(--grip)/2 + 6px,var(--reveal),100% - var(--grip)/2 - 6px);
+  display:grid;place-items:center;width:var(--grip);aspect-ratio:1;
+  background:#17130fdb;color:#ffe0a9;border:1px solid #f6d192;
+  box-shadow:0 0 0 3px #130d09c9,0 0 0 4px #e9bd7d73,0 3px 24px #000a;
+  border-radius:50%;transform:translate(-50%,-50%);transition:color .18s,background .18s
+}
+#timeLens .lensBoundary svg,#lensTitle svg {
+  width:25px;height:25px;stroke:currentColor;stroke-linecap:round;
+  stroke-linejoin:round;stroke-width:1.45;fill:none
+}
+#lensSplit:active + .lensBoundary span {color:#20160d;background:#fad8a0}
+#lensSplit:focus-visible + .lensBoundary span {outline:2px solid #fff2ce;outline-offset:5px}
+
+#timeLens header,#timeLens .lensBase {
+  position:absolute;left:0;right:0;
+  display:flex;align-items:center;gap:clamp(5px,1.15vw,26px);
+  padding-inline:var(--left) var(--right);pointer-events:none
+}
+#timeLens header {
+  top:0;padding-top:max(env(safe-area-inset-top),clamp(18px,3.2vh,34px));
+  background:linear-gradient(#060609ef,#06060996 56%,transparent);padding-bottom:clamp(35px,8vh,100px)
+}
+#lensTitle {
+  display:flex;align-items:center;gap:12px;margin:0 auto 0 0;
+  font:500 clamp(17px,1.85vw,30px)/1.15 var(--serif);letter-spacing:.09em
+}
+#lensTitle svg {color:var(--gold);width:1.2em;height:1.2em}
+#timeLens button {
+  display:flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;
+  padding:0 12px;pointer-events:auto;color:#f8ead4;
+  font-size:13px;font-weight:600;letter-spacing:.035em;outline-offset:1px;
+  text-shadow:inherit;touch-action:manipulation
+}
+#timeLens button svg {flex-shrink:0;width:19px;height:19px;color:var(--gold)}
+#timeLens button:disabled {opacity:.42;cursor:default}
+#timeLens button:enabled:hover,#timeLens .lensSide label:hover {color:#fff;background-color:#d4ae6730}
+#timeLens #lensExit {border:1px solid #f5d79d50;background:#0c0b09a3;padding:0;border-radius:50%;margin-left:6px}
+#timeLens #lensExit svg {width:24px;height:24px}
+#timeLens #lensExit:hover {border-color:#fff2de}
+#timeLens .lensBase {
+  bottom:0;justify-content:space-between;align-items:flex-end;
+  padding-top:clamp(48px,12vh,152px);padding-bottom:max(env(safe-area-inset-bottom),clamp(22px,4vh,52px));
+  background:linear-gradient(transparent,#09080abd 50%,#070608ee)
+}
+#timeLens .lensSide {display:flex;align-items:center;gap:clamp(12px,1.6vw,32px);flex:1}
+#timeLens .lensSide:last-child {flex-direction:row-reverse}
+#timeLens .lensSide label {
+  position:relative;display:flex;align-items:center;justify-content:center;gap:12px;
+  min-width:3.85em;min-height:44px;color:#ffdfa8;font:500 clamp(23px,2.45vw,42px)/1 var(--serif);
+  padding:6px .22em;border-bottom:1px solid #ebd09a75;
+  pointer-events:auto;transition:background .2s
+}
+#timeLens .lensSide label svg {width:17px;stroke:currentColor;stroke-width:1.65;fill:none}
+#timeLens .lensSide select {
+  position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;touch-action:manipulation
+}
+#timeLens .lensSide label:focus-within {outline:2px solid var(--gold);outline-offset:3px}
+#timeLens .lensSide button {position:relative;top:-2px;border:1px solid #f2d49a65;background:#15110edb;padding:0 17px}
+#timeLens .lensTools {display:flex;align-items:center;flex-direction:column;gap:4px}
+#timeLens #lensSwap {color:var(--gold);min-height:44px}
+#lensHelp {color:#ddcfb9;letter-spacing:.028em;font-size:12px}
+#timeLens .lensStatus {
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  display:grid;justify-items:center;gap:10px;text-align:center;
+  color:#ffe5bb;max-width:85%;width:max-content;background:#11100eef;
+  border:1px solid #e9c98855;padding:15px 22px;letter-spacing:.045em
+}
+#timeLens .lensStatus button {color:var(--gold);border-bottom:1px solid currentColor}
+@media(max-width:880px) {
+  #lensHelp span {display:none}
+  #timeLens .lensSide {gap:8px}
+  #timeLens .lensSide button {padding:0 11px}
+}
+@media(max-width:630px) {
+  #timeLens {--edge:15px;--grip:42px}
+  #timeLens header {gap:4px}
+  #timeLens header button {padding:0 6px}
+  #timeLens #lensExit {margin-left:0}
+  #lensTitle {gap:7px}
+  #lensReset span {display:none}
+  #timeLens .lensBase {gap:6px}
+  #timeLens .lensSide,#timeLens .lensSide:last-child {flex-direction:column;flex:initial;gap:15px}
+  #timeLens .lensSide label {font-size:21px;gap:7px}
+  #timeLens .lensSide button {width:100%}
+  #timeLens .lensTools {align-self:center;text-align:center}
+  #timeLens #lensSwap {padding:0 3px}
+}
+@media(max-width:415px) {
+  #timeLens {--edge:10px}
+  #timeLens .lensSide label {font-size:19px}
+  #timeLens button {gap:5px;font-size:12px}
+  #timeLens .lensSide button {padding:0 7px}
+  #lensHelp {font-size:11px;text-wrap:balance}
+}
+@media(max-width:350px) {
+  #lensSave span,#lensSwap span {display:none}
+}
+@media(max-height:510px) {
+  #timeLens {--grip:38px}
+  #timeLens header {padding-top:max(6px,env(safe-area-inset-top));padding-bottom:25px}
+  #timeLens .lensBase {padding-bottom:max(8px,env(safe-area-inset-bottom));padding-top:28px}
+  #timeLens .lensSide,#timeLens .lensSide:last-child {gap:6px}
+  #timeLens .lensSide label {font-size:19px}
+  #lensHelp {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  #timeLens button,#timeLens .lensSide label,#timeLens .lensBoundary span {transition:none}
+}
