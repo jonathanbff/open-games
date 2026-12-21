@@ -130,7 +130,7 @@ function difficulty(siege=false){
   (session&&!siege?'<div class="facts">Starting a new journey replaces the saved checkpoint.</div>':'')+wayback)
 }
 function pause(){
- if(director){home();return}
+ if(director||game.practice){home();return}
  if(game.mode!=='play'||game.p.hp<=0)return
  if(!game.siege)game.checkpoint()
  menu('pause',names[game.zone],'Paused',facts([difficulties[game.run.difficulty],textTime(game.run.time),game.run.kills.length+' defeated',game.run.parries+' parries'])+
