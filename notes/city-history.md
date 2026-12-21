@@ -114,3 +114,11 @@ On 27 December 537, visitors entered a church of coloured marble and gold. Proco
 
 [Procopius · Buildings I.1, especially §§29–30, 41–49 and 64–65](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1A%2A.html) · [Smarthistory · Hagia Sophia, its carved capitals and early decoration](https://smarthistory.org/hagia-sophia-istanbul/) · [History of Istanbul · The dedication, collapse and reopening (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4)
 
+## 14 · 558 · The first dome gives way
+
+Months after a severe earthquake, the eastern side of the dome gave way. Masonry fell into the sanctuary below.
+
+The earthquake of December 557 damaged the church. In May 558, part of the eastern structure fell. The outline of the missing masonry is an interpretation. Written descriptions and the surviving walls give more evidence for the failure than for its precise shape.
+
+[History of Istanbul · The dedication, collapse and reopening (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4) · [Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
+
