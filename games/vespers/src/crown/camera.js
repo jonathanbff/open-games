@@ -49,3 +49,163 @@ export function boomLimit(p,dx,dz,obstacles,padding,eyeHeight=0) {
 
 const initial=()=>({yaw:0,pitch:.14,arm:4.08,aim:0,shoulder:.58,fov:55})
 
+export function createCameraRig(camera,reduced=false) {
+  const focus=initial()
+  let fresh=true,locked=false,rate=0,trackX=0,trackZ=0,raise=0,compression=1
+  let subject=null,candidate=null,age=0,shot=0
+  let lastX=0,lastZ=0,lastYaw=0
+  const predicted={x:0,z:0}
+
+  function reset(){
+    Object.assign(focus,initial())
+    fresh=true
+    locked=false
+    rate=raise=age=shot=0
+    subject=candidate=null
+    compression=1
+  }
+
+  // Only tracking shots use a motor. Mouse, stick and touch input keep their
+  // own response. A committed turn carries through the backwards bearing.
+  function turn(goal,dt,demo) {
+    const limit=(demo?1.02:2.42)*(reduced ? .77 : 1)
+    const acceleration=(demo?2.48:9.1)*(reduced ? .77 : 1)
+    const gain=demo?2.78:5.18
+    let error=arc(goal-focus.yaw)
+    if(abs(error)>PI-.27&&error*rate<-.2)error-=sign(error)*2*PI
+    const wanted=clamp(error*gain,-limit,limit)
+    const previous=rate
+    rate+=clamp(wanted-rate,-acceleration*dt,acceleration*dt)
+    focus.yaw=arc(focus.yaw+(rate+previous)*dt*.5)
+  }
+
+  // The demonstration keeps the same side of the action when a fighter
+  // circles behind the player. Reframe a duel with lateral travel instead of
+  // repeatedly orbiting the knight as the opponent crosses the sight line.
+  function direct(p,target,dt) {
+    // The path waypoint is regenerated each simulation step.
+    const key=target?.type==='path'?'path':target
+    if(candidate!==key){candidate=key;age=0}
+    age+=dt
+    if(key!==subject&&(fresh||age>.19)) {
+      subject=key
+      shot=focus.yaw
+      if(target?.kind){
+        const offset=arc(bearing(p,target)-shot)
+        // Stay on the nearer shoulder, including when the next attacker
+        // comes from behind. Never spin through the full target bearing.
+        shot+=offset+(offset>.07?-.67:.67)
+        shot=clamp(shot,-1.12,1.12)
+      }
+    }
+    if(!target||subject!==key||target.hp<=0){
+      turn(focus.yaw,dt,true)
+      return
+    }
+    const x=p.x-target.x,z=p.z-target.z
+    const route=target.type==='gate'||target.type==='path'
+    const course=atan2(x,max(route?4.2:1.68,z))
+    let goal=clamp(course,-1.19,1.19)
+    if(target.kind){
+      const follow=smooth(hypot(x,z),3.31,8.7)
+      goal=shot+(goal-shot)*follow
+    }else if(route){
+      goal*=.64
+    }
+    turn(goal,dt,true)
+  }
+
+  // Estimate when the boom will encounter a pillar, including during a pan.
+  // Spread the correction over the time still available. The final sweep is
+  // authoritative even if a sudden change of direction defeats prediction.
+  function clearView(p,dx,dz,yaw,height,dt,colliders,cut) {
+    const hard=boomLimit(p,dx,dz,colliders,.185,height)
+    if(!cut&&!dt)return min(compression,hard)
+    let next=hard
+    if(!cut&&dt>0) {
+      const soft=min(hard,boomLimit(p,dx,dz,colliders,.284,height)+.036)
+      next=ease(compression,soft,soft<compression?9:3.67,dt)
+      const vx=clamp((p.x-lastX)/dt,-6,6),vz=clamp((p.z-lastZ)/dt,-6,6)
+      const omega=clamp(arc(yaw-lastYaw)/dt,-3.4,3.4)
+      if(abs(omega)+abs(vx)+abs(vz)>.03) {
+        const horizon=.358
+        const stop=horizon*boomLimit(p,vx*horizon,vz*horizon,colliders,.365)
+        for(let i=1;i<=7;i++){
+          const t=horizon*i/7,angle=t*omega
+          predicted.x=p.x+vx*min(stop,t)
+          predicted.z=p.z+vz*min(stop,t)
+          const x=cos(angle)*dx+sin(angle)*dz,z=cos(angle)*dz-sin(angle)*dx
+          const ahead=boomLimit(predicted,x,z,colliders,.218,height)
+          if(ahead<compression)next=min(next,compression+(ahead-compression)*min(1,1.44*dt/t))
+        }
+      }
+    }
+    lastX=p.x
+    lastZ=p.z
+    lastYaw=yaw
+    return min(hard,next)
+  }
+
+  function move(game,elapsed,mode,director) {
+    const dt=clamp(elapsed,0,.1)
+    const p=game.p,k=focus,menu=mode==='title',demo=!menu&&!!director
+    const foe=!demo&&!menu&&game.lock?.hp>0?game.lock:null
+    const narrow=1-smooth(camera.aspect,.54,1.35)
+    const target=demo?director.target:foe
+    const close=target?.kind&&target.hp>0?1-smooth(distance(p,target),2.12,6.34):0
+
+    // Keep the last visible heading on release. During lock the movement
+    // heading and the small compositional angle remain independent.
+    if(locked){k.yaw=arc(k.yaw+k.aim);k.aim=0}
+    locked=!!foe
+    if(demo)direct(p,target,dt)
+    else if(foe){
+      const direction=bearing(p,foe)
+      const bias=close*(.51-.23*narrow)
+      turn(arc(direction+bias),dt,false)
+      k.aim=bias*(1-smooth(abs(arc(direction+bias-k.yaw)),.06,1.06))
+      k.yaw=arc(k.yaw-k.aim)
+    }else if(abs(rate)>.001){
+      const next=rate*exp(-dt*15)
+      k.yaw=arc(k.yaw+(rate-next)/15)
+      rate=next
+    }else rate=0
+    const yaw=menu?-.525:k.yaw+k.aim
+    const c=cos(yaw),s=sin(yaw)
+    const headroom=demo ? .053+.044*close : .041*close
+    raise=ease(raise,headroom,3.4,dt)
+    const pitch=menu?-.059:k.pitch+raise
+    const arm=menu ? 3.06+narrow : 4.08+.57*narrow
+    let side=(.58-.29*narrow)+close*(.41-.21*narrow)
+    if(demo&&target&&target.hp!==0) {
+      const across=(target.x-p.x)*c-(target.z-p.z)*s
+      const width=1.18-.23*narrow
+      side=clamp(.34*(1-.59*narrow)+across*(target.kind ? .42 : .224),-width,width)
+    }
+    if(demo&&subject!==candidate)side=k.shoulder
+    if(menu)side=-.94*(1-.94*narrow)
+    k.shoulder=fresh||menu?side:ease(k.shoulder,side,demo||locked?3.8:5.6,dt)
+    // Filter the ground track, never the character's head or weapon bones.
+    // Limit the trailing distance so an evade cannot outrun the framing.
+    const lag=menu||fresh||reduced?0:exp(-dt*(demo?9.8:15.5))
+    const lx=(trackX-p.x)*lag,lz=(trackZ-p.z)*lag
+    const factor=min(1,(demo ? .38 : .25)/max(.001,hypot(lx,lz)))
+    trackX=p.x+lx*factor
+    trackZ=p.z+lz*factor
+    const reach=arm*cos(pitch)
+    const dx=trackX-p.x+s*reach+c*k.shoulder,dz=trackZ-p.z+c*reach-s*k.shoulder
+    const height=1.52+sin(pitch)*arm
+    compression=clearView(p,dx,dz,yaw,height,dt,game.colliders,fresh||menu)
+    k.arm=arm*compression
+    const tight=menu?0:1-smooth(k.arm,.82,3.38)
+    const y=max(.31,1.52+sin(pitch)*k.arm+.265*tight)
+    camera.position.set(p.x+dx*compression,y,p.z+dz*compression)
+    const viewPitch=menu?atan2(y-1.38,reach)+.054:pitch+.079*tight
+    camera.rotation.set(-viewPitch,yaw,0,'YXZ')
+    k.fov=(menu?46:55)+7*narrow
+    if(camera.fov!==k.fov){camera.fov=k.fov;camera.updateProjectionMatrix()}
+    camera.updateMatrixWorld()
+    fresh=false
+  }
+  return {focus,move,reset}
+}
