@@ -1,3 +1,4 @@
+import lettering from './art-credits.json'
 import {evolution} from './evolution.js'
 import {entries,eras,sources} from './history.js'
 const $=id=>document.getElementById(id)
@@ -18,6 +19,22 @@ const sourceList=(item,compact)=>{
     const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
     box.appendChild(a)
   }
+  if(item.id==='roundels'){
+    const details=el('details',null,'references')
+    details.append(el('summary','Lettering · photographic references'))
+    details.append(el('p','The gilt strokes are simplified vector studies with perspective correction. The photographs below guided their outlines.'))
+    for(const {url,title,license} of lettering){
+      const credit=el('a',title+' ↗'),rights=el('a','CC '+license.toUpperCase().replace('/',' ')+' ↗')
+      credit.href=url;rights.href='https://creativecommons.org/licenses/'+license+'/'
+      for(const link of [credit,rights]){
+        link.target='_blank';link.rel='noopener noreferrer';details.append(link)
+      }
+    }
+    const release=el('a','Vector studies · CC BY-SA 4.0 ↗')
+    release.href='https://creativecommons.org/licenses/by-sa/4.0/'
+    release.target='_blank';release.rel='noopener noreferrer';details.append(release)
+    box.append(details)
+  }
   return box
 }
 const stages=['Footprint','Piers','Vaults','537','562','1453','c. 1600','Today']
@@ -25,8 +42,8 @@ export function museum(onExit,onVisit){
   const dialog=$('museum'),canvas=$('exterior')
   let mode=0,index=0,chapter=0,model,timer
   const stop=()=>{clearInterval(timer);timer=null;$('autoplay').textContent='▶ Play'}
-  function enter(place,service,id){
-    stop();dialog.close();onVisit(place,service,id)
+  function enter(place,service,id,year){
+    stop();dialog.close();onVisit(place,service,id,year)
   }
   function stage(i,automatic=false){
     if(!automatic)stop()
@@ -38,7 +55,8 @@ export function museum(onExit,onVisit){
     prev.ariaLabel='Previous stage';next.ariaLabel='Next stage'
     nav.append(prev,el('small','0'+(index+1)+'  /  08'),next)
     panel.replaceChildren(nav,el('h3',data.year+'   ·   Model study'),el('h2',data.title),el('p',data.body))
-    panel.append(button('Explore the Byzantine interior  →',()=>enter(1,false),'visit'),sourceList(data,true))
+    const year=index<=3?537:index<=5?1453:2026
+    panel.append(button('Walk inside · '+(year===2026?'Today':year)+'  →',()=>enter(null,true,'',year),'visit'),sourceList(data,true))
     panel.scrollTop=0
     for(const [j,b] of [...$('stages').children].entries())b.setAttribute('aria-pressed',index===j)
     $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
@@ -53,8 +71,8 @@ export function museum(onExit,onVisit){
     n.append(prev,el('small',String(chapter+1).padStart(2,'0')+' / '+entries.length),next)
     page.replaceChildren(n,el('h3',data.year),el('h2',data.title))
     for(const p of data.body.split('\n\n'))page.appendChild(el('p',p))
-    const scene=['service','chant','sanctuary','icons'].includes(data.id)
-    page.append(button(scene?'Visit the imagined liturgy  →':'See the documented features  →',()=>enter(data.place,scene,data.id),'visit'),sourceList(data,false))
+    const scene=['service','chant','sanctuary','icons','ambo','clavijo'].includes(data.id)
+    page.append(button('Visit '+(data.era===2026?'today’s mosque':data.era+(scene?' · reconstruction':' · architectural study'))+'  →',()=>enter(data.place,scene,data.id,data.era),'visit'),sourceList(data,false))
     page.scrollTop=0
     for(const [j,b] of [...$('library').children].entries())b.setAttribute('aria-pressed',chapter===j)
     $('library').children[chapter].scrollIntoView({block:'nearest',inline:'nearest'})
