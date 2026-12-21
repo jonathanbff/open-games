@@ -70,4 +70,15 @@ export const leaves = [
     url: sources.deesis.url,
     stage: 5, event: 'recovery'
   },
+  {
+    id: '1453-donors',
+    title: 'The folded gift',
+    clue: 'At the east end of the south gallery, face the imperial portraits.',
+    entry: 'I give the emperor his purse and the empress her document. My pen lingers over the fold. How far a little piece of writing can travel.',
+    document: 'A portrait altered',
+    extract: 'The mosaic shows Constantine IX and Zoe offering a purse and a probable deed of gift. An earlier version may have pictured her first husband, Romanos III. The artists also remade Zoe’s face.',
+    source: 'Smarthistory · The donor portraits',
+    url: sources.icons.url,
+    stage: 5, event: null
+  },
 ]
