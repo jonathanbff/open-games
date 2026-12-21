@@ -6,14 +6,15 @@ import {take, inspect, checksum} from './capture-read.mjs'
 import {writeFileSync} from 'node:fs'
 const takes={
   forehand:['02_08',176,276,-50],returning:['02_09',193,293,80],
-  overhead:['02_07',88,216,-20],rest:['02_07',2138,2244,-20],
+  overhead:['02_07',88,216,-20],thrust:['144_22',1244,1396,-10],
+  rest:['02_07',2138,2244,-20],
   ward:['76_04',91,201,-87],block:['144_07',108,190,-15],
   walk:['02_01',6,140,0],run:['02_03',46,138,0],
   slip:['83_01',272,450,180],retreat:['76_11',100,212,-87],
   flinch:['76_03',209,305,-87],duck:['77_09',566,920,-100],
   reach:['144_22',154,340,-10],drink:['13_09',115,487,0],fall:['90_18',68,174,0]
 }
-const {hypot,atan2,tanh,min,max,PI}=Math
+const {hypot,atan2,tanh,min,max,PI,sin,cos}=Math
 const clip=(x,l,h)=>min(h,max(l,x))
 const sha={},clips={}
 let fields
@@ -149,6 +150,23 @@ function fit(name,d,m){
     ex:d.ex,ey:d.ey,ez:d.ez,fx:d.fx,fy:d.fy,fz:d.fz,
     drop:name==='fall'?clip((1.185-height)/.929,0,1):0}
 }
+// Find the sweep tangent in the blade's local XZ plane near the striking
+// third. Turn the edge into that tangent, keeping the wrist quiet when
+// the measured movement is too small to establish a reliable direction.
+function edgeAlignment(name,rows){
+  const line=rows.map(r=>[r.rx+.72*sin(r.az)*cos(r.elev),
+    r.ry+.72*sin(r.elev)-r.dip,r.rz-.72*cos(r.az)*cos(r.elev)+r.drive])
+  const sign=name==='returning'?1:-1
+  rows.forEach((r,i)=>{
+    const a=line[max(0,i-2)],b=line[min(line.length-1,i+2)]
+    const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2]
+    const across=dx*cos(r.az)+dz*sin(r.az)
+    const rise=dy*cos(r.elev)+(dz*cos(r.az)-dx*sin(r.az))*sin(r.elev)
+    const edge=name==='overhead'? -PI/2+clip(atan2(-across,max(.08,-rise)),-.36,.36):
+      clip(-atan2(sign*rise,max(.03,sign*across)),-.86,.08)
+    r.edge+=(edge-r.edge)*min(1,hypot(across,rise)/.28)
+  })
+}
 const profiles={}
 for(const [name,[id,first,last,heading]] of Object.entries(takes)){
   const frames=take(id)
@@ -166,6 +184,7 @@ for(const [name,[id,first,last,heading]] of Object.entries(takes)){
     samples.push(sum)
   }
   const rows=samples.map(d=>fit(name,d,samples[Math.floor(samples.length/2)]))
+  if(['forehand','returning','overhead'].includes(name))edgeAlignment(name,rows)
   fields??=Object.keys(rows[0])
   if(name==='walk'||name==='run'){
     for(const k of fields){
