@@ -185,6 +185,14 @@ function build(scene,noise,facing){
     box(x,y+h-.098,z,r*3.22,.21,r*3.22,white)
     box(x,y+.13,z,r*2.68,.26,r*2.68,limestone)
   }
+  function arcade(length,n,y,h,r,c,d,arc){
+    const step=length/n
+    for(let i=0;i<=n;i++){
+      const x=i*step-length*.5
+      column(x,0,y,h,r,c)
+      if(i<n)arch(x+step/2,y+h,0,step/2,.37,d,brick,BRICK,arc)
+    }
+  }
   function cross(x,y,z,h){
     cyl(x,y+.15,z,.64,.31,bronze,PLAIN,.39)
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
