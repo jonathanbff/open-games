@@ -1,0 +1,96 @@
+import {PI,TAU,sin,cos,rng} from './model.js'
+
+// Interpretive street fabric. The regular loops leave routes open to all
+// the dated monuments, even when switching eras from a narrow side street.
+// In local coordinates every shop faces +Z and the frontage is at z = 0.
+const leftRight=[-1,1],chalk=0xf6e5c7,bone=0xe1cbad,dark=0x282122
+const cream=0xfff7e6,timber=0x8b5e3e,walnut=0x603925,terra=0xc96f4b
+const tiles=[0xa65740,0xba663f,0xbc7452,0xa34c34,0x984e3b,0xcc8561]
+const fabrics=[0x892e23,0xb76543,0xe1c79a,0x595e69,0x71816c,0xc89255]
+const shutters=[0x45625b,0x654832,0x986449,0x4a4d44,0x773930,0x4d616a]
+const konak=[0xecd8c4,0xd8c9b4,0xa3b4ac,0xc97961,0xe4ba78,0xa4b2ba,0xf3e7d4]
+const washes=[0xf3dbb6,0xb79e82,0xe2c499,0xd09e77,0xc29472,0xf0cda0,0xe6cfba]
+export function streets(m,year){
+  const first=year===537,now=year===2026,late=!first&&!now
+  const random=rng(7931+year),between=(a,b)=>a+(b-a)*random(),pick=a=>a[Math.floor(random()*a.length)]
+  const at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),cyl=m.cyl.bind(m)
+  const face=m.surface.bind(m),panel=m.panel.bind(m),block=m.obstacle.bind(m)
+  const shade=(x,z,w,d)=>m.shade(x,0,z,w,d,.75)
+  const front=(x,y,z,w,h,c,k='plain')=>panel(x,y,z,w,h,k,c)
+
+
+
+
+
+
+
+
+
+
+
+  const spans=[[-126,-115.1],[-104.7,-90.5],[-78,-46],[-40,-7],[7,45],[51,87],[101,119],[124,141],[155,177],[189,212]]
+  const runs=[[-70,-45.5],[-34.5,-8],[8,32],[39,75],[89,107],[113,131]]
+  for(const [lo,hi] of spans){
+    const z=(hi+lo)*.5,n=hi-lo
+    row(-82.85,z,PI/2,n,13.893,true)
+    row(-113.541,z,-PI/2,n,13.884,false)
+    row(-126.51,z,PI/2,n,13.497,false)
+    row(-147.134,z,PI/2,n,12.976,false)
+    if(now&&hi>14&&lo<144)continue
+    row(144.581,z,-PI/2,n,10.281,true)
+    row(167.411,z,PI/2,n,10.121,false)
+    row(180.617,z,-PI/2,n,13.77,false)
+  }
+  for(const [lo,hi] of runs){
+    const x=(hi+lo)*.5,n=hi-lo
+    row(x,-90.53,0,n,12.745,true)
+    row(x,-116.52,0,n,10.423,false)
+    row(x,154.695,PI,n,10.18,true)
+    row(x,176.77,0,n,10.101,false)
+    row(x,189.427,PI,n,13.548,false)
+  }
+  if(now){
+    for(const [x,z,a,c,taxi] of [
+      [-116.56,-24,0,0xf2b72c,true],[-116.49,-17,0,0xc6c8ca],[-123.68,15,PI,0x425062],
+      [-116.61,67,0,0xe6dfd6],[-123.7,128,PI,0x39464a],[-79.19,105,0,0xf1b531,true],
+      [51,186.372,PI/2,0xf9b720,true],[58,186.286,PI/2,0xeeeae5],[-20,179.739,-PI/2,0x434d56],
+      [105,-113.264,PI/2,0x394a52],[177.42,-62,PI,0xebeaeb],[177.42,-54.3,PI,0xd2d1ce]
+    ])parkedCar(x,z,a,c,taxi)
+  }else{
+    for(const [x,z,a] of [[-72,-27,.08],[-72.38,49,PI],[-123.614,118,0],[134.778,66,PI],[23,144.369,PI/2],[89,-80.44,PI/2]])cart(x,z,a)
+  }
+  stall(32.3,144.64,-.041,now?0xc02926:0x9d462f)
+  stall(-24.7,144.572,.085,now?0xa4181c:0xc8a171)
+  if(!now){
+    stall(27.67,144.461,.056,0xb29468)
+    stall(15.31,144.763,-.039,0x9a593b)
+    stall(-29.74,144.5,.022,0x6a796a)
+    stall(-72.611,64.752,-PI/2,0xa75942)
+    stall(-72.517,69.195,-PI/2,0xe5cb9b)
+  }
+
+  // Background silhouettes are grouped by district rather than by roof.
+  // Nothing stands in the line of sight through the modern southern park.
+  const horizon=rng(247+year)
+  for(let q=-5;q<5;q++)for(let p=-5;p<5;p++){
+    const x0=q*78+39,z0=p*78+39
+    at(x0,0,z0,0,()=>{
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+        const x=i*15.6+5*horizon()-2.5,z=j*15.6+5*horizon()-2.5
+        const X=x+x0,Z=z+z0
+        if(Math.hypot(X,Z)>382||(X>-177&&X<219&&Z>-141&&Z<229))continue
+        if(now&&X>115&&X<356&&Z>4&&Z<156)continue
+        if(horizon()<(late?.407:.18))continue
+        const w=4.44+3.003*horizon(),d=4.7+2.488*horizon(),r=1.203+1.543*horizon()
+        const h=3.86+horizon()*(now?15.966:first?9.783:7.433)+(horizon()<.071?5.8:0)
+        const c=pick(now?konak:washes),tile=pick(tiles),slope=horizon()-.5
+        for(const s of leftRight){
+          face(1,1,(u,v)=>[x+w*(2*u-1),h*v,z+d*s],'plaster',c)
+          face(1,1,(u,v)=>[x+w*s,h*v,z+d*(2*u-1)],'plaster',c)
+          face(1,1,(u,v)=>[x+(w+.219)*(2*u-1)*(1-.607*v),h+r*v,z+(d+.173)*s*(1-v)+v*slope],'shingles',tile)
+          face(1,1,(u,v)=>[x+(w+.219)*s*(1-.607*v),h+r*v,z+(d+.173)*(2*u-1)*(1-v)+v*slope],'shingles',tile)
+        }
+      }
+    })
+  }
+}
