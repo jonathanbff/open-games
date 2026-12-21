@@ -77,6 +77,20 @@ export class Mason {
       prev=ring
     }
   }
+  // Revolve an architectural moulding in a vertical plane.
+  arc(mat,x,y,z,profile,start=0,end=tau,steps=48,k=1) {
+    let prev
+    for(let j=0;j<=steps;j++){
+      const a=start+(end-start)*j/steps
+      const ring=profile.map(([r,d])=>[x+r*cos(a),y+r*sin(a),z+d])
+      if(prev)for(let i=1;i<ring.length;i++){
+        const u=profile[i][0]*(a-start),v=profile[i-1][0]
+        const len=hypot(v-profile[i][0],profile[i-1][1]-profile[i][1]),base=u-profile[i][0]*(end-start)/steps
+        this.face(mat,[prev[i-1],prev[i],ring[i],ring[i-1]],k*(profile[i][2]??1),[[base,v],[base,v+len],[u,v+len],[u,v]])
+      }
+      prev=ring
+    }
+  }
   hoop(mat,x,y,z,r,w,n=48) {
     this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
   }
