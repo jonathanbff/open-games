@@ -59,6 +59,22 @@ test('number keys, arrows, stick and swipe agree on each blade direction', () =>
   }
 })
 
+test('guard cancels a drawn stroke and its later key-up cannot launch a cut', () => {
+  const { game, p, events } = duel()
+  const weapon = weaponInput()
+  weapon.press()
+  for (let i = 0; i < 25; i++) readWeapon(game, weapon)
+  assert.equal(p.action, 'prepare')
+  weapon.deflect(0, -36)
+  const feint = readWeapon(game, weapon)
+  assert.equal(feint.own, 'high')
+  assert.equal(p.feint, true)
+  assert.equal(readWeapon(game, weapon, { block: true }).signal, 'guard')
+  weapon.release()
+  for (let i = 0; i < 24; i++) readWeapon(game, weapon)
+  assert.equal(p.action, 'idle')
+  assert.ok(!events.includes('swing'))
+})
 
 
 
