@@ -55,6 +55,22 @@ export function basilica(m){
       box(0,y+s*(h*.5-b*.56),z+.031,w,b*.32,.025,'stone',iv)
     }
   }
+  function panels(w,h,y=0){
+    const n=Math.ceil(w/2.3),step=w/n,vein=random()>.54
+    for(let i=0;i<n;i++){
+      const x=(i+.5)*step-w/2
+      box(x,y+h*.5,.02,step-.055,h-.13,.06,'stone',i%4<2?0xc3b19c:0xe5d8c8)
+      at(x,y,0,0,()=>{
+        const varied=n<3?vein:((i+Math.floor(vein))%4<2)
+        framed(step-.12,h*.357,h*.257,varied?'cipollino':'honey',.071,varied?0xd7dcc5:0xe8d3be)
+        framed(step-.12,h*.316,h*.712,varied?'purple':'green',.072,0xfff8e8)
+        if(w>=3.6&&w<7&&h>9&&i%2===0)panel(0,h*.712,.108,Math.min(step*.7,h*.227),Math.min(step*.7,h*.227),'roundel')
+      })
+      for(const s of signs)box(x+s*(step/2-.05),y+h/2,.055,.038,h,.06,'brass')
+    }
+    for(const j of [.065,.477,.51,.549,.88,.932])box(0,y+h*j,.09,w,h*(j===.477?.06:.022),.12,j===.477?'band':'green')
+    box(0,y+.14,.1,w,.28,.25,'stone',charcoal)
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
