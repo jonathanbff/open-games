@@ -18,6 +18,9 @@ const sequence = [
   ['valens', 373, '373', 'aqueduct', 'water', -1, null,
     'Water from the hills',
     'Under Emperor Valens, water reached the capital from distant springs. Two tiers of arches carried it across this valley.'],
+  ['theodosius', 390, 'Late 4th century', 'harbor', 'trade', -1, null,
+    'The southern harbour',
+    'Along the Sea of Marmara, ships found shelter in the harbour of Theodosius. Centuries of silt would bury their timbers.'],
 ]
 
 const bibliography = {
