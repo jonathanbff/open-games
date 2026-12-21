@@ -520,4 +520,58 @@ export class Campaign{
   }
   this.integrate(a,dt,vx,vz,10)
  }
+ step(dt,i={}){
+  if(this.mode!=='play'||dt<=0)return
+  const p=this.p
+  this.time+=dt
+  if(this.hitStop>0){
+   this.hitStop-=dt
+   if(i.attack)this.queued=.23
+   for(const k of ['dodge','use','heal','nova','lock','next'])if(i[k])(this.buffer??={})[k]=true
+   return
+  }
+  if(this.buffer){i={...i,...this.buffer};this.buffer=null}
+  this.run.time+=dt
+  for(let j=0;j<this.open.length;j++)if(this.open[j]<1){
+   const before=this.open[j]
+   this.open[j]=min(1,before+dt/2.1)
+   if(before<=.66&&this.open[j]>.66)this.updateWalls()
+  }
+  const active=[p,...this.stage.filter(a=>!a.hidden&&!a.absent)]
+  for(const a of active){
+   a.oldX=a.x;a.oldZ=a.z;a.turnRate=0
+   advance(a,dt)
+  }
+  if(p.hp>0)this.control(dt,i)
+  else if(this.killing&&(this.delay-=dt)<=0)this.mode='dead'
+  for(const a of active){
+   if(a===p||a.hp<=0)continue
+   this.ai(a,dt)
+  }
+  for(let j=0;j<active.length;j++){
+   const a=active[j]
+   if(a.hp<=0)continue
+   for(let k=j+1;k<active.length;k++){
+    const b=active[k],d=distance(a,b),space=a.r+b.r+.14
+    if(b.hp<=0||d>=space||a.action==='dodge')continue
+    const x=d>0?(a.x-b.x)/d:1,z=d>0?(a.z-b.z)/d:0
+    const force=(space-d)*.51
+    a.x+=x*force;a.z+=z*force;b.x-=x*force;b.z-=z*force
+    this.confine(a);this.confine(b)
+   }
+  }
+  for(const a of active){
+   const dx=a.x-a.oldX,dz=a.z-a.oldZ,d=hypot(dx,dz)
+   a.speed=min(7,d/dt);a.distance+=d
+   a.moveAngle=a.speed>.04?arc(atan2(-dx,-dz)-a.yaw):0
+  }
+  if(this.siege&&p.hp>0&&!this.stage.some(a=>this.living(a))){
+   if(!this.countdown)this.countdown=4.5
+   else if((this.countdown-=dt)<=0)this.nextWave()
+  }
+  if(this.zone<2&&this.run.gifts.length>this.zone&&p.z<-20.1-this.zone*32){
+   this.run.zone=++this.zone
+   this.lock=null;this.checkpoint();this.emit('zone',p)
+  }
+ }
 }
