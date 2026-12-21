@@ -202,3 +202,60 @@ export function scatter(r,count,radius) {
   }
 }
 
+export function emberCourt(r){
+  const {g,m,random}=r
+  portal(r,-12,0)
+  for(const s of sides) {
+    turret(r,s*5.53,-12.643,1.943,s<0?10.61:9.71,s<0)
+    r.block(s*5.53,-12.643,2.12)
+    g.frame(s*5.53,0,-10.568)
+    banner(r,0,7.847,0,1.684,4.26)
+    house(r,s*9.853,-11.932,0,6.476,6.36,s>0?0xb48158:0xdbc293,s>0)
+    for(let j=0;j<4;j++){
+      house(r,13*s,j*6-9,-s*PI*.5,5.99,5.571+random()*.94,
+        [0xdbc898,0xc1a98b,0xb58565,0xe2b97c][(j+(s>0?1:0))%4],(s<0&&j===1)||(s>0&&j===2))
+    }
+    brazier(r,4.363*s,-8.749)
+    sconce(r,12.71*s,2.51,-.266,-s*PI/2)
+    sconce(r,12.71*s,2.51,8.48,-s*PI/2)
+    cask(r,11.735*s,-8.6,1.22)
+    cask(r,11.568*s,-9.49,.91)
+    cask(r,10.86*s,-9.069,.869)
+  }
+  for(let j=0;j<4;j++)house(r,-9.75+j*6.5,12,PI,6.5,5.786+random(),j%2?0xb98769:0xd8bc97)
+  wagon(r,-7.47,-.453,-.654,true)
+  wagon(r,10.161,6.513,-.4,false)
+  // A bellfounder's yard behind the first reliquary.
+  for(const [x,z,s] of [[-8.67,7.733,.83],[-7.64,8.723,1.32],[-6.461,8.551,.678]]){
+    g.frame(x,0,z)
+    r.block(x,z,.518*s)
+    g.lathe(m.gold,0,0,0,[[.471*s,.008],[.51*s,.056*s],[.49*s,.115*s],[.398*s,.211*s],
+      [.311*s,.391*s],[.266*s,.651*s],[.219*s,.742*s],[.031*s,.803*s]],19,0xd3a16c,.81)
+    for(const [y,d] of [[.169,.45],[.342,.363],[.644,.279]])g.lathe(m.iron,0,y*s,0,[[d*s,-.019],[d*s,.019]],16,0xc38443)
+    g.tube(m.gold,Array.from({length:11},(_,i)=>[s*.112*cos(i*PI/10),s*(.754+.184*sin(i*PI/10)),0,.039*s]),6)
+  }
+  stall(r,11.554,-1.341,-PI/2)
+  stall(r,-11.446,5.516,PI/2)
+  for(const x of [-4.58,4.67]) {
+    cask(r,x,10.163,1.287)
+    cask(r,x+.811,10.317,.95)
+  }
+  g.frame(7.18,0,1.45)
+  r.block(7.18,1.45,1.195)
+  for(let i=0;i<19;i++){
+    const x=random()*1.41-.705
+    g.tube(m.wood,[[x,.107,random()*1.23-.61,.074],[-x,.33+random()**2*1.37,random()-.5,.061]],5,0x573221)
+  }
+  r.fire(7.18,.269,1.45,2.241)
+  r.fire(7.666,.205,1.207,1.585)
+  // Charred bunting on a slack rope extending between the eaves.
+  g.frame()
+  const p=x=>[x,4.62+x*x*.013,1.66+.041*x,.018]
+  g.tube(m.oak,Array.from({length:37},(_,j)=>p(-12.6+j*.7)),5)
+  for(let j=-13;j<=13;j++){
+    if(abs(j)<4||j===8||j===-9)continue
+    const x=j*.889,a=p(x-.354),b=p(x+.361),h=.647+.267*random()
+    g.quad(m.rich,a,b,[x+.114,a[1]-h,a[2]+.117],[x+.083,a[1]-h,a[2]+.139],j%2?0x972f21:0xb6894b)
+  }
+  scatter(r,372,5.7)
+}
