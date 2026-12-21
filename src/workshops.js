@@ -163,6 +163,36 @@ function facade(m,w,start,h,openings,mat,tint){
   part(last,w*.5,start,end)
 }
 
+function chamber(m,w,level,y,tint,paint,rich,style,rnd){
+  const n=Math.max(2,Math.round(w/3.21)), B=w/n, openings=[]
+  const arch=style===1||style===4
+  for(let i=0;i<n;i++){
+    const x=(i-(n-1)/2)*B
+    const width=arch?1.333:Math.min(1.11,B*.388)
+    const bottom=y+(arch?.735:.78),h=arch?1.19:1.424,top=bottom+h
+    const center=bottom+h/2
+    openings.push({x,width,bottom,top,depth:.19})
+    const blind=rnd()<.28
+    const tint=blind?paint:rnd()>.22?0x2b211d:0x634235
+    m.panel(x,center,-.188,width,h,blind?'timber':'plain',tint)
+    m.panel(x,center,-.107,.078,h,'timber',oak)
+    m.panel(x,center+.289,-.079,width,.068,'timber',oak)
+    if(!blind&&rnd()<.66)shutter(m,x,center,width,h,paint,.18+.39*rnd())
+    if(arch){
+      brow(m,x,top,width*.5,.414,.047,brick)
+      m.panel(x,center,.03,.131,h,'ashlar',bone)
+      m.panel(x,top-.112,.06,.254,.113,'masonry',chalk)
+    }else m.panel(x,top+.12,.037,width+.47,.22,'timber',oak)
+    if(rich)m.box(x,bottom-.069,.014,width+.41,.127,.378,'ashlar',bone)
+    else m.panel(x,bottom-.065,.02,width+.37,.117,'masonry',bone)
+  }
+  facade(m,w,y,level,openings,style===2?'roman':'plaster',tint)
+  if(!arch&&rich)for(let i=1;i<n;i++){
+    const x=(i-n/2)*B
+    m.panel(x,y+level/2,.034,.116,level,'timber',oak)
+    if(style===0)m.rod([x,y+.074,.031],[x+.69,y+.748,.031],.082,'timber',oak,4)
+  }
+}
 
 
 
