@@ -86,6 +86,17 @@ function template(make){
   })
 }
 
+// Two mirrored arcs, parameterised by eccentricity. The last station is
+// exactly centered so that successive archivolts join without pinholes.
+function arch(r,y,h,n=12,k=.33,cx=0,base=null){
+  const points=[],A=Math.acos(k),rx=r/(1-k),ry=h/sin(A)
+  for(let i=0;i<=n;i++){
+    const t=A*i/n,nx=ry*cos(t),ny=rx*sin(t),d=hypot(nx,ny)
+    points.push(i===n?[cx,y+h,0,d/ny]:[cx+rx*(cos(t)-k),y+ry*sin(t),nx/d,ny/d])
+  }
+  if(base!==null)points.unshift([cx+r,base,1,0])
+  return points.concat(points.slice(0,-1).reverse().map(([x,y,nx,ny])=>[2*cx-x,y,-nx,ny]))
+}
 function circle(x,y,r,n=24){
   return Array.from({length:n+1},(_,i)=>{
     const a=i*TAU/n
