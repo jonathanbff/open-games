@@ -106,3 +106,15 @@ Doukas wrote after the event and was outside the city during the siege. His acco
 
 [Marios Philippides · Tears of the Great Church, pp. 720–25](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia) · [Philippides and Hanak · The siege and its sources](https://api.pageplace.de/preview/DT0400.9781317016090_A29962533/preview-9781317016090_A29962533.pdf#page=71) · [Ebru Boyar and Kate Fleet · A Social History of Ottoman Istanbul, p. 10](https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10)
 
+### Was there a last service?
+
+28–29 May 1453 · View 4 · Sanctuary
+
+On 12 December 1452, clergy proclaimed the union of the Greek and Latin churches in Hagia Sophia. Many people in Constantinople opposed union with Rome. Doukas reports that some worshippers subsequently avoided their cathedral.
+
+Leonard of Chios, a Latin archbishop who lived through the siege, describes a final gathering before the city fell. His account inspired the familiar story of an emperor attending a last service with Greeks and Latins. Historian Marios Philippides questions that narrative, arguing that later retellings depend on Leonard. Doukas describes people seeking sanctuary without mentioning a service then.
+
+The evidence cannot establish a Divine Liturgy at dawn. The imagined gathering here draws on Byzantine forms of prayer without claiming to recover the order of that morning.
+
+[The Cambridge History of Christianity · Byzantium and the West](https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1) · [Marios Philippides · Tears of the Great Church, pp. 720–25](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia)
+
