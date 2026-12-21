@@ -21,6 +21,9 @@ const sequence = [
   ['theodosius', 390, 'Late 4th century', 'harbor', 'trade', -1, null,
     'The southern harbour',
     'Along the Sea of Marmara, ships found shelter in the harbour of Theodosius. Centuries of silt would bury their timbers.'],
+  ['exile', 404, '404', 'sophia', 'fire', -1, 8.2,
+    'Fire by the palace',
+    'As the bishop John Chrysostom went into exile, unrest swept the city. Fire tore through the Great Church and the nearby Senate house.'],
 ]
 
 const bibliography = {
