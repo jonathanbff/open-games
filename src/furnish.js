@@ -3,6 +3,14 @@ const signs=[-1,1]
 export function dress(m){
   const rnd=rng(1453),at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),ring=m.ring.bind(m)
   const brass='brass',pale=0xf5ddb7
+  function cross(x,y,z,s){
+    at(x,y,z,0,()=>{
+      box(0,0,0,.09*s,1.22*s,.087*s,brass)
+      box(0,.19*s,0,.8*s,.09*s,.09*s,brass)
+      ring(0,.19*s,0,.18*s,.022*s,brass,undefined,22,true)
+      for(const [i,j] of [[0,.61],[-.4,.19],[.4,.19]])m.sphere(i*s,j*s,0,.07*s,.07*s,.06*s,brass)
+    })
+  }
   for(const s of signs){
     candles(s*1.54,37.14,1.01,.353,s<0?10:15)
     candles(s*2.32,37.87,s<0?.8:1.16,.314,9)
