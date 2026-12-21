@@ -381,6 +381,122 @@ export function square(m,year){
       })
     }
   }
+  function park(){
+    // Fountain jets have a ballistic arc. Separate tiny droplets catch light at
+    // the top of each arc. Fountain materials are selected by world position.
+    at(103,0,34,0,()=>{
+      radialBlock(13.04,20)
+      cyl(0,.096,0,12.42,.157,'pool',0xbeedf6,12.42,100)
+      skin(0,0,0,[[12.21,.03],[12.21,.39],[12.32,.47],[12.9,.47],[13,.381],[13,.071],[13.12,.02]],cut,white,96)
+      skin(0,0,0,[[12.982,.157],[13.043,.183],[13.04,.258],[12.982,.275]],iv,grey,96)
+      round(72,()=>box(0,.474,12.595,.022,.011,.561,iv,0x766d62))
+      // Wide ring of nozzles firing inward, froth and spray.
+      function jet(r0,r1,l,h,w,segments=13){
+        const delta=rand()*.059
+        const p=(t,b=0)=>{
+          const rad=w*(1-t*.81)*(1+.23*sin(11*t+delta))
+          return [delta*t+sin(b)*rad,.221+4*h*(t-t*t)+cos(b)*rad,l*t+r0+(r1-r0)*t]
+        }
+        sheet(4,segments,(u,t)=>p(t,TAU*u),'plain',rand()>.6?0xa2cbd2:0xd9f2f0)
+        for(const t of [.45,.7,.88,.97]){
+          let [x,y,z]=p(t)
+          const d=w*(rand()*.516+.485)
+          orb(x+(rand()-.5)*.32,y+rand()*.16,z+rand()*.22,d,d*1.63,d,'plain',white,4)
+        }
+      }
+      round(48,i=>{
+        cyl(0,.231,10.64,.113,.184,'iron',iron,.087,8)
+        jet(10.64,5.96,(rand()-.5)*.438,(i%2?.85:1.49)+.21*rand(),.045,10)
+        orb(0,.18,6.02,.274,.081,.22,'plain',0xbcdee0,5)
+      })
+      round(24,i=>jet(1.122,4.67,(rand()-.5)*.26,2.92+rand()*.6,.081))
+      round(15,i=>jet(.164,.867,.46*rand(),4.79+rand()*1.41,.106))
+      cyl(0,.308,0,1.21,.336,'iron',iron,1.119,32)
+      for(const h of [.524,1.252,1.86])orb(0,h,0,.309,h*.915,.306,'plain',0xc4e0dc,8)
+    })
+    function bed(x,z,w,d){
+      box(x,.004,z,w,.018,d,'turf',0x86ae66)
+      for(const s of both){
+        box(x+s*w/2,.043,z,.136,.092,d+.1,cut,grey)
+        box(x,.043,z+s*d/2,w,.092,.136,cut,grey)
+      }
+    }
+    // Grass on four sides, with tree pits and two intersecting broad paths.
+    for(const s of both){
+      const span=s<0?25:21,start=s<0?90.5:113.5
+      bed(start+s*3.26,-21,span-4.56,65)
+      bed(start+s*3.26,92,span-4.56,71)
+      for(const k of both){
+        const a=(u,t)=>{
+          const theta=.191+u*(PI/2-.382),r=19.7+t*(22/Math.max(sin(theta),cos(theta))-19.7)
+          return [103+s*cos(theta)*r,.019,34+k*sin(theta)*r]
+        }
+        sheet(36,1,a,'turf',0x86ae66)
+        const bright=[0xb63125,0xd64b3e,0xffbd54,0xeee3bc]
+        sheet(27,1,(u,t)=>{
+          const b=.21+u*(PI/2-.42),r=19.94+t*.98
+          return [103+s*cos(b)*r,.138+.166*sin(PI*t),34+k*sin(b)*r]
+        },'hedge',0x88a475)
+        for(let i=0;i<127;i++){
+          const b=.219+rand()*(PI/2-.441),r=20.12+rand()*.621
+          const X=103+s*cos(b)*r,Z=34+k*sin(b)*r,h=.314+rand()*.182
+          const hue=bright[Math.floor(i%4)]
+          rod([X,.216,Z],[X,h,Z],.015,'plain',0x4f7436,3)
+          sheet(4,1,(u,t)=>[X+.077*t*sin(TAU*u),h+.086*t,Z+.077*t*cos(TAU*u)],'plain',hue)
+        }
+      }
+    }
+    bed(56.5,75,30,18);bed(56.5,111,30,33)
+    function bench(x,z,a){
+      at(x,0,z,a,()=>{
+        block(0,0,2.28,.826)
+        for(const s of both){
+          let X=.83*s
+          for(const t of both){
+            rod([X,0,.34*t],[X,.461,.188*t],.048,'iron',iron)
+            rod([X,.41,.249*t],[X,.627,.306*t],.033,'iron',iron)
+          }
+          box(X,.446,0,.09,.103,.749,'iron',iron)
+          box(X,.657,0,.083,.054,.634,'iron',iron)
+          rod([X,.421,-.244],[X,.991,-.367],.042,'iron',iron)
+        }
+        for(let j=0;j<5;j++){
+          box(0,.536,-.216+j*.124,2.276,.065,.103,'timber',0xf7c396)
+          if(j<3)box(0,.686+.136*j,-.237-.031*j,2.276,.114,.067,'timber',0xf7c396,[-.211,0,0])
+        }
+      })
+    }
+    function post(x,z){
+      at(x,0,z,0,()=>{
+        block(0,0,.51,.51)
+        skin(0,0,0,[[.246,0],[.245,.083],[.174,.11],[.146,.672],[.095,.77],[.073,.812],[.059,3.72],[.132,3.788],[.132,3.86],[.204,3.89]],'iron',iron,10)
+        cyl(0,4.127,0,.166,.486,'plain',0xffeec4,.244,6)
+        round(6,()=>rod([0,3.873,.177],[0,4.365,.256],.019,'iron',iron,4))
+        skin(0,0,0,[[.279,4.364],[.317,4.42],[.269,4.44],[.103,4.604],[.039,4.727],[.001,4.78]],'iron',iron,8)
+      })
+    }
+    for(const s of both)for(const k of both){
+      for(const dist of [32,55])bench(103+4.51*s,34+k*dist,-s*PI/2)
+      for(const dist of [24.17,43.55,69])post(103+5.31*s,34+k*dist)
+      const angle=Math.atan2(-s,-k)
+      bench(103+s*13.11,34+k*13.11,angle)
+      for(const t of [-1,1])post(103+s*(14.03+3.11*t),34+k*(14.03-3.11*t))
+    }
+    for(let i=0;i<3;i++){
+      const x=46+i*10
+      bench(x,84.66,0);bench(x,93.74,PI)
+      post(x+4.21,84.61)
+    }
+    // The modern Milion fragment stands in a different streetscape. This is
+    // an interpretive surviving pier and plaque at the western side of the walk.
+    at(78,0,90,0,()=>{
+      block(0,0,1.17,1.53)
+      box(0,.31,0,1.15,.61,1.531,iv,grey)
+      box(0,2.034,0,.835,2.875,.802,'masonry')
+      box(-.105,3.547,0,.651,.263,.798,cut,grey,[0,0,-.17])
+      box(.404,1.62,0,.078,.407,.68,'iron',iron)
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
