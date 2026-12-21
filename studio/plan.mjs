@@ -35,5 +35,12 @@ export function relevant(text){
     return {l,score:score?(score*2+Number(periods.includes(String(l.year)))):0}
   }).filter(m=>m.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(m=>m.l)
 }
+export function sceneNotes(text){
+  const views=relevant(text)
+  if(!views.length)return ''
+  return ['## Suggested checks in the game','',
+    'Use the matching Field journal stops. Poses give x, y and z in metres followed by pitch and yaw in radians. These are scene coordinates. Recheck historical claims against the linked works.',
+    ...views.flatMap(l=>['','- '+l.id+' · '+l.title+' · '+l.name+' ['+l.pose.join(', ')+']','  '+l.evidence,'  '+l.source+' — '+l.url]),''].join('\n')
+}
 
 
