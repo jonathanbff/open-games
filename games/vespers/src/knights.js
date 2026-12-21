@@ -614,4 +614,15 @@ function plant(leg,s,phase,walk,run) {
   return reach+sqrt(4*LEG*LEG-dz*dz)-.002
 }
 
+function step(leg,s,bob,lean) {
+  const {dz,pitch,reach}=leg
+  const dy=bob-reach
+  const bend=Math.acos(min(.9997,sqrt(dy*dy+dz*dz)/(2*LEG)))
+  const hip=Math.atan2(-dz,dy)+bend
+  leg.thigh.position.set(s*.116+lean,bob,0)
+  leg.thigh.rotation.x=hip
+  leg.shin.rotation.x=-2*bend
+  leg.boot.rotation.set(pitch-hip+2*bend,-s*.082,0)
+  return max(0,dz)
+}
 
