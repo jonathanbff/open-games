@@ -1,4 +1,8 @@
 import './chronicle.css'
+import {collection} from './collection.js'
+import {picture,photo,cutaway,plates} from './exhibits.js'
+import {coins} from './coins.js'
+import {skies} from './cityLight.js'
 import {cityEvents} from './cityHistory.js'
 import {createCityAnimation} from './cityAnimation.js'
 import {createCityVoice,cityLines} from './cityVoice.js'
@@ -26,10 +30,18 @@ export function chronicle(dialog,{showBuilding,walk}){
   section.innerHTML=`
     <div id="cityScene">
       <canvas id="cityModel" aria-label="Animated model of the historic peninsula. Drag to orbit. Choose a date below to visit a landmark."></canvas>
+      <div id="cityStill" hidden><img alt=""><span></span></div>
       <div id="cityCamera" role="group" aria-label="Model view">
         <button id="cityCompare" title="Hold to compare with the previous event (B)" aria-pressed="false" hidden>
           ${icon('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 2v20M6 8v8M9 8v8"/>')}
           <span>Hold to compare</span>
+        </button>
+        <button id="citySun" aria-label="Change sunlight" title="Change sunlight (L)">
+          ${icon('<circle cx="12" cy="12" r="4.2"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>')}
+          <span>Morning</span>
+        </button>
+        <button id="cityIllustrations" aria-pressed="true" aria-label="Show illustrations" title="Show illustrations during playback (I)">
+          ${icon('<rect x="2" y="4" width="20" height="16" rx="1"/><path d="M2 17l6-6 4 4 3-3 7 7"/><circle cx="16" cy="9" r="1.3"/>')}
         </button>
         <button id="cityWideView" title="Expand the map (F)" aria-label="Expand the map" aria-pressed="false">
           ${icon('<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>')}
@@ -37,6 +49,7 @@ export function chronicle(dialog,{showBuilding,walk}){
         <button id="cityZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
         <button id="cityZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
         <button id="cityReset" title="Reset view" aria-label="Reset view">${centerIcon}</button>
+        <button id="cityKeys" title="Controls and shortcuts (?)" aria-label="Controls and shortcuts">?</button>
       </div>
       <div id="citySceneName" hidden></div>
       <div id="cityStatus" role="status">Drawing the city…</div>
@@ -55,6 +68,10 @@ export function chronicle(dialog,{showBuilding,walk}){
           <h2 id="cityTitle"></h2>
         </div>
         <p id="cityText"></p>
+        <div id="cityStudy">
+          <button id="cityGallery" title="Explore illustrated scenes (G)"><img alt=""><span>City scenes</span></button>
+          <button id="cityCoins" title="Inspect museum objects (M)"><img alt=""><span>Coins &amp; medals</span></button>
+        </div>
         <div id="cityLinks">
           <button id="cityBuilding">Explore the building ${forwardIcon}</button>
           <button id="cityWalk"></button>
@@ -93,6 +110,72 @@ export function chronicle(dialog,{showBuilding,walk}){
   let lastClock='',selected=false,comparing=false,resumeAfterCompare=false
   const compare=$('Compare')
   const current=()=>cityEvents[index]
+  const inspect=collection({pause,visit:year=>select(cityEvents.findIndex(e=>e.year===year),false)})
+  const still=$('Still'),art=still.querySelector('img')
+  let illustrations=true,light=0,clearView=false,plate
+  function view(){
+    const alpha=illustrations&&plate&&!clearView&&!comparing&&art.complete&&art.naturalWidth?
+      cutaway(current().year,elapsed,voice.duration(index)):0
+    still.hidden=alpha===0
+    still.style.opacity=alpha
+  }
+  function focusMap(){
+    clearView=true
+    view()
+  }
+  function collectionLinks(year){
+    clearView=false
+    plate=picture(year)
+    if(plate){
+      art.src=photo(plate.image)
+      still.querySelector('span').textContent='AI illustration · '+plate.date
+    }
+    for(const [button,group] of [[$('Gallery'),plates],[$('Coins'),coins]]){
+      const exhibit=group.findLast(item=>item.year<=year)??group[0]
+      button.querySelector('img').src=photo(exhibit.image)
+      button.onclick=()=>inspect(exhibit)
+    }
+  }
+  art.onload=view
+  const panel=document.createElement('dialog')
+  panel.id='cityCommands'
+  panel.setAttribute('aria-label','City controls')
+  document.body.append(panel)
+  panel.innerHTML=`<header><h2>City controls</h2><button aria-label="Close controls">×</button></header>
+  <div></div><p>Drag to orbit. Scroll or pinch to zoom. Hold <kbd>B</kbd> to compare with the previous event. In the collection, press <kbd>R</kbd> to turn an object over.</p>`
+  panel.querySelector('header button').onclick=()=>panel.close()
+  const commands=[
+    ['Play','K','Play or pause'],['WideView','F','Expand or restore map'],
+    ['Prev','←','Previous event'],['Next','→','Next event'],
+    ['Sun','L','Change sunlight'],['Illustrations','I','Toggle illustrations'],
+    ['Voice','V','Toggle narration'],['CC','C','Toggle captions'],
+    ['Gallery','G','City scenes'],['Coins','M','Coins & medals'],
+    ['ZoomIn','+','Zoom in'],['ZoomOut','−','Zoom out'],
+    ['Reset','0','Reset view'],['Footnotes','S','Read sources']
+  ]
+  function invoke(id){
+    if(id==='Footnotes')expand(false)
+    $(id).click()
+  }
+  for(const [id,key,label] of commands){
+    const item=document.createElement('button')
+    const cap=document.createElement('kbd');cap.textContent=key
+    item.append(cap,label)
+    item.onclick=()=>{panel.close();invoke(id)}
+    panel.querySelector('div').appendChild(item)
+  }
+  $('Keys').onclick=()=>{
+    for(const [i,[id]] of commands.entries())panel.querySelector('div').children[i].disabled=$(id).disabled
+    pause()
+    panel.showModal()
+  }
+  panel.onkeydown=e=>{
+    e.stopPropagation()
+    if(e.key==='?'||e.key==='/'){e.preventDefault();panel.close();return}
+    if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+    const command=commands.find(([,key])=>key===({'ArrowLeft':'←','ArrowRight':'→','-':'−','=':'+'}[e.key]||e.key.toUpperCase()))
+    if(command){e.preventDefault();panel.close();invoke(command[0])}
+  }
   const ended=()=>index===last&&elapsed>=voice.duration(index)-.001
   function comparisonAvailable(){
     compare.hidden=!index||!scene?.compare
@@ -102,7 +185,7 @@ export function chronicle(dialog,{showBuilding,walk}){
     if(compare.hidden||comparing)return
     resumeAfterCompare=playing
     pause()
-    comparing=true
+    comparing=true;view()
     scene.pause(true)
     scene.compare(cityEvents[index-1])
     compare.setAttribute('aria-pressed','true')
@@ -129,6 +212,7 @@ export function chronicle(dialog,{showBuilding,walk}){
   }
   function updatePage(){
     const item=current()
+    collectionLinks(item.year)
     $('Number').textContent='Event '+count(index+1)+' / '+cityEvents.length
     $('Date').textContent=item.date
     $('SceneName').textContent=item.date+'  ·  '+item.title
@@ -138,7 +222,7 @@ export function chronicle(dialog,{showBuilding,walk}){
     $('Sources').open=false
     $('References').replaceChildren(...item.sources.map(({title,url})=>{
       const a=document.createElement('a')
-      a.textContent=title+' ↗';a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+      a.textContent=title;a.href=url;a.target='_blank';a.rel='noopener noreferrer'
       return a
     }))
     $('Building').innerHTML=(item.stage<0?'First churches':'<span class="cityWide">Hagia Sophia in detail</span><span class="cityShort">Building tour</span>')+forwardIcon
@@ -159,6 +243,7 @@ export function chronicle(dialog,{showBuilding,walk}){
     comparisonAvailable()
   }
   function transport(){
+    $('Play').setAttribute('aria-busy',String(buffering))
     $('Play').innerHTML=playing?pauseIcon+'Pause':ended()?replayIcon+'Replay':playIcon+'Play'
     $('Play').title=(playing?'Pause':ended()?'Replay':'Play')+' city tour'
     $('Voice').innerHTML=narrated?audioIcon+'<span>Voice on</span>':muteIcon+'<span>Voice off</span>'
@@ -167,6 +252,7 @@ export function chronicle(dialog,{showBuilding,walk}){
     status()
   }
   function status(){
+    view()
     const position=starts[index]+elapsed,label=clock(position)+' / '+clock(total)
     if(lastClock!==label){
       lastClock=label
@@ -211,7 +297,7 @@ export function chronicle(dialog,{showBuilding,walk}){
     if(!narrated)return
     const started=await voice.play(index,elapsed)
     if(token!==request)return
-    buffering=false;stamp=performance.now();scene?.pause(false)
+    buffering=false;stamp=performance.now();scene?.pause(false);transport()
     if(!started){
       narrated=false;cc=true;transport()
       $('Voice').title='Audio unavailable · Try again'
@@ -227,6 +313,7 @@ export function chronicle(dialog,{showBuilding,walk}){
     if(!list.hidden)browse(false)
     index=i;elapsed=offset
     if(changed)updatePage()
+    else if(!scrubbing)clearView=false
     if(changed||!scrubbing)scene?.show(current(),changed?previous:null)
     selected=true
     if(scrubbing||offset)scene?.seek(offset)
@@ -237,15 +324,19 @@ export function chronicle(dialog,{showBuilding,walk}){
   function frame(now){
     if(section.hidden)return
     if(playing&&!buffering){
-      // Use the recording as the master clock. If playback is muted or
-      // unsupported, the same cue points run on a monotonic silent clock.
-      if(narrated&&voice.active())elapsed=voice.time()
-      else if(narrated&&voice.time()>=voice.duration(index)-.001)elapsed=voice.duration(index)
-      else elapsed+=Math.max(0,now-stamp)/1000
-      if(elapsed>=voice.duration(index)-.001){
-        if(index===last){elapsed=voice.duration(index);pause()}
-        else select(index+1,true)
-      }else status()
+      // Let the single voice run forward. A slow frame can cross any
+      // number of chapters without replaying or truncating a sentence.
+      const absolute=narrated?voice.position():starts[index]+elapsed+Math.max(0,now-stamp)/1000
+      const next=Math.min(last,starts.findLastIndex(t=>t<=absolute))
+      if(next!==index){
+        const prior=current()
+        index=next
+        updatePage()
+        scene?.show(current(),prior)
+      }
+      elapsed=Math.min(voice.duration(index),Math.max(0,absolute-starts[index]))
+      if(ended())pause()
+      else status()
     }
     if(playing)scene?.seek(elapsed)
     stamp=now
@@ -269,6 +360,7 @@ export function chronicle(dialog,{showBuilding,walk}){
   $('Building').onclick=()=>showBuilding(current())
   $('Footnotes').onclick=()=>{
     if(!list.hidden)browse(false)
+    pause()
     const details=$('Sources')
     details.open=true
     entry.scrollTop=details.offsetTop
@@ -306,6 +398,20 @@ export function chronicle(dialog,{showBuilding,walk}){
     align(rail,rail.children[index])
   }
   wide.onclick=()=>expand(!section.classList.contains('wideMap'))
+  $('Sun').onclick=()=>{
+    focusMap()
+    light=(light+1)%skies.length
+    scene?.sky(light)
+    $('Sun').querySelector('span').textContent=skies[light][0]
+    $('Sun').title=skies[light][0]+' · Change sunlight (L)'
+  }
+  $('Illustrations').onclick=()=>{
+    illustrations=!illustrations;clearView=false
+    $('Illustrations').setAttribute('aria-pressed',illustrations)
+    view()
+  }
+  for(const control of ['ZoomIn','ZoomOut','Reset'])$(control).addEventListener('click',focusMap)
+  for(const event of ['wheel','pointerdown'])$('Model').addEventListener(event,focusMap,{passive:true})
   $('ZoomIn').onclick=()=>scene?.zoom(1.2)
   $('ZoomOut').onclick=()=>scene?.zoom(1/1.2)
   $('Reset').onclick=()=>scene?.reset()
@@ -337,11 +443,22 @@ export function chronicle(dialog,{showBuilding,walk}){
     resumeAfterSeek=false
   }
   function key(e){
-    if(e.target===seek||e.altKey||e.metaKey||e.ctrlKey)return
+    if(e.altKey||e.metaKey||e.ctrlKey)return
+    if(e.target===seek&&['ArrowLeft','ArrowRight','Home','End','Space'].includes(e.code))return
     if(compareKey(e))before()
     else if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(index+(e.key==='ArrowLeft'?-1:1))
     else if(e.code==='Space'&&(!e.target.closest('button,summary,a')||e.target.closest('#museumNav [aria-pressed=true]')))toggle()
+    else if(e.key==='?'||e.key==='/')$('Keys').click()
+    else if(e.code==='KeyK'&&!e.repeat)toggle()
+    else if(e.code==='KeyS'&&!e.repeat)invoke('Footnotes')
+    else if(e.key==='='||e.key==='+')$('ZoomIn').click()
+    else if(e.key==='-')$('ZoomOut').click()
+    else if(e.key==='0')$('Reset').click()
     else if(e.code==='KeyF'&&!e.repeat)wide.click()
+    else if(e.code==='KeyL'&&!e.repeat)$('Sun').click()
+    else if(e.code==='KeyI'&&!e.repeat)$('Illustrations').click()
+    else if(e.code==='KeyG'&&!e.repeat)$('Gallery').click()
+    else if(e.code==='KeyM'&&!e.repeat)$('Coins').click()
     else if(e.code==='KeyV')$('Voice').click()
     else if(e.code==='KeyC')$('CC').click()
     else if(e.key==='Home'&&list.hidden)select(0)
@@ -369,6 +486,7 @@ export function chronicle(dialog,{showBuilding,walk}){
       const model=await creating
       if(section.hidden||scene)return
       scene=model
+      scene.sky(light)
       comparisonAvailable()
       scene.resize()
       scene.show(current())
@@ -390,6 +508,7 @@ export function chronicle(dialog,{showBuilding,walk}){
   }
   function exit(){
     if(section.hidden)return
+    if(panel.open)panel.close()
     pause();browse(false)
     if(section.classList.contains('wideMap'))expand(false)
     section.hidden=true

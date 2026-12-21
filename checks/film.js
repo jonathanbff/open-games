@@ -217,6 +217,10 @@ async function inspectTaper(portrait){
 }
 button('Offering',()=>inspectTaper(false))
 button('Tall offering',()=>inspectTaper(true))
+button('Fire chapters',async()=>{
+  try{await (await import('./cityFilm.js')).cityFilm(status,true)}
+  catch(e){status.value='Pickup error · '+e.message}
+})
 button('City film',async()=>{
   try{await (await import('./cityFilm.js')).cityFilm(status)}
   catch(e){status.value='City film error · '+e.message}

@@ -257,3 +257,64 @@
   #cityNumber{letter-spacing:0}
   #cityIndex{margin:0 9px}
 }
+
+#cityStill{position:absolute;inset:0;z-index:1;pointer-events:none;background:#101113}
+#cityStill img{width:100%;height:100%;display:block;object-fit:cover}
+#cityStill span{position:absolute;left:18px;top:68px;color:#f8ecd4;font-size:12px;letter-spacing:.04em;padding:6px 10px;background:#0c1012cc}
+#cityCamera #citySun{width:104px;gap:6px;font-size:12px}
+#cityCamera #cityIllustrations[aria-pressed=true]{box-shadow:inset 0 -2px currentColor;background:#f5c87a18}
+#cityPlay[aria-busy=true] svg{display:none}
+#cityPlay[aria-busy=true]::before{content:'';width:12px;height:12px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){#cityPlay[aria-busy=true]::before{animation:loadingAudio .75s linear infinite}}
+@keyframes loadingAudio{to{transform:rotate(1turn)}}
+#cityStudy{display:grid;grid-template-columns:1.08fr 1fr;gap:8px;margin:clamp(14px,2.6vh,28px) 0 12px}
+#cityStudy button{position:relative;justify-content:flex-start;align-items:end;border:1px solid var(--line);overflow:hidden;height:clamp(80px,11vh,128px);color:#fff3da;padding:0;background:#302b23}
+#cityStudy button:hover{border-color:var(--gold)}
+#cityStudy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cityStudy #cityCoins img{object-position:center 42%}
+#cityStudy button span{position:relative;display:block;text-align:left;font-size:13px;line-height:1.3;width:100%;padding:26px 10px 9px;background:linear-gradient(transparent,#0d0b08eb);text-shadow:0 1px 3px #111}
+#cityLinks{margin:12px 0 16px}
+#citySources summary{font-size:13px}
+@media(max-width:1070px),(max-height:570px){
+ #cityCamera #citySun{width:38px}
+ #cityCamera #citySun span{display:none}
+ #cityStudy button span{font-size:12px;padding-inline:7px}
+}
+@media(max-width:850px),(max-height:570px){
+ #cityCamera #cityCompare span{display:none}
+ #cityCamera #cityCompare,#cityCamera #citySun{width:34px;padding:0}
+ #cityStill span{top:53px;left:10px;font-size:10px}
+ .wideMap #cityStill span{top:97px}
+}
+@media(max-width:748px){#cityStudy{margin:12px 0}#cityStudy button{height:78px}}
+@media(max-height:494px) and (max-width:580px){#cityCamera button,#cityCamera #cityCompare,#cityCamera #citySun{width:29px;height:28px}}
+
+#cityCamera #cityKeys{font:18px Georgia,serif}
+#cityCommands{box-sizing:border-box;padding:22px 26px 18px;width:540px;max-width:95vw;max-height:91dvh;background:#1a1917}
+#cityCommands header{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+#cityCommands h2{font:normal 28px Georgia,serif;letter-spacing:0;margin:0}
+#cityCommands header button{font-size:26px;padding:0 9px}
+#cityCommands div{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+#cityCommands button{font-size:13px;padding:10px 5px;display:flex;align-items:center;gap:10px;color:var(--ink);border-top:1px solid var(--line);text-align:left}
+#cityCommands button:disabled{opacity:.45}
+#cityCommands button:hover{background:#eed09516}
+#cityCommands p{font-size:14px;line-height:1.75;margin:14px 0 0;color:#dad0bf}
+#cityCommands kbd{font:14px Georgia,serif;min-width:25px;line-height:23px;border:1px solid #b8965f7a;text-align:center;color:var(--gold);border-radius:3px;display:inline-block}
+#citySceneName{max-width:calc(100% - 595px)}
+#cityStudy button>* , #cabRail img{pointer-events:none}
+#cabinet h3{text-align:left;letter-spacing:normal}
+@media(max-width:1070px),(max-height:570px){#citySceneName{max-width:calc(100% - 514px)}}
+@media(max-width:850px),(max-height:570px){#citySceneName{max-width:calc(100% - 21px);left:10px;top:54px}}
+@media(max-width:510px){
+ #cityCommands{padding:14px}
+ #cityCommands button{gap:5px;font-size:12px}
+ #cityCommands h2{font-size:23px}
+}
+@media(max-width:362px),(max-height:494px) and (max-width:646px){
+ #cityCamera button,#cityCamera #citySun,#cityCamera #cityCompare{width:29px;height:31px}
+}
+@media(max-height:494px) and (max-width:520px){
+ #chronicle{grid-template-columns:100%;grid-template-rows:minmax(170px,1fr) auto auto minmax(190px,1fr);grid-template-areas:"scene" "player" "rail" "story";overflow-y:auto}
+ #chronicle #cityStory{grid-area:story}
+ #chronicle.wideMap{grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"scene" "player" "rail"}
+}

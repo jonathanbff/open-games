@@ -1,0 +1,54 @@
+#cabinet[open]{padding:0;position:fixed;inset:0;display:grid;overflow:hidden;
+  margin:auto;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
+  background:#161514;color:var(--ink);grid-template-columns:minmax(0,1fr) clamp(332px,30vw,510px);
+  grid-template-rows:auto minmax(0,1fr) auto}
+#cabinet *{box-sizing:border-box}
+#cabinet header{grid-column:1/-1;display:flex;align-items:center;padding:0 2vw;gap:1.6em;border-bottom:1px solid var(--line)}
+#cabinet h2{margin:0 auto 0 0;font:400 clamp(18px,2vw,32px) var(--serif)}
+#cabinet header nav{display:flex;gap:22px;align-items:stretch}
+#cabinet button{background:none;border:none;color:var(--ink);font:500 14px 'Manrope Variable',sans-serif;cursor:pointer;padding:10px}
+#cabinet button:disabled{opacity:.36}
+#cabinet header nav button{padding:20px 0;border-bottom:2px solid transparent}
+#cabinet button:hover,#cabinet button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#cabinet #cabClose{font-size:28px;line-height:1}
+#cabPhoto{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse,#29292a,#0f1011 77%);touch-action:none;user-select:none}
+#cabPhoto img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+#cabinet.numismatics #cabPhoto{padding:24px}
+#cabZoom{position:absolute;right:14px;bottom:14px;display:flex;gap:5px;background:#100f0ee8;border:1px solid #f6deb374}
+#cabZoom button{font-size:17px;min-width:39px}
+#cabinet article{min-height:0;overflow:auto;padding:clamp(20px,2.5vw,48px);border-left:1px solid var(--line);text-align:left}
+#cabNav{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line);margin:0 0 2em}
+#cabNav button{padding:6px 0;color:var(--gold)}
+#cabType,#cabCount{font:500 12px/1.5 'Manrope Variable',sans-serif;text-transform:uppercase;letter-spacing:.11em;color:var(--gold)}
+#cabinet h3{font:400 clamp(24px,2.2vw,43px)/1.1 Georgia,serif;color:#fbf0d9;margin:.4em 0}
+#cabinet p{font:400 18px/1.45 Georgia,serif;color:#e4dbcf;margin:1em 0}
+#cabinet #cabDate{font:500 14px/1.5 'Manrope Variable',sans-serif;color:var(--gold)}
+#cabinet #cabNote{font-size:16px;color:#b7aca1}
+#cabinet #cabSource{display:block;text-decoration:underline;color:var(--gold);font-size:14px}
+#cabinet #cabFlip,#cabinet #cabVisit{border:1px solid #c89e6e8a;padding:11px 17px;color:var(--gold)}
+#cabinet #cabVisit{margin-top:1.7em}
+#cabinet #cabFlip{background:var(--gold);color:#221e17}
+#cabRail{grid-column:1/-1;background:#0e0e0f;padding:15px;display:flex;overflow-x:auto;gap:10px;justify-content:safe center;border-top:1px solid var(--line)}
+#cabRail button{padding:3px;border:1px solid transparent;opacity:.6;flex-shrink:0}
+#cabRail img{display:block;height:clamp(46px,7vh,105px);width:auto}
+#cabRail button:is([aria-pressed=true],:hover){opacity:1;border-color:var(--gold)}
+@media(max-width:760px) and (orientation:portrait){
+ #cabinet[open]{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr)}
+ #cabinet h2{display:none}
+ #cabinet header{justify-content:space-between}
+ #cabinet header nav{padding-left:9px;gap:16px}
+ #cabinet header nav button{font-size:13px;padding:14px 0}
+ #cabRail{grid-row:3;padding:7px}
+ #cabRail img{height:43px}
+ #cabNav{margin-bottom:10px}
+ #cabinet article{padding:10px 18px 28px}
+ #cabinet p{font-size:16px}
+}
+@media(max-height:510px){
+ #cabinet[open]{grid-template-columns:minmax(0,1fr) 260px}
+ #cabinet header nav button{padding:9px 0}
+ #cabinet article{padding:12px}
+ #cabNav{margin-bottom:8px}
+ #cabRail{padding:5px}
+ #cabRail img{height:36px}
+}

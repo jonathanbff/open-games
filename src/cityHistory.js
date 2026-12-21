@@ -88,6 +88,70 @@ const sequence = [
 
 const bibliography = {
   ...shared,
+  geo: {
+    title: 'Bulletin of Mineral Research and Exploration · Eight millennia of shoreline change at Yenikapı',
+    url: 'https://dergipark.org.tr/tr/download/article-file/44753#page=2'
+  },
+  kathisma: {
+    title: 'University of Chicago · The imperial box on the obelisk base',
+    url: 'https://penelope.uchicago.edu/encyclopaedia_romana/circusmaximus/hippodrome.html'
+  },
+  porphyry: {
+    title: 'Sławomir Bralewski · The porphyry column and the history of its ceremonies',
+    url: 'https://repozytorium.uni.lodz.pl/xmlui/bitstream/handle/11089/3927/Bralewski.pdf?isAllowed=y&sequence=1'
+  },
+  houses: {
+    title: 'Albrecht Berger and Philipp Niewöhner · Residential Constantinople',
+    url: 'https://doi.org/10.1017/9781108632614.013'
+  },
+  hydraulics: {
+    title: 'Martin Crapper · Water History, modelling the aqueduct and its springs',
+    url: 'https://link.springer.com/article/10.1007/s12685-020-00254-4'
+  },
+  hulls: {
+    title: 'Cemal Pulak, Rebecca Ingram and Michael Jones · Eight Byzantine shipwrecks at Yenikapı',
+    url: 'https://nauticalarch.org/wp-content/uploads/2015/08/ijna12083.pdf'
+  },
+  surveyWalls: {
+    title: 'Koç University · City Walls of Istanbul survey and interactive atlas',
+    url: 'https://istanbulsurlari.ku.edu.tr/en/'
+  },
+  photosWalls: {
+    title: 'Mustafa Sayan and Zeynep Eres · Surveying the land walls through digital photogrammetry',
+    url: 'https://doi.org/10.4995/Fortmed2026.2026.21510'
+  },
+  prison: {
+    title: 'Procopius · History of the Wars, Book I, on the Nika revolt',
+    url: 'https://sourcebooks.fordham.edu/source/procop-wars1.asp'
+  },
+  domeTrial: {
+    title: 'A. Ş. Çakmak, R. M. Taylor and E. Durukal · Testing the shape of the first dome',
+    url: 'https://doi.org/10.1016/j.soildyn.2008.07.007'
+  },
+  officialCistern: {
+    title: 'Basilica Cistern Museum · The proportions of the reservoir',
+    url: 'https://yerebatansarnici.gov.tr/en/about-us/'
+  },
+  homily: {
+    title: 'Nicolas Oikonomides · A different reading of the sermon and the apse mosaic',
+    url: 'https://doi.org/10.2307/1291518'
+  },
+  fireMap: {
+    title: 'Thomas F. Madden · The fires of the Fourth Crusade, 1203–1204',
+    url: 'https://doi.org/10.1515/bz-1992-1-213'
+  },
+  postLatin: {
+    title: 'The Metropolitan Museum of Art · Constantinople after 1261',
+    url: 'https://www.metmuseum.org/essays/constantinople-after-1261'
+  },
+  ritual: {
+    title: 'Gülru Necipoğlu · Architecture, Ceremonial, and Power at Topkapı',
+    url: 'https://mitpress.mit.edu/9780262140508/architecture-ceremonial-and-power/'
+  },
+  resonance: {
+    title: 'Acoustics · Sound and building materials at Süleymaniye and Hagia Sophia',
+    url: 'https://www.mdpi.com/2624-599X/1/3/28'
+  },
   ancient: {
     title: 'Columbia University · Istanbul Documentation Project, the ancient city',
     url: 'https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient'
@@ -208,80 +272,80 @@ const bibliography = {
 
 const notes = {
   byzantion: [
-    'From this promontory, sailors could turn north towards the Black Sea or west into a sheltered inlet. Ancient tradition links the Greek settlement to Megara. Its precise founding year is uncertain. Excavations at Yenikapı show that people lived on the peninsula thousands of years earlier.',
-    'ancient', 'excavations', 'ships'
+    'From this promontory, sailors could turn north towards the Black Sea or west into a sheltered inlet. Ancient tradition links the Greek settlement to Megara. Its precise founding year is uncertain. Excavations at Yenikapı show that people lived on the peninsula thousands of years earlier. Layers of sand and mud at Yenikapı trace shifts in the shore. The coastline shown here is approximate.',
+    'ancient', 'excavations', 'ships', 'geo'
   ],
   arena: [
-    'Roman forces devastated Byzantion after a siege in the 190s. How much Severus rebuilt here is disputed. Constantine gave the racecourse its monumental form in the fourth century. A passage from the Great Palace brought him to his box above the track.',
-    'ancient', 'arena', 'origins'
+    'Roman forces devastated Byzantion after a siege in the 190s. How much Severus rebuilt here is disputed. Constantine gave the racecourse its monumental form in the fourth century. A passage from the Great Palace brought him to his box above the track. Look later for the obelisk erected in 390. Its marble base shows the imperial family watching from the box, a clue to the fourth-century arrangement.',
+    'ancient', 'arena', 'origins', 'kathisma'
   ],
   constantine: [
-    'After 324, Constantine expanded Byzantion westward. Follow the Mese, the colonnaded avenue, from the palace through his forum. His statue once crowned the porphyry column that survives at Çemberlitaş. Farther west the avenue branched towards the city gates.',
-    'column', 'roads', 'origins'
+    'After 324, Constantine expanded Byzantion westward. Follow the Mese, the colonnaded avenue, from the palace through his forum. His statue once crowned the porphyry column that survives at Çemberlitaş. Farther west the avenue branched towards the city gates. Later processions circled the column. For the dedication on 11 May 330, the arrival procession, imperial litter, route and cloth colours are imagined.',
+    'column', 'roads', 'origins', 'porphyry'
   ],
   'great-church': [
     'Constantius II, Constantine’s son, was emperor at the dedication. The Great Church shared a precinct with the neighbouring church of Hagia Eirene, or Holy Peace. The ground plan and roof of the first cathedral remain uncertain.',
     'fabric', 'earlyChurch'
   ],
   valens: [
-    'A gently sloping channel carried water between two hills. Around 373 the new supply fed a monumental fountain at the site of the later Forum of Theodosius. Over time, engineers extended the network far into Thrace.',
-    'aqueduct', 'network'
+    'A gently sloping channel carried water between two hills. Around 373 the new supply fed a monumental fountain at the site of the later Forum of Theodosius. Over time, engineers extended the network far into Thrace. The surviving aqueduct bridge spans 971 metres. Hydraulic studies put the fourth-century network at roughly 250 kilometres.',
+    'aqueduct', 'network', 'hydraulics'
   ],
   theodosius: [
-    'Theodosius I gave the city a commercial harbour on its southern shore. Silt gradually left little room for large ships. At modern Yenikapı, rail excavations uncovered dozens of wrecks, including merchant vessels and long, narrow galleys from later centuries.',
-    'ships', 'excavations'
+    'Theodosius I gave the city a commercial harbour on its southern shore. Silt gradually left little room for large ships. At modern Yenikapı, rail excavations uncovered dozens of wrecks, including merchant vessels and long, narrow galleys from later centuries. The 37 wrecks recorded at Yenikapı date from the fifth to the eleventh century. They tell us about shipping after the harbour opened.',
+    'ships', 'excavations', 'hulls'
   ],
   exile: [
-    'The bishop’s supporters opposed his removal by the imperial court. Accounts link the fire to the upheaval in June 404. The proximity of church, Senate and palace put several centres of power within a short walk of one another.',
+    'The bishop’s supporters opposed his removal by the imperial court. Accounts link the fire to the upheaval in June 404. The proximity of church, Senate and palace put several centres of power within a short walk of one another. The hall by the square stands for the Senate house. Its footprint and façade are conjectural.',
     'earlyChurch', 'fabric'
   ],
   'land-walls': [
-    'Under Theodosius II, the prefect Anthemius oversaw a line of towers roughly a kilometre and a half west of Constantine’s wall. The first phase was complete around 413. Repairs after earthquakes, especially in 447, helped shape the defences that survive.',
-    'walls'
+    'Under Theodosius II, the prefect Anthemius oversaw a line of towers roughly a kilometre and a half west of Constantine’s wall. The first phase was complete around 413. Repairs after earthquakes, especially in 447, helped shape the defences that survive. The survey map lets you inspect individual towers and inscriptions. In the wider city, the arrangement and changing roofs of ordinary houses are inferred from much sparser evidence.',
+    'walls', 'surveyWalls', 'photosWalls', 'houses'
   ],
   'second-church': [
     'Theodosius II inaugurated the rebuilt church on 10 October 415. Excavations west of the present entrance in 1935 revealed parts of a monumental portico. Scholars read the lambs as the Apostles. The remains leave much of the building’s layout open to interpretation.',
     'earlyChurch', 'portico', 'lambs'
   ],
   nika: [
-    'The Blues and Greens usually supported opposing chariot teams. Their shared cry of “Nika”, meaning “Win!”, gave the revolt its name. Justinian survived the challenge to his throne and commissioned a third church on the burnt site.',
-    'revolt', 'arena', 'met'
+    'The Blues and Greens usually supported opposing chariot teams. Their shared cry of “Nika”, meaning “Win!”, gave the revolt its name. Justinian survived the challenge to his throne and commissioned a third church on the burnt site. Procopius describes the two factions breaking prisoners out of confinement. The fires on the model suggest the scale of the unrest. Their paths are uncertain.',
+    'revolt', 'arena', 'met', 'prison'
   ],
   piers: [
     'Anthemius of Tralles and Isidore of Miletus designed the new church. Look for the curved triangles called pendentives above the four piers. Half domes extend the nave to east and west. Slender columns support the galleries along the sides.',
     'vaults', 'procopius', 'met'
   ],
   'basilica-cistern': [
-    'The cistern takes its name from a public building that stood above it. Twelve rows of twenty-eight columns carry brick vaults. Two column bases reuse carved heads of Medusa. The reservoir is associated with Justinian’s reign, though its exact completion date is uncertain.',
-    'cistern'
+    'The cistern takes its name from a public building that stood above it. Twelve rows of twenty-eight columns carry brick vaults. Two column bases reuse carved heads of Medusa. The reservoir is associated with Justinian’s reign, though its exact completion date is uncertain. The columns rise about nine metres, with roughly 4.8 metres between them. The model opens the roof so you can see the spacing.',
+    'cistern', 'officialCistern'
   ],
   dedication: [
-    'On 27 December 537, visitors entered a church of coloured marble and gold. Procopius compared the dome to something suspended from heaven. Its original curve is lost, and the great portraits in mosaic came centuries later.',
-    'procopius', 'early', 'justinian'
+    'On 27 December 537, visitors entered a church of coloured marble and gold. Procopius compared the dome to something suspended from heaven. Its original curve is lost, and the great portraits in mosaic came centuries later. Engineers tested several possible shapes against the loads on the masonry and compared them with sixth-century descriptions. The lower dome shown here is one possible reconstruction.',
+    'procopius', 'early', 'justinian', 'domeTrial'
   ],
   'east-fall': [
     'The earthquake of December 557 damaged the church. In May 558, part of the eastern structure fell. The outline of the missing masonry is an interpretation. Written descriptions and the surviving walls give more evidence for the failure than for its precise shape.',
     'justinian', 'first', 'fabric'
   ],
   'higher-dome': [
-    'Isidore the Younger, nephew of the original designer, raised the crown by roughly six metres. The rebuilt profile helps explain the height of the nave today, about 56 metres. Paul the Silentiary described the renewed church and its lamps in a poem.',
-    'fabric', 'paul', 'justinian'
+    'Isidore the Younger, nephew of the original designer, raised the crown by roughly six metres. The rebuilt profile helps explain the height of the nave today, about 56 metres. Paul the Silentiary described the renewed church and its lamps in a poem. The height difference comes from a reading of sixth-century accounts. Scholars still debate the shape of the earlier vault.',
+    'fabric', 'paul', 'justinian', 'domeTrial'
   ],
   apse: [
-    'In 843 the Church restored the veneration of icons after periods of opposition known as Iconoclasm. A sermon by Patriarch Photios in 867 helps date the mosaic in the apse. Across the nave, the seated figures were visible high above the altar.',
-    'icons', 'iconType'
+    'In 843 the Church restored the veneration of icons after periods of opposition known as Iconoclasm. A sermon by Patriarch Photios in 867 helps date the mosaic in the apse. Across the nave, the seated figures were visible high above the altar. The identification is debated. Nicolas Oikonomides proposed that the sermon referred to a painted image covering an earlier mosaic.',
+    'icons', 'iconType', 'homily'
   ],
   'west-fall': [
     'The arch fell on the side facing the entrance. Trdat also designed the cathedral at Ani, in the Armenian kingdom. The traditional reopening date of 994 rests on a disputed reading of a manuscript that names the day and month but omits the year.',
     'trdat', 'reopening', 'structure'
   ],
   'fourth-crusade': [
-    'The crusaders attacked the sea walls along the Golden Horn. The Byzantine writer Niketas Choniates describes the plunder of the altar and church furnishings. Latin clergy took over the cathedral during the occupation.',
-    'coast', 'sack', 'recovery'
+    'The crusaders attacked the sea walls along the Golden Horn. The Byzantine writer Niketas Choniates describes the plunder of the altar and church furnishings. Latin clergy took over the cathedral during the occupation. Several fires damaged the city during 1203 and 1204. The smoke along the shore suggests this wider destruction, with no claim to pinpoint individual burning houses.',
+    'coast', 'sack', 'recovery', 'fireMap'
   ],
   recovery: [
-    'The forces of the Empire of Nicaea recovered Constantinople for Michael VIII Palaiologos. Some scholars associate the Deësis in the south gallery with his reign. In this mosaic, Mary and John the Baptist turn towards Christ to plead for humanity. Its date remains debated.',
-    'recovery', 'deesis', 'union'
+    'The forces of the Empire of Nicaea recovered Constantinople for Michael VIII Palaiologos. Some scholars associate the Deësis in the south gallery with his reign. In this mosaic, Mary and John the Baptist turn towards Christ to plead for humanity. Its date remains debated. Michael VIII also directed work on damaged public buildings, monasteries and churches across the city.',
+    'recovery', 'deesis', 'union', 'postLatin'
   ],
   'second-east-fall': [
     'Earthquakes had weakened the eastern end. As the empire struggled to pay for repairs, Genoese merchants across the Golden Horn fortified Galata and built its great tower in 1348. In 1350, the grand duke of Moscow sent a donation for Hagia Sophia.',
@@ -292,12 +356,12 @@ const notes = {
     'capture', 'arch', 'museum'
   ],
   topkapi: [
-    'The first Ottoman palace after the conquest stood further inland. Mehmed’s New Palace occupied the point above the strait. Gates led through a succession of courts to service buildings, council chambers and private residences. Later rulers enlarged the complex.',
-    'palace', 'courts'
+    'The first Ottoman palace after the conquest stood further inland. Mehmed’s New Palace occupied the point above the strait. Gates led through a succession of courts to service buildings, council chambers and private residences. Later rulers enlarged the complex. Follow the route from gate to gate. Court ceremonies linked these separate buildings into a single sequence of spaces.',
+    'palace', 'courts', 'ritual'
   ],
   suleymaniye: [
-    'The mosque opened in 1557. Work continued on buildings around it, including a hospital, a guest house and schools. Sinan also worked on Hagia Sophia, strengthening the older building as new imperial mosques transformed the skyline.',
-    'sinan', 'museum'
+    'The mosque opened in 1557. Work continued on buildings around it, including a hospital, a guest house and schools. Sinan also worked on Hagia Sophia, strengthening the older building as new imperial mosques transformed the skyline. Builders embedded hollow clay pots in the dome to lighten it. Researchers still debate how much the cavities affected the sound below.',
+    'sinan', 'museum', 'resonance'
   ],
   sultanahmet: [
     'Sedefkâr Mehmed Ağa set four half domes around the central dome of the Blue Mosque. Compare the two great half domes of Hagia Sophia. The long space beside the mosque, now Sultanahmet Square, preserves the line of the Hippodrome.',
