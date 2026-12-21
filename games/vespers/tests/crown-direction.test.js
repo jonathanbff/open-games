@@ -26,6 +26,15 @@ function until(game, condition, input = {}) {
   assert.ok(condition(), 'timed out during ' + game.p.action)
 }
 
+// Put an already committed blow at a known interval before contact. Use
+// the real movement, reach checks and damage resolution from here on.
+function windUp(foe, line, remaining = .14) {
+  const phase = .64 - remaining / foe.duration
+  Object.assign(foe, {
+    action: 'attack', line, combo: lines.indexOf(line), pending: true,
+    phase, period: foe.duration, elapsed: phase * foe.duration, stride: 0
+  })
+}
 
 function readWeapon(game, weapon, input = {}) {
   weapon.read(dt, input)
