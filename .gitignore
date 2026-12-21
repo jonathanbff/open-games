@@ -69,3 +69,4 @@ captures/
 *.xlsx
 *.ndjson
 *.docx
+!library/preview.jpg

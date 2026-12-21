@@ -1,5 +1,9 @@
 # Vespers — The Three Vigils
 
+[Open Games](../../README.md) · [Three Journeys](JOURNEYS.md) · [The Ashen Crown](PLAY.md)
+
+This folder contains three games that share code, material maps and fonts. Use the collection launcher or run the development commands below to create the offline abbey walk.
+
 Open **Vespers.html** in a WebGL 2 browser with hardware acceleration. It includes the scene, game logic, fonts, material maps and audio engine. No installation or server is needed for this file. The first click or keypress starts the sound.
 
 Follow the cantor down the West Nave, turn through the East Gallery and finish in the High Chapel. Stop to light each vigil. You can move sideways within the central aisle, backtrack and look around. The camera and forward movement follow both corners of the 67.7 m route. A walk takes about one minute with brief stops.
@@ -39,7 +43,7 @@ npm run build
 node tools/verify.mjs
 ```
 
-Four in-game captures are in the stills directory.
+The stills directory includes four in-game captures of the abbey and views of The Ashen Crown.
 
 The development entry point is index.html. The build script uses esbuild to write Vespers.html, including the fonts, textures and license notices. The tests cover the route, frame-rate independence, station and replay logic, collision limits and camera continuity.
 

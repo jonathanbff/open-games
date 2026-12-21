@@ -1,6 +1,8 @@
 # Vespers · The Ashen Crown
 
-Open **The-Ashen-Crown.html** in a desktop browser with WebGL 2 and hardware acceleration. The game includes its assets, effects and audio engine. It works offline. The two other standalone files in this package are earlier exploration games.
+[Open Games](../../README.md) · [Vespers](README.md)
+
+Run `npm ci` and `npm run crown` from this directory to build the offline game. Open **The-Ashen-Crown.html** in a desktop browser with WebGL 2 and hardware acceleration. The game includes its assets, effects and audio engine. It works offline. The two other standalone files in this package are earlier exploration games.
 
 **Begin journey** starts a short single-player campaign. Defeat the wardens, light the two braziers in each of the first two courtyards and interact with the gate. Each gate restores your flasks and grants one boon. Inside the keep, face Aldren and decide what to do with the crown. There are three endings. You can backtrack through open gates to recover missed keepsakes.
 

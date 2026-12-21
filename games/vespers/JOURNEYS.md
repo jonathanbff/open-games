@@ -1,6 +1,8 @@
 # Vespers · Three Journeys
 
-Open **Vespers-Journeys.html** locally in a WebGL 2 browser with hardware acceleration. Click **Guided walk** or press **Space** to walk from the garden through the crypt to Winterwatch. The first click or key starts the sound. The original abbey is a separate adventure in **Vespers.html**.
+[Open Games](../../README.md) · [Vespers](README.md)
+
+Run `npm ci` and `npm run journeys` from this directory to build the offline game. Open **Vespers-Journeys.html** locally in a WebGL 2 browser with hardware acceleration. Click **Guided walk** or press **Space** to walk from the garden through the crypt to Winterwatch. The first click or key starts the sound. The original abbey is a separate adventure in **Vespers.html**.
 
 ## Routes
 
