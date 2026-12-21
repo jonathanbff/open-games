@@ -72,6 +72,9 @@ const sequence = [
   ['suleymaniye', 1557, '1550–1557', 'suleymaniye', 'mosque', 6, null,
     'A hill above the Golden Horn',
     'Above the Golden Horn, the architect Sinan built a mosque for Sultan Süleyman. Schools and a public kitchen grew up around it.'],
+  ['sultanahmet', 1617, '1609–1617', 'blueMosque', 'mosque', 6, null,
+    'Two domes face one another',
+    'Beside the old racecourse, the mosque of Sultan Ahmed rose opposite Hagia Sophia. Six minarets framed its cascade of domes.'],
 ]
 
 const bibliography = {
