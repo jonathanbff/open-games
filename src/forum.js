@@ -272,6 +272,48 @@ export function forum(m,year){
    for(let j=0;j<4;j++)gate(j*PI/2,j%2===0)
  }
 
+ function house(x,z,w,d,angle,floors,main=false){
+   at(x,0,z,angle,()=>{
+     const h=1.05+3.2*floors,windows=Math.max(2,Math.floor(w/3.2)),pitch=w/windows
+     const col=pick(now?[0xd1bca5,0xd3a987,0xc0c2b3,0xddceb7,0xf2e0bc]:[0xc9a276,0xe2b582,0xc68e65,0xdbc7a9])
+     foot(0,0,w,d)
+     b(0,h/2,0,w,h,d,'plaster',col)
+     b(0,.53,0,w+.15,1.06,d+.15,'masonry',limestone)
+     b(0,h,0,w+.36,.428,d+.34,'timber',now?cream:oak)
+     if(!now||floors<4){
+        for(const s of sides)f(1,1,(u,v)=>[(u-.5)*(w+.87),h+.22+v*2.611,s*(.5*d+.43)*(1-v)],'shingles',clay)
+        for(const s of sides)f(2,1,(u,v)=>[s*w*.5,h+.11+v*(2.72-5.092*Math.abs(u-.5)),(u-.5)*d],'plaster',col)
+     }else{
+       b(0,h+.3,0,w+.39,.19,d+.39,'lead',lead)
+       b(.143*w,h+1.112,0,w*.379,1.55,d*.36,'plaster',chalk)
+     }
+     for(const s of sides){
+       const face=s*d*.5
+       for(let i=0;i<windows;i++){
+         const X=pitch*(i+.5)-w*.5
+         for(let j=0;j<floors;j++){
+           const ground=!j,ww=ground?pitch*.745:now?1.54:1.02,hh=ground?3.12:1.62,y=ground?1.61:2.51+3.2*j
+           p(X,y,face+.089*s,ww+.25,hh+.21,now?'ashlar':'timber',now?chalk:oak)
+           p(X,y,face+.115*s,ww,hh,ground&&!now?'timber':'pane',ground&&!now?wood:metal)
+           if(s<0||main){
+             b(X,y,face+.147*s,.075,hh,.069,'timber',now?cream:oak)
+             b(X,y+.219*hh,face+.149*s,ww,.065,.07,'timber',now?cream:oak)
+             if(j>0)b(X,y-.865,face+.15*s,ww+.35,.125,.275,'ashlar',cream)
+             if(!now&&j>0&&rng1()<.64)for(const t of sides)b(X+t*.83,y,face+.089*s,.453,hh,.082,'timber',0x665639)
+           }
+         }
+       }
+       if(main){
+         const shade=pick([0x954332,0x615548,0xc89f63,0x665452,0x415259])
+         for(let i=0;i<8;i++){
+           const tone=i%2?shade:now?0xffead6:shade
+           f(1,2,(u,v)=>[(u+i-4)*w/8,3.512-v*.624-.09*sin(v*PI),face+s*(.076+v*1.38)],'linen',tone)
+           b((i-3.5)*w/8,2.801,face+s*1.46,w/8,.188,.033,'linen',tone)
+         }
+       }
+     }
+   })
+ }
 
  column()
  if(now)today()
