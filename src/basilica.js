@@ -44,6 +44,17 @@ export function basilica(m){
     }
     for(let b=bottom+.82;b<y;b+=.86)box(0,b,rear+.035,2*r,.04,.075,'metal')
   }
+  // Vertical revetment zones. The joints have an inset edge, with thin fillets
+  // of stone. A pair of cut faces share the vein at their centre.
+  function framed(w,h,y,k,z=.086,col=0xffffff){
+    box(0,y,z,w,h,.055,'green',0xc8b38c)
+    const b=Math.min(.079,w*.053,h*.048)
+    panel(0,y,z+.03,w-2*b,h-2*b,k,col)
+    for(const s of signs){
+      box(s*(w*.5-b*.56),y,z+.031,b*.32,h,.025,'stone',iv)
+      box(0,y+s*(h*.5-b*.56),z+.031,w,b*.32,.025,'stone',iv)
+    }
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
