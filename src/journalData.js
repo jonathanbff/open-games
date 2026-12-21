@@ -104,6 +104,32 @@ export const walks = [
         { caption: 'Illustration of the land walls' })
     ]
   },
+  {
+    id: 'today', year: 2026, label: 'Today', title: 'Layers of Istanbul',
+    stops: [
+      stop('door', 'At the threshold', 'surviving-portal',
+        'Pause beneath the crowned figure before entering. Compare the surviving gold with the same doorway in 1453. Find the small portraits on either side of Christ.',
+        'A heritage mission in June 2024 recorded the entrance mosaics visible. Visitor barriers and temporary conservation structures are omitted here.',
+        { place: special.door, radius: 4.6, extraSource: 'mosque' }),
+      stop('roundels', 'Eight names in gold', 'section',
+        'Face the prayer niche. The roundels flanking the apse bear the names of Allah on the right and Muhammad on the left. Turn to find the other six.',
+        'Mustafa İzzet Efendi designed the lettering for the nineteenth-century restoration. Each disk spans about 7.5 metres, with cloth stretched over linden wood.',
+        { place: special.roundels }),
+      stop('mosque', 'A window in the carpet', 'inlay',
+        'Trace the edge of the turquoise wool carpet where it turns around the Omphalion. Switch to 1453 here to see the bands of marble continue across the nave.',
+        'Heritage missions in 2020 and 2024 recorded this exposed pavement. The model approximates the individual cuts and colors of the stone.',
+        { caption: 'Reconstructed stone patterns' }),
+      stop('legacy', 'Two directions', 'plan',
+        'From the west gallery, look at the prayer niche in the apse. Find the raised lodge to its left and the marble pulpit, the minbar, to its right.',
+        'The mihrab marks the direction toward Mecca. Ottoman builders changed the interior over centuries. Hagia Sophia opened as a museum in 1935 and became a mosque again in 2020.'),
+      stop('deesis', 'The surviving faces', 'surviving-deesis',
+        'Look at the line where gold gives way to bare surface. Compare this view with the fuller figures imagined for 1453. How much survives around the eyes?',
+        'The Virgin and John the Baptist plead with Christ for humanity. The lower portion of the scene is largely lost. A photograph records the surviving mosaic.'),
+      stop('donors', 'A changing portrait', 'surviving-zoe',
+        'Find the lettering around Constantine IX. Compare the scale and spacing of the figures with John II and Irene on the neighboring panel.',
+        'Researchers have studied changes to Constantine’s portrait and inscription. The surviving surfaces preserve traces of more than one imperial marriage.')
+    ]
+  }
 ]
 
 export const stops = walks.flatMap(walk => walk.stops.map(item => {
