@@ -50,3 +50,11 @@ Medieval Constantinople
 
 Looking along the towers from outside the city. This illustration imagines the walls after generations of repairs and additions.
 
+## Above the scaffolds
+
+Justinian’s building works
+
+![Above the scaffolds](../public/art/view-works.jpg)
+
+An imagined interval before the dome closed. We can study the brick piers and vaults, but the timbering and lifting gear are conjectural.
+
