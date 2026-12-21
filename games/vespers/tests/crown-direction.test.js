@@ -118,6 +118,24 @@ test('the late block cue becomes a riposte cue and accepts a tap during impact f
   assert.ok(!game.riposteTime)
 })
 
+test('a selected attack line persists and commits to one cut or thrust', () => {
+  for (const [combo, line] of lines.entries()) {
+    const { game, p, foe, events } = duel()
+    game.step(dt, { line })
+    run(game, .12)
+    assert.equal(p.guardLine, line)
+    game.step(dt, { attack: true })
+    assert.equal(p.action, 'attack')
+    assert.equal(p.line, line)
+    assert.equal(p.combo, combo)
+    game.step(dt, { line: opposite[line] })
+    assert.equal(p.line, line, 'a committed blow cannot be redirected')
+    assert.equal(foe.hp, foe.maxHp)
+    until(game, () => p.action === 'idle')
+    assert.equal(events.filter(e => e === 'hit').length, 1)
+    assert.ok(foe.hp < foe.maxHp)
+  }
+})
 
 
 
