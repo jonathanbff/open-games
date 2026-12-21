@@ -71,6 +71,23 @@ function advance(s, offset, step) {
   return choir - (choir - d) * R / (R + offset)
 }
 
+function move(actor, dt, s, offset, facing) {
+  const x = actor.x, z = actor.z
+  const heading = place(actor, s, offset)
+  const dx = actor.x - x, dz = actor.z - z
+  const step = Math.hypot(dx, dz)
+  actor.distance += step
+  actor.speed = step / dt
+  let target = heading
+  if (facing) target = Math.atan2(actor.x - facing.x, actor.z - facing.z)
+  else if (actor.speed > .04) target = Math.atan2(-dx, -dz)
+  const correction = target - actor.yaw
+  const delta = Math.atan2(Math.sin(correction), Math.cos(correction))
+  const turn = clamp(delta * (1 - Math.exp(-12 * dt)), -5.4 * dt, 5.4 * dt)
+  actor.turnRate = turn / dt
+  actor.yaw += turn
+  return heading
+}
 
 
 export class Procession {
