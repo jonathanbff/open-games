@@ -29,6 +29,19 @@ export function streets(m,year){
     if(B>.1)rod([-B,y+r,0],[B,y+r,0],.098,'shingles',c,5)
   }
 
+  function planter(){
+    const h=between(.33,.57),r=h*.65
+    cyl(0,h/2,0,r*.64,h,'plaster',pick([terra,0x94452e,0xad7657]),r,9)
+    cyl(0,h,0,r*1.1,.076,'plaster',0xb36447,r*1.1,9)
+    cyl(0,h+.046,0,r*.927,.021,'plain',dark,r*.927,8)
+    for(let i=0;i<11;i++){
+      const a=i*2.4,end=between(.44,1.51)*r,reach=between(.58,1.79)*h
+      face(1,2,(u,v)=>{
+        const w=(u-.5)*r*(1.12*sin(v*PI)+.058)
+        return [end*sin(a)*v+w*cos(a),h+reach*(v-.86*v*v*v),end*cos(a)*v-w*sin(a)]
+      },'hedge',pick([0x536d39,0x809353,0x364a2e]))
+    }
+  }
 
 
 
