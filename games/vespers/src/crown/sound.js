@@ -1,10 +1,10 @@
 import {AbbeyAudio} from '../audio.js'
-import {arc,bearing,clamp,distance} from './simulation.js'
+import {bearing,clamp,distance} from './simulation.js'
 
 // Synthetic foley is scheduled against the audio clock, so a brief graphics
 // stall cannot stretch a steel impact or change a musical interval.
 export class KeepSound extends AbbeyAudio{
- constructor(){super();this.clock=.1;this.tempo=0;this.beat=0;this.fx=[];this.sites=[]}
+ constructor(){super();this.clock=.1;this.beat=0;this.sites=[]}
  unlock(){
   if(this.ctx){super.unlock();return}
   super.unlock()
@@ -101,6 +101,19 @@ export class KeepSound extends AbbeyAudio{
    for(let j=0;j<4;j++)note(294*2**(j*5/12),296*2**(j*5/12),1.42,.044,.076*j,0,true)
    note(330,3100,1.4,.17,0,1.4,true)
   }else if(type==='notice')note(940,240,.55,.23,0,1.7,true)
+ }
+ // The solver, rather than a separate distance clock, decides when a boot
+ // touches stone. Quiet settling steps and heavy lunges share the same mix.
+ footfalls(contacts,listener,yaw){
+  if(!this.ctx||this.paused||this.muted)return
+  for(const {actor,side,impact} of contacts){
+   const d=distance(actor,listener)
+   if(d>10)continue
+   const other=actor!==listener
+   const pan=other?.72*Math.sin(yaw-bearing(listener,actor))+.04*side:.093*side
+   const level=(.36+.73*impact)*(other?.46/(1+.17*d):1)
+   this.foot(other,level,pan,d,clamp((actor.speed-1.65)/2.1,0,1))
+  }
  }
  mix(dt,g){
   const c=this.ctx
