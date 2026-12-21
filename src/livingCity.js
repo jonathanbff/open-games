@@ -149,6 +149,92 @@ const feeding=[
  // in the market and on the edge of the Hippodrome
  [0,102,0,6],[.42,59,.018,5],[29,148,0,4],[361,221,.016,5]
 ]
+function birds(group,U){
+ const random=rng(1463)
+ const gulls=flock(U,true,48),doves=flock(U,false,16),shade=shadows(16)
+ group.add(gulls,doves,shade)
+ const patterns=airborne.map(([[x,z],n,w,d,h,dy,speed,chart,offset])=>{
+   const start=random()*TAU
+   const members=Array.from({length:n},(_,i)=>({
+     phase:start-i*.19+random()*.07,beat:random()*TAU,
+     altitude:h+(random()-.5)*dy*.54,radius:w+random()*3,scale:1.61+random()*.49
+   }))
+   return {x,z,d,dy,speed,chart,offset,members}
+ })
+ const roosts=feeding.flatMap(([x,z,y,n])=>Array.from({length:n},(_,i)=>({
+   x:x+(i-(n-1)/2)*.58,z:z+random()*1.58-.79,y,
+   turn:random()*TAU,phase:random()*TAU,scale:.85+random()*.16,
+   launch:null,landing:1,dir:0,radius:2.3+random()*.66,side:i%2?1:-1,
+   height:3.4+random()*2.4,period:3.3+random()*1.12
+ })))
+ const frame=new T.Object3D()
+ function instance(mesh,x,y,z,yaw,pitch,bank,size){
+   frame.position.set(x,y,z)
+   frame.rotation.set(pitch,yaw,bank,'YXZ')
+   frame.scale.setScalar(size)
+   frame.updateMatrix()
+   mesh.setMatrixAt(mesh.count++,frame.matrix)
+ }
+ return (eye,t)=>{
+   gulls.count=doves.count=shade.count=0
+   for(const f of patterns){
+     if((eye.x-f.x)**2+(eye.z-f.z)**2>225**2)continue
+     for(const b of f.members){
+       const a=b.phase+t*f.speed,r=b.radius
+       const u=r*sin(a),v=f.d*cos(a),rise=2*a+b.beat
+       const [x,z]=f.chart?f.chart(u,f.offset+v):[f.x+u,f.z+v]
+       const dx=r*cos(a)*f.speed,dz=-f.d*sin(a)*f.speed
+       const [px,pz]=f.chart?f.chart(u+dx,f.offset+v+dz):[x+dx,z+dz]
+       const yaw=Math.atan2(px-x,pz-z)
+       const flap=smooth(.12+1.36*sin(t*1.34+b.beat))
+       const phase=t*16.6+b.beat,roll=Math.sign(f.speed)*(.1+.46*sin(a)**4)
+       gulls.geometry.attributes.pose.setXYZW(gulls.count,1,.08+flap*.62*sin(phase),
+         -.21+flap*.42*sin(phase-1.6),.72)
+       instance(gulls,x,b.altitude+f.dy*sin(rise),z,yaw,-.16*cos(rise),-roll,b.scale)
+     }
+   }
+   for(const b of roosts){
+     const dx=b.x-eye.x,dz=b.z-eye.z,d2=dx*dx+dz*dz
+     if(d2>46**2){b.launch=null;continue}
+     if(b.launch===null&&d2<(2.75+b.phase*.1)**2&&eye.y<4){
+       b.launch=t+.027*b.phase
+       b.landing=1
+       b.dir=Math.atan2(dx,dz)
+     }
+     let x=b.x,y=b.y,z=b.z,yaw=b.turn,pitch=0,bank=0,open=0
+     const dt=b.launch===null?0:Math.max(0,t-b.launch)
+     if(dt>0){
+       const u=dt/b.period
+       // Continue circling rather than settling on the visitor.
+       if(u>b.landing-.35&&d2<5**2)b.landing=Math.floor(u+.35)+1
+       const left=Math.max(0,b.landing-u)
+       const a=left>0?u*TAU*b.side:0,dir=b.dir
+       const forward=b.radius*sin(a)*b.side,side=b.radius*(1-cos(a))*b.side
+       x+=forward*sin(dir)+side*cos(dir)
+       z+=forward*cos(dir)-side*sin(dir)
+       const air=smooth(Math.min(u,left)*3.1)
+       open=smooth(Math.min(u,left)*18)
+       y+=b.height*air
+       pitch=-.45*sin(PI*Math.min(1,u*3.1))+.32*sin(PI*Math.min(1,left*3.1))
+       const turn=dir-b.turn
+       yaw=dir+a-(1-smooth(dt*9))*Math.atan2(sin(turn),cos(turn))
+       bank=-.55*air*b.side
+       if(left<=0){b.launch=null;b.turn=dir}
+     }
+     const beat=t*34+b.phase
+     const peck=1.48*smooth(5*(sin(t*3+b.phase)-.8))
+     doves.geometry.attributes.pose.setXYZW(doves.count,open,.06+.88*sin(beat),-.25+.44*sin(beat-1.8),peck*(1-open)+open*.58)
+     instance(doves,x,y,z,yaw,pitch,bank,b.scale)
+     if(y-b.y<.35)instance(shade,x,b.y+.003,z,yaw,0,0,b.scale*smooth(1-(y-b.y)/.35))
+   }
+   for(const m of [gulls,doves,shade]){
+     m.visible=m.count>0
+     if(!m.visible)continue
+     m.instanceMatrix.needsUpdate=true
+     if(m.geometry.attributes.pose)m.geometry.attributes.pose.needsUpdate=true
+   }
+ }
+}
 
 
 
