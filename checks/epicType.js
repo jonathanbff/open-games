@@ -79,6 +79,17 @@ export function graphics(c,s,poster=false,options={}){
    sh.addColorStop(0,'#fff9d000');sh.addColorStop(.5,'#fffbe7f1');sh.addColorStop(1,'#fff0b000')
    c.shadowColor='#ffba4180';c.shadowBlur=23*k;c.shadowOffsetY=0;txt(str,-1.5,size,sh,track,fit,'Cinzel',700);c.restore()
  }
+ function title(y,f,p){
+   c.save();c.translate(X,y);c.scale(f,f);c.translate(-X,0)
+   c.drawImage(seal,489,-340,102,112)
+   txt('THE',-167,52,'#ffe6b4',18,370,'Cinzel',600)
+   for(const d of [-1,1]){
+     const g=c.createLinearGradient(X+108*d,0,X+321*d,0);g.addColorStop(0,'#e7bf78');g.addColorStop(1,'#d9915100')
+     c.fillStyle=g;c.fillRect(X+110*d,-167,d*221,2);c.save();c.translate(X+110*d,-166);c.rotate(PI/4);c.fillRect(-4,-4,8,8);c.restore()
+   }
+   gold('LAST',0,221,17,p);gold('DAWN',205,221,13,p-.065)
+   c.restore()
+ }
 
  if(poster){
     const g=c.createLinearGradient(0,534,0,H)
