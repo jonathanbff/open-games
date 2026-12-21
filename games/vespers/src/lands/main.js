@@ -51,6 +51,13 @@ function showNotice(text,duration=2.3) {
   $('announcement').classList.add('show')
   noticeUntil=world.time+duration
 }
+function mute(){
+  audio.setMuted(!audio.muted)
+  const name=audio.muted?'Enable sound':'Mute sound'
+  $('sound').classList.toggle('muted',audio.muted)
+  $('sound').setAttribute('aria-label',name)
+  $('sound').title=name+' (M)'
+}
 function clearInput(){
   pointer=null;joystick=null
   moveZ=moveX=0
