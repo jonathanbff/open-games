@@ -193,6 +193,17 @@ export class Campaign{
   const foes=this.stage.filter(a=>this.living(a))
   return foes.length?foes:[thresholds[this.zone]]
  }
+ get objective(){
+  if(this.siege)return this.countdown?'Reinforcements in '+Math.ceil(this.countdown):'Wave '+this.wave+'  ·  '+this.targets.length+' remain'
+  const z=this.zone
+  if(this.location<z)return 'Return to '+(this.location?'the keep':'the cloister')
+  if(z===2)return this.boss.hp<=0?'Decide the fate of the crown':this.bossRage?'Survive the king’s last stand':'Defeat the Hollow King'
+  if(this.run.gifts.length>z)return 'Enter '+(z===0?'the cloister':'the keep')
+  const remain=this.stage.filter(a=>this.living(a)).length
+  const count=goals.filter(g=>g.zone===z&&this.run.lit.includes(g.id)).length
+  if(count<2)return 'Light both braziers  ·  '+count+' / 2'
+  return remain?'Defeat the gate wardens  ·  '+remain+' left':'Open the '+(z?'royal':'cloister')+' gate'
+ }
  perk(n){
   const p=this.p
   if(!n)p.power+=.3
