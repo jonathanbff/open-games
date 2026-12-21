@@ -70,7 +70,7 @@ function fighter(kind,x,z,index){
    cooldown:.4,invuln:0,flash:0,recoil:1,delay:0,pending:false,vx:0,vz:0}
 }
 function act(a,action,period=1){
- a.action=action;a.phase=a.elapsed=0;a.period=period;a.pending=true
+ a.action=action;a.blocked=false;a.phase=a.elapsed=0;a.period=period;a.pending=true
 }
 function advance(a,dt){
  a.elapsed+=dt
@@ -164,7 +164,18 @@ export class Campaign{
   this.colliders=[...this.static,...thresholds.filter(g=>!(this.open[g.id]>.66)).map(g=>({...g,w:5.08,d:.32}))]
  }
  newGame(difficulty,cycle=0){this.restore(createRun(difficulty,cycle));this.checkpoint()}
- checkpoint(){if(!this.siege)this.emit('save',this.run)}
+ checkpoint(){if(!this.siege&&!this.practice)this.emit('save',this.run)}
+ startPractice(solo=false){
+  this.restore()
+  this.practice=true
+  this.solo=solo
+  this.p.z=1.18
+  const partner=this.stage[0]
+  partner.alert=true;partner.cooldown=1.12
+  partner.x=0;partner.z=-.96
+  this.stage.forEach(a=>a.hidden=solo||a!==partner)
+  this.lock=solo?null:partner
+ }
  startSiege(difficulty=1){
   this.restore(createRun(difficulty));this.siege=true
   this.run.lit=[0,1]
@@ -283,6 +294,10 @@ export class Campaign{
  }
  confine(a){
   const r=a.r
+  if(this.practice){
+   a.x=clamp(a.x,-2,2)
+   a.z=clamp(a.z,-4.6,4.6)
+  }
   for(let j=0;j<2;j++){
    for(const b of this.colliders)pushOut(a,b,r)
    a.x=clamp(a.x,-13+r,13-r)
