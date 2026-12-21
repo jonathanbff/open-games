@@ -42,6 +42,17 @@ export function graphics(c,s,poster=false,story=false){
    const wd=c.measureText(str).width
    c.translate(x+tracking*.5,y);c.scale(min(1,fit/wd),1);c.fillText(str,0,0);c.restore()
  }
+ function gold(str,y,size,track,progress,fit=866){
+   c.save()
+   c.translate(0,y)
+   const g=c.createLinearGradient(0,-size*.4,0,size*.42)
+   for(const [at,col] of [[0,'#d98f3b'],[.17,'#ffc66e'],[.36,'#fff2ba'],[.53,'#ffdfa1'],[.59,'#e2b168'],[.93,'#c27a31'],[1,'#ffe79e']])g.addColorStop(at,col)
+   c.shadowColor='#090505cc';c.shadowBlur=12*k;c.shadowOffsetY=6*k
+   txt(str,0,size,g,track,fit,'Cinzel',700)
+   const shift=progress*1600-800,sh=c.createLinearGradient(X+shift-223,-size*.54,X+shift+223,size*.43)
+   sh.addColorStop(0,'#fff9d000');sh.addColorStop(.5,'#fffbe7f1');sh.addColorStop(1,'#fff0b000')
+   c.shadowColor='#ffba4180';c.shadowBlur=23*k;c.shadowOffsetY=0;txt(str,-1.5,size,sh,track,fit,'Cinzel',700);c.restore()
+ }
  const pap='#fff8eb',amber='#ffda8a'
  if(poster){
     if(j===0){
