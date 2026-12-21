@@ -178,6 +178,29 @@ export function lancet(r,x,y,z,w,h,glass=false) {
   }
 }
 
+export function rose(r,x,y,z,radius) {
+  const {g,m}=r
+  const p=(a,d,v)=>[x+d*cos(a)*radius,y+d*sin(a)*radius,z+v]
+  for(const [rad,w,mat] of [[1.07,.075,m.trim],[1.155,.035,m.gold],[.998,.039,m.dark],[.28,.03,m.trim],[.218,.021,m.gold]]){
+    g.tube(mat,Array.from({length:49},(_,j)=>[...p(j*tau/48,rad,.055),w*radius]),8)
+  }
+  const colors=[0xff904a,0xc13223,0x5365bd,0xad2525,0xf6c591,0xe84727,0xffca74]
+  for(let j=0;j<48;j++) {
+    const a=tau*j/48,b=tau*(j+1)/48
+    for(let i=0;i<8;i++){
+      const u=i/8,v=(i+1)/8
+      g.quad(m.jewel,p(a,u,0),p(a,v,0),p(b,v,0),p(b,u,0),colors[(i*4+j%4+floor(j/8))%7],.8+.25*sin(i*6+j))
+    }
+    if(j%4===0) {
+      const low=p(a,.26,.074),high=p(a,1,.074)
+      g.tube(m.trim,[[...low,.023*radius],[...high,.026*radius]],6)
+      const u=a+tau/24
+      g.tube(m.dark,Array.from({length:25},(_,i)=>[...p(u+.191*cos(i*tau/24),.625+.347*sin(i*tau/24),.083),.017*radius]),5)
+      const [cx,cy]=p(u,.843,.119)
+      g.tube(m.gold,Array.from({length:19},(_,i)=>[cx+.14*radius*cos(i*tau/18),cy+.14*radius*sin(i*tau/18),z+.127,.014*radius]),5)
+    }
+  }
+}
 
 
 
