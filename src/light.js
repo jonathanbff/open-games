@@ -76,6 +76,15 @@ export async function renderHall(m,scene,camera,canvas){
   const marble=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:U,side:T.DoubleSide})
   const stage=new T.Group();scene.add(stage)
   const windows=[],floor=[],balcony=[]
+  function add(model,group=stage){
+    model.finish((g,name)=>{
+      const mesh=new T.Mesh(g,marble)
+      if(name.startsWith('window'))windows.push(mesh)
+      if(name.startsWith('paving'))floor.push(mesh)
+      if(name.startsWith('gallery'))balcony.push(mesh)
+      group.add(mesh)
+    })
+  }
   add(m)
   const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const pass=fs=>new T.ShaderMaterial({vertexShader:quad,fragmentShader:fs,uniforms:U,depthTest:false,depthWrite:false})
