@@ -661,7 +661,9 @@ export class Campaign{
   this.time+=dt
   if(this.hitStop>0){
    this.hitStop-=dt
-   if(i.attack)this.queued=.23
+   if(i.line!==undefined)(this.buffer??={}).line=i.line
+   if(i.attack)(this.buffer??={}).attack=true
+   if(i.block)(this.buffer??={}).block=true
    for(const k of ['dodge','use','heal','nova','lock','next'])if(i[k])(this.buffer??={})[k]=true
    return
   }
@@ -673,17 +675,17 @@ export class Campaign{
    if(before<=.66&&this.open[j]>.66)this.updateWalls()
   }
   const active=[p,...this.stage.filter(a=>!a.hidden&&!a.absent)]
+  const incoming=i.attack||p.action==='prepare'&&!i.charge?this.counterTarget:null
   for(const a of active){
    a.oldX=a.x;a.oldZ=a.z
    advance(a,dt)
   }
   if(this.practice){
    // A practice bout never modifies progression or fires an interaction.
-   p.stamina=100
    this.lock=this.solo?null:this.stage[0]
-   i={attack:i.attack,block:i.block,dodge:i.dodge,x:i.x,z:i.z,yaw:this.solo?0:undefined}
+   i={attack:i.attack,repeatStrike:i.repeatStrike,line:i.line,charge:i.charge,block:i.block,dodge:i.dodge,x:i.x,z:i.z,yaw:this.solo?0:undefined}
   }
-  if(p.hp>0)this.control(dt,i)
+  if(p.hp>0)this.control(dt,i,incoming)
   else if(this.killing&&(this.delay-=dt)<=0)this.mode='dead'
   for(const a of active){
    if(a===p||a.hp<=0)continue
