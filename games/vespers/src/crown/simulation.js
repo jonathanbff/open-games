@@ -177,7 +177,7 @@ export class Campaign{
   this.solo=solo
   this.p.z=1.18
   const partner=this.stage[0]
-  partner.alert=true;partner.cooldown=1.12
+  partner.alert=true;partner.cooldown=.92
   partner.x=0;partner.z=-.96
   this.stage.forEach(a=>a.hidden=solo||a!==partner)
   this.lock=solo?null:partner
