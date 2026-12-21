@@ -10,7 +10,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-
 #world,main,.cover,.vignette,#dust{position:fixed;inset:0;width:100%;height:100%}
 #world{cursor:grab}
 main{transition:opacity .94s ease,visibility .94s;isolation:isolate}
-.cover{background:#090909 url(/art/dawn.jpg) center/cover no-repeat;z-index:-3}
+:root{--dawn-cover:url(/art/dawn.jpg)}
+.cover{background:#090909 var(--dawn-cover) center/cover no-repeat;z-index:-3}
 #dust{z-index:-2;pointer-events:none}
 .vignette{z-index:-1;background:radial-gradient(ellipse 43% 34% at 50% 48%,#05080cc2,#070b1259 71%,transparent 100%),linear-gradient(#080a0e35,transparent 19%,transparent 69%,rgba(4,5,7,.93)),radial-gradient(ellipse at 50% 46%,transparent 52%,#0006)}
 main.away{opacity:0;pointer-events:none;visibility:hidden}
@@ -123,3 +124,4 @@ body.reading .pause{visibility:hidden;opacity:0;transition:none}
 #prayer:not(.guided) p[lang]{font-size:clamp(17px,2.8vh,25px)}
 #prayer:not(.guided) small{font-size:12px;margin-top:1.35vh;opacity:.9}
 @media(max-height:500px){#prayer:not(.guided) small{display:none}}
+
