@@ -70,6 +70,15 @@ export const roads=[
  [world(2224,329),world(2735,-220),world(3374,-666),world(4040,-1082),northGate],
  [world(3840,1022),world(3650,472),world(3650,-430),world(3687,-1292),world(3735,-2290)]
 ]
+export function segment([x,z],[X,Z]){
+  const dx=X-x,dz=Z-z,len=hypot(dx,dz),u=dx/len,v=dz/len
+  return {x,z,len,u,v,a:-atan2(v,u),
+   pos:(t,d=0)=>[x+u*t-v*d,z+v*t+u*d],
+   dist:(px,pz)=>{
+     const i=px-x,j=pz-z,b=i*u+j*v,k=i*v-j*u
+     return k*k+max(0,-b,b-len)**2
+   }}
+}
 export const segments=roads.flatMap((line,i)=>line.slice(1).map((q,j)=>({...segment(line[j],q),i,j})))
 export const routeLines=[approach,across,fromForum]
 export const monuments=[
