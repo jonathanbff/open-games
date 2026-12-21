@@ -568,6 +568,13 @@ function waterfront(m,year,horn){
       for(let i=0;i<2;i++)beam(0,.809+i*.153,-.263,2.189,.14,.081,nut)
     })
   }
+  function lamp(x,z){
+    solid(x,z,.31,.31)
+    cyl(x,.42,z,.176,.84,'iron',iron,.141,8)
+    cyl(x,2.86,z,.114,5.72,'iron',steel,.068,8)
+    box(x,5.752,z+.47,.206,.151,1.13,'iron',iron)
+    box(x,5.683,z+.821,.183,.075,.362,'plain',white)
+  }
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
     // Keep the piles and lines wholly in the water, away from the walking mesh.
