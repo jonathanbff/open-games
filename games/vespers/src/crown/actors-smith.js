@@ -49,12 +49,21 @@ export function face(body,kind) {
     // The rolled cord of the mantle and a pair of aged, domed clasps.
     const b=bone(body,0,0,0,'Gorget clasps')
     for(const d of [-1,1]){
+      ellipse(b,hide,dark,.107*d,.489,-.205,.044,.041,.016)
       ellipse(b,brass,gold,.107*d,.489,-.219,.035,.035,.011)
       ellipse(b,iron,velvet,.107*d,.489,-.231,.018,.019,.009)
+      ring(b,brass,white,.107*d,.489,-.229,.024,.024,.0038,16)
+      b.stud(.107*d,.489,-.239,.005,brass,gold)
     }
     for(let i=0;i<=14;i++){
       const u=i/14
-      ring(b,brass,white,(2*u-1)*.109,.492-.055*sin(u*PI),-.227,.009,.005,.0021,8)
+      const x=(2*u-1)*.109,y=.492-.055*sin(u*PI),z=-.227-.009*sin(u*PI)
+      // Alternate the planes of the links so they interlock.
+      wire(b,brass,white,Array.from({length:9},(_,j)=>{
+        const a=TAU*j/8,dx=.0106*sin(a)
+        return [x+dx,y-.76*cos(u*PI)*dx+(i%2?.001:.005)*cos(a),
+          z+(i%2?.005:.001)*cos(a),.0022]
+      }),6)
     }
     b.finish()
     return {head:base,eyes:[]}
