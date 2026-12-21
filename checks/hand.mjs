@@ -62,6 +62,35 @@ const ids=p0.map((p,i)=>{
 })
 let faces=[]
 for(let i=0;i<tri.length;i+=3)faces.push([ids[tri[i]],ids[tri[i+1]],ids[tri[i+2]]])
+function subdivide(){
+ const next=[],adj=verts.map(()=>new Set()),edges=new Map()
+ const key=(i,k)=>i<k?i*100000+k:k*100000+i
+ function edge(i,k,h){
+   const id=key(i,k)
+   adj[i].add(k);adj[k].add(i)
+   if(!edges.has(id))edges.set(id,{i,k,h:[],id:verts.length+edges.size})
+   edges.get(id).h.push(h)
+   return edges.get(id).id
+ }
+ for(const [a,b,c] of faces){
+   const x=edge(a,b,c),y=edge(b,c,a),z=edge(c,a,b)
+   next.push([a,x,z],[x,b,y],[z,y,c],[x,y,z])
+ }
+ const moved=verts.map((p,i)=>p.map((pos,j)=>{
+   const n=adj[i].size,k=n===3?.15:.295/Math.max(n,1)
+   const a=pos.clone().multiplyScalar(1-n*k)
+   for(const v of adj[i])a.addScaledVector(verts[v][j],k)
+   return a
+ }))
+ for(const {i,k,h} of edges.values()){
+   moved.push(verts[i].map((v,j)=>{
+     const a=v.clone().add(verts[k][j]).multiplyScalar(h.length===2?.375:.5)
+     if(h.length===2)for(const x of h)a.addScaledVector(verts[x][j],.125)
+     return a
+   }))
+ }
+ verts.splice(0,verts.length,...moved);faces=next
+}
 subdivide()
 // Project the nail bed, joint creases and blood supply in rest space.
 const rest=verts.map(v=>v[0]),output=[],indices=faces.flat()
