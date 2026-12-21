@@ -115,7 +115,7 @@ function offlineMix(sites){
       let peak=0
       for(let i=0;i<left.length;i++){
         const t=i/rate
-        const gain=smoothstep(t,0,.34)*(1-smoothstep(t,duration-1.39,duration))
+        const gain=smoothstep(t,0,.34)*(1-smoothstep(t,duration-(duel?.09:1.39),duration))
         data[2*i]=left[i]*gain
         data[2*i+1]=right[i]*gain
         peak=Math.max(peak,Math.abs(data[2*i]),Math.abs(data[2*i+1]))
