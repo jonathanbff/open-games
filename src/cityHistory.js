@@ -57,6 +57,9 @@ const sequence = [
   ['fourth-crusade', 1204, 'April 1204', 'harbor', 'sack', 5, 101.87,
     'The sack of Constantinople',
     'In April 1204, the Fourth Crusade took Constantinople. Crusaders stripped precious metal from the sanctuary of Hagia Sophia.'],
+  ['recovery', 1261, '1261', 'walls', 'return', 5, 106.23,
+    'A Byzantine return',
+    'In 1261, Byzantine troops recovered the city. After more than half a century as a Latin cathedral, Hagia Sophia returned to Orthodox worship.'],
 ]
 
 const bibliography = {
