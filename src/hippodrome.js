@@ -334,6 +334,35 @@ export function hippodrome(m,year){
       for(let i=0;i<23;i++)for(const row of sigils[(i*i+3*i+Math.floor(i/3))%5])incise(i,...row)
     })
   }
+  function spindle(){
+    const height=present?3.5:5.65
+    cyl(0,.255,0,1.142,.51,stone,iv,1.03,24)
+    cyl(0,.571,0,.865,.158,stone,cream,.906)
+    cyl(0,.71,0,.49,.24,'metal',ver,.433)
+    around(3,j=>{
+      const color=[0x467365,0x537c6b,0x617e68][j]
+      const pitch=TAU*7.9
+      sheet(192,8,(u,v)=>{
+        const a=u*pitch,t=v*TAU
+        const x=.176+.116*cos(t)
+        return [x*sin(a),.776+u*height+.14*sin(t),x*cos(a)]
+      },'metal',color)
+      if(!present){
+        const y=.776+height
+        at(0,y,0,pitch,()=>{
+          sheet(17,9,(u,v)=>{
+            const a=TAU*v,rad=.118+.018*sin(11*u)
+            const slope=.68*u*u
+            return [rad*sin(a),1.2*u+sin(PI*u)*.177-slope*rad*cos(a),.166+.66*u*u+rad*cos(a)]
+          },'metal',color)
+          orb(0,1.23,.98,.189,.135,.317,'metal',color,9)
+          orb(0,1.28,1.17,.183,.082,.244,'metal',color,8)
+          orb(0,1.197,1.15,.144,.052,.245,'metal',ver,7)
+          for(const side of both)orb(side*.138,1.293,1.082,.034,.035,.036,'metal',black,6)
+        })
+      }
+    })
+  }
 
 
 
