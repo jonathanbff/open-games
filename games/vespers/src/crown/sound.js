@@ -44,4 +44,28 @@ export class KeepSound extends AbbeyAudio{
   super.reset()
   this.beat=0;this.clock=(this.ctx?.currentTime||0)+.1
  }
+ tone(f,end,duration,volume,pan=0,delay=0,filter=0,wet=false){
+  const c=this.ctx,at=c.currentTime+delay
+  const v=c.createGain(),p=c.createStereoPanner()
+  p.pan.value=pan
+  v.gain.setValueAtTime(.00001,at)
+  v.gain.linearRampToValueAtTime(volume,at+(filter?.008:.005))
+  v.gain.exponentialRampToValueAtTime(.00001,at+duration)
+  v.connect(p);p.connect(wet?this.bellBus:this.master)
+  let s
+  if(filter){
+   s=c.createBufferSource()
+   s.buffer=this.noise
+   const q=c.createBiquadFilter()
+   q.type='bandpass';q.Q.value=filter
+   q.frequency.setValueAtTime(f,at);q.frequency.exponentialRampToValueAtTime(end,at+duration)
+   q.connect(v)
+   s.playbackRate.value=.81+Math.random()*.23
+   this.play(s,q,at,Math.min(1.8,duration+.015))
+  }else{
+   s=c.createOscillator()
+   s.frequency.setValueAtTime(f,at);s.frequency.exponentialRampToValueAtTime(end,at+duration)
+   this.play(s,v,at,duration+.02)
+  }
+ }
 }
