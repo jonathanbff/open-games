@@ -41,6 +41,49 @@ const output=/*glsl*/`
   #include <colorspace_fragment>
 `
 
+function heavens(scene,uniforms) {
+  const mesh=new T.Mesh(new T.SphereGeometry(395,40,24),new T.ShaderMaterial({
+    uniforms,side:T.BackSide,depthWrite:false,
+    vertexShader:`
+      varying vec3 ray;
+      void main(){
+        ray=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      ${common}
+      varying vec3 ray;
+      uniform float hour;
+      void main(){
+        vec3 r=normalize(ray);
+        float h=max(r.y,0.), ds=distance(daystar,r);
+        vec3 horizon=vec3(1.66,.91,.68);
+        vec3 haze=mix(horizon,vec3(.61,.56,.76),smoothstep(.01,.33,h));
+        vec3 sky=mix(haze,vec3(.065,.19,.44),smoothstep(.12,.69,h));
+        sky=mix(vec3(.44,.44,.63),sky,smoothstep(-.16,.075,r.y));
+        // Two banks of stratocumulus, their lower edges catching the sunset.
+        vec2 p=r.xz/max(.09,h+.14)*vec2(3.7,6.2)+vec2(29.+hour*.009,7.);
+        float cloud=fbm(p+2.34*noise2d(p*.41));
+        float edge=fbm(p+vec2(.08,.42)+2.34*noise2d(p*.41));
+        float density=smoothstep(.43,.69,cloud)*smoothstep(.025,.19,h);
+        float glow=clamp((cloud-edge)*2.6+.81-.86*cloud,0.,1.);
+        vec3 clouds=mix(vec3(.29,.25,.385),vec3(1.66,.78,.52),glow);
+        clouds+=vec3(1.72,.82,.35)*exp(-3.2*ds)*(.82+glow);
+        sky=mix(sky,clouds,density);
+        float wisps=fbm(r.xz/max(.1,h+.03)*vec2(6.,23.)-hour*.008);
+        sky+=vec3(.54,.39,.29)*smoothstep(.49,.80,wisps)*smoothstep(.07,.23,h);
+        sky+=vec3(2.2,.83,.25)*exp(-ds*6.3)+vec3(5.,1.95,.49)*exp(-ds*28.);
+        sky+=vec3(18.,10.,4.6)*(1.-smoothstep(.014,.018,ds));
+        gl_FragColor=vec4(sky,1.);
+        ${output}
+      }`
+  }))
+  mesh.name='Last light above the pass'
+  mesh.renderOrder=-50
+  mesh.frustumCulled=false
+  scene.add(mesh)
+  return mesh
+}
 
 
 
