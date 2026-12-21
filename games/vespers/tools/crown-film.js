@@ -126,6 +126,7 @@ async function record(){
       events.push({frame,type,subject:a.kind||a.type})
   })
   game.newGame(1)
+  const playback=makePresentation(game)
   if(!preview){
     encoder=new VideoEncoder({
       output(chunk){const bytes=new Uint8Array(chunk.byteLength);chunk.copyTo(bytes);chunks.push(bytes)},
@@ -134,12 +135,18 @@ async function record(){
     encoder.configure(config)
   }
   const started=performance.now()
-  const selected=new Set([-66,47,89,340,435,508,606,706,1021,1099,1402,1446,1524,1563,1603,1628,1681,1705,1730])
+  const selected=new Set([-109,69,140,184,218,240,246,282,298,345,396,436,870,946,983,1056,1099,1134,
+    2352,2446,2546,2620,2670,3377,3408,3480,3556,3627,6172,6210,6260,6315,6367,6434,6473,6880,6938,6984,7038,7097,7160])
   async function take(i,name,key){
     const image=compose(frame)
     if(preview){
+      const plate=document.createElement('canvas')
+      plate.width=480;plate.height=270
+      const ctx=plate.getContext('2d')
+      ctx.drawImage(image,0,0,480,270)
+      ctx.fillStyle='white';ctx.fillText(name+' · '+i,9,260)
       const pic=new Image()
-      pic.src=image.toDataURL('image/jpeg',.92)
+      pic.src=plate.toDataURL('image/jpeg',.91)
       pic.alt=name+' · '+i
       $('contact').append(pic)
     }else{
@@ -162,18 +169,19 @@ async function record(){
     const draw=show&&(!preview||selected.has(i))
     if(i===0)stage.reset()
     if(!opening){
-      for(let step=0;step<2;step++){
-        if(show)mix?.at(frame+step*.5)
-        if(game.mode==='gifts')game.choose(game.zone)
-        const slain=game.zone===2&&game.boss.hp<=0
-        game.step(substep,slain?{}:champion.input(game,substep))
-      }
+      if(show)mix?.at(frame)
+      if(game.mode==='gifts')game.choose(game.zone)
+      const slain=game.zone===2&&game.boss.hp<=0
+      playback.beforeStep()
+      game.step(substep,slain?{}:champion.input(game,substep))
     }
-    stage.draw(game,dt,opening?'title':'play',opening?null:champion,draw)
+    const view=opening?game:playback.sample(1)
+    stage.draw(view,dt,opening?'title':'play',opening?null:champion,draw)
     if(!show)continue
     if(mix){
       mix.at(frame+.5)
       mix.sound.mix(dt,game)
+      if(!opening)mix.sound.footfalls(stage.contacts,view.p,stage.camera.rotation.y)
     }
     if(draw)await take(i,shot[2],i===shot[0])
     frame++
@@ -192,9 +200,9 @@ async function record(){
   const meta={width,height,fps,codec:config.codec,frames:frameCount,bytes:chunks.map(c=>c.length),pcm:pcm.byteLength,events}
   const file=new Blob([JSON.stringify(meta)+'\n',...chunks,pcm],{type:'application/octet-stream'})
   const link=document.createElement('a')
-  link.download='Ashen-Crown-HD.vrec'
+  link.download='Ashen-Crown-60.vrec'
   link.href=URL.createObjectURL(file)
-  link.textContent='Save Ashen-Crown-HD.vrec'
+  link.textContent='Save Ashen-Crown-60.vrec'
   $('saves').append(link)
   status('Rendered '+frameCount+' frames · '+duration+' s · '+(file.size/1e6).toFixed(1)+' MB · '+(game.boss.hp<=0?'King defeated':'Check the final encounter'))
 }
