@@ -137,7 +137,7 @@ function pause(){
 }
 let previous='title',journalFrom='play'
 function options(){
- const pairs=[['Move','W A S D'],['Look','Drag / Arrows'],['Strike · Hold for combo','J / Click'],['Guard · Time to parry','K / Right click'],['Evade','Space'],['Sprint','Shift'],['Lock target','Tab / L'],['Change target','R'],['Use','E'],['Flask','F'],['Radiance','Q'],['Map & journal','M'],['Hide interface','H'],['Save photo','C'],['Frame rate','P'],['Pause','Esc']]
+ const pairs=[['Walk','W A S D'],['Look','Drag / Arrows'],['Strike · Hold for combo','J / Click'],['Guard · Time to parry','K / Right click'],['Quickstep','Space'],['Run forward','Shift + W'],['Lock target','Tab / L'],['Change target','R'],['Use','E'],['Flask','F'],['Radiance','Q'],['Map & journal','M'],['Hide interface','H'],['Save photo','C'],['Frame rate','P'],['Pause','Esc']]
  const binds='<div class="keys">'+pairs.map(([k,v])=>'<div>'+k+' <kbd>'+v+'</kbd></div>').join('')+'</div>'
  menu('settings','The Ashen Crown','Controls',binds+
  '<div class="settings">'+tag('quality','Graphics · '+['Auto','High','Performance'][settings.graphics])+tag('sound','Sound · '+(audio.muted?'Off':'On'))+'</div>'+
