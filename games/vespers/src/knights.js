@@ -626,3 +626,68 @@ function step(leg,s,bob,lean) {
   return max(0,dz)
 }
 
+export function createKnight(isGuide=false) {
+  const root=new T.Group()
+  root.name=isGuide?'The cantor':'The wayfarer'
+  const {body,drape}=breastplate(root,isGuide)
+  const head=greatHelm(body,isGuide)
+  const arms=[sleeve(body,-1,isGuide),sleeve(body,1,isGuide)]
+  const legs=[leg(root,-1,isGuide),leg(root,1,isGuide)]
+  const cloth=mantle(body,isGuide)
+  const down=new T.Vector3(0,-1,0), reach=new T.Vector3(), from=new T.Vector3()
+  const inverse=new T.Quaternion()
+  let walk=0,run=0,turn=0,lastDistance=0,phase=isGuide?1.56:0
+  function update(dt,time,distanceWalked,speed,turnRate=0,bow=0) {
+    dt=min(.05,max(0,dt))
+    bow=sat(bow)
+    const motion=abs(speed)
+    walk+=(sat(motion/1.02)-walk)*(1-Math.exp(-dt*11))
+    run+=(smooth((motion-1.39)/1.35)-run)*(1-Math.exp(-dt*6))
+    turn+=(Math.tanh(turnRate*.5)-turn)*(1-Math.exp(-dt*7))
+    phase+=TAU*(distanceWalked-lastDistance)/(1.31+.36*run)
+    lastDistance=distanceWalked
+    const swing=cos(phase-.18)
+    const load=sin(phase-.12)
+    const breath=sin(time*2.15+(isGuide?1:0))
+    const idle=1-walk
+    const lean=-.024*load*walk+idle*(.007*sin(time*.85)+.008)
+    // The hip socket sits above the lower rim of the breastplate. Keep
+    // heels planted without forcing the resting knees into a squat.
+    const limitL=plant(legs[0],-1,phase,walk,run)
+    const limitR=plant(legs[1],1,phase+Math.PI,walk,run)
+    const bob=min(limitL,limitR,.998+.0008*breath-walk*(.032+.028*cos(phase*2-.26))-.009*bow)
+    const left=step(legs[0],-1,bob,lean)
+    const right=step(legs[1],1,bob,lean)
+    body.position.set(lean,bob-.051+.002*breath,.006+.038*bow)
+    body.rotation.set(-.072-.026*walk-.077*run+.009*breath-.356*bow,
+                        (.092+.036*run)*swing*walk+turn*.061+idle*(.055+.018*breath)-.069*bow,
+                        -.021*load*walk+turn*.058+idle*(.022+.006*breath))
+    drape(legs[0].thigh.rotation.x-body.rotation.x,legs[1].thigh.rotation.x-body.rotation.x)
+    head.rotation.set(.042+.017*breath+.011*walk*sin(phase*2)+.073*run-.345*bow,
+                       -.69*body.rotation.y+.052*sin(time*.82)+.25*turn-.031*bow,
+                       -.7*body.rotation.z+.018*sin(time*.63))
+    for(let i=0;i<2;i++) {
+      const s=i*2-1
+      const a=arms[i]
+      const raise=i===1?bow:0
+      a.upper.rotation.set(-.149+s*(.259+run*.218)*walk*cos(phase-.42)+.017*breath
+                              +s*.045*idle+.49*raise+.24*(bow-raise),
+                            s*.074,s*(.171+.037*walk+.018*load*walk*s-.033*raise))
+      a.arm.rotation.set(.415+.052*walk+run*.38+s*.072*walk*swing+s*.041*idle
+                            +.023*sin(time*1.74+s),s*.19,-s*.117)
+      if(raise>0) {
+        // Bring the right glove across the cuirass, giving the wrist a
+        // forward arc so that it clears the curved breastplate.
+        inverse.copy(a.upper.quaternion).invert()
+        from.copy(down).applyQuaternion(a.arm.quaternion)
+        reach.set(-.722,.606,-.343).applyQuaternion(inverse)
+        reach.lerpVectors(from,reach,raise)
+        reach.z-=.52*sin(raise*Math.PI)
+        a.arm.quaternion.setFromUnitVectors(down,reach.normalize())
+      }
+    }
+    cloth(dt,time,phase,walk,run,turnRate,left,right,arms,bow)
+  }
+  update(0,0,0,0,0)
+  return {root,update}
+}
