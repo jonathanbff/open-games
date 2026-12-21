@@ -110,6 +110,22 @@ test('holding the shield beyond the parry window costs stamina and cannot guard 
   assert.equal(p.hp, p.maxHp - 21)
 })
 
+test('a dodge buffered in hit stop resolves once and grants temporary protection', () => {
+  const { game, p, foe } = duel()
+  game.hitStop = .032
+  game.step(dt, { dodge: true })
+  assert.equal(p.action, 'idle')
+  runFor(game, .07)
+  assert.equal(p.action, 'dodge')
+  assert.equal(p.stamina, 79)
+  game.wound(p, 13, foe)
+  assert.equal(p.hp, p.maxHp)
+  runFor(game, .57)
+  assert.equal(p.action, 'idle')
+  assert.ok(p.z > 8)
+  game.wound(p, 13, foe)
+  assert.equal(p.hp, p.maxHp - 13)
+})
 
 
 
