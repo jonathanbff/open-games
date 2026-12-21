@@ -1,10 +1,54 @@
 import {AbbeyAudio} from '../audio.js'
 import {bearing,clamp,distance} from './simulation.js'
 
+// The short timber response and plate rattle sit under the blade's much
+// brighter, inharmonic ring. Each partial has its own damping time.
+const modes={
+ block:[[128,.34,.052],[241,.24,.039],[409,.19,.028],[1048,.15,.041],[2274,.104,.061],[3514,.054,.026]],
+ parry:[[204,.19,.041],[357,.12,.032],[837,.21,.095],[1402,.153,.137],[2439,.11,.083],[3781,.073,.058],[5694,.036,.043]],
+ plate:[[160,.32,.052],[253,.15,.063],[569,.18,.038],[944,.11,.057],[1783,.114,.032],[3428,.055,.024]]
+}
+const hissPeak=.129
+function steel(ctx,kind){
+ const sr=24000,hiss=kind==='hiss',parry=kind==='parry'
+ const buf=ctx.createBuffer(1,sr*(hiss?.3:parry?.68:.37),sr)
+ const samples=buf.getChannelData(0)
+ let low=0,mid=0,high=0
+ for(let i=0;i<samples.length;i++){
+  const t=i/sr,white=Math.random()*2-1
+  low+=(white-low)*.053;mid+=(white-mid)*.26;high+=(white-high)*.8
+  if(hiss){
+   // Turbulence grows and brightens with blade speed. The brightest
+   // fraction of the pass is just before the edge meets its target.
+   const speed=Math.exp(-((t-hissPeak)**2)/.0031)
+   samples[i]=speed*(.94*low+.53*(mid-low)+.196*speed*(high-mid))
+  }else{
+   const grit=(high-mid)*.79+(mid-low)*.68
+   const scrape=parry?.45:.12
+   samples[i]=grit*(1.19*Math.exp(-t/.014)+scrape*Math.exp(-((t-.035)**2)/.00065))+
+    .74*low*Math.exp(-t/.066)
+  }
+ }
+ if(!hiss){
+  for(const [freq,level,decay] of modes[kind]){
+   const w=2*Math.PI*freq*(.985+.03*Math.random())/sr
+   const fall=Math.exp(-1/(sr*decay))
+   let amplitude=level*(.82+.32*Math.random())
+   for(let i=0;i<samples.length;i++){
+    samples[i]+=Math.sin(w*i)*amplitude
+    amplitude*=fall
+   }
+  }
+ }
+ for(let i=0;i<samples.length;i++)
+  samples[i]=Math.tanh(samples[i])*Math.min(1,i/11,(samples.length-i)/230)
+ return buf
+}
+
 // Synthetic foley is scheduled against the audio clock, so a brief graphics
 // stall cannot stretch a steel impact or change a musical interval.
 export class KeepSound extends AbbeyAudio{
- constructor(){super();this.clock=.1;this.beat=0;this.sites=[]}
+ constructor(){super();this.clock=.1;this.beat=0;this.sites=[];this.cuts=new Map()}
  unlock(){
   if(this.ctx){super.unlock();return}
   super.unlock()
@@ -45,7 +89,18 @@ export class KeepSound extends AbbeyAudio{
  }
  reset(){
   super.reset()
+  this.cuts?.clear()
   this.beat=0;this.clock=(this.ctx?.currentTime||0)+.1
+ }
+ sample(kind,level,pan,rate,delay=0){
+  const c=this.ctx,bank=this.foley[kind]
+  const source=c.createBufferSource(),gain=c.createGain(),side=c.createStereoPanner()
+  source.buffer=bank[Math.floor(Math.random()*bank.length)]
+  source.playbackRate.value=rate
+  gain.gain.value=level;side.pan.value=pan
+  gain.connect(side);side.connect(this.playerBus)
+  this.play(source,gain,c.currentTime+delay)
+  return source
  }
  tone(f,end,duration,volume,pan=0,delay=0,filter=0,wet=false){
   const c=this.ctx,at=c.currentTime+delay
