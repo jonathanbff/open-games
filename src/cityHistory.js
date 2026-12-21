@@ -75,6 +75,9 @@ const sequence = [
   ['sultanahmet', 1617, '1609–1617', 'blueMosque', 'mosque', 6, null,
     'Two domes face one another',
     'Beside the old racecourse, the mosque of Sultan Ahmed rose opposite Hagia Sophia. Six minarets framed its cascade of domes.'],
+  ['fossati', 1849, '1845–1849', 'bridge', 'restore', 7, 139.38,
+    'A bridge and a restoration',
+    'A new bridge linked the old city to Galata. Nearby, the Fossati brothers repaired Hagia Sophia and recorded mosaics hidden under plaster.'],
 ]
 
 const bibliography = {
