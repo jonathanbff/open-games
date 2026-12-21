@@ -1,3 +1,4 @@
+import {residents} from './residents.js'
 import * as T from 'three'
 import fragmentShader from './city.frag?raw'
 import {skin} from './shell.js'
@@ -194,6 +195,8 @@ export async function exterior(renderer,base){
  const depth=new T.ShaderMaterial({vertexShader,side:T.DoubleSide,colorWrite:false,uniforms:U,
    fragmentShader:`varying vec2 U;varying vec4 shade;uniform sampler2D foliageMap;
    void main(){if(shade.a>65.5&&shade.a<66.5&&texture2D(foliageMap,U).a<.52)discard;gl_FragColor=vec4(1.);}`})
+ const neighbours=residents(renderer,U,base,fragmentShader)
+ scene.add(neighbours.scene)
  const vault=sky(U),life=livingCity(U);scene.add(vault,life.group)
  const landscape=new T.Group()
  for(const g of terrain())landscape.add(new T.Mesh(g,mat))
@@ -274,7 +277,7 @@ export async function exterior(renderer,base){
     renderer.setRenderTarget(target);renderer.render(scene,cam)
  }
  let closed=false
- function prepare(camera){
+ function prepare(camera,time=U.time.value){
    if(closed){U.inside.value=1;return 0}
    const eye=camera.position
    const out=outdoor(eye)
@@ -300,7 +303,7 @@ export async function exterior(renderer,base){
        if(l)lanterns[j].set(l.x,l.y,l.z)
        else lanterns[j].set(0,-500,0)
      }
-     scene.overrideMaterial=depth;vault.visible=life.group.visible=false
+     scene.overrideMaterial=depth;vault.visible=life.group.visible=neighbours.scene.visible=false
      active.shore.visible=landscape.visible=ocean.visible=arrows.visible=false
      if(next){
        shadowOrigin.copy(eye)
@@ -313,9 +316,11 @@ export async function exterior(renderer,base){
    const [w,h]=ws(eye.x,eye.z)
    active.shore.visible=out&&h<(-210-w*.235)
    arrows.visible=guided&&out
+   neighbours.update(active.index,eye,out&&cityOpen(activeYear),time)
    life.update(eye,out&&cityOpen(activeYear),U.time.value)
    return out?2:1
  }
  let guided=false
- return {select,prepare,scene,shut(value){closed=value},get guided(){return guided},guide(value){guided=value}}
+ return {select,prepare,scene,people:neighbours.enable,shut(value){closed=value},get guided(){return guided},guide(value){guided=value}}
 }
+
