@@ -34,6 +34,18 @@ const status=$('message'),direction=new Vector3(),fromEye=new Vector3()
 // The title art remains visible while the GPU warms up. It is retired on entry.
 const motes=$('dust'),ctx=motes.getContext('2d')
 let sparks=Array.from({length:107},()=>[Math.random(),Math.random(),Math.random(),Math.random()])
+function title(time){
+  if(paused||running)return
+  if(motes.width!==innerWidth||motes.height!==innerHeight){motes.width=innerWidth;motes.height=innerHeight}
+  ctx.clearRect(0,0,innerWidth,innerHeight)
+  for(const [x,y,r,q] of sparks){
+    const X=x*innerWidth+Math.sin(time*.00048+q*22)*13
+    const Y=((y+1-time*.000018*(r+.3)%1)%1)*innerHeight
+    ctx.fillStyle='rgba(255,214,157,'+(r*.52*(.55+.45*Math.sin(q*42+time*.0013)))+')'
+    ctx.beginPath();ctx.arc(X,Y,r*1.37+.28,0,6.29);ctx.fill()
+  }
+  requestAnimationFrame(title)
+}
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(title)
 function showInfo(keys){
   $('keys').hidden=!keys;$('history').hidden=keys;dialog.showModal()
