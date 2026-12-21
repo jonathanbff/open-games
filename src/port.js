@@ -516,6 +516,49 @@ function waterfront(m,year,horn){
     }
   }
 
+  function ferry(x,z,direction,L,stripe=0x176d8e){
+    at(x,-1.10,z,direction,()=>{
+      // Twin lower hulls, inclined wheelhouse glazing, roof ventilators,
+      // antennas and rails. Representative passenger ferry, without branding.
+      const w=L*.147
+      for(const s of signs){
+        for(const t of signs){
+          face(19,3,(u,v)=>[L*(-.498+.982*u+.04*v),-.84+v*L*.108,
+            s*w*.715+t*w*(.227+.043*v)*(1-.97*pow(u,6))],'plain',blue)
+        }
+        face(19,1,(u,v)=>[L*(-.458+.982*u),-.84+L*.108+v*.372,w*(.715*s+(v-.5)*.54*(1-.97*pow(u,6)))],'plain',white)
+      }
+      const top=L*.099
+      box(-L*.028,top-.93,0,.91*L,1.86,2*w,'plain',white)
+      box(-L*.04,top-1.362,0,.88*L,.46,2*w+.14,'plain',stripe)
+      for(const s of signs){
+        const a=.451*L
+        for(let i=-5;i<=5;i++)panel(i*a*.134,top-.699,s*(w+.023),L*.033,.46,'pane',blue)
+        for(let i=-11;i<=10;i++){
+          bar([i*L*.038,top,s*w*.99],[i*L*.038,top+.92,s*w*.99],.043,white,4)
+        }
+        for(const y of [.47,.9])bar([-.42*L,top+y,s*w*.99],[.389*L,top+y,s*w*.99],.048,white)
+      }
+      for(let i=0;i<2;i++){
+        const y=top+2.86*i,W=w*(.871-i*.23),length=L*(.749-.222*i)
+        box(0,y+.257,0,length,.514,W*2,'plain',white)
+        box(0,y+2.361,0,length,.72,W*2,'plain',white)
+        box(0,y+1.323,0,length,1.86,W*1.996,'pane',blue)
+        for(const s of signs){
+          for(let j=-6;j<=6;j++)box(length*j/12,y+1.264,W*s,.173,2.41,.21,'plain',white)
+          box(0,y+2.847,W*s,length+.482,.17,.293,'iron',steel)
+        }
+        box(0,y+2.74,0,length+.378,.284,W*2+.306,'plain',white)
+      }
+      for(const s of signs){
+        cyl(-L*.166,top+6.54,s*2.56,.671,2.62,'iron',steel,.671,8)
+        cyl(-L*.166,top+7.76,s*2.56,.707,.448,'iron',horn?stripe:iron,.704,8)
+      }
+      cyl(0,top+8.1,0,.174,5.5,'iron',steel,.088,7)
+      box(0,top+9,0,.475,.463,3,'plain',white)
+      m.sphere(1.45,top+6.38,0,.673,.733,.673,'plain',white,8)
+    })
+  }
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
     // Keep the piles and lines wholly in the water, away from the walking mesh.
