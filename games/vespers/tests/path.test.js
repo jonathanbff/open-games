@@ -130,4 +130,16 @@ test('both bends are tangent, reversible and clear of the guide across the lane'
   }
 })
 
+test('equal inputs give equal motion at 30, 60 and 120 Hz', () => {
+  function simulate(hz) {
+    const p = new Procession()
+    for (let i = 0; i < hz * 21; i++) {
+      if (i === 10 * hz) assert.ok(p.light())
+      p.update(1 / hz, i / hz < 18 ? 1.9 : -1.25, i / hz < 13 ? .5 : -.2)
+    }
+    return p
+  }
+  assert.deepEqual(simulate(30), simulate(60))
+  assert.deepEqual(simulate(60), simulate(120))
+})
 
