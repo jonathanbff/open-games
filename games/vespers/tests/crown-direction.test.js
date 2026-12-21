@@ -98,6 +98,25 @@ test('the incoming and counter marks show opposite lines and a timed tap only fi
   }
 })
 
+test('the late block cue becomes a riposte cue and accepts a tap during impact freeze', () => {
+  const { game, p, foe } = duel()
+  const weapon = weaponInput()
+  weapon.pick('left')
+  windUp(foe, 'left')
+  const cue = readWeapon(game, weapon)
+  assert.equal(cue.signal, 'block')
+  assert.equal(cue.defense, true)
+  until(game, () => p.action === 'parry', { line: 'left', block: true })
+  assert.equal(readDuel(game).signal, 'riposte')
+  assert.ok(game.hitStop > 0)
+  weapon.press(true)
+  readWeapon(game, weapon)
+  weapon.release()
+  for (let i = 0; i < 15; i++) readWeapon(game, weapon)
+  assert.equal(p.action, 'attack')
+  assert.equal(p.riposte, true)
+  assert.ok(!game.riposteTime)
+})
 
 
 
