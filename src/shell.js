@@ -62,6 +62,17 @@ export function shell(m,year){
       },early?'ashlar':k,early?(j%2?limestone:ivory):(j%2?red:ivory))
     }
   }
+  function haunches(w,top,y,r,rise,z,depth,k,c){
+    // Stock over an open arch, returning to its curved soffit.
+    for(const s of signs){
+      surface(22,1,(u,t)=>{
+        const h=y+rise*sin(PI*u)
+        return [r*cos(u*PI),h+(top-h)*t,z+depth*s/2]
+      },k,c)
+      if(w>2*r)box(s*(w/4+r/2),(y+top)/2,z,w/2-r,top-y,depth,k,c)
+    }
+    surface(22,1,(u,t)=>[r*cos(PI*u),y+rise*sin(PI*u),z+depth*(t-.5)],k,c)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
