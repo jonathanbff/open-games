@@ -70,6 +70,33 @@ function room(ctx) {
   return reverb;
 }
 
+// Render a small bank of distinct impacts. Each contains a hard heel, a softer
+// delayed sole, low stone resonance and short, irregular leather friction.
+function boot(ctx) {
+  const sr=24000, buf=ctx.createBuffer(1,sr*.38,sr);
+  const data=buf.getChannelData(0);
+  const sole=rand(.039,.069), pitch=rand(.91,1.09);
+  let rumble=0, mid=0, grit=0;
+  for(let i=0;i<data.length;i++) {
+    const t=i/sr, s=Math.max(0,t-sole), white=noise();
+    rumble+=(white-rumble)*.049;
+    mid+=(white-mid)*.19;
+    grit+=(white-grit)*.66;
+    const heel=ease(t/.0015)*Math.exp(-t/.052);
+    const toe=ease(s/.0025)*Math.exp(-s/.044);
+    const click=ease(t/.0006)*Math.exp(-t/.009)+.5*ease(s/.0012)*Math.exp(-s/.014);
+    const grain=ease(t/.041)*Math.exp(-t/.074)*(.71+.27*Math.sin(142*t));
+    const resonant=.22*Math.sin(TAU*pitch*96*t)
+      +.14*Math.sin(TAU*pitch*157*t)+.064*Math.sin(TAU*pitch*261*t);
+    data[i]=Math.tanh(
+      heel*(resonant+1.12*rumble+.6*mid)
+      +toe*(.12*Math.sin(TAU*119*pitch*s)+.95*rumble+.48*mid)
+      +click*(.58*(grit-mid)+.11*Math.sin(TAU*685*t))
+      +grain*(.36*(mid-rumble)+.14*(grit-mid))
+    )*ease((.38-t)*32);
+  }
+  return buf;
+}
 
 
 
