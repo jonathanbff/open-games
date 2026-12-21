@@ -56,6 +56,19 @@ function height(x,z,d=coast(x,z)){
 function pathLength(path){
   return path.slice(1).reduce((total,[x,z],i)=>total+hypot(x-path[i][0],z-path[i][1]),0)
 }
+function trace(path,step,fn){
+  let passed=0
+  const length=pathLength(path)
+  for(let j=1;j<path.length;j++){
+    const [x,z]=path[j-1],dx=path[j][0]-x,dz=path[j][1]-z
+    const dist=hypot(dx,dz),count=Math.ceil(dist/step),yaw=-atan2(dz,dx)
+    for(let i=0;i<count;i++){
+      const p=(i+.5)/count
+      fn(x+p*dx,z+p*dz,yaw,dist/count,(passed+p*dist)/length,i)
+    }
+    passed+=dist
+  }
+}
 const cream=0xecd6a9,sand=0xd3ad78,ivory=0xffebbc,chalk=0xf0e0c4,stone=0xbca486,
       shadow=0x423a34,oak=0x814122,red=0xad492e,tile=0xbd6041,lead=0x607982,
       bronze=0x574337,gold=0xfcbb3d,water=0x368e96,green=0x284535
