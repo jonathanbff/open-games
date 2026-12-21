@@ -94,6 +94,10 @@ export function chronicle(dialog,{showBuilding,walk}){
   const compare=$('Compare')
   const current=()=>cityEvents[index]
   const ended=()=>index===last&&elapsed>=voice.duration(index)-.001
+  function comparisonAvailable(){
+    compare.hidden=!index||!scene?.compare
+    if(!compare.hidden)compare.setAttribute('aria-label','Hold to compare with '+cityEvents[index-1].date)
+  }
   function pause(){
     after(false)
     request++;voice.pause()
