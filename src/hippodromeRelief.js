@@ -112,3 +112,53 @@ export function theodosianRelief(m,side){
  }
 }
 
+// The surviving flat upper jaw informs the branching silhouette. Erosion
+// and patination are conjectural. The modern shaft retains its broken top.
+export function serpent(m,broken){
+ const y=.721,h=broken?3.53:5.46
+ m.cyl(0,.139,0,1.13,.278,'stone',worn,1.073,32)
+ m.skin(0,0,0,[[1.065,.277],[1.079,.306],[1.05,.348],[.912,.382],[.9,.607],[.846,.642],[.382,.643],[.335,.727]],'stone',edge,36)
+ m.ring(0,.62,0,.812,.031,'stone',pale,30)
+ m.cyl(0,.655,0,.413,.075,'metal',0x5b5842,.389,28)
+ const pitch=TAU*29/3
+ // Three joined coils with an outward taper and subtle cast irregularity.
+ const patina=[0x427566,0x497461,0x52796d], lip=0xa78d55,black=0x233732
+ for(let j=0;j<3;j++)m.at(0,y,0,j*TAU/3,()=>{
+   const C=patina[j]
+   m.surface(265,10,(u,v)=>{
+     const a=pitch*u,t=v*TAU
+     const radius=.151+.039*u+.084*cos(t)+.0028*sin(7*a+2*t)
+     return [radius*sin(a),h*u+h*.0197*sin(t),radius*cos(a)]
+   },'metal',C)
+   if(broken)return
+   m.at(0,h,0,pitch,()=>{
+     // Each neck bends out then levels into a broad, flat muzzle.
+     const sweep=[
+       [.19,-.046,.086,.11],[.19,.164,.112,.012],[.191,.344,.111,.012],
+       [.248,.515,.115,.034],[.375,.702,.126,.061],[.541,.861,.151,.098],
+       [.729,.946,.175,.123],[.914,.979,.169,.127],[1.04,.995,.124,.102]
+     ]
+     m.surface(14,sweep.length-1,(u,v,i,k)=>{
+       const [z,a,w,dh]=sweep[k],t=TAU*u
+       return [w*sin(t),a-dh*cos(t),z+w*cos(t)*(1-v)]
+     },'metal',C)
+     for(const lower of [false,true]){
+       const jaw=lower?[[.753,.88,.141,.045],[.965,.827,.181,.069],[1.201,.728,.146,.058],[1.372,.703,.104,.051],[1.42,.701,.029,.021]]:
+         [[.745,1,.158,.109],[.941,1.042,.196,.144],[1.13,1.051,.194,.132],[1.317,1.04,.149,.091],[1.449,.998,.128,.064],[1.494,.987,.051,.037],[1.495,.985,0,0]]
+       m.surface(14,jaw.length-1,(u,v,i,k)=>{
+         const [z,a,w,d]=jaw[k],t=TAU*u
+         return [w*sin(t),a+d*cos(t),z]
+       },'metal',lower?0x577666:C)
+     }
+     for(const s of sides){
+       m.sphere(s*.178,1.084,1.052,.031,.061,.066,'metal',0x876f43,9)
+       m.sphere(s*.198,1.084,1.052,.018,.043,.044,'metal',black,9)
+       m.sphere(s*.094,1.062,1.39,.019,.014,.034,'metal',black,7)
+       m.rod([s*.154,1.121,.945],[s*.163,1.138,1.159],.024,'metal',0x7b8964,6,.011)
+       m.rod([s*.096,.943,1.338],[s*.094,.865,1.31],.02,'metal',lip,6,.004)
+       m.rod([0,.839,1.371],[s*.038,.805,1.517],.017,'metal',lip,6,.006)
+     }
+     m.rod([0,.892,.93],[0,.839,1.371],.026,'metal',lip,8,.019)
+   })
+ })
+}
