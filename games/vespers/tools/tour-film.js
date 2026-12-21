@@ -57,4 +57,77 @@ function title(index,s){
 const bits=[],lights=[],tracks=[]
 let error,encoder,out=0
 const config={width,height,framerate:fps,bitrate:30000000,latencyMode:'realtime',codec:'avc1.64002a',avc:{format:'annexb'}}
+async function record(){
+  const world=await openWorld(canvas)
+  await document.fonts.load('65px Cinzel','VESPERS')
+  if(!preview){
+    encoder=new VideoEncoder({
+      output(chunk){const bytes=new Uint8Array(chunk.byteLength);chunk.copyTo(bytes);bits.push(bytes)},
+      error(e){error=e}
+    })
+    encoder.configure(config)
+  }
+  const start=performance.now()
+  for(const index of chapters){
+    report('Entering '+lands[index].name)
+    await yieldFrame()
+    world.enter(index)
+    world.resize(preview?width/2:width,preview?height/2:height,false)
+    const records=[]
+    for(let i=0;i<count;i++){
+      const t=(preview?i:records.length)/fps
+      const chime=world.step(1/fps,0,0,i>=36)
+      if(!preview&&portrait&&!shots[index].some(([a,b])=>a<=i&&i<b))continue
+      if(chime)lights.push(out)
+      if(preview&&![0,224,449,650,810,868].includes(i))continue
+      const {player:p,guide:g,progress,lit}=world.route
+      records.push({time:t,distance:p.distance,speed:p.speed,guideDistance:g.distance,guideSpeed:g.speed,chime,progress,lit})
+      world.draw()
+      if(preview){
+        const pic=new Image()
+        pic.src=canvas.toDataURL('image/jpeg',.94)
+        pic.alt=lands[index].name+' / '+t.toFixed(1)
+        $('contact').append(pic)
+        continue
+      }
+      const frame=new VideoFrame(title(index,t),{timestamp:Math.round(out*1e6/fps),duration:Math.round(1e6/fps)})
+      encoder.encode(frame,{keyFrame:i%60===0||(portrait&&shots[index].some(([a])=>a===i))})
+      frame.close()
+      out++
+      if(out%15===0){
+        report(lands[index].name+' · '+out+' / '+(fps*duration*chapters.length)+' frames · '+Math.round((performance.now()-start)/1000)+' s elapsed')
+        await yieldFrame()
+      }
+      while(encoder.encodeQueueSize>5&&!error)await yieldFrame()
+      if(error)throw error
+    }
+    if(!preview){
+      if(records.length!==duration*fps)throw Error('Incomplete chapter')
+      await encoder.flush()
+      report('Mixing '+lands[index].name)
+      const track=await soundtrack(records,duration,a=>atmosphere(a,index))
+      const data=new Float32Array(await track.arrayBuffer())
+      for(let j=0;j<data.length;j++){
+        const t=j/(48000*2)
+        data[j]*=smoothstep(t,0,.48)*(1-smoothstep(t,duration-1,duration))
+      }
+      tracks.push(data)
+    }
+  }
+  if(preview){
+    canvas.hidden=true
+    report('Contact sheet complete')
+    return
+  }
+  encoder.close()
+  if(bits.length!==out||lights.length!==chapters.length)throw Error('Incomplete render '+[bits.length,out,lights])
+  const pcm=new Blob(tracks)
+  const meta={width,height,fps,codec:config.codec,frames:out,lights,chimes:lights,bytes:bits.map(x=>x.byteLength),pcm:pcm.size}
+  const file=new Blob([JSON.stringify(meta)+'\n',...bits,pcm],{type:'application/octet-stream'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(file);a.download=label+'.vrec'
+  a.textContent='Save '+label
+  $('saves').append(a)
+  report('Rendered '+out+' frames · '+config.codec+' · '+(file.size/1e6).toFixed(1)+' MB · chimes '+lights.join(', '))
+}
 record().catch(e=>{report('Render failed · '+e.message);console.error(e)})
