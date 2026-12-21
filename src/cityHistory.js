@@ -54,6 +54,9 @@ const sequence = [
   ['west-fall', 989, '989', 'sophia', 'collapse', 5, 93.93,
     'The western arch falls',
     'An earthquake brought down the western arch and part of the dome. An Armenian architect named Trdat helped rebuild them.'],
+  ['fourth-crusade', 1204, 'April 1204', 'harbor', 'sack', 5, 101.87,
+    'The sack of Constantinople',
+    'In April 1204, the Fourth Crusade took Constantinople. Crusaders stripped precious metal from the sanctuary of Hagia Sophia.'],
 ]
 
 const bibliography = {
