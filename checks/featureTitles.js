@@ -7,6 +7,14 @@ export function titles(c,t,pt,cover){
  const lang=(en,br)=>pt?br:en
  const scale=(start,end)=>ease((t-start)/.26)*ease((end-t)/.25)
  c.save();c.scale(k,k)
+ const label=(words,x,y,px,color=milk,limit=828,track=0,classic=false,bold=800)=>{
+    c.save();c.textAlign='center';c.textBaseline='middle'
+    c.font=(classic?700:bold)+' '+px+'px "'+(classic?'Cinzel':'Manrope Variable')+'"'
+    c.letterSpacing=track+'px'
+    c.fillStyle=color;c.translate(x+track/2,y)
+    c.shadowColor='#03060acc';c.shadowBlur=11*k;c.shadowOffsetY=4*k
+    c.scale(Math.min(1,limit/c.measureText(words).width),1);c.fillText(words,0,0);c.restore()
+ }
  const church=lang('HAGIA SOPHIA','SANTA SOFIA')
  if(cover){
     shade(1248,604,.91)
