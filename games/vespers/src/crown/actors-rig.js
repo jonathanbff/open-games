@@ -182,7 +182,8 @@ function bone(parent,x,y,z,name) {
       const u=i/count, v=j/rows
       const [x,y,z,tone=1]=fn(j,u,v)
       xyz.push(x,y,z); rgb.push(tint[0]*tone,tint[1]*tone,tint[2]*tone)
-      uv.push(u0+.49*u,v0+.49*v)
+      if(mat===strap)uv.push(.005+.49*v,(469+38*u)/512)
+      else uv.push(u0+.49*u,v0+(mat===hide?.397:.49)*v)
       if (i<count && j<rows) {
         const a=first+j*(count+1)+i,b=a+count+1
         idx.push(a,b,a+1,b,b+1,a+1)
