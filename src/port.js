@@ -37,6 +37,108 @@ function waterfront(m,year,horn){
     }
   }
 
+  // A broad-bellied merchant hull with rising ends, individual strakes,
+  // upper wales and a curved deck. The waterline is -1.1 relative to land.
+  function coaster(x,z,angle,L,rig,paint=clay,near=false){
+    at(x,-1.1,z,angle,()=>{
+      const W=L*.128,N=near?25:13
+      const sheer=t=>L*(.056+.067*pow(abs(t),3)+.009*t)
+      const beamAt=t=>W*max(0,1-t*t)*(.99-.065*t)
+      const hull=(u,v,side,flare=0)=>{
+        const t=2*u-1
+        return [L*.5*t*(.89+.11*v),-L*.086*(1-v)+sheer(t)*v,
+          side*(beamAt(t)*(.41+.67*sin(v*1.98))+flare)]
+      }
+      const strips=near?12:6
+      for(const s of signs){
+        for(let k=0;k<strips;k++){
+          const pigment=k===strips-1?paint:k===strips-2?pine:k<strips*.43?tar:pick([0x845133,0x925f37,0x745035,0x8e5f42])
+          face(N,1,(u,v)=>hull(u,(k+v)/strips,s,v*.019),'timber',pigment)
+        }
+        for(const [v,c] of [[.7,tar],[.86,nut],[.97,bone]]){
+          face(N,1,(u,q)=>hull(u,v+q*.032,s,.047),'timber',c)
+        }
+        face(N,1,(u,v)=>hull(u,1,s,.067-.184*v),'timber',tar)
+        if(near&&L>9)for(let j=1;j<17;j++){
+          const p=hull(j/17,.54,s,.015),q=hull(j/17,.98,s,.048)
+          bar(p,q,.059,tar,5)
+          const t=hull(j/17,.9,s,.05)
+          m.sphere(...t,.039,.039,.039,'iron',iron,4)
+        }
+        const stem=[s*L*.497,sheer(s)*.94,0]
+        bar([s*L*.44,-.05*L,0],stem,L*.011,tar,6,L*.007)
+        bar(stem,[s*L*.502,sheer(s)+L*.035,0],L*.009,oak,7,L*.006)
+      }
+      face(N,1,(u,v)=>{
+        const t=u*2-1
+        return [t*L*.488,sheer(t)*.83,(2*v-1)*beamAt(t)]
+      },'timber',oak)
+      if(!rig){
+        for(let i=-2;i<=2;i++)beam(i*L*.144,sheer(i*.288)*.91,0,L*.05,.064,beamAt(i*.288)*1.89,pine)
+        bar([-L*.34,L*.085,-W*.51],[L*.28,L*.077,W*.51],.043,nut)
+        return
+      }
+      // Side steering oars, cargo hatch, stern shelter and standing rigging.
+      for(const s of signs){
+        bar([.362*L,.147*L,s*W*.53],[.469*L,-.035*L,s*W*.874],L*.0045,oak)
+        bar([.423*L,.042*L,s*W*.733],[.477*L,-.038*L,s*W*.884],L*.008,oak,6,L*.014)
+        beam(L*.182,L*.06,s*W*.48,L*.233,.142,.136,tar)
+      }
+      beam(L*.18,L*.059,0,L*.224,.078,W*.94,tar)
+      if(near)for(let j=-3;j<=3;j++)beam(L*.18+j*L*.031,L*.065,0,.075,.071,W*.959,pine)
+      const poles=[[.28,.142],[.389,.154]]
+      for(const [t,h] of poles)for(const s of signs)bar([L*t,.05*L,s*W*.41],[L*t,h*L,s*W*.41],.073)
+      face(5,8,(u,v)=>[(.268+.136*u)*L,L*(.139+u*.016+sin(v*PI)*.018),(v-.5)*W*1.02],'linen',paint)
+      const head=[L*.012,L*.691,0]
+      bar([-.065*L,.047*L,0],head,.0101*L,nut,9,.0041*L)
+      for(const s of signs){
+        for(const t of [-.18,-.117,.123,.172]){
+          const p=hull(.5+t/2,.935,s,.02)
+          cord(p,head,near?.034:.04,tar)
+          bar(p,[p[0],p[1]+.43,p[2]],.062,nut)
+        }
+        cord([s*.462*L,sheer(s),0],head,.036,nut)
+      }
+      // Settee sail. Its long inclined yard crosses the mast near the middle.
+      // The luff remains short but visible. Moored ships carry furled cloth.
+      const point=(u,v)=>{
+        const h=.246+.59*u,foot=.134+.029*u
+        const drop=rig==='furled'?.036+.021*abs(sin(29*u)):(h-foot)
+        return [(-.44+.984*u+v*(rig==='furled'?0:.106-.268*u))*L,(h-v*drop)*L,
+          L*(.014+sin(PI*u)*sin(PI*v)*.102*(rig==='furled'?.09:1)+.0031*sin(PI*14*u)*v)]
+      }
+      const yard0=point(-.039,0),yard1=point(1.027,0)
+      bar(yard0,point(.54,0),.004*L,oak,8,.006*L)
+      bar(point(.54,0),yard1,.006*L,oak,8,.0033*L)
+      for(const u of [.365,.553,.677])cord(head,point(u,0),near?.034:.043)
+      cord(yard0,[-L*.48,sheer(-1),0],.032)
+      if(rig==='furled'){
+        face(33,4,(u,v)=>point(u,v),'linen',linen)
+        for(let i=0;i<=14;i++)cord(point(i/14,0),point(i/14,1),.042,nut)
+      }else{
+        for(let i=0;i<13;i++){
+          const color=i===1||i===11?paint:i%3===0?0xe7d4b3:0xf2e0be
+          face(near?4:2,near?10:4,(u,v)=>point((i+u)/13,v),'linen',color)
+        }
+        for(let i=0;i<13;i++){
+          cord(point(i/13,0),point((i+1)/13,0),.042,nut)
+          cord(point(i/13,1),point((i+1)/13,1),.035,rope)
+        }
+        for(const u of [0,1]){
+          cord(point(u,1),point(u,0),.039)
+          cord(point(u,1),[(u-.5)*.886*L,sheer(2*u-1),W*.26],.039)
+        }
+        for(const v of [.64,.807]){
+          for(let i=0;i<13;i++)cord(point(i/13,v),point((i+1)/13,v),.023,0xc8af89)
+          if(near)for(let i=1;i<13;i++){
+            const [x,y,z]=point(i/13,v)
+            cord([x,y,z],[x+.036,y-.201,z+.086],.016,nut)
+          }
+        }
+      }
+      cord(yard1,[L*.425,L*.12,-W*.23],.028,nut)
+    })
+  }
   function coil(x,z){
     for(let i=0;i<6;i++){
       m.ring(x,.061+(i>3?.047:0),z,.236+.041*(i%4),.024,'linen',rope,12)
