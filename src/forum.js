@@ -152,6 +152,24 @@ export function forum(m,year){
    }
    b(x,y+h-.135,z,r*2.69,.285,r*2.69,'stone',cream)
  }
+ function vendor(x,z,paint,packed=false){
+   at(x,0,z,0,()=>{
+     foot(0,0,4.21,2.59)
+     for(const s of sides)for(const t of sides)b(s*1.998,1.37,t*1.23,.1,2.74,.1,'timber',oak)
+     b(0,2.75,0,4.44,.128,.146,'timber',wood)
+     for(let i=0;i<6;i++){
+       f(2,6,(u,v)=>[(i+u-3)*.74,2.68+.41*sin(v*PI)+.04*sin(PI*u),v*3-1.5],'linen',i%2?paint:cream)
+       f(4,1,(u,v)=>[(i+u-3)*.74,2.681-v*(.18+.059*sin(u*PI)),-1.5],'linen',i%2?paint:cream)
+     }
+     b(0,.49,-.54,3.65,.909,1.18,'timber',wood)
+     b(0,.96,-.54,3.93,.081,1.29,'timber',oak)
+     for(const s of sides){
+       skin(s*1.38,1,-.71,[[.12,0],[.21,.22],[.22,.42],[.104,.57],[.092,.642],[.115,.68],[.081,.71]],'plaster',packed?limestone:clay,9)
+       c(s*1.38,1.686,-.71,.091,.01,'plain',dark,.091,8)
+     }
+     for(let i=0;i<4;i++)b(.1,1.067+i*.145,-.45,1.86,.143,.97,'linen',i%2===1?paint:base,[0,.048*i,0])
+   })
+ }
 
 
  column()
