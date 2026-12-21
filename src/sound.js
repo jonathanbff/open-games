@@ -104,6 +104,11 @@ export class Acoustics{
     })
     this.origin=start-offset
   }
+  next(){
+    const t=this.origin==null?canticles[this.cue].start:Math.max(0,this.ctx.currentTime-this.origin)%duration
+    const i=canticles.findIndex(c=>c.start>t+.12)
+    this.chant(i<0?0:i)
+  }
   mute(s){
     this.muted=s
     if(this.master)this.master.gain.setTargetAtTime(s?0:.81,this.ctx.currentTime,.07)
