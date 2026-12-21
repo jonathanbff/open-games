@@ -1,0 +1,26 @@
+// The Augustaion, south of the Great Church. Dimensions in metres.
+// See notes/city.md for texts, proposed locations, and limits of the evidence.
+import {PI, TAU, sin, cos, rng} from './model.js'
+export function square(m,year){
+  const late=year===1453,rand=rng(204+year),both=[-1,1]
+  const at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),skin=m.skin.bind(m)
+  const cyl=m.cyl.bind(m),orb=m.sphere.bind(m),sheet=m.surface.bind(m)
+  const iv='stone',cut='ashlar',white=0xfffaed
+  const clayTile=0xc17451,pewter=0x94a3ad,iron=0x263436,oak=0x914e32
+  const gilt='brass',grey=0xc7c2af,bronze=0x54695c
+  function block(x,z,w,d){
+    m.obstacle(x,z,w,d)
+    m.shade(x,0,z,w*.71+.24,d*.71+.24,.65)
+  }
+  function round(n,f){for(let i=0;i<n;i++)at(0,0,0,i*TAU/n,()=>f(i))}
+  function radialBlock(r,n=8){
+    round(n,()=>m.obstacle(0,.47*r,2*r*Math.tan(PI/n),r*1.06))
+    m.shade(0,0,0,1.14*r,1.14*r,.57)
+  }
+  function cornice(y,w,d,k=cut){
+    for(const [off,h,p] of [[-.34,.16,.05],[-.13,.27,.19],[.08,.17,.4]])
+      box(0,y+off,0,w+2*p,h,d+2*p,k)
+  }
+  if(year===2026){park();blueMosque()}
+  else antiquity()
+}
