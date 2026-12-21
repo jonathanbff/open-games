@@ -18,3 +18,11 @@ Later Roman Hippodrome
 
 An imagined race after the stadium’s expansion. The Egyptian obelisk belongs to the later fourth century, long after work began on the track.
 
+## The imperial arrival
+
+Constantinople · 330
+
+![The imperial arrival](../public/art/view-capital.jpg)
+
+Looking along the Mese into the forum. The imperial canopy, clothes, crowd and route are artistic choices. The column is the surviving point of reference.
+
