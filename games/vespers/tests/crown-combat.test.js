@@ -57,14 +57,19 @@ test('all three cuts register once, only after crossing the contact phase', () =
     game.chain = combo - 1
     game.step(dt, { attack: true })
     assert.equal(p.combo, combo)
-    assert.equal(p.period, [.78, .84, 1.06][combo])
+    const period = [.54, .57, .73][combo]
+    assert.equal(p.period, period)
     assert.equal(p.stamina, 88)
-    runFor(game, p.period * .45)
+    // Stop on the final step before impact, then cross it by exactly one tick.
+    const contact = period * .44
+    runFor(game, (Math.ceil(contact / dt) - 1) * dt)
     assert.equal(foe.hp, foe.maxHp)
-    runFor(game, p.period * .62)
+    game.step(dt)
+    assert.equal(foe.hp, foe.maxHp - damage)
+    runFor(game, period - contact + .05)
     const hits = events.filter(e => e.type === 'hit')
     assert.equal(hits.length, 1)
-    assert.ok(hits[0].phase >= .48 && hits[0].phase < .51)
+    assert.ok(hits[0].phase >= .44 && hits[0].phase < .44 + dt / period)
     assert.equal(foe.hp, foe.maxHp - damage)
     assert.equal(p.focus, 34)
   }
