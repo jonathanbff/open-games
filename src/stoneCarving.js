@@ -25,6 +25,39 @@ const paths=Object.fromEntries(Object.entries(letters).map(([l,g])=>[l,g.split('
  return points.slice(1).map((p,i)=>[...points[i],...p])
 })]))
 
+export function lettering(m,lines,w,h,y,z,color=0x705643){
+ // Incised strokes. A tiny turned lip and the shadow in the cut share an
+ // indexed mesh per inscription, avoiding thousands of individual boxes.
+ const cut=rng(935),p=[],ix=[]
+ const rows=lines.length,dy=h/rows
+ const wide=word=>Array.from(word).map(l=>(l==='I'||l==='Ι')?.56:l===' '?.58:1)
+ const lineW=a=>a.reduce((s,v)=>s+v,0)
+ const spacing=w/Math.max(...lines.map(l=>lineW(wide(l))))
+ for(let i=0;i<rows;i++){
+   const line=lines[i],sizes=wide(line),pitch=Math.min(spacing*1.17,w/lineW(sizes))
+   let x=-lineW(sizes)*pitch*.5
+   for(let j=0;j<line.length;j++){
+     const W=pitch*sizes[j],H=dy*(.684+cut()*.066),Y=y+dy*(rows*.5-i-.86+cut()*.027)
+     const thick=Math.min(H*.071,pitch*.073)*(.86+.24*cut())
+     for(const [a,b,c,d] of paths[line[j]]){
+       const x0=x+W*(.137+.72*a), y0=Y+b*H,x1=x+W*(.137+.72*c),y1=Y+d*H
+       const g=thick/Math.hypot(y1-y0,x1-x0),u=(y1-y0)*g,v=(x0-x1)*g
+       const start=p.length/3
+       for(const [X,B,sign] of [[x0,y0,1],[x1,y1,-1]]){
+         const X1=X+sign*.61*v,B1=B-sign*.61*u
+         for(const s of [-1,0,1])p.push(X1+u*s,B1+v*s,z+(s===0?.0015:.0015+thick*.48))
+       }
+       for(const j of [0,1]){const k=start+j;ix.push(k,k+1,k+3,k+3,k+1,k+4)}
+     }
+     x+=W
+   }
+ }
+ const g=new BufferGeometry()
+ g.setAttribute('position',new Float32BufferAttribute(p,3))
+ g.setAttribute('uv',new Float32BufferAttribute(new Float32Array(p.length/3*2),2))
+ g.setIndex(ix);g.computeVertexNormals()
+ m.put(g,'plain',color)
+}
 
 // The obelisk speaks in the first person, CIL III 737. Spacing and
 // letterforms are interpretive. See the readings in notes/hippodrome.md.
