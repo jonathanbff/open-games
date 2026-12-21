@@ -8,4 +8,45 @@ export function cityLines(i,text){
   if(cut<0)return [{text,start:0}]
   return [{start:0,text:text.slice(0,cut+1)},{start,text:text.slice(cut+2)}]
 }
+export function createCityVoice(){
+  const audio=new Audio()
+  audio.preload='none'
+  const filename='constantinople.mp3'
+  let index=0,playing=false,last=0,token=0
+  const duration=i=>starts[i+1]-starts[i]
+  const position=()=>Math.max(0,Math.min(duration(index),audio.currentTime-starts[index]))
+  function time(){
+    if(playing){
+      last=position()
+      if(last>=duration(index)){playing=false;audio.pause()}
+    }
+    return last
+  }
+  function pause(){time();++token;playing=false;audio.pause()}
+  function stop(){pause();last=0}
+  function ended(){if(playing){last=duration(index);playing=false;audio.pause()}}
+  function guard(){if(playing&&audio.currentTime>=starts[index+1])ended()}
+  audio.addEventListener('timeupdate',guard)
+  audio.addEventListener('ended',ended)
+  audio.addEventListener('error',()=>{playing=false})
+  async function play(i,offset=0){
+    if(!(duration(i)>0))return false
+    pause()
+    const request=token
+    index=i;last=Math.min(Math.max(0,offset),duration(i))
+    try{
+      if(!audio.src)audio.src=window.dawnFiles?.[filename]??'./'+filename
+      audio.currentTime=starts[i]+last
+      await audio.play()
+      if(token!==request)return false
+      playing=true
+      return true
+    }catch{return false}
+  }
+  function dispose(){
+    stop();audio.removeEventListener('timeupdate',guard);audio.removeEventListener('ended',ended)
+    audio.removeAttribute('src');audio.load()
+  }
+  return {play,time,pause,stop,duration,active:()=>playing,dispose}
+}
 
