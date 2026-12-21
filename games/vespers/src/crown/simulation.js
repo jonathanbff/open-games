@@ -245,6 +245,24 @@ export class Campaign{
   if(n===1){p.maxHp+=35;p.armor*=.85}
   if(n===2){p.maxFlasks++;p.potion=75}
  }
+ choose(n){
+  if(![0,1,2].includes(n))return
+  if(this.mode==='gifts'){
+   this.run.gifts.push(n)
+   this.perk(n)
+   this.p.flasks=this.p.maxFlasks
+   this.p.hp=this.p.maxHp
+   this.p.focus=min(100,this.p.focus+36)
+   this.open[this.zone]=0
+   this.mode='play'
+   this.emit('gate',thresholds[this.zone])
+   this.checkpoint()
+  }else if(this.mode==='fate'){
+   if(n===2&&this.run.relics.length<3)return
+   this.mode='won';this.ending=n
+   this.emit('victory',this.p,n)
+  }
+ }
  confine(a){
   const r=a.r
   for(let j=0;j<2;j++){
