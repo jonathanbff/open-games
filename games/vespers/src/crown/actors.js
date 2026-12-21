@@ -153,34 +153,58 @@ function votive(parent) {
 function transitionPose(){
   const previous=new Float64Array(26), velocity=previous.slice()
   const offset=previous.slice(), carry=previous.slice()
-  let age=1,duration=0,prior='',index=-1
+  let age=1,duration=0,shieldDuration=0,prior='',index=-1,lastLine,lastPhase=0
+  const shieldChannel=i=>i>=9&&i<=11||i===18||i===19||i>=23
   return (dt,state,p,changed,body,head,r,l,v)=>{
     const q=v
     q[0]=body.rotation.x;q[1]=body.rotation.y;q[2]=body.rotation.z
     q[3]=head.rotation.x;q[4]=head.rotation.y;q[5]=head.rotation.z
     r.toArray(q,6);l.toArray(q,9)
-    const switched=prior!==(state.action||'idle')||state.action==='attack'&&(index!==state.combo||p<.001&&age>.3)
+    const line=state.action==='prepare'||state.action==='attack'?state.line:state.guardLine
+    const redirected=lastLine!==line
+    // A fresh strike can start on the same line between display frames.
+    const repeat=(state.action==='attack'||state.action==='prepare')&&p<lastPhase-.03
+    const switched=prior!==(state.action||'idle')||redirected||repeat||
+      state.action==='attack'&&index!==state.combo
+    lastPhase=p
     const start=!prior||changed||dt<=0
     if(start||switched){
-      age=0;duration=start?0:prior==='attack'&&state.action==='idle'?.322:
-        prior==='attack'&&state.action==='attack'?.236:
-        prior==='block'&&state.action==='idle'?.197:
+      age=0;duration=start?0:prior==='attack'&&state.action==='idle'?.185:
+        prior==='attack'&&state.action==='attack'?
+          (index===state.combo?min(.21,(state.period||.54)*.41):.154):
+        state.action==='prepare'?.142:
+        prior==='prepare'&&state.action==='attack'?.085:
+        prior==='prepare'&&state.action==='idle'?.155:
+        prior==='idle'&&state.action==='idle'?.148:
+        prior==='block'&&state.action==='idle'?.125:
         state.kind==='king'&&state.action==='attack'?.245:
-        state.kind==='king'&&state.action==='stun'?.216:
-        state.action==='block'?(prior==='attack'?.243:.148):state.action==='dead'?.21:
-        state.action==='attack'?.223:
+        (state.kind==='king'||state.kind==='guard')&&state.action==='stun'?.216:
+        state.action==='block'?(prior==='attack'?.164:.122):state.action==='dead'?.21:
+        state.action==='attack'?.121:
         state.action==='hit'||state.action==='stun'?.145:.128
+      // A short gap between inputs can leave the edge on the far side
+      // of a cut even if the action has already returned to idle. Scale
+      // the pickup by that remaining arc, ending before contact.
+      if(!start&&state.action==='attack'){
+        const arc=hypot(q[12]-previous[12],q[13]-previous[13])
+        const travel=hypot(r.x-previous[6],r.y-previous[7],r.z-previous[8])
+        duration=max(duration,min(.405*(state.period||.54),.083*(arc+travel)))
+      }
+      // The buckler has less distance to travel and can intercept an
+      // incoming cut before the sword has recovered to the same guard.
+      shieldDuration=state.action==='block'||state.action==='parry'?min(duration,.098):duration
       if(!start)for(let i=0;i<q.length;i++){
         offset[i]=previous[i]-q[i]
         const limit=i>=6&&i<12?1.4:3.7
-        carry[i]=min(limit,max(-limit,velocity[i]))*duration
+        carry[i]=min(limit,max(-limit,velocity[i]))*(shieldChannel(i)?shieldDuration:duration)
       }
-      prior=state.action||'idle';index=state.combo
+      prior=state.action||'idle';index=state.combo;lastLine=line
     }
     age+=dt
-    const x=duration?sat(age/duration):1,u=(1-x)**2
+    const arm=duration?sat(age/duration):1,shield=shieldDuration?sat(age/shieldDuration):1
     for(let i=0;i<q.length;i++){
-      if(x<1)q[i]+=u*((1+2*x)*offset[i]+x*carry[i])
+      const x=shieldChannel(i)?shield:arm
+      if(x<1)q[i]+=(1-x)**2*((1+2*x)*offset[i]+x*carry[i])
       velocity[i]=start?0:(q[i]-previous[i])/dt
       previous[i]=q[i]
     }
