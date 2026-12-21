@@ -258,4 +258,13 @@ The church also had its own night lighting. Paul the Silentiary describes chains
 The model lets you compare daylight with the warmth of lamps. Weather, glazing, fuel supplies and the position of each flame on the last morning are unknown.`,
     sources: ['light','paul','fabric']
   },
+  {
+    id: 'chant', place: 1, year: 'Music and acoustics', title: 'The space between voices',
+    body: `Listen for a single line of chant and the voices answering it. The cathedral tradition of Constantinople included psalms introduced by a soloist and refrains sung by groups. Byzantine chant is fundamentally vocal. Several singers can follow one melody, drawing a syllable out over many notes.
+
+Stanford researchers studied the long decay of sound inside Hagia Sophia. Under the conditions they measured, a sound could linger for roughly eleven seconds. A crowd, textiles and changes to the building would all affect what a listener heard.
+
+The voices here are synthesized. The phrases suggest the sounds of prayer and their reverberation. They do not reproduce a complete Greek text, a surviving musical manuscript or a known performance in 1453.`,
+    sources: ['voice','chant','acoustics']
+  },
 ]
