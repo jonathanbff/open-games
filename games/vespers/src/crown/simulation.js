@@ -369,4 +369,85 @@ export class Campaign{
   if(this.lock){this.lock=null;return}
   this.lock=this.nearest(15)||null
  }
+ control(dt,i){
+  const p=this.p
+  this.queued-=dt;this.parryTime-=dt;this.staminaDelay-=dt;this.comboTime-=dt
+  if(this.lock&&(!this.living(this.lock)||distance(this.lock,p)>17))this.lock=null
+  if(i.lock)this.cycleLock()
+  if(i.next){
+   const list=this.enemiesNear(15)
+   this.lock=list[(list.indexOf(this.lock)+1)%list.length]||null
+  }
+  if(i.use)this.interact()
+  if(i.attack)this.queued=.2
+  const mx=i.x||0,mz=i.z||0
+  const amount=min(1,hypot(mx,mz))
+  const course=amount>.02?atan2(-mx,-mz):p.yaw
+  const can=['idle','block'].includes(p.action)
+  const cancel=p.action==='attack'&&p.phase>.67
+  const spend=n=>{p.stamina-=n;this.staminaDelay=.52}
+  if(i.dodge&&(can||cancel)&&p.stamina>=21){
+   act(p,'dodge',.57)
+   p.invuln=.425;p.slide=amount>.05?course:p.yaw+PI
+   spend(21);this.emit('dodge',p)
+  }else if(can&&i.heal&&p.flasks>0&&p.hp<p.maxHp){
+   act(p,'heal',1.03)
+  }else if(can&&i.nova&&p.focus>=99.99){
+   act(p,'cast',1.05)
+   p.invuln=1.01;p.focus=0
+  }else if(can&&i.block){
+   if(p.action!=='block'){act(p,'block',10);this.parryTime=.24}
+  }else if(can&&this.queued>0&&p.stamina>=12){
+   this.queued=0
+   this.chain=this.comboTime>0?(this.chain+1)%3:0
+   this.comboTime=1.16
+   p.combo=this.chain
+   act(p,'attack',[.51,.56,.76][this.chain])
+   spend(12)
+   const nearest=this.nearest(3.65)
+   const target=this.lock&&distance(this.lock,p)<3.6?this.lock:nearest
+   p.aim=target?bearing(p,target):course
+   this.emit('swing',p)
+  }else if(p.action==='block')act(p,'idle')
+  if(this.staminaDelay<=0)p.stamina=min(100,p.stamina+dt*(p.action==='block'?16:31))
+  let v=amount*3.45,facing=this.lock?bearing(p,this.lock):course
+  if(p.action==='attack'){
+   facing=p.aim
+   v=amount*.47
+   if(p.phase>.12&&p.phase<.43&&!this.nearest(1.48))shove(p,p.aim,2.15)
+   if(p.pending&&p.phase>=.48){
+    p.pending=false
+    for(const a of this.enemiesNear(p.combo===2?2.92:2.54)){
+     if(abs(arc(bearing(p,a)-p.yaw))>(p.combo===2?1.78:1.32)||!this.clearLine(p,a))continue
+     this.wound(a,[23,26,38][p.combo],p,p.combo===2?5.2:1.6,p.combo===2)
+    }
+   }
+  }else if(p.action==='dodge'){
+   v=0
+   if(!this.lock)facing=p.slide
+   const roll=8.4*sin(PI*p.phase)
+   p.vx=-sin(p.slide)*roll;p.vz=-cos(p.slide)*roll
+  }else if(p.action==='heal'){
+   v=amount*.68
+   if(p.pending&&p.phase>.45){
+    p.pending=false;p.flasks--
+    p.hp=min(p.maxHp,p.hp+p.potion)
+    this.emit('heal',p)
+   }
+  }else if(p.action==='cast'){
+   v=0;facing=p.yaw
+   if(p.pending&&p.phase>=.45){
+    p.pending=false
+    this.emit('nova',p,6.3)
+    for(const a of this.enemiesNear(6.3))if(this.clearLine(p,a))this.wound(a,65,p,8,true)
+   }
+  }else if(p.action==='block'){
+   const a=this.lock||this.nearest(5)
+   if(a)facing=bearing(p,a)
+   v*=.52
+  }else if(p.action!=='idle')v=0
+  else if(i.sprint&&amount>.1&&!this.lock&&p.stamina>2){v=5.85*amount;spend(dt*10)}
+  turn(p,facing,dt,p.action==='attack'?21:15)
+  this.integrate(p,dt,-sin(course)*v,-cos(course)*v,p.action==='dodge'?0:13)
+ }
 }
