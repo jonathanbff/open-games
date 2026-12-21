@@ -50,18 +50,25 @@ test('turns across the rear bearing and interactions never snap to a heading', (
 
 test('cuts and evasive footwork travel a fixed distance at different tick rates', () => {
   for (const hz of [30, 60, 120]) {
-    for (const [input, length] of [
-      [{attack: true}, .35],
-      [{dodge: true, x: -1}, 1.65],
-      [{dodge: true}, 1.65]
+    // Cubic steps reach 1.5 times their average speed at the midpoint.
+    // A sword step occupies phases .045 to .54 of the faster attack.
+    for (const [input, length, duration] of [
+      [{attack: true}, .35, .54 * (.54 - .045)],
+      [{attack: true, line: 'thrust'}, .35, .48 * (.54 - .045)],
+      [{dodge: true, x: -1}, 1.65, .68],
+      [{dodge: true}, 1.65, .68]
     ]) {
       const game = trainingGround()
       const p = game.p
+      const peak = 1.5 * length / duration
+      let measured = 0
       for (let j = 0; j < hz; j++) {
         game.step(1 / hz, j ? {} : input)
-        assert.ok(p.speed <= (input.attack ? 1.45 : 3.65))
+        measured = Math.max(measured, p.speed)
+        assert.ok(p.speed <= peak + 1e-8)
         assert.ok(p.distance <= length + .00001)
       }
+      assert.ok(measured >= .96 * peak)
       assert.ok(Math.abs(p.distance - length) < .00001)
       assert.ok(p.speed < .001)
       assert.equal(p.yaw, 0)
