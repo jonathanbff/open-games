@@ -26,6 +26,14 @@ export function justinian(m,rich=true){
     }
     m.sphere(x,y,z,.224*r,.224*r,.249*r,silverwork,silver,7)
   }
+  function medallion(x,y,z,r,gem='purple'){
+    sheet(20,1,(u,t)=>[x+r*t*cos(TAU*u),y+r*t*sin(TAU*u),z+.018*(1-t*t),.5+.5*t*cos(TAU*u),.5+.5*t*sin(TAU*u)],gem)
+    sheet(20,2,(u,t)=>{
+      const d=r*(.86+.18*t)
+      return [x+d*cos(TAU*u),y+d*sin(TAU*u),z+.106*r*sin(PI*t)]
+    },gold,gilt)
+    cross(x,y,z+.015,r*.625)
+  }
 
   bema()
   screen()
