@@ -153,8 +153,8 @@ export function footwork(root,scale,legs,hero) {
         let duration=mix(.474,.492,run)-.049*lateral+.143*sat(1.13-speed)
         if(still)duration=clamp(.188+.3*f.err,.222,.304)
         if(speed<.45 && turn>.36)duration=next?.407:.328
-        if(attack && actor.stride>.1 && phase<(hero?.48:.64))
-          duration=clamp(((hero?.444:.61)-phase)*(actor.period||.83),.152,.349)
+        if(attack && actor.stride>.1 && phase<(hero?.44:.64))
+          duration=clamp(((hero?.416:.61)-phase)*(actor.period||.57),.14,.349)
         else if(other===0 && speed>.45)
           duration=min(duration,max(.213,supportTime+.173*run+.091*lateral+.024))
         f.duration=clamp(duration/(1+.052*turn),.189,.62)
