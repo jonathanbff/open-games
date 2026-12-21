@@ -83,6 +83,31 @@ export function editor({film,model,canvas,status,button,point,setup,draw,light})
   if(n>878){ink.fillStyle='rgba(0,0,0,'+smooth((n-878)/21)+')';ink.fillRect(0,0,W,H)}
  }
  function labelsForFilm(era){return era===2026?'Today':String(era)}
+ async function exportCut(test){
+  const controls=[...document.querySelectorAll('#bar button')]
+  controls.forEach(b=>b.disabled=true)
+  film.hidden=false
+  try{
+   await Promise.all([true,false].map(fine=>document.fonts.load(font(80,fine))))
+   for(const label of ['reel','wide']){
+     tall=label==='reel';W=film.width=tall?1080:1920;H=film.height=tall?1920:1080
+     light.resize('high',1,W,H);room=null
+     for(const n of test?times:Array.from({length:frames},(_,i)=>i)){
+       if(test&&n>105&&n<240)for(let k=times[times.indexOf(n)-1]+1;k<n;k++)if(k>=105)frame(k)
+       frame(n)
+       const data=await new Promise(ok=>film.toBlob(ok,'image/jpeg',.961))
+       const name=label+'-'+String(n+(test?9000:0)).padStart(4,'0')
+       const response=await fetch('/__frame',{method:'POST',headers:{'X-Frame':name},body:data})
+       if(!response.ok)throw Error('Capture failed at '+name)
+       spool=await response.text()
+       if(n%15===0||test)status.value=name+' · '+spool
+     }
+     building?.dispose();building=null
+   }
+   status.value='Saved '+(test?times.length:frames)*2+' frames in '+spool
+  }catch(e){status.value=String(e);console.error(e)}
+  finally{controls.forEach(b=>b.disabled=false);light.resize('auto',1,1984,1116)}
+ }
  button('Proof',()=>exportCut(true))
  button('Render movie',()=>exportCut(false))
  document.getElementById('bar').addEventListener('click',()=>{film.hidden=true},true)
