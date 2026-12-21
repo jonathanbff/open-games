@@ -39,6 +39,21 @@ export function titles(c,t,pt,cover){
     label(words,X+45,y,37,milk,wid,3,false,760)
     c.restore()
  }
+ function rail(items,which,y){
+    const span=items.length===3?608:747
+    c.save();c.translate(X-span/2,y)
+    const step=span/(items.length-1)
+    c.fillStyle='#fde1ab70';c.fillRect(0,-1,span,2)
+    c.fillStyle=sun;c.fillRect(0,-1,step*which,2)
+    for(const [i,word] of items.entries()){
+       const on=i===which,a=on?9:5
+       c.save();c.translate(i*step,0);c.rotate(Math.PI/4)
+       if(on){c.shadowBlur=16*k;c.shadowColor='#ffb241';c.strokeStyle=sun;c.lineWidth=1.5;c.strokeRect(-15,-15,30,30)}
+       c.fillStyle=on?sun:'#ffedc9';c.fillRect(-a,-a,a*2,a*2);c.restore()
+       label(word,i*step,62,on?56:42,on?sun:'#f4ebdb',step*.96,1,false,on?800:660)
+    }
+    c.restore()
+ }
  const church=lang('HAGIA SOPHIA','SANTA SOFIA')
  if(cover){
     shade(1248,604,.91)
