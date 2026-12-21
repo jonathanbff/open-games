@@ -1,0 +1,124 @@
+// References belong to individual chapters. Keep stable source keys in the notes.
+export const sources = {
+  met: {
+    title: 'The Metropolitan Museum of Art · Hagia Sophia, 532–37',
+    url: 'https://www.metmuseum.org/essays/hagia-sophia-532-37'
+  },
+  fabric: {
+    title: 'The Byzantine Legacy · Hagia Sophia, plans and sections',
+    url: 'https://www.thebyzantinelegacy.com/hagia-sophia'
+  },
+  structure: {
+    title: 'Building and Environment · Structural history and earthquake damage',
+    url: 'https://www.sciencedirect.com/science/article/pii/S0360132306000758'
+  },
+  first: {
+    title: 'Soil Dynamics and Earthquake Engineering · The first dome, 537–558',
+    url: 'https://www.sciencedirect.com/science/article/pii/S0267726108001280'
+  },
+  herbst: {
+    title: 'Matthew Herbst · Hagia Sophia through the centuries',
+    url: 'https://journals.gmu.edu/whc/article/download/3725/2117'
+  },
+  paul: {
+    title: 'Paul the Silentiary · A description of Hagia Sophia, 563',
+    url: 'https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm'
+  },
+  arch: {
+    title: 'Archnet · The building and its Ottoman additions',
+    url: 'https://www.archnet.org/sites/1989'
+  },
+  union: {
+    title: 'The Cambridge History of Christianity · Byzantium and the West',
+    url: 'https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1'
+  },
+  fall: {
+    title: 'Marios Philippides · Tears of the Great Church, pp. 720–25',
+    url: 'https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia'
+  },
+  capture: {
+    title: 'Ebru Boyar and Kate Fleet · A Social History of Ottoman Istanbul, p. 10',
+    url: 'https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10'
+  },
+  witnesses: {
+    title: 'Philippides and Hanak · The siege and its sources',
+    url: 'https://api.pageplace.de/preview/DT0400.9781317016090_A29962533/preview-9781317016090_A29962533.pdf#page=71'
+  },
+  icons: {
+    title: 'Smarthistory · Middle Byzantine mosaics in Hagia Sophia',
+    url: 'https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/'
+  },
+  iconType: {
+    title: 'The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium',
+    url: 'https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium'
+  },
+  screens: {
+    title: 'Templon · Sanctuary screens in the Orthodox Church, p. 56',
+    url: 'https://velimezisicons.gr/wp-content/uploads/2021/01/TEMPLON_book_low.pdf#page=56'
+  },
+  deesis: {
+    title: 'Smarthistory · The Deësis mosaic in the south gallery',
+    url: 'https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/'
+  },
+  floors: {
+    title: 'Silvia Pedone · The marble Omphalos of Saint Sophia',
+    url: 'https://iris.uniroma1.it/handle/11573/542624'
+  },
+  bands: {
+    title: 'George Majeska · The green marble bands on the floor',
+    url: 'https://www.jstor.org/stable/1291426'
+  },
+  pavement: {
+    title: 'UNESCO · The Omphalos pavement, 2020 mission, p. 10',
+    url: 'https://whc.unesco.org/document/188386#page=10'
+  },
+  light: {
+    title: 'Light as an Aesthetic Constituent in the Architecture of Hagia Sophia',
+    url: 'https://susi.usi.ch/rerodoc/278106/files/Manipolare_la_luce.pdf#page=34'
+  },
+  voice: {
+    title: 'Cappella Romana · Chant in the traditions of Constantinople',
+    url: 'https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/'
+  },
+  chant: {
+    title: 'UNESCO · Byzantine chant',
+    url: 'https://ich.unesco.org/en/RL/byzantine-chant-01508'
+  },
+  acoustics: {
+    title: 'Stanford University · Reconstructing the sound of the Great Church',
+    url: 'https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years'
+  },
+  rite: {
+    title: 'Orthodox Church in America · The Divine Liturgy today',
+    url: 'https://www.oca.org/cdn/PDFs/evangelization/pamphlets/divine-liturgy-bw.pdf#page=2'
+  },
+  museum: {
+    title: 'Turkish Ministry of Culture and Tourism · The museum opening',
+    url: 'https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html'
+  },
+  hawkins: {
+    title: 'Dumbarton Oaks · Ernest Hawkins and the mosaic restorations',
+    url: 'https://museum.doaks.org/artist-maker/info/1305'
+  },
+  unesco: {
+    title: 'UNESCO · Historic Areas of Istanbul',
+    url: 'https://whc.unesco.org/en/list/356'
+  },
+  status: {
+    title: 'UNESCO · Change of status in 2020',
+    url: 'https://whc.unesco.org/en/news/2197'
+  },
+  care: {
+    title: 'Turkish Ministry of Culture and Tourism · Conservation works (Turkish)',
+    url: 'https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html'
+  }
+}
+
+// The middle construction stages share a date range. We have no reliable dates
+// for an individual arch or work platform, and the sequence is illustrative.
+export const eras = [
+]
+
+// place indexes refer to the walkable stops in places.js, starting at zero.
+export const entries = [
+]
