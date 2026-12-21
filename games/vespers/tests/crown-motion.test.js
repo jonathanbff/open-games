@@ -48,5 +48,25 @@ test('turns across the rear bearing and interactions never snap to a heading', (
   }
 })
 
+test('cuts and evasive footwork travel a fixed distance at different tick rates', () => {
+  for (const hz of [30, 60, 120]) {
+    for (const [input, length] of [
+      [{attack: true}, .35],
+      [{dodge: true, x: -1}, 1.65],
+      [{dodge: true}, 1.65]
+    ]) {
+      const game = trainingGround()
+      const p = game.p
+      for (let j = 0; j < hz; j++) {
+        game.step(1 / hz, j ? {} : input)
+        assert.ok(p.speed <= (input.attack ? 1.45 : 3.65))
+        assert.ok(p.distance <= length + .00001)
+      }
+      assert.ok(Math.abs(p.distance - length) < .00001)
+      assert.ok(p.speed < .001)
+      assert.equal(p.yaw, 0)
+    }
+  }
+})
 
 
