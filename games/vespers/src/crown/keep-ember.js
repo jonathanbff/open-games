@@ -127,6 +127,43 @@ export function cask(r,x,z,s=1) {
   r.block(x,z,.349*s)
 }
 
+function wagon(r,x,z,yaw,burning) {
+  const {g,m,random,block,fire}=r,{box,tube}=g
+  g.frame(x,0,z,yaw)
+  block(x,z,1.31)
+  for(let i=-3;i<=3;i++)box(m.wood,.204*i,.608,0,.197,.114,2.23,0xb68b67)
+  for(const s of sides){
+    for(let i=0;i<3;i++) {
+      const y=.806+i*.19
+      box(m.wood,s*(.686+i*.052),y,0,.077,.171,2.203,0xac835c)
+      box(m.wood,0,y,s*1.07,1.423+.102*i,.173,.064,0xa07658)
+    }
+    for(const j of [-1,0,1]){
+      tube(m.wood,[[s*.677,.57,.89*j,.069],[s*.878,1.397,1.029*j,.059]],4,0x775044)
+    }
+    tube(m.oak,[[s*.592,.568,.694,.081],[s*.466,.133,2.373,.071]],5)
+    for(const dir of sides){
+      const X=s*.89,Y=.489,Z=dir*.744
+      const hoop=(rad,thick,mat)=>tube(mat,Array.from({length:21},(_,j)=>[X,Y+sin(j*tau/20)*rad,Z+cos(j*tau/20)*rad,thick]),7)
+      hoop(.439,.067,m.wood);hoop(.486,.031,m.iron)
+      for(let j=0;j<9;j++)tube(m.oak,[[X,Y,Z,.032],[X,Y+.441*cos(j*tau/9),Z+.441*sin(j*tau/9),.033]],5)
+      tube(m.wood,[[X*.666,Y,Z,.098],[X*1.127,Y,Z,.142]],10)
+      g.oval(m.iron,X*1.131,Y,Z,.068,.11,.11,0xffffff,1,7,5)
+    }
+    box(m.oak,0,.464,s*.744,1.648,.174,.129)
+  }
+  const xx=x+sin(yaw)*1.711,zz=z+cos(yaw)*1.711
+  block(xx,zz,.752)
+  if(burning){
+    for(let i=0;i<18;i++){
+      const X=random()-.5
+      tube(m.oak,[[X*.87,.831,random()-.5,.082],[X*2.2,1.12+random()*.84,random()*1.74-.87,.053]],5,0x473326)
+    }
+    for(const d of [-.692,0,.692])fire(x+sin(yaw)*d,1.181,z+cos(yaw)*d,d?1.89:2.883)
+  } else {
+    for(let i=0;i<9;i++)g.oval(m.rich,random()-.5,1.046+random()*.277,random()*1.48-.74,.367,.328,.427,0x9f8a64,.84,9,6)
+  }
+}
 
 
 
