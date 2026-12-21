@@ -49,6 +49,29 @@ function size(small){
 }
 const all=Array.from({length:end},(_,i)=>i)
 let abort=false
+async function capture(numbers,offset,small){
+ abort=false;const start=performance.now()
+ const controls=bar.querySelectorAll('button')
+ controls.forEach(b=>b.disabled=b.textContent!=='Stop')
+ const queue=[]
+ let total=0
+ try{
+    size(small)
+    for(const n of numbers){
+      if(abort)break
+      render(n,small,offset===8000)
+      const id='reel-'+String(offset+n).padStart(4,'0')
+      const data=await new Promise(resolve=>film.toBlob(resolve,'image/jpeg',small?.94:.978))
+      queue.push(fetch('/__frame',{method:'POST',headers:{'X-Frame':id},body:data}).then(async r=>{if(!r.ok)throw Error(id);spool=await r.text()}))
+      if(queue.length>=3)await queue.shift()
+      total++
+      if(total%6===0||total===3)status.value=id+' • '+spool+' • '+(total*1000/(performance.now()-start)).toFixed(1)+' fps '
+    }
+    await Promise.all(queue)
+    status.value=(abort?'Stopped ':'Saved ')+total+' in '+spool+' • '+Math.round((performance.now()-start)/1000)+'s '
+ }catch(e){status.value=String(e);console.error(e)}
+ finally{controls.forEach(b=>b.disabled=false)}
+}
 function button(label,action){const el=document.createElement('button');el.textContent=label;el.onclick=action;bar.appendChild(el)}
 button('Contact sheet',()=>capture(proof,9000,true))
 button('Cover stills',()=>capture([33,57,132,519],8000,false))
