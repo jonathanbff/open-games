@@ -22,6 +22,17 @@ export function letters(c,n,s,cover=false){
    c.fillText(str,0,0)
    c.restore()
  }
+ function gold(str,y,size,track,at,fit=882){
+   const g=c.createLinearGradient(0,-size*.42,0,size*.41)
+   for(const [pos,col] of [[0,'#b68348'],[.23,'#f3cf94'],[.46,'#fff5d5'],[.54,'#eec582'],[.89,'#bf8040'],[1,'#efc77e']])g.addColorStop(pos,col)
+   c.save()
+   c.shadowColor='#b2753261';c.shadowBlur=k*16
+   line(str,y+1,size,track,g,600,'Cinzel',fit)
+   const mid=at*1760-880
+   const sh=c.createLinearGradient(mid-215,-size*.45,mid+215,size*.45)
+   sh.addColorStop(0,'#fdf3d300');sh.addColorStop(.5,'#fff9dae3');sh.addColorStop(1,'#fff0b500')
+   c.shadowBlur=0;line(str,y-.42,size,track,sh,600,'Cinzel',fit);c.restore()
+ }
  if(n<91||cover){
    const t=cover?1:ease((n+4)/13)*ease((91-n)/13)
    const g=c.createLinearGradient(0,708,0,1854)
