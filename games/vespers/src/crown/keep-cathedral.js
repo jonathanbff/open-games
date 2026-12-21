@@ -123,6 +123,44 @@ function guardian(r,x,z,yaw,k,royal) {
   }
 }
 
+function cloisterSide(r,s) {
+  const {g,m,random}=r,yaw=-s*PI/2
+  g.frame(13*s,0,0,yaw)
+  g.box(m.stone,0,3.354,-.374,24.6,6.899,.751)
+  g.box(m.dark,0,.324,.073,24.6,.672,.237)
+  g.box(m.trim,0,.721,.076,24.6,.132,.382)
+  g.box(m.trim,0,6.798,.149,24.6,.24,.563)
+  for(let j=0;j<6;j++){
+    const x=-10+4*j
+    lancet(r,x,1.41,.084,2.05,4.62,true)
+    g.box(m.dark,x,1.27,.101,2.556,.16,.609)
+    g.box(m.trim,x,6.042,.111,3.716,.154,.349)
+  }
+  g.frame(10.842*s,0,0,yaw)
+  for(let i=0;i<=6;i++){
+    const x=-12+4*i
+    if(i>0&&i<6){
+      column(r,x,0,3.48,.323)
+      r.block(10.842*s,s*x,.989,.989)
+    }
+    if(i===6)continue
+    const broken=(s<0&&i===2)||(s>0&&i===4)
+    if(broken) {
+      for(let j=0;j<7;j++){
+        const d=random()*2.89
+        g.box(m.stone,x+.4+d,.038+random()*.093,-1+random()*.6,.361,.138+random()*.186,.414,0x978e81)
+      }
+      continue
+    }
+    gothic(r,x+2,3.43,.119,1.754,2.167,.371,6.296)
+    g.box(m.dark,x+2,6.19,-.087,4,.163,.622)
+    g.box(m.trim,x+2,6.369,-.073,4.062,.227,.794)
+    g.quad(m.slate,[x,6.511,.376],[x+4,6.511,.376],[x+4,6.961,-2.327],[x,6.961,-2.327])
+    for(let j=0;j<6;j++)g.box(m.oak,x+.277+j*.658,6.33,-1.154,.108,.129,2.616)
+    if(i%2===0)ivy(r,x+2,6.493,.331,4.116,2.384,12)
+  }
+  for(const z of [-8,0,8])sconce(r,s*10.472,2.65,z,yaw)
+}
 
 
 
