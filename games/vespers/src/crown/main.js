@@ -300,8 +300,9 @@ function cycle(stamp){
   if(layer==='play')audio.footfalls(stage.contacts,frame.p,stage.camera.rotation.y)
   if(record){record=false;savePhoto()}
   if(layer==='play'){
+   duel.update(frame,dt,!!director,directed)
    if(game.practice){
-    const score=game.solo?'Solo':game.run.parries+' '+(game.run.parries===1?'parry':'parries')
+    const score=game.solo?'Solo':hits+(hits===1?' hit · ':' hits · ')+game.run.parries+' '+(game.run.parries===1?'parry':'parries')
     if($('drillScore').textContent!==score)$('drillScore').textContent=score
    }else hud.update(frame,dt)
    checkMode()
