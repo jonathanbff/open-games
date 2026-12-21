@@ -234,6 +234,16 @@ export function shield(parent,kind) {
   return b.finish()
 }
 
+function scabbardGrip(b,king) {
+  const start=king?-.411:-.173
+  b.loft(hide,white,[[.129,.019,.022],[.067,.021,.023],[start,.018,.019]],12)
+  for(let j=0;j<14;j++) {
+    const y=start+(.087-start)*j/14
+    b.band(j%3?hide:brass,j%3?dark:gold,y,.022,.023,j%3?.009:.004,0,0,0,10)
+  }
+  b.loft(brass,gold,[[start+.021,.022,.023],[start,.038,.035],[start-.028,.038,.035],[start-.058,.006,.006]],9)
+  ellipse(b,iron,velvet,0,start-.012,-.033,.015,.018,.009,7,4)
+}
 
 
 
