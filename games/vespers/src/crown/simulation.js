@@ -279,6 +279,29 @@ export class Campaign{
   }
   return true
  }
+ // Unobstructed view is the usual case. A breadth-first grid is rebuilt
+ // only for a pursuer stuck behind a prop and cached as short waypoints.
+ detour(a,b){
+  const pos=(x,z)=>Math.round(x)+13+27*(Math.round(z)+76)
+  const from=pos(a.x,a.z),end=pos(b.x,b.z)
+  const prev=new Int16Array(27*89).fill(-1)
+  const open=[from];prev[from]=from
+  let best=from,dist=Infinity
+  for(let i=0;i<open.length&&i<1200;i++){
+   const v=open[i],x=v%27-13,z=Math.floor(v/27)-76
+   const d=(x-b.x)**2+(z-b.z)**2
+   if(d<dist){dist=d;best=v}
+   if(d<1.5||v===end)break
+   for(const off of [1,-1,-27,27]){
+    const n=v+off,X=n%27-13,Z=Math.floor(n/27)-76
+    if(abs(X)>12||Z<=-76||Z>=12||prev[n]!==-1||this.colliders.some(o=>inObstacle(X,Z,a.r+.04,o)))continue
+    prev[n]=v;open.push(n)
+   }
+  }
+  const path=[]
+  while(best!==from){path.unshift({x:best%27-13,z:Math.floor(best/27)-76});best=prev[best]}
+  return path
+ }
  cycleLock(){
   if(this.lock){this.lock=null;return}
   this.lock=this.nearest(15)||null
