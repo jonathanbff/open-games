@@ -34,6 +34,15 @@ export function mosque(m){
       for(const s of sides)rod([s*((j+a)*pitch-w/2),a*step,0],[s*((j+b)*pitch-w/2),b*step,0],r,k,c,4)
     }
   }
+  // Pointed arches include soffits, spandrels, and a roll on both faces.
+  function arch(w,y,h,top,d,k=stone,c=warm,trim=gilt){
+    const shape=u=>h*sqrt(Math.max(0,(1-abs(2*u-1))*(1+abs(2*u-1)*.52)))
+    face(20,1,(u,v)=>[w*(u-.5),y+shape(u),d*(v-.5)],k,c)
+    for(const s of sides){
+      face(20,1,(u,v)=>[w*(u-.5),y+shape(u)*(1-v)+(top-y)*v,s*d*.5],k,c)
+      face(20,1,(u,v)=>[(w-.114*v)*(u-.5),y+shape(u)-.067*v,s*(d*.5+.012+.02*v)],trim)
+    }
+  }
   // A continuous carpeted apse, with three marble risers before the prayer area.
   const base=.428
   for(let j=0;j<3;j++){
