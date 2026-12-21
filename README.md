@@ -2,6 +2,14 @@
 
 Run `npm ci` and `npm run standalone` to build the offline file. Open **The-Last-Dawn-Sophia.html** in a desktop browser with hardware acceleration and WebGL 2. The file includes the renderer, fonts, art, music, diagrams and historical essays. The links to external references require a connection. Headphones help locate the voices and the sound at the western doors.
 
+## New in the tenth edition · Constantinople in 1453
+
+Choose **1453 · Church & city** and press **Shift + 5** for the market. Look for the woman carrying a clay jar. Walk to the western entrance and pass the families arriving with their belongings. Press **G** to hide or restore the residents and worshippers. **Documented features** leaves these figures out. The [residents and their movements](notes/livingCity.md) are imagined.
+
+Press **Shift + I** and choose **5** to study the timber galleries and lamplit rooms of the north lane. Choose **7** for the Greek inscription on the Column of Constantine, **8** for the carved summit of the obelisk, or **9** for the western doors. The changes are confined to the 1453 city. The 537 and present-day walks remain indoors.
+
+![Outside the shops near Hagia Sophia in 1453](stills/constantinople-1453.jpg)
+
 ## New in the ninth edition
 
 Open **Field journal** for four walks with 27 stops. Choose a stop, examine its picture or drawing and select **Compare this view across eras** for an interior comparison. Select **Visit this stop** to enter the scene. Look toward the subject for a moment to record your visit. Discovery alerts are optional and start off. There is no required order.
@@ -61,7 +69,7 @@ Press **2**, then **V** to compare the same view of the nave. **G** hides or res
 
 ## Look closer in 1453
 
-Select **Close views** on the title screen, open **#details** or press **Shift + I** in 1453. Choose a picture or press **1–6** in the gallery. Use **comma** and **period** to move between subjects. Hold **I** to magnify the view. The camera rises above the capital to show the bronze rider. Walk to return to street level and the normal field of view.
+Select **Close views** on the title screen, open **#details** or press **Shift + I** in 1453. Choose a picture or press **1–9** in the gallery. Use **comma** and **period** to move between subjects. Hold **I** to magnify the view. The camera rises for the bronze rider, the Greek inscription and the top of the obelisk. Walk to return to street level and the normal field of view.
 
 The source notes discuss [Justinian on horseback and the Milion](notes/augustaion.md), [houses and market stalls](notes/streets-1453.md), [the obelisk reliefs and Serpent Column](notes/hippodrome.md) and [the Column of Constantine](notes/forum.md).
 
@@ -93,8 +101,11 @@ The separate construction model has eight stages. The first three separate the f
 
 | Key or gesture | Action |
 | --- | --- |
-| Shift + J | Field journal and four walks |\n| Shift + L | Time lens and comparison photographs |\n| Shift + B | Save, revisit or download a view |\n| K, O | City map, return to the west approach in 1453 |
-| Shift + I | Open six close views in 1453 |
+| Shift + J | Field journal and four walks |
+| Shift + L | Time lens and comparison photographs |
+| Shift + B | Save, revisit or download a view |
+| K, O | City map, return to the west approach in 1453 |
+| Shift + I | Open nine close views in 1453 |
 | Comma, period | Previous or next close view in 1453 |
 | Shift + 1–6 | West approach, forecourt, southern square, east end, market, north lane |
 | Shift + 7, 8, 9 | Hippodrome, Forum of Constantine, Harbour of Theodosius |
@@ -107,7 +118,7 @@ The separate construction model has eight stages. The first three separate the f
 | Shift + E | Pray directly without lighting a taper |
 | E, click or tap | Offer a taper and pray before a painted icon in the 1453 liturgy, or light a nearby taper in furnished 537 or 1453 |
 | P or Escape | Pause and open controls |
-| V, G | Switch furnishings in 537 or 1453, toggle people in the liturgy |
+| V, G | Switch furnishings in 537 or 1453, toggle street residents and worshippers in the 1453 liturgy |
 | 1, 2, 3 | Imperial Door, nave, dome |
 | 4, 5, 6 | Sanctuary approach, Omphalion, ramp |
 | 7, 8, 9 | West gallery, Deësis, imperial donors |
@@ -134,7 +145,7 @@ The WebGL 2 renderer uses half-float HDR, tone mapping, depth-based volume scatt
 
 ## Source and checks
 
-Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, twelve map positions, hands-free steering, closed doors, route cancellation, the six detail cameras, recovery of a saved street view and shoreline changes in the film models, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The tests also check the grip and ignition paths, seated candle state, early cancellation, linked city events, narration and smoke resets. The portable build checks the embedded resources against the originals.
+Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, twelve map positions, hands-free steering, closed doors, route cancellation, the nine detail cameras, resident paths and visibility, recovery of a saved street view and shoreline changes in the film models, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The tests also check the grip and ignition paths, seated candle state, early cancellation, linked city events, narration and smoke resets. The portable build checks the embedded resources against the originals.
 
 To rebuild assets, run `node checks/plan.mjs` for the drawings. Run `node checks/bake.mjs 537`, `node checks/bake.mjs 1453` and `node checks/bake.mjs 2026` for the three diffuse fields. Use `node checks/hand.mjs` to rebuild the animated hand from the [MIT-licensed](notes/webxr-hand.txt) reference mesh. The optional `node checks/voices.mjs` rebuilds the synthesized chants and whispers with FFmpeg. Run `node checks/hand.mjs --candle` for the separate grip poses. The spoken prayer and both tours are supplied as separate recordings. The included assets are ready to use.
 
@@ -145,4 +156,3 @@ Desktop WebGL checks used the in-app browser at 1280 × 720. The portable file w
 The films use a separate capture tool. Free exploration leaves the camera with the visitor. Offering a candle adds a short lean and the prayer includes a bow. In development visit `/checks/film.html?survey` on the local server. **City film** draws 6,110 frames following the timed chapter cues. **Candle clip** draws 630 portrait frames and mixes the Greek invocation and room sound. **Comparison** records the two district triptychs. **Proof** writes representative frames. **Render movie** captures two complete 720-frame sequences with a 30 fps animation clock. The status text gives a local temporary directory. Pass that path to `sh ../Sophia-Films/encode-city.sh "/path/to/frames"` from the sophia directory to apply loudness normalization to The Great Church and encode both cuts with FFmpeg. This writes City-Instagram.mp4 and City-X.mp4. The previous edit is preserved in checks/director-original.js. The production tools and capture endpoints are excluded from the standalone build.
 
 [Historical sources](notes/research.md) · [Image prompts](notes/prompts.md) · [Licenses](notes/licenses.txt)
-
