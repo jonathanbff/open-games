@@ -289,4 +289,20 @@ test('an opposite-line attack intercepts all four incoming lines at 30, 60 and 1
   }
 })
 
+test('counters require timing, reach, facing, stamina and an unobstructed threat', () => {
+  for (const issue of ['early', 'spent', 'wrong side', 'tired', 'far', 'behind', 'wall']) {
+    const { game, p, foe } = duel(issue === 'wall' ? [{ x: 0, z: 5.11, w: 3.1, d: .28 }] : [])
+    windUp(foe, 'left', issue === 'early' ? .191 : .14)
+    if (issue === 'spent') foe.pending = false
+    if (issue === 'tired') p.stamina = 17
+    if (issue === 'far') foe.z = p.z - 4
+    if (issue === 'behind') { foe.z = p.z + 1.7; foe.yaw = 0 }
+    game.step(dt, { attack: true, line: issue === 'wrong side' ? 'left' : 'right' })
+    assert.ok(!p.counter, issue)
+    if (issue === 'wrong side' || issue === 'tired') {
+      run(game, .22)
+      assert.ok(p.hp < p.maxHp, issue)
+    }
+  }
+})
 
