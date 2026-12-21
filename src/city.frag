@@ -1,3 +1,7 @@
+uniform sampler2D residentMap;
+uniform mat4 residentSpace;
+uniform float hasResidents;
+uniform vec3 feet[12];
 varying vec3 P,N;
 varying vec2 U;
 varying vec4 shade;
@@ -56,6 +60,18 @@ void main(){
    if(abs(portal.x)>2.055||portal.y>5.395||portal.y<-.03)discard;
  }
  float k=floor(shade.a+.3);
+ if(k==72.){
+   // Warm translucent cloth over an upper-room opening. The dark edge
+   // belongs to the reveal. Only a minority of windows are lit.
+   float wick=.064*sin(12.69*time+P.z)+.041*cos(P.x+time*5.);
+   float r=length((U-vec2(.55,.18))*vec2(1.,.81));
+   vec2 edge=min(U,1.-U);
+   float occl=smoothstep(0.,.171,min(edge.x,edge.y));
+   float glow=exp(-r*3.3)*(.33+.12*occl+wick);
+   vec3 warm=vec3(1.,.439,.16)*(glow+.034)*(.52+.48*occl);
+   gl_FragColor=vec4(warm*(.86+.25*noise(U*vec2(42.,8.)))+vec3(.012,.013,.019),1.);
+   return;
+ }
  if(k==15.){
    float glow=1.+.053*sin(time*16.+P.z)+.063*cos(time*7.+P.x);
    gl_FragColor=vec4(vec3(3.9,1.59,.297)*glow,1.);
@@ -219,12 +235,30 @@ void main(){
    float mortar=smoothstep(.28,.77,brick.g+.13*stains);
    base*=.84+.13*mortar+.08*grain+.12*noise(coord*vec2(1.9,.25));
    bump=.011*brick.g+.004*mortar;
+ }else if(k==73.){
+   vec2 gritUV=coord*vec2(162.,137.);
+   float edge=1.-smoothstep(.32,1.42,fwidth(gritUV.x)+fwidth(gritUV.y));
+   float crystal=mix(.46,noise(gritUV),edge);
+   float inclusion=noise(coord*34.+vec2(stains,grain));
+   base=mix(base,vec3(.298,.188,.16),.27*stains);
+   base*=.76+.34*inclusion+.19*grain-.36*smoothstep(.65,.87,inclusion)*edge;
+   base+=.21*(crystal-.45);
+   bump=.0027*inclusion+.0011*crystal;
+   gloss=.31;
  }else if(k==53.){
    vec3 lime=textureAt(streetsMap,coord*.214,2.);
    float runoff=noise(coord*vec2(3.8,.29)+.16*grain);
    float wear=smoothstep(.49,.69,stains*.7+.36*runoff+.22/(1.+max(height,0.)));
    base*=(.53+.65*lime)*mix(vec3(1.),vec3(.74,.668,.6),wear);
    bump=lime.g*.01-.003*wear;
+   if(epoch>.5&&epoch<1.5&&axis.y<.45){
+     float damage=stains*.62+runoff*.21+noise(coord*15.)*.12+.075*grain;
+     float plasterLoss=smoothstep(.637,.651,damage);
+     vec3 brick=textureAt(streetsMap,coord/vec2(2.38,1.64),1.);
+     base=mix(base,brick*vec3(.841,.783,.719),plasterLoss*.84);
+     base*=1.-.23*smoothstep(.61,.647,damage)*(1.-plasterLoss);
+     bump-=plasterLoss*.012;
+   }
  }else if(k==54.||k==55.){
    vec2 pos=vec2((axis.x>axis.z?P.z:P.x),P.y*1.92+(axis.x>axis.z?P.x:P.z)*.184);
    bool clay=k==54.;
@@ -250,6 +284,14 @@ void main(){
    base=mix(.57*base,vec3(.106,.135,.156),.68);
  }else if(k==1.||k==2.||k==5.||k==6.){
    base*=textureAt(stoneMap,coord*.361,k==1.?1.:k==2.?2.:0.)*1.18;
+   if(k==2.&&epoch>.5&&epoch<1.5){
+     float flake=noise(coord*76.);
+     float pores=noise(coord*vec2(46.,69.)+vec2(grain,hue));
+     float speckle=1.-smoothstep(.15,1.236,fwidth(coord.y)*61.);
+     base=mix(base,vec3(.894,.793,.711),smoothstep(.75,.9,pores)*speckle*.69);
+     base*=.83+.16*grain+.15*flake;
+     bump=.0019*flake+.002*pores;
+   }
    gloss=.355;
  }else if(k==3.||k==4.||k==22.||k==58.){
    if(k==3.||k==4.)base*=vec3(1.,.812,.42);
@@ -327,6 +369,23 @@ void main(){
  if(leaf){
    skyFill=vec3(.507,.581,.65);
    NdotL=.32+.56*abs(dot(n,sun))+.571*pow(max(0.,radius),6.);
+ }
+ if(hasResidents>.5&&dist<39.){
+   vec3 w=(residentSpace*vec4(P+.016*n,1.)).xyz*.5+.5;
+   float edge=max(abs(w.x-.5),abs(w.y-.5));
+   if(edge<.495){
+      w.z-=.00029;
+      float penumbra=pcf(residentMap,w,1024.);
+      shadow*=mix(.085+.915*penumbra,1.,smoothstep(.392,.495,edge));
+   }
+   if(dist<16.&&axis.y>.63){
+     float r=1.;
+     for(int j=0;j<12;j++){
+       vec3 d=P-feet[j];
+       r=min(r,dot(d.xz,d.xz)+d.y*d.y*3.6);
+     }
+     ao*=1.-.45*exp(-6.9*r)-.48*exp(-44.*r);
+   }
  }
  float solar=shadow*(.83+1.34*altitude);
  if(k==57.){
