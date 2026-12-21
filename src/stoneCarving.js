@@ -98,3 +98,102 @@ const robe=[
  [.55,.461,.707],[.613,.521,.772],[.657,.483,.728],[.684,.396,.583],
  [.709,.206,.497],[.767,.169,.326]
 ]
+export function carve(m,x,y,z,w,h,turn,pose='robe',detail=false){
+ const rnd=rng(Math.floor(102357+13831*x+92291*y+6521*h))
+ const shoulders=pose==='bust',fine=detail||w>.189
+ const dir=rnd()<.5?-1:1,lean=w*(turn*.69+(rnd()-.5)*.09)
+ const d=Math.min(w*.469,h*.213)
+ const faceScale=.937+.168*rnd(),hw=w*faceScale
+ const X=x+lean*.767+turn*.048*w
+ const shadowTone=[0xb69d7d,0xad997c,0xc6b294,0xb49e82][Math.floor(4*rnd())]
+ const tunic=[ivory,0xedd7b4,0xdec8a7,0xd8c4a2][Math.floor(4*rnd())]
+ const near=turn+.24*(rnd()-.5)
+ const top=(r,a)=>X+hw*(r*sin(a)+near*.104*cos(a))
+ const chisel=TAU*rnd(),run=2.25+2.25*rnd()
+ // Eyes in recesses between the projecting brow and cheek. Turn the
+ // centre line of each face independently of the tilt of its shoulders.
+ m.surface(detail?12:fine?8:6,head.length-1,(u,v,i,j)=>{
+   const [t,r,b]=head[j],a=(u-.5)*PI
+   const c=cos(a),s=sin(a)
+   const bridge=j===4||j===5?.196*Math.max(0,1-4*Math.abs(s)):0
+   return [top(r,a),y+h*(t+.016*s*near),z+d*((b+bridge)*c+.023*cos(4*a+chisel))]
+ },'stone',skin)
+ // Worn curls over the brow and down the sides.
+ const cap=rnd()*.043
+ m.surface(detail?16:fine?11:7,detail?4:3,(u,v)=>{
+   const a=(u-.5)*PI,c=cos(a),s=sin(a),wave=.019*cos(12*a+chisel+2*v)
+   const r=(.309+wave)*cos(v*1.428)
+   const t=.905+cap-.122*s*s+wave*.68
+   return [top(r,a),y+h*(t+(1.023-t)*sin(v*PI/2)),z+d*(.916+wave*4)*c*cos(v*1.426)]
+ },'stone',shadowTone)
+ if(!fine)return miniature()
+ const C=X+hw*near*.104
+ // Rounded ears, inset eyes, angled brows, and a chipped nasal ridge.
+ for(const s of [-1,1]){
+   m.surface(5,2,(u,v)=>{
+     const a=(u-.5)*PI
+     return [X+s*hw*(.25+.075*sin(v*PI)*cos(a)),y+h*(.81+.058*sin(a)),z+d*(.051+v*.276)*cos(a)]
+   },'stone',skin)
+   const eye=C+s*hw*.123,ey=y+h*(.844+near*s*.011)
+   m.surface(5,2,(u,v)=>{
+     const a=(u-.5)*PI
+     return [eye+s*.083*hw*sin(a),ey+.016*h*(v*2-1)*cos(a),z+d*(.615+.126*sin(v*PI)*cos(a)-.147*sin(a))]
+   },'stone',shadow)
+   m.rod([C+s*hw*.024,ey+.031*h,z+d*.867],[C+s*hw*.195,ey+.046*h,z+d*.631],hw*.031,'stone',rim,4,.018*hw)
+ }
+ const nose=.928+.164*rnd()
+ m.surface(4,3,(u,v)=>{
+   const a=(u-.5)*PI
+   return [C+hw*((.07-.036*v)*sin(a)+.045*near*(1-v)),y+h*(.792+.093*v+.009*Math.abs(sin(a))),z+d*(.692+cos(a)*(nose-.692-.15*v))]
+ },'stone',rim)
+ m.rod([C-.09*hw,y+.768*h,z+d*.777],[C+.09*hw,y+.768*h,z+d*.777],.024*hw,'stone',shadow,4,.019*hw)
+ if(pose==='raised'||detail&&shoulders){
+   m.surface(10,1,(u,v)=>{
+     const a=(u-.5)*PI
+     return [top(.307,a),y+h*(.916+.031*v-.032*sin(a)**2),z+d*.928*cos(a)]
+   },'stone',rim)
+ }
+ miniature()
+ function miniature(){
+   // Gather the mantle on one shoulder. Stronger folds fan out at the
+   // hem, and the neck rises behind the lifted underside of the chin.
+   const phase=TAU*rnd(),drape=rnd()*.099
+   const body=shoulders?robe.slice(2):robe
+   m.surface(detail?14:fine?10:6,body.length-1,(u,v,i,j)=>{
+     const [t,r,b]=body[j],a=(u-.5)*PI
+     const fold=cos(a*9+phase+run*v)*(.129+.024*cos(4*v))
+     const edge=shoulders&&j===0?.109:0
+     return [x+lean*(t-.12)+w*(r+.054*fold)*sin(a),y+(t-edge)*h,z+d*((b+fold)*cos(a)-edge*.93)]
+   },'stone',tunic)
+   const folds=fine?2:1
+   for(let i=0;i<folds;i++){
+     m.surface(detail?10:fine?7:4,2,(u,v)=>{
+       const a=(u-.5)*PI,q=sin(a)*dir
+       return [x+lean*.466+q*w*.449,y+h*(.678-(.166+drape)*sin(u*PI)-.071*i-.049*v-.046*q*dir),z+d*(.128+(.738+.111*sin(v*PI))*cos(a)-i*.038)]
+     },'stone',i?skin:rim)
+   }
+   if(shoulders)return
+   const handHigh=.392+rnd()*.203,handLow=.266+.211*rnd()
+   const lifted=pose==='raised'
+   for(const s of [-1,1]){
+     const up=lifted&&s<0
+     const reach=dir===s?handHigh:handLow
+     const elbow=up?.74:.329+.082*rnd()
+     // Sculpt one bent sleeve as a continuous soft tube instead of two
+     // crossed bars. Hands end at different heights in the crowd.
+     const wrist=(s===dir?.111:.186)+.131*rnd()
+     const points=up?
+       [[.367,.653,.328,.129],[.46,.681,.454,.142],[.501,elbow,.578,.116],[.455,.857,.733,.095],[.37,.954,.91,.066]]:
+       [[.379,.643,.343,.142],[.446,.563,.478,.138],[.478,elbow+.037,.565,.129],[.46,elbow,.658,.123],[(.455+wrist)*.5,(reach+elbow)*.5,.907,.103],[wrist,reach,.981,.081]]
+     m.surface(detail?8:fine?6:4,points.length-1,(u,v,i,j)=>{
+       const [r,t,b,R]=points[j]
+       const prev=points[Math.max(j-1,0)],next=points[Math.min(points.length-1,j+1)]
+       const a=TAU*u,phi=Math.atan2((next[1]-prev[1])*h,(next[0]-prev[0])*w),radius=w*R
+       return [x+lean*(t-.12)+s*(w*r+radius*cos(a)*sin(phi)),y+h*t-radius*cos(a)*cos(phi),z+d*b+radius*sin(a)]
+     },'stone',ivory)
+     const [r,t,b]=points.at(-1)
+     m.sphere(x+lean*(t-.12)+s*w*r,y+h*t,z+d*b,w*.089,w*.121,w*.083,'stone',skin,5)
+   }
+   if(lifted)m.ring(X-.45*w,y+1.025*h,z+d*.84,w*.237,w*.056,'stone',rim,14,true)
+ }
+}
