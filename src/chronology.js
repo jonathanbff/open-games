@@ -95,4 +95,35 @@ export function plaques(m){
    })
  })
 }
+// Clavijo's much later covered ambo, expressed as a separate conjecture.
+export function lateAmbo(m){
+ m.at(0,0,-5.13,0,()=>{
+   m.shade(0,0,0,2.2,2.14,.92);m.obstacle(0,0,2.73,2.73)
+   m.cyl(0,.066,0,1.5,.135,'ivory',0xffefdc,1.49,8)
+   for(let i=0;i<4;i++)m.at(0,0,0,(i+.5)*PI/2,()=>{
+      m.skin(0,0,1,[[.29,.11],[.26,.25],[.16,.29],[.15,.86],[.25,.95],[.26,1.06]],'green')
+   })
+   m.cyl(0,1.11,0,1.47,.19,'ivory',0xffead1,1.47,8)
+   for(let i=0;i<8;i++)m.at(0,0,0,(i+.5)*PI/4,()=>{
+      m.cyl(0,2.55,1.39,.071,2.72,'purple',0xfff1dd,.058,10)
+      for(const h of [1.26,2.13,3.82])m.cyl(0,h,1.39,.103,.122,'brass')
+      if(i===0||i===4)return
+      m.at(0,0,0,PI/8,()=>{
+        m.box(0,1.65,1.268,1.07,.92,.11,'ivory',0xeaddc1)
+        m.panel(0,1.66,1.33,.929,.693,i%2?'purple':'green')
+        m.panel(0,1.66,1.334,.562,.562,'roundel')
+        m.box(0,2.115,1.268,1.085,.071,.173,'brass')
+      })
+   })
+   for(const s of [-1,1]){
+     m.obstacle(0,s*2.12,1.05,1.75)
+     for(let k=0;k<7;k++)m.box(0,.086*(k+1),s*(2.85-k*.242),1,.172*(k+1),.258,'ivory',0xf1e0c9)
+   }
+   m.cyl(0,3.95,0,1.57,.18,'band',0xfffbd9,1.57,8)
+   m.skin(0,4,0,[[1.56,0],[1.51,.13],[1.18,.43],[.67,.79],[.126,1.154]],'brass',0xe2c082,8)
+   for(let i=0;i<8;i++)m.at(0,0,0,i*PI/4,()=>m.rod([0,4.08,1.57],[0,5.21,0],.04,'brass'))
+   m.rod([0,5.04,0],[0,5.74,0],.043,'brass')
+   m.rod([-.17,5.52,0],[.17,5.52,0],.042,'brass')
+ })
+}
 
