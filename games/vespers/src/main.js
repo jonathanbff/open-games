@@ -297,6 +297,44 @@ function pose(model,a,dt,turn,bow){
   model.update(dt,t,a.distance,a.speed,a.turnRate,bow)
 }
 
+function tick(stamp){
+  const real=(stamp-prev)*.001
+  const dt=clamp(real,.001,.067)
+  prev=stamp
+  if(!paused&&!document.hidden){
+    t+=dt
+    move(dt)
+    view(dt)
+    showWings(camera)
+    light.update(t,route)
+    relics.update(t,route.litCount,camera)
+    dustTime(t,canvas.height)
+    const p=route.player,g=route.guide
+    audio.update(dt,t,p.distance,p.speed,g.distance,g.speed)
+    renderer.info.reset()
+    if(light.sun.shadow.map)floor.draw(p,g)
+    fx.draw()
+    if(capture) {
+      capture=false
+      const name='Vespers-'+zones[zone].replace(' ','-')+'.png'
+      canvas.toBlob(blob=>{
+        if(!blob)return
+        const link=document.createElement('a')
+        link.href=URL.createObjectURL(blob)
+        link.download=name
+        link.click()
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      },'image/png')
+    }
+    if(!ready){
+      ready=true
+      $('loading').classList.add('ready')
+      setTimeout(()=>$('loading').hidden=true,900)
+    }
+    stats(real)
+  }
+  requestAnimationFrame(tick)
+}
 
 start().catch(error=>{
   console.error(error)
