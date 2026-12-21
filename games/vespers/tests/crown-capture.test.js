@@ -77,4 +77,27 @@ test('the sparring camera keeps the boots and helms in view on desktop and portr
   }
 })
 
+test('the attacker shortens the weapon arm to meet a close shield at multiple frame rates',()=>{
+  const hero=makeFighter(),enemy=makeFighter('guard')
+  const boss=new Vector3(),point=new Vector3(),edge=new Line3()
+  for(const hz of [30,60,120])for(const d of [1.1,1.66]){
+    const p={action:'idle',engaged:true}
+    const foe={action:'attack',combo:d<1.3?2:1,alert:true}
+    enemy.root.position.z=-d
+    enemy.root.rotation.y=Math.PI
+    for(let i=0;i<=hz;i++){
+      const t=i/hz
+      if(t>=.84)p.action='block'
+      foe.phase=.64*t
+      hero.update(1/hz,t,p,null,d)
+      enemy.update(1/hz,t,foe,hero.buckler,d,p.action==='block')
+    }
+    hero.buckler.localToWorld(boss.set(0,0,-.113))
+    enemy.tip.parent.getWorldPosition(edge.start)
+    enemy.tip.getWorldPosition(edge.end)
+    edge.closestPointToPoint(boss,true,point)
+    const miss=boss.distanceTo(point)
+    assert.ok(miss<.14,hz+' Hz at '+d+' m, gap '+miss)
+  }
+})
 
