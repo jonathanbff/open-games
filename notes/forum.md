@@ -10,3 +10,9 @@ The reconstruction uses an 8.35-metre platform and a 3.8-metre pedestal. These d
 
 The openings on the cross streets, the pedimented passage on the Senate side, the individual bays, the reliefs and the pattern of stone inlays are interpretive. The subsidiary statues suggest the late antique display of sculpture. Their appearance and locations are imagined.
 
+## The city in 1453
+
+A storm toppled the imperial statue in the early twelfth century. Under Manuel I, a cross took its place and a cylindrical marble capital replaced the Corinthian one. [The record of the column and its inscription](https://mcid.mcah.columbia.edu/istanbul-documentation-project/column-constantine) describes both changes. Look closely at the rings that bind the porphyry shaft.
+
+In [Thomas F. Madden’s study of the fires of 1203–1204, pp. 81–82](https://www.pallasweb.com/p/The_Fires_of_the_Fourth_Crusade_in_Const.pdf#page=11), accounts of devastation coexist with evidence that several sculptures survived the flames. Later losses and reuse make the state of the square in 1453 uncertain. The smaller houses among surviving bays, broken shafts and cypresses are one way to imagine that altered space. No survey establishes which of these arcades still stood or where the stalls would have been. The intermediate street level is an estimate.
+
