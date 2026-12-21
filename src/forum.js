@@ -170,6 +170,46 @@ export function forum(m,year){
      for(let i=0;i<4;i++)b(.1,1.067+i*.145,-.45,1.86,.143,.97,'linen',i%2===1?paint:base,[0,.048*i,0])
    })
  }
+ function gate(theta,isSide){
+   at(78*sin(theta),0,78*cos(theta),theta,()=>{
+     if(late&&theta===PI/2){
+       for(const s of sides){
+         b(s*8.2,2.1,0,3.31,4.2,4.818,'roman',brick)
+         b(s*8.2,4.28,0,3.65,.33,5.176,'stone',limestone)
+         foot(s*8.2,0,3.66,5.18)
+       }
+       return
+     }
+     const r=isSide?6.42:6.71,span=r+3.8
+     for(const s of sides){
+       const x=s*(r+1.9)
+       b(x,4.61,0,3.8,9.24,5,'ashlar',cream)
+       foot(x,0,4.44,5.72)
+       for(const y of [.32,1.11,8.57,9.07])b(x,y,0,4.13,.347,5.33,'stone',y<2?limestone:cream)
+       for(const t of sides)pier(x,t*2.58,0,9.124,.665,true)
+     }
+     arch(0,9.193,0,2*r,r,5,r+1.39,'ashlar',limestone,22)
+     for(const s of sides){
+       b(s*(r+1.9),9.193+(r+1.39)*.5,0,3.78,r+1.39,5,'ashlar',cream)
+       // Individual voussoirs stand proud of the arch.
+       at(0,9.19,2.531*s,0,()=>{
+         for(let i=0;i<31;i++){
+           const a=(i+.5)*PI/31
+           b((r+.485)*cos(a),(r+.485)*sin(a),0,1.02,.102*(r+.285),.15,'stone',i%2?cream:limestone,[0,0,a])
+         }
+       })
+     }
+     const h=10.59+r
+     for(const [y,w,d,height,col] of [[.122,.7,6.47,.37,pale],[.44,.47,5.79,.29,base],[1.66,.11,5.43,2.24,cream],[2.81,.56,6.02,.312,limestone],[3.03,1.16,6.74,.226,chalk]])b(0,h+y,0,2*span+w,height,d,'stone',col)
+     for(const s of sides){
+       b(0,h+1.66,2.74*s,12.41,1.74,.097,'purple',0xe3b5a2)
+       ring(0,h+1.66,s*2.837,.755,.067,'gold',gilt,16,true)
+       b(0,h+1.66,2.836*s,.091,1.24,.128,'gold',gilt)
+       b(0,h+1.79,2.836*s,1.03,.102,.142,'gold',gilt)
+       for(let i=-3;i<=3;i++)if(i)b(i*1.64,h+1.66,2.833*s,.517,.517,.086,'brass',gilt,[0,0,PI/4])
+     }
+   })
+ }
 
 
  column()
