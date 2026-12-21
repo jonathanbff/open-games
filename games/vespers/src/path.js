@@ -89,6 +89,13 @@ function move(actor, dt, s, offset, facing) {
   return heading
 }
 
+// Follow input with a short acceleration lag, braking early enough to come
+// to rest on a blocked station or lane edge without overshooting it.
+function velocity(dt, old, input, back, ahead) {
+  const v = old + (input - old) * (1 - Math.exp(-9.5 * dt))
+  if (!input && Math.abs(v) < .00001) return 0
+  return clamp(v, -Math.sqrt(11 * Math.max(0, back)), Math.sqrt(11 * Math.max(0, ahead)))
+}
 
 export class Procession {
   constructor() {
