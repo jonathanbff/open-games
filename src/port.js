@@ -206,6 +206,21 @@ function waterfront(m,year,horn){
     for(const s of signs)face(1,1,(u,v)=>[s*w*.5,y+v*h,(u-.5)*d*(1-.993*v)],'plaster',plaster)
     beam(0,y+h,0,w+1,.23,.214,nut)
   }
+  // A recessed arch with radial masonry joints, also used at the sea gate.
+  function arch(x,y,z,r,d,c,count){
+    const p=(a,l,t)=>[x+l*cos(a),y+l*sin(a),z+t]
+    face(count,1,(u,v)=>p(u*PI,r,(v-.5)*d),'ashlar',sand)
+    for(const s of signs){
+      face(count,1,(u,v)=>{
+        const a=u*PI
+        return [x+r*cos(a),y+r*(sin(a)+v*(1.28-sin(a))),z+s*d*.49]
+      },'masonry',c)
+      for(let j=0;j<count;j++){
+        const col=j%3?bone:ash
+        face(1,1,(u,v)=>p((j+.01+u*.98)*PI/count,r+v*r*.172,s*d*.51),'ashlar',col)
+      }
+    }
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
