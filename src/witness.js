@@ -185,6 +185,66 @@ export function witness(api){
       }
    })
  }
+ function leaf(i,fresh=false){
+   const c=chapters[i],p=book.pages[i],city=c.stop.city
+   show('leaf')
+   left.append(label((city?'City remembered':'Hagia Sophia')+' · '+(i+1)+' / '+size),title(c.title))
+   if(p.ink){
+     const extra=make('textarea')
+     extra.rows=2;extra.maxLength=180;extra.placeholder='Add your own memory…'
+     extra.setAttribute('aria-label','My note on '+c.title)
+     extra.value=p.note
+     extra.oninput=()=>{book.annotate(i,extra.value);status()}
+     left.append(figure(p.ink,'My sketch · '+c.stop.place[0]),story(c.entry),extra)
+   }else{
+     left.append(story(c.clue),make('hr'),sub('Where to look'),para(c.stop.place[0]+' · '+(city?'Constantinople':c.stop.place[2]?'Upper gallery':'Ground floor')),
+       actions(button('Travel to viewpoint',()=>travel(i),true),button('Find on foot',()=>travel(i,false))))
+   }
+   if(!p.filed){
+     right.append(label(p.ink?'Ink on paper':'A blank leaf'),title(p.ink?'Find the seal':'A view to preserve'))
+     if(!p.ink){
+       right.append(para(city?'Walk through the city as the scribe remembers it, before the assault.':'Stand where the scribe stood and frame the view in front of you.'),
+         para('At the viewpoint, choose Sketch. Once the ink is dry, look for a folded document marked with a wax seal.'),
+         note('You can work in any order. Travel brings you to the scene. Sketching and collecting take place there.'))
+       if(here(i))right.append(actions(button('Sketch this view',()=>draw(i),true)))
+     }else{
+       right.append(para('Return to this spot and turn '+(sealAngles[i]>0?'left':'right')+'. Centre the red seal to open the document and discover the story behind your drawing.'),
+         actions(button('Find document',()=>goNearby(i),true),button('Redraw',()=>draw(i))),
+         note('The seals mark historical evidence gathered for this edition. They are clues in the reconstruction.'))
+       if(fresh)right.append(note('Sketch saved. You may add a personal note beside it.'))
+     }
+     return
+   }
+   right.append(label('Collected document · Modern archive'),title(c.document))
+   const artID=platesByStop[i]
+   const plate=plates.find(p=>p.id===artID)
+   const painted={portable:'Painted icon',inlay:'Stone roundel',icons:'Virgin and Child in the apse'}
+   const ref=plate?art(artID):figure(photo('art/'+artID+'.jpg'),
+     artID.startsWith('surviving')?'Surviving mosaic · Myrabella, CC0':artID==='detail-arrival'?'Reconstruction · Western doors':'Reconstruction · '+(painted[artID]??c.stop.place[0]))
+   ref.dataset.plate=artID
+   const zoom=button('',()=>zoom.setAttribute('aria-expanded',String(ref.classList.toggle('ws-full'))))
+   zoom.setAttribute('aria-expanded','false')
+   zoom.setAttribute('aria-label','Inspect illustration')
+   if(['portable','icons','inlay'].includes(artID)){
+     const detail=make('span',null,'ws-detail')
+     detail.append(ref.firstElementChild);zoom.append(detail)
+   }else zoom.append(ref.firstElementChild)
+   ref.prepend(zoom);right.append(ref)
+   right.append(para(c.extract))
+   const link=make('a',c.source)
+   link.href=c.url;link.rel='noopener noreferrer';link.target='_blank'
+   const source=note('');source.append(link);right.append(source)
+   const links=[]
+   if(c.stage!=null)links.push(button('Construction · '+stageName(c.stage),()=>tour(i,'building',c.stage)))
+   if(c.event)links.push(button('City history',()=>tour(i,'city',c.event)))
+   const next=book.next(i)
+   const advance=next>=0?button('Next place',()=>leaf(next),true):
+     !book.bound?button('Bind my book',ending,true):
+     i<size-1?button('Next page',()=>leaf(i+1),true):button('Read ending',ending,true)
+   const nav=[advance,button('Revisit',()=>travel(i))]
+   if(book.bound&&i>0)nav.push(button('Previous page',()=>leaf(i-1)))
+   right.append(actions(...links),actions(...nav))
+ }
  function afterPause(){
    hide()
    if(opening&&impactAt===null)newIntro=true
