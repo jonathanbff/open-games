@@ -42,6 +42,9 @@ const sequence = [
   ['dedication', 537, '27 December 537', 'sophia', 'dedication', 3, 56.84,
     'Light under the first dome',
     'In December 537, Justinian’s cathedral opened. Light through a ring of windows made the great dome seem to float above the nave.'],
+  ['east-fall', 558, '558', 'sophia', 'collapse', 4, 79.52,
+    'The first dome gives way',
+    'Months after a severe earthquake, the eastern side of the dome gave way. Masonry fell into the sanctuary below.'],
 ]
 
 const bibliography = {
