@@ -57,6 +57,7 @@ test('all three cuts register once, only after crossing the contact phase', () =
     game.chain = combo - 1
     game.step(dt, { attack: true })
     assert.equal(p.combo, combo)
+    assert.equal(p.period, [.78, .84, 1.06][combo])
     assert.equal(p.stamina, 88)
     runFor(game, p.period * .45)
     assert.equal(foe.hp, foe.maxHp)
