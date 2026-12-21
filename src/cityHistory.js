@@ -36,6 +36,9 @@ const sequence = [
   ['piers', 533, '532–537', 'sophia', 'construction', 1, 23.96,
     'Four piers for a dome',
     'Justinian’s builders raised four immense piers. Between the arches, curved triangles of brick turned a square into a circle.'],
+  ['basilica-cistern', 536, '6th century', 'cistern', 'water', 2, null,
+    'A reservoir beneath the square',
+    'Beneath the streets near Hagia Sophia, three hundred and thirty-six columns hold up the vaulted roof of the Basilica Cistern.'],
 ]
 
 const bibliography = {
