@@ -54,5 +54,21 @@ test('A shield tap after impact takes over during recovery and cancels a held ch
   assert.equal(events.filter(([e])=>e==='swing').length,1)
 })
 
+test('Changing style forgets a held press and restores directional draws',()=>{
+  const {weapon,g,tick}=session()
+  weapon.press()
+  weapon.setQuick(false)
+  weapon.release()
+  tick()
+  assert.equal(g.p.action,'idle')
+  weapon.pick('thrust')
+  weapon.press()
+  for(let i=0;i<11;i++)tick()
+  assert.equal(g.p.action,'prepare')
+  weapon.release()
+  tick()
+  assert.equal(g.p.action,'attack')
+  assert.equal(g.p.line,'thrust')
+})
 
 
