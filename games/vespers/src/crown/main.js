@@ -108,12 +108,15 @@ function speed(rate){
  $('slower').textContent=rate===1?'Half speed':'Full speed'
  $('slower').setAttribute('aria-pressed',String(rate!==1))
 }
-function practice(solo=false,rate=1){
+function practice(solo=false,rate=1,visor=false){
  director=null;hidden=false
  hud.note('','',0);audio.reset();stage.reset()
  game.startPractice(solo)
+ setStyle(directed);setView(visor)
  speed(rate)
- $('partner').textContent=solo?'Spar':'Train solo'
+ hits=0
+ label('partner',solo?'Spar with partner':'Train solo')
+ $('partner').setAttribute('aria-pressed',String(solo))
  $('hud').classList.remove('preview')
  $('hud').classList.add('practice')
  show('stop',false);show('drill',true)
