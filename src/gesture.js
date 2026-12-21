@@ -1,6 +1,7 @@
 import * as T from 'three'
 import skin from './skin.frag?raw'
 
+import {source} from './offering.js'
 import {wristKey} from './handMotion.js'
 const vector=(...p)=>new T.Vector3(...p)
 const rad=Math.PI/180
@@ -70,17 +71,51 @@ void main(){
 }`
 
 export async function firstPerson(U){
- const r=await fetch(window.dawnFiles?.['gesture.bin']??'./gesture.bin')
- if(!r.ok)throw Error('Missing hand geometry')
- const data=await r.arrayBuffer()
+ async function loadPose(file){
+   const r=await fetch(window.dawnFiles?.[file]??'./'+file)
+   if(!r.ok)throw Error('Missing hand geometry')
+   return hand(await r.arrayBuffer())
+ }
+ const [blessing,grasp]=await Promise.all(['gesture.bin','grip.bin'].map(loadPose))
  const scene=new T.Scene(),lens=new T.PerspectiveCamera(64,1,34,1250)
- const uniforms={time:U.time,daylight:U.daylight,oilLevel:U.oilLevel,curl:{value:0},fire:{value:new T.Vector3()}}
- const palm=new T.Mesh(hand(data),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skin}))
+ const uniforms={time:U.time,daylight:U.daylight,oilLevel:U.oilLevel,curl:{value:0},fire:{value:new T.Vector3()},movingWick:{value:new T.Vector4(0,0,0,0)}}
+ const palm=new T.Mesh(blessing,new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skin}))
  const arm=new T.Mesh(cuff(),new T.ShaderMaterial({uniforms,defines:{CLOTH:1},vertexShader:fabric,fragmentShader:skin,side:T.DoubleSide}))
  scene.add(palm,arm)
  const aim=vector(),contact=vector(),bone=vector(),up=vector(0,1,0),axis=vector(),rot=new T.Quaternion()
- function draw(renderer,camera,t){
+ const view=new T.Matrix4(),basis=new T.Quaternion()
+ function render(renderer){
+   renderer.autoClear=false
+   renderer.render(scene,lens)
+   renderer.autoClear=true
+ }
+ function reachForWax(renderer,camera,{group,pose}){
+   const {t,grip,rotation,curl,wick,power}=pose
+   if(t<1.09||t>8.75)return
+   lens.aspect=camera.aspect;lens.fov=camera.fov;lens.updateProjectionMatrix()
+   group.updateWorldMatrix(true,false)
+   view.multiplyMatrices(camera.matrixWorldInverse,group.matrixWorld)
+   basis.setFromRotationMatrix(view)
+   // Transform both hand and wax into the same frame before projection.
+   const toEye=p=>p.applyMatrix4(view).multiplyScalar(1000)
+   palm.geometry=grasp;uniforms.curl.value=curl
+   palm.quaternion.copy(basis).multiply(rotation)
+   aim.set(0,100,35).applyQuaternion(palm.quaternion)
+   palm.position.copy(toEye(contact.copy(grip))).sub(aim)
+   const elbow=toEye(bone.set(.339+grip.x*.45,.774+.19*(grip.y-.97),.758))
+   axis.subVectors(palm.position,elbow).normalize()
+   arm.position.copy(palm.position).add(vector(0,4,5).applyQuaternion(palm.quaternion))
+   arm.quaternion.setFromUnitVectors(up,axis)
+   arm.quaternion.multiply(rot.setFromAxisAngle(up,-.56+.16*Math.cos(t*2.2)))
+   toEye(uniforms.fire.value.fromArray(source))
+   const flame=toEye(aim.copy(wick))
+   uniforms.movingWick.value.set(flame.x,flame.y,flame.z,power)
+   render(renderer)
+ }
+ function draw(renderer,camera,t,reach){
+   if(reach)return reachForWax(renderer,camera,reach)
    if(t==null||t<0||t>8.27)return
+   palm.geometry=blessing;uniforms.movingWick.value.w=0
    const [_,x,y,z,rx,ry,rz,c]=wristKey(t),aspect=camera.aspect
    const span=Math.min(1,aspect/1.16)
    lens.aspect=aspect;lens.fov=64+Math.max(0,1-aspect)*16;lens.updateProjectionMatrix()
@@ -100,9 +135,7 @@ export async function firstPerson(U){
    rot.setFromAxisAngle(up,(ry*.74+8*Math.sin(t*2.1))*rad)
    arm.quaternion.multiply(rot)
    uniforms.fire.value.set(-264+24*Math.sin(t*2.9),-310,-680)
-   renderer.autoClear=false
-   renderer.render(scene,lens)
-   renderer.autoClear=true
+   render(renderer)
  }
  return draw
 }
