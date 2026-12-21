@@ -183,6 +183,16 @@ export class Campaign{
  living(a){return !a.hidden&&a.hp>0}
  enemiesNear(range,x=this.p){return this.stage.filter(a=>this.living(a)&&distance(a,x)<range).sort((a,b)=>distance(a,x)-distance(b,x))}
  nearest(range=12){return this.enemiesNear(range)[0]}
+ get targets(){
+  if(this.siege)return this.stage.filter(a=>this.living(a))
+  if(this.location<this.zone)return [{x:0,z:thresholds[this.location].z-8.7,type:'path',name:'Return to battle'}]
+  if(this.zone===2)return this.boss.hp>0?[this.boss]:[throne]
+  if(this.run.gifts.length>this.zone)return [{x:0,z:thresholds[this.zone].z-8.7,type:'path',name:'Cross the gate'}]
+  const remain=goals.filter(g=>g.zone===this.zone&&!this.run.lit.includes(g.id))
+  if(remain.length)return remain
+  const foes=this.stage.filter(a=>this.living(a))
+  return foes.length?foes:[thresholds[this.zone]]
+ }
  perk(n){
   const p=this.p
   if(!n)p.power+=.3
