@@ -11,6 +11,9 @@ export const places=[
   ['Imperial donors',25,12,-29.18,.214,0,'zoe komnenos irene john constantine east mosaics']
 ]
 export const special={
+  ambo:['Ambo',2.7,0,1.4,.23,.47],
+  clavijo:['The later ambo',2.7,0,1.4,.23,.47],
+  roundels:['Calligraphy',-6.1,0,3,.49,-.72],
   icons:['Painted icons',-3.7,0,23,-.1,.38],
   service:['Service',0,0,-17.6,.125,0],
   door:['Imperial Door mosaic',0,0,42.63,.808,0],
@@ -18,7 +21,7 @@ export const special={
 }
 export function place(player,i){
   const [,x,y,z,pitch,yaw]=typeof i==='number'?places[i]:i
-  player.stop()
+  player.stop();player.anchor=null
   Object.assign(player.p,{x,y,z,pitch,yaw,angle:null})
 }
 export function matches(name,query){

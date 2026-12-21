@@ -697,7 +697,7 @@ function build(scene,noise,facing){
 }
 
 
-export function evolution(canvas){
+export function evolution(canvas,manual=false){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
   renderer.localClippingEnabled=true
   renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false
@@ -783,10 +783,10 @@ export function evolution(canvas){
   for(const [k,fn] of Object.entries(events))canvas.addEventListener(k,fn,{passive:false})
   const oldTouch=canvas.style.touchAction,oldCursor=canvas.style.cursor
   canvas.style.touchAction='none';canvas.style.cursor='grab'
-  const observer=new ResizeObserver(resize);observer.observe(canvas)
+  const observer=new ResizeObserver(resize);if(!manual)observer.observe(canvas)
   function draw(now){
     if(dead)return
-    id=requestAnimationFrame(draw)
+    if(!manual)id=requestAnimationFrame(draw)
     const dt=min(.065,max(0,(now-prev)*.001));prev=now
     if(stage<0||!dirty||w<=1||h<=1)return
     dirty=false
@@ -828,7 +828,18 @@ export function evolution(canvas){
     camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix()
     renderer.render(scene,camera)
   }
-  resize();id=requestAnimationFrame(draw)
+  if(!manual){resize();id=requestAnimationFrame(draw)}
+  function shot(i,a,b,k,width,height){
+    if(!manual)throw Error('Requires a manual clock')
+    if(width!==w||height!==h){
+      w=width;h=height;renderer.setPixelRatio(1);renderer.setSize(w,h,false)
+      fitHeight=0
+    }
+    moved=true
+    if(i!==stage)show(i)
+    Object.assign(state,{a,b,k});Object.assign(to,state)
+    dirty=true;draw(prev+1000/30)
+  }
   function dispose(){
     dead=true;cancelAnimationFrame(id);observer.disconnect()
     for(const [k,fn] of Object.entries(events))canvas.removeEventListener(k,fn)
@@ -840,5 +851,5 @@ export function evolution(canvas){
     renderer.render(scene,camera)
     canvas.toBlob(callback,'image/jpeg',.97)
   }
-  return {show,resize,dispose,reset,zoom,capture}
+  return {show,resize,dispose,reset,zoom,capture,shot}
 }

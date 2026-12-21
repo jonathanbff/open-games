@@ -2,72 +2,72 @@ import * as T from 'three'
 import {Model} from './model'
 import {basilica} from './basilica'
 import {dress} from './furnish'
+import {justinian} from './justinian'
+import {mosque} from './mosque'
+import {lateAmbo,plaques,settle} from './chronology'
 import {renderHall} from './light'
 import {gather} from './people'
 import {atmosphere} from './air'
-import {places,place} from './places'
+
 export async function create(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.038,149)
   const m=new Model()
   basilica(m)
-  const furniture=new Model()
-  dress(furniture)
-  const congregation=new Model(),populate=gather(congregation)
-  // Keep the same order for flare geometry, light sources, taper indices and collisions.
-  const layers=[m,furniture,congregation]
-  const rooms=layers.map((_,i)=>({
-    lights:layers.slice(0,i+1).flatMap(g=>g.lights),
-    contacts:layers.slice(0,i+1).flatMap(g=>g.contacts),
-    bounds:layers.slice(0,i+1).flatMap(g=>g.bounds)
-  }))
-  rooms[0].lights=[]
-  m.wicks=furniture.wicks
-  m.lights=rooms[2].lights;m.contacts=rooms[2].contacts;m.bounds=rooms[2].bounds
   const light=await renderHall(m,scene,camera,document.querySelector('#world'))
   light.resize()
+  const furniture=new Model(),old=new Model(),today=new Model(),congregation=new Model()
+  dress(furniture);lateAmbo(furniture)
+  justinian(old)
+  mosque(today);plaques(today)
+  const populate=gather(congregation)
   const ceremonial=light.ceremonial
-  light.add(furniture,ceremonial)
+  const oldest=new T.Group(),modern=new T.Group()
+  scene.add(oldest,modern)
+  light.add(old,oldest);light.add(today,modern);light.add(furniture,ceremonial)
   const animate=populate(scene,light)
   animate(0,-1,0)
-  const particles=new T.Group()
-  scene.add(particles)
-  const withPeople=congregation.flames.length
-  const air=atmosphere(particles,{flames:layers.flatMap(l=>l.flames),wicks:m.wicks},light.U,withPeople)
-  // Decorations and moving figures are absent from the dated-fabric study.
-  let current=-1
-  function setMode(service,people,player){
-    const mode=service?(people?2:1):0
-    if(mode===current)return
+  function particles(model,people){
+    const group=new T.Group()
+    scene.add(group)
+    const flames=[...m.flames,...model.flames,...(people?.flames||[])]
+    const air=atmosphere(group,{flames,wicks:model.wicks},light.U,people?.flames.length||0)
+    return {group,air}
+  }
+  const late=particles(furniture,congregation),early=particles(old)
+  early.air.people(false)
+  function room(...items){
+    const layers=[m,...items]
+    return {bounds:layers.flatMap(l=>l.bounds),contacts:layers.flatMap(l=>l.contacts),
+      lights:items.length?layers.flatMap(l=>l===m&&items[0]===today?[]:l.lights):[]}
+  }
+  const rooms=[room(),room(furniture),room(furniture,congregation),room(),room(old),room(today)]
+  let current=-1,live=late
+  function setMode(service,people,player,year=1453,rich=true){
+    const mode=year===537?(rich?4:3):year===2026?5:service?(people?2:1):0
+    if(mode===current)return 0
     current=mode
-    ceremonial.visible=particles.visible=service
-    animate.visible(mode===2);air.people(mode===2)
-    const room=rooms[mode]
-    m.bounds=room.bounds
-    if(player){
-      const p=player.p
-      // The new layer can put a table or a person exactly where the visitor stood.
-      const blocked=m.bounds.some(b=>{
-        if(b.y>p.y+1.72||b.y+b.height<=p.y)return false
-        const x=p.x-b.x,z=p.z-b.z
-        return Math.hypot(Math.max(0,Math.abs(x*b.c-z*b.s)-b.w),Math.max(0,Math.abs(x*b.s+z*b.c)-b.d))<.295
-      })
-      if(blocked){
-        const dst=places.map(([,x,y,z],i)=>[i,Math.hypot(p.x-x,(p.y-y)*5,p.z-z)]).sort((a,b)=>a[1]-b[1])
-        place(player,dst[0][0])
-      }
-    }
-    light.switchRoom(room,service,particles)
+    ceremonial.visible=late.group.visible=mode===1||mode===2
+    oldest.visible=early.group.visible=mode===4
+    modern.visible=mode===5
+    animate.visible(mode===2);late.air.people(mode===2)
+    live=year===537?early:late
+    const active=rooms[mode]
+    m.bounds=active.bounds
+    m.wicks=mode===4?old.wicks:ceremonial.visible?furniture.wicks:[]
+    const moved=player?settle(player,m.bounds):0
+    light.switchRoom(active,mode!==0&&mode!==3,live.group,year)
+    return moved
   }
   setMode(true,true)
   let lastShadow=0
   function update(t,report,phrase){
-    animate(t,report,phrase)
     if(current===2){
-      air.emit(t,light.censer)
+      animate(t,report,phrase)
+      late.air.emit(t,light.censer)
       if(t-lastShadow>.115&&light.scale>=.95){
         light.shadows(false);lastShadow=t
       }
     }
   }
-  return {m,camera,light,ignite:air.ignite,scene,animate:update,setMode}
+  return {m,camera,light,ignite:i=>live.air.ignite(i),scene,animate:update,setMode}
 }

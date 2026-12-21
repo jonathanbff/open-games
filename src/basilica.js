@@ -114,19 +114,32 @@ export function basilica(m){
     }
     m.obstacle(0,0,w,.4,G)
   }
-  // The crown is exactly 55.60 m above the nave floor.
-  const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
+  // The surviving crown is 55.60 m. The first envelope is lowered by 20 Byzantine feet.
+  const drumTop=43.25, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
     at(0,0,-R,0,()=>windowBay(2*R*Math.tan(angle/2)+.1,40.24,2.92,.742,drumTop,'gold',.57,crown-.1))
+    for(const first of [false,true]){
+    m.period=first?'first':'later'
+    const rise=(first?49.36:55.6)-drumTop
     const hood=(u,t,rad=R)=>{
       const a=angle*(u-.5),f=PI/2*t,r=rad*cos(f)
       return [r*sin(a),drumTop+rise*sin(f),-r*cos(a),u,t]
     }
-    sheet(5,24,(u,t)=>hood(u,t),'gold')
+    sheet(5,24,(u,t)=>hood(u,t),'canopy')
     sheet(2,24,(u,t)=>{
       const p=hood(.91+.18*u,t,R-.08-.28*sin(u*PI))
       p[1]-=.18*t;p[3]=t*8;p[4]=u;return p
     },'band')
+    m.period=first?'first':'today'
+    sheet(10,10,(u,t)=>{
+      const p=hood(u,.792+.208*t,R-.25);p[1]-=.24
+      const a=angle*i
+      p[3]=.5+(cos(a)*p[0]+sin(a)*p[2])/10.09
+      p[4]=.5+(-sin(a)*p[0]+cos(a)*p[2])/10.09
+      return p
+    },first?'earlyGold':'seal')
+    if(first)continue
+    m.period='middle'
     m.hypothesis=true
     sheet(8,8,(u,t)=>{
       const p=hood(u,.772+.228*t,R-.21);p[1]-=.21
@@ -136,12 +149,16 @@ export function basilica(m){
       return p
     },'christ')
     m.hypothesis=false
+    }
+    m.period=''
   })
   for(const [y,r,t,k] of [[crown,R,.207,'stone'],[40.21,R,.093,'brass'],[43.2,R,.15,'brass'],[54.66,5.46,.135,'brass']]){
+    m.period=y>54?'middle':''
     m.hypothesis=y>54
     m.ring(0,y,0,r,t,k,undefined,128)
     m.hypothesis=false
   }
+  m.period=''
   // Spherical triangles are cut by the two vertical planes of the crossing.
   for(let j=0;j<4;j++)at(0,0,0,j*PI/2,()=>{
     function sail(u,t,lift=0){
@@ -149,11 +166,13 @@ export function basilica(m){
       return [(rad-lift)*cos(phi),H+R*t,-(rad-lift)*sin(phi),u,t]
     }
     sheet(28,32,(u,t)=>sail(u,t),'gold')
+    m.period='later'
     m.hypothesis=j>=2
     sheet(18,20,(u,t)=>{
       let p=sail(.5+(u-.5)*(.94-.51*t),.42+t*.52,.084);p[3]=u;p[4]=t;return p
     },'angel')
     m.hypothesis=false
+    m.period=''
     at(0,0,-R,0,()=>arch(H,R,1.1,.66,'band',R,0,'gold',56))
   })
   const perimeter=[]
@@ -234,7 +253,7 @@ export function basilica(m){
       sheet(64,18,(u,t)=>{
         const a=PI*(u-.5),b=t*PI/2
         return [R*sin(a)*cos(b),28.44+(crown-28.44)*sin(b),-R*cos(a)*cos(b)]
-      },'gold')
+      },'vault')
       // Fill between the polygonal springing of the drum and the vault.
       // Bands of red, pearls and interlace follow the half-dome springing.
       for(const [h,s,k] of [[.01,.28,'purple'],[.29,.5,'band'],[.79,.105,'stone'],[.9,.08,'green']]){
@@ -296,10 +315,17 @@ export function basilica(m){
                 at(0,0,.5,0,()=>panels(5,10.6))
                 box(0,17.49,0,5.4,.27,1.5,'band')
               }))
+              m.period='later'
               sheet(54,26,(u,t)=>{
                 const a=PI*(u-.5),f=t*PI/2
                 return [b*sin(a)*cos(f),17.54+6.48*sin(f),-b*cos(a)*cos(f),.5+sin(a)*cos(f)*.733,.002+1.088*t]
               },'virgin')
+              m.period='first'
+              sheet(54,26,(u,t)=>{
+                const a=PI*(u-.5),f=t*PI/2
+                return [b*sin(a)*cos(f),17.54+6.48*sin(f),-b*cos(a)*cos(f),.5+sin(a)*cos(f)*.88,(t-.4)*1.28+.5]
+              },'earlyGold')
+              m.period=''
             })
           }else{
             for(let j=-1;j<=1;j++)at(j*5.29,0,0,0,()=>{
@@ -415,7 +441,9 @@ export function basilica(m){
     })
     at(0,0,.666,0,()=>{
       arch(h+.66,2.79,.1,.31,'band',2.48)
+      if(!i)m.period='later'
       sheet(40,1,(u,t)=>[5.58*(u-.5),h+.66+2.48*t*sqrt(max(0,1-(2*u-1)**2)),.064,u,t*sqrt(max(0,1-(2*u-1)**2))],i?'gold':'leo')
+      if(!i){m.period='first';sheet(40,1,(u,t)=>[5.58*(u-.5),h+.66+2.48*t*sqrt(max(0,1-(2*u-1)**2)),.064,u,.213+.51*t*sqrt(max(0,1-(2*u-1)**2))],'earlyGold');m.period=''}
     })
     for(const f of [0,G]){
       at(0,f,4.48,0,()=>{
@@ -443,6 +471,7 @@ export function basilica(m){
     box(0,5.64,0,7.74,11.33,1.23,'stone',iv)
     m.obstacle(0,0,7.74,1.23);m.shade(0,0,0,5,1.6)
     at(0,0,.623,0,()=>panels(7.72,7.6))
+    m.period='later'
     panel(0,3.28,.796,6.52,3.46,'deesis')
     for(const s of signs){
       box(0,3.28+s*1.8,.81,6.88,.13,.1,'brass')
@@ -454,6 +483,7 @@ export function basilica(m){
   at(25,G,-34.64,0,()=>{
     for(const s of signs){
       const x=s*3.32
+      m.period='middle'
       box(x,3.18,0,4.72,3.61,.21,'green')
       panel(x,3.18,.11,4.44,3.34,s<0?'zoe':'komnenos')
       for(const side of signs){
@@ -461,9 +491,20 @@ export function basilica(m){
         box(x,3.18+side*1.743,.136,4.62,.103,.116,'band')
       }
       box(x,1.297,.106,4.87,.118,.34,'stone',iv)
+      m.period='today'
+      const center=s<0?x:x+.44
+      const width=s<0?4.18:5.26,height=s<0?3.48:2.77
+      box(center,3.18,0,width+.17,height+.18,.21,'stone',iv)
+      panel(center,3.18,.11,width,height,s<0?'zoe':'komnenos')
+      for(const side of signs){
+        box(center+side*(width/2+.043),3.18,.13,.086,height+.17,.1,'stone',iv)
+        box(center,3.18+side*(height/2+.043),.13,width+.17,.086,.1,'stone',iv)
+      }
+      box(center,3.18-height/2-.13,.106,width+.32,.11,.34,'stone',iv)
     }
   })
-  ramp(m)
+  m.period=''
+  m.period='oil';ramp(m);m.period=''
 }
 
 // Helical passage outside the NW corner. One and three-quarter turns, with a

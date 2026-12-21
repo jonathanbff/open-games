@@ -4,12 +4,21 @@ import {Model} from '../src/model.js'
 import {dress} from '../src/furnish.js'
 import {gather} from '../src/people.js'
 import {move,spawn} from '../src/walk.js'
-const m=new Model();basilica(m);dress(m);gather(m)
+import {justinian} from '../src/justinian.js'
+import {mosque} from '../src/mosque.js'
+import {plaques,lateAmbo,clearAt,settle} from '../src/chronology.js'
+const m=new Model(),first=new Model(),late=new Model(),today=new Model()
+basilica(m);dress(late);lateAmbo(late);gather(late);justinian(first);mosque(today);plaques(today)
+const bare=m.bounds
+const rooms=[first,late,today].map(room=>bare.concat(room.bounds))
+assert.equal(first.wicks.length,14);assert.equal(late.wicks.length,30);assert.equal(today.wicks.length,0)
+m.bounds=rooms[1]
 import {places,place,matches,special} from '../src/places.js'
 for(const [i,[name,x,y,z]] of [...places,...Object.values(special)].entries()){ 
  const target=spawn()
  place({p:target,stop(){}},i<places.length?i:Object.values(special)[i-places.length])
  assert.deepEqual([target.x,target.y,target.z],[x,y,z])
+ for(const walls of rooms)assert(clearAt(target,walls),name)
  for(const b of m.bounds){
    if(b.y>y+1.72||b.y+b.height<=y)continue
    const u=(x-b.x)*b.c-(z-b.z)*b.s,w=(x-b.x)*b.s+(z-b.z)*b.c
@@ -18,21 +27,42 @@ for(const [i,[name,x,y,z]] of [...places,...Object.values(special)].entries()){
 }
 assert(matches('Deësis','/go deesis'))
 assert(matches('Imperial donors','go to donors'))
-console.log('All thirteen visit points clear of architecture, lamps and worshippers.')
+console.log('All',places.length+Object.keys(special).length,'viewpoints clear in all three eras.')
+// Check the full transform after each change, including points immersed in furniture.
+for(const home of rooms)for(const away of rooms){
+ const eye={p:spawn()}
+ let unchanged=0
+ for(let x=-31;x<=31;x+=1.41)for(let z=-33;z<=42;z+=1.71){
+   const origin={x,z,y:0,yaw:-.48,pitch:.753,angle:null}
+   if(!clearAt(origin,home))continue
+   eye.p={...origin};eye.anchor=null
+   const d=settle(eye,away)
+   assert(clearAt(eye.p,away))
+   if(!d){unchanged++;assert.deepEqual(eye.p,origin)}
+   settle(eye,home);assert.deepEqual(eye.p,origin)
+ }
+ assert(unchanged>1000)
+}
+console.log('Round trips, clear floor and return from occupied points checked.')
+for(const room of rooms){
+m.bounds=room
 let p=spawn()
 function go(x,z){
  const dx=x-p.x,dz=z-p.z,n=Math.ceil(Math.hypot(dx,dz)*25)
  for(let i=0;i<n;i++)move(p,dx/n,dz/n,m.bounds)
  assert.ok(Math.hypot(x-p.x,z-p.z)<.16,JSON.stringify({x,z,p}))
 }
-go(0,-21.6)
-move(p,0,-2,m.bounds);assert(p.z>-22.4)
-go(0,0);go(-21,0);go(-21,3);go(-30,3);go(-30,32);go(-29.36,36.4)
+go(0,2);go(2.28,2);go(2.28,-11);go(0,-11);go(0,-21.6)
+if(room===rooms[1]){move(p,0,-2,m.bounds);assert(p.z>-22.4)}
+go(0,-11);go(2.28,-11);go(2.28,0);go(0,0);go(-4,0);go(-4,-1.5);go(-21,-1.5);go(-21,3);go(-30,3);go(-30,32);go(-29.36,36.4)
 p=spawn()
 function spiral(up){
  for(let i=0;i<=900;i++){
    const a=arc*(up?i:900-i)/900
    go(rampX-rampR*Math.sin(a),rampZ+rampR*Math.cos(a))
+   if(i%10===0)for(const walls of rooms){
+     const saved={...p};assert.equal(settle({p},walls),0);assert.deepEqual(p,saved)
+   }
  }
 }
 go(rampX,39.35);spiral(true);go(rampX+rampR,39.12)
@@ -40,7 +70,8 @@ assert.equal(p.y,12)
 go(28.5,39.12);go(28.5,5);go(20,5);go(20,9.3)
 go(20,5);go(28.5,5);go(28.5,39.12);go(rampX+rampR,39.12)
 spiral(false);go(-29,39.25);assert.equal(p.y,0)
-console.log('Nave, north aisle, both ramp directions, gallery crossing and Deësis approach verified.')
+}
+console.log('All eras. Nave, north aisle, both ramp directions, gallery crossing and Deësis approach verified.')
 
 import {readFileSync} from 'node:fs'
 import {entries,eras,sources} from '../src/history.js'
@@ -48,7 +79,7 @@ import {morning,sunKeys,solarWeights} from '../src/sun.js'
 const research=readFileSync('notes/research.md','utf8')
 const references=new Set()
 assert.equal(eras.length,8)
-assert.equal(new Set(entries.map(x=>x.id)).size,14)
+assert.equal(new Set(entries.map(x=>x.id)).size,20)
 for(const entry of [...eras,...entries]){
  assert(entry.sources.length)
  for(const key of entry.sources){
@@ -56,7 +87,7 @@ for(const entry of [...eras,...entries]){
    references.add(key)
  }
 }
-for(const e of entries)assert(places[e.place],e.title)
+for(const e of entries){assert(places[e.place],e.title);assert([537,1453,2026].includes(e.era))}
 console.log(entries.length,'notes,',eras.length,'exterior stages and',references.size,'cited references checked.')
 for(let t=5;t<=285;t++){
  const sun=morning(t),weights=solarWeights(t)
@@ -64,7 +95,8 @@ for(let t=5;t<=285;t++){
  assert(weights.every(x=>x>=0&&x<=1))
  assert(Math.abs(weights.reduce((total,w,i)=>total+w*sunKeys[i],0)-t)<1e-6)
 }
-const volume=readFileSync('public/transport.bin')
+for(const file of ['transport.bin','transport-537.bin','transport-2026.bin']){
+const volume=readFileSync('public/'+file)
 const samples=84*60*92
 assert.equal(volume.length,samples*8)
 for(let i=0;i<8;i++){
@@ -72,4 +104,5 @@ for(let i=0;i<8;i++){
  for(let j=0;j<samples;j++)total+=volume[(i>>2)*4*samples+j*4+i%4]
  assert(total>0)
 }
-console.log('Six sun positions, interpolated directions, sky and lamp probes verified.')
+}
+console.log('All eras. Six sun positions, interpolated directions, sky and lamp probes verified.')

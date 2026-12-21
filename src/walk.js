@@ -73,7 +73,7 @@ export function walker(m,camera,audio){
    move(p,dx*dt,dz*dt,m.bounds)
    const dist=hypot(p.x-x,p.z-z)
    stride+=dist*PI/.79;walked+=dist
-   if(walked>.79){walked-=.79;audio.step(p.angle!=null)}
+   if(walked>.79){walked-=.79;audio.step(p.angle!=null,p)}
    const bob=min(1,dist/max(.00001,dt*1.8))*motion
    camera.position.set(p.x,p.y+1.65+.021*bob*sin(2*stride),p.z)
    camera.rotation.set(p.pitch,p.yaw,.0047*bob*sin(stride),'YXZ')

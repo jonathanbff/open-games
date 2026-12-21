@@ -5,6 +5,10 @@ import { writeFileSync } from 'node:fs'
 import { Model, id, rng, v, TAU } from '../src/model.js'
 import { basilica } from '../src/basilica.js'
 import { morning, sunKeys } from '../src/sun.js'
+import { justinian } from '../src/justinian.js'
+import { mosque } from '../src/mosque.js'
+import { visibleIn } from '../src/chronology.js'
+const year=Number(process.argv[2]||1453)
 import { dress } from '../src/furnish.js'
 const W=84,H=60,D=92,N=W*D*H, S=W*2,T=H*2, random=rng(6461)
 const occ=new Uint8Array(N*8), X=45,Y=2,Z=46
@@ -12,7 +16,8 @@ const daylight=new Float32Array(N),lamps=new Float32Array(N),windows=[]
 const angles=sunKeys.map(t=>[morning(t),new Float32Array(N)])
 const m=new Model();basilica(m)
 function cell(x,y,z){return (x|0)+S*((y|0)+T*(z|0))}
-m.finish(g=>{
+m.finish((g,name)=>{
+ if(!visibleIn(name,year))return
  const p=g.attributes.position, idx=g.index.array, col=g.attributes.tint
  for(let i=0;i<idx.length;i+=3){
    const a=v().fromBufferAttribute(p,idx[i]),b=v().fromBufferAttribute(p,idx[i+1]).sub(a),c=v().fromBufferAttribute(p,idx[i+2]).sub(a)
@@ -22,7 +27,7 @@ m.finish(g=>{
    const n=Math.ceil(Math.max(b.length(),c.length())*4.6)
    for(let j=0;j<=n;j++)for(let l=0;l<=n-j;l++){
      const q=cell(2*(a.x+X+(j*b.x+l*c.x)/n),2*(a.y+Y+(j*b.y+l*c.y)/n),2*(a.z+Z+(j*b.z+l*c.z)/n))
-     occ[q]=k===id.gold?167:k===id.green||k===id.purple?52:124
+     occ[q]=year===2026&&k===id.floor?61:k===id.gold||k===id.canopy||k===id.vault?167:k===id.green||k===id.purple?52:124
    }
  }
 })
@@ -77,7 +82,9 @@ for(const [a,b,c,n,area] of windows){
    }
  }
 }
-dress(m)
+if(year===537)justinian(m)
+else if(year===2026){m.lights=[];mosque(m)}
+else dress(m)
 for(const [x,y,z,power] of m.lights){
   const count=4800
   for(let i=0;i<count;i++)shoot(v(x,y,z),dir(),power/count,lamps,1)
@@ -95,5 +102,5 @@ for(const [k,field] of [daylight,lamps,...angles.map(([,volume])=>volume)].entri
 for(const [x,y,z] of [[0,2,39],[0,2,0],[0,28,0],[0,42,0],[23,2,8],[18,14,8],[-10,2,-20],[0,4,-30],[1,1,36],[-40,4,36]]){
  let i=(x+X)+W*(y+Y+H*(z+Z));console.log(x,y,z,daylight[i].toFixed(3),lamps[i].toFixed(3))
 }
-writeFileSync('public/transport.bin',result)
+writeFileSync(year===1453?'public/transport.bin':'public/transport-'+year+'.bin',result)
 

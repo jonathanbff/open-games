@@ -150,3 +150,16 @@ body.observing #veil,body.observing #notice{opacity:0;visibility:hidden;transiti
 #plan .destination circle{fill:#254654;stroke:#fffdf8;stroke-width:2}
 #plan .destination:is(:focus-visible,:hover) circle{fill:#923718;stroke:#c9a869;stroke-width:3}
 #plan .destination text{font:bold 15px Arial;fill:white}
+#choose .path{min-width:12.1em;font-size:clamp(18px,1.56vw,24px);padding:.87em 1.22em;gap:.84em;letter-spacing:.095em}
+#choose .path small{font-size:clamp(12px,.85vw,16px);letter-spacing:.02em;margin-top:.18em}
+#choose .path svg{width:1.85em;height:1.85em}
+#choose #service{background-color:#a4773a;border-color:#fad299}
+#trail{display:block;font:500 clamp(11px,.84vw,15px) "Manrope Variable",sans-serif;letter-spacing:.082em;color:#f4e1c7;margin-top:2.3vh;text-shadow:0 1px 6px black,0 0 12px black}
+#veil.pause #trail{display:none}
+#timeSwitch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+#keys #timeSwitch button{font:500 16px var(--serif);letter-spacing:.035em}
+#keys #timeSwitch kbd{margin-right:8px;vertical-align:2px}
+@media(max-width:790px){#choose .path{min-width:10.35em;padding:.85em .92em;font-size:16px;gap:.51em}#choose{gap:8px}}
+@media(max-width:630px) and (min-height:495px){#choose .path{width:238px;gap:20px;padding:10px 26px}#choose{margin-top:3.8vh}#choose .path small{font-size:12px}#trail{letter-spacing:.01em}}
+@media(max-height:560px){#choose .path{min-width:auto;font-size:14px;padding:8px 15px}#trail{display:none}}
+@media(pointer:coarse){#trail{font-size:0}#trail::after{content:"Tap with two fingers for controls";font-size:12px}}
