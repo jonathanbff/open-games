@@ -310,6 +310,35 @@ function endTouch(e){
 world.addEventListener('touchend',endTouch)
 world.addEventListener('touchcancel',endTouch)
 
+function loop(now){
+  if(!running)return
+  const elapsed=(now-last)*.001,dt=Math.max(.001,Math.min(.09,elapsed))
+  last=now;t+=dt
+  const camera=game.camera,desired=inspecting?32:73
+  if(camera.fov!==desired){
+    camera.fov+=Math.sign(desired-camera.fov)*Math.min(Math.abs(desired-camera.fov),dt*222)
+    camera.updateProjectionMatrix()
+  }
+  player.step(dt)
+  const {p}=player
+  if(entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
+  if(entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
+  game.animate(t,boom>=0?t-boom:-1);sound.update(p)
+  interaction()
+  game.light.draw(t,dt)
+  frames++;seconds+=elapsed
+  if(seconds>2.45){
+    const fps=frames/seconds,{scale}=game.light
+    measure?.report(fps)
+    if(quality==='auto'&&elapsed<.4){
+      if(fps<31&&scale>.63)game.light.resize(quality,Math.max(.62,scale-.16))
+      else if(fps>55&&scale<Math.min(1.28,devicePixelRatio))game.light.resize(quality,Math.min(1.28,devicePixelRatio,scale+.14))
+    }
+    frames=seconds=0
+  }
+  measure?.after()
+  frameHandle=requestAnimationFrame(loop)
+}
 prepare().catch(err=>{
   console.error(err);failed=true;wanted=false;sound.pause()
   if(document.pointerLockElement)document.exitPointerLock()
