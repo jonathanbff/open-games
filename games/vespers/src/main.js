@@ -128,6 +128,22 @@ function pause(v){
   prev=performance.now()
   grace=1
 }
+function restart() {
+  route.reset()
+  audio.reset()
+  updateProgress()
+  t=yaw=dragX=dragY=zone=rite=noticeUntil=0
+  pitch=-.045
+  lastLook=ignition=-10
+  ended=started=false
+  $('ending').hidden=true
+  $('location').textContent=zones[0]
+  $('announcement').classList.remove('show')
+  $('bottom').className=''
+  setAuto(false)
+  hideUI(false)
+  pause(false)
+}
 
 
 
