@@ -273,6 +273,7 @@ async function boot(){
  hud=makeHud(stage)
  audio.sites=stage.keep.fires
  game=new Campaign(stage.keep.obstacles,null,dispatch)
+ poses=makePresentation(game)
  input=controls({view:stage.focus,isPlaying:()=>layer==='play'&&!director,shortcut,unlock:()=>{if(ready)audio.unlock()}})
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
