@@ -186,3 +186,37 @@ function lanterns(scene,sites,starts,random) {
   }
 }
 
+export function buildFire(scene,renderer,sites) {
+  let seed=0xcaa71
+  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+  const uniforms={
+    field:{value:flowVolume(random)},time:{value:0},pixels:{value:900},
+    gale:{value:1},anchor:{value:new T.Vector2()}
+  }
+  const starts=fireColumns(scene,sites,random,uniforms)
+  const lights=lanterns(scene,sites,starts,random)
+  hearthGlow(scene,sites,uniforms,starts)
+  scattering(scene,1420,uniforms,random)
+  const fx=combat(scene,uniforms,random)
+  let prev=null
+  const pending=[]
+  return {
+    burst(kind,x,y,z,size=1){
+      pending.push({kind,x,y,z,size})
+    },
+    update(t,dt,player,camera,chapter=0){
+      const reset=prev===null||t<prev-.0001
+      if(reset)fx.reset()
+      prev=t
+      const step=clamp(dt,0,.1)
+      uniforms.time.value=t
+      uniforms.anchor.value.set(player.x,player.z)
+      uniforms.pixels.value=renderer?.domElement?.height||900
+      uniforms.gale.value=(1+.12*chapter)*(.942+.137*sin(t*.763)+.08*sin(t*1.24))
+      lights(t,step,player,reset)
+      for(const e of pending)fx.launch(e.kind,e.x,e.y,e.z,e.size,t)
+      pending.length=0
+      fx.step(t)
+    }
+  }
+}
