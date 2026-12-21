@@ -245,19 +245,23 @@ function cycle(stamp){
  if(!document.hidden&&layer!=='modal'&&(layer!=='title'||real>.032)){
   last=stamp
   if(layer==='play'){
+   if(!director)input.aim(dt,!!game.lock)
    accum+=dt
    const step=1/60
    while(accum>=step){
+    poses.beforeStep()
     game.step(step,director?director.input(game,step):input.read(step))
     accum-=step
     if(game.mode!=='play')break
    }
    audio.mix(dt,game)
   }
-  stage.draw(game,dt,layer,director)
+  const frame=layer==='play'?poses.sample(Math.min(1,accum*60)):game
+  stage.draw(frame,dt,layer,director)
+  if(layer==='play')audio.footfalls(stage.contacts,frame.p,stage.camera.rotation.y)
   if(record){record=false;savePhoto()}
   if(layer==='play'){
-   hud.update(game,dt)
+   hud.update(frame,dt)
    checkMode()
   }
   measure(real)
