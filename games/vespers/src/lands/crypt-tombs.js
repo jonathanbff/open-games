@@ -192,3 +192,16 @@ export function dressCrypt(scene,mats,rand){
   return {lamps,flames}
 }
 
+function filigree(g,x,y,z,r,n,material){
+  g.hoop(material,x,y,z,r,.024,n*3)
+  for(let i=0;i<n;i++){
+    const a=tau*i/n
+    const p=(d,t,bias)=>[x+d*cos(a+t),y+d*sin(a+t),z+bias]
+    const f=tau/n
+    const tip=p(r+.127,0,.035)
+    const left=p(r+.021,-.34*f,0),right=p(r+.021,.34*f,0),foot=p(r+.011,0,.052)
+    g.face(material,[foot,tip,right])
+    g.face(material,[foot,left,tip],.75)
+    if(i%2===0)g.orb('opal',...p(r,0,.026),.025,.025,.025,6)
+  }
+}
