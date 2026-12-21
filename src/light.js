@@ -127,5 +127,46 @@ export async function renderHall(m,scene,camera,canvas){
   function setLight(d,o,e){day=d;oil=o;exposure=e}
   const direct=m.lights.map(([x,y,z,p])=>({x,y,z,p,score:0}))
   const forward=v(),up=v()
+  function draw(t,dt){
+    const eye=camera.position
+    U.time.value=t
+    const ease=1-Math.exp(-dt*3.14)
+    U.daylight.value+=(day-U.daylight.value)*ease
+    U.oilLevel.value+=(oil-U.oilLevel.value)*ease
+    const level=eye.y>10?12:0
+    U.deck.value=level
+    U.exposure.value+=((eye.z>34||eye.x< -33?1.28:1.05)*exposure-U.exposure.value)*(1-Math.exp(-dt*1.14))
+    for(const pt of direct)pt.score=pt.p/(.6+(pt.x-eye.x)**2+(pt.y-eye.y)**2+(pt.z-eye.z)**2)
+    direct.sort((a,b)=>b.score-a.score)
+    for(let i=0;i<6;i++){
+      const pt=direct[i]
+      U.nearby.value[i].set(pt.x,pt.y,pt.z,pt.p*.076*Math.min(1,pt.score*80))
+    }
+    camera.updateMatrixWorld()
+    U.viewInv.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
+    const reflecting=eye.x>-33&&camera.rotation.x<.76&&eye.y>level
+    if(reflecting&&(frame%2===0||scale>=.95)){
+      camera.getWorldDirection(forward);up.set(0,1,0).applyQuaternion(camera.quaternion)
+      bounceCam.position.copy(eye);bounceCam.position.y=2*level-eye.y
+      forward.y*=-1;up.y*=-1;bounceCam.up.copy(up)
+      bounceCam.lookAt(forward.add(bounceCam.position))
+      bounceCam.projectionMatrix.copy(camera.projectionMatrix)
+      bounceCam.updateMatrixWorld()
+      U.mirrorSpace.value.multiplyMatrices(bounceCam.projectionMatrix,bounceCam.matrixWorldInverse)
+      for(const mesh of level?balcony:floor)mesh.visible=false
+      U.mirror.value=-1;U.reflectionMap.value=null
+      renderer.setRenderTarget(mirror);renderer.render(scene,bounceCam)
+      for(const mesh of level?balcony:floor)mesh.visible=true
+    }
+    U.mirror.value=reflecting?1:0;U.reflectionMap.value=mirror.texture
+    renderer.setRenderTarget(hdr);renderer.render(scene,camera)
+    full(scatterPass,air)
+    U.src.value=hdr.texture;U.spread.value=1.72;U.threshold.value=.58
+    full(blurPass,glare)
+    U.src.value=glare.texture;U.spread.value=2.48;U.threshold.value=0
+    full(blurPass,halo)
+    full(finishPass,null)
+    frame++
+  }
   return {renderer,add,U,draw,setLight,resize,shadows,get scale(){return scale}}
 }
