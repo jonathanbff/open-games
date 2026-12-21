@@ -52,3 +52,21 @@ function headMesh(h,k,scarf,seed,shortHair){
    }
  }
 }
+function arm(m,side,color,y,z,end,elbow){
+ const a=[side*.163,y-.183,z],b=elbow||[side*.239,y-.463,z+.036]
+ m.rod(a,b,.094,fabric,color,13,.086)
+ m.sphere(...a,.096,.105,.093,fabric,color,12)
+ m.sphere(...b,.098,.104,.1,fabric,color,11)
+ const e=v(...end),dir=e.clone().sub(v(...b)).normalize(),wrist=e.clone().addScaledVector(dir,-.086).toArray()
+ m.rod(b,wrist,.098,fabric,color,12,.068)
+ const cuff=v(...wrist).addScaledVector(dir,-.037).toArray()
+ m.rod(cuff,wrist,.075,'brocade',0xc49373,14,.069)
+ m.rod(wrist,end,.039,flesh,skin,10,.035)
+ m.sphere(...end,.034,.033,.042,flesh,skin,9)
+ m.sphere(end[0]-side*.024,end[1]+.019,end[2]+.016,.018,.015,.032,flesh,skin,9)
+ for(let i=0;i<4;i++){
+   const tip=e.clone().addScaledVector(dir,.077-.008*Math.abs(i-1.5))
+   tip.y+=.015*(i-1.5);tip.x-=side*.016
+   m.rod([end[0],end[1]+.015*(i-1.5),end[2]],tip.toArray(),.009,flesh,skin,6,.006)
+ }
+}
