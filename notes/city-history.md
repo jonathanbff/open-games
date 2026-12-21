@@ -18,3 +18,11 @@ From this promontory, sailors could turn north towards the Black Sea or west int
 
 [Columbia University · Istanbul Documentation Project, the ancient city](https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient) · [History of Istanbul · Excavations on the historic peninsula (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kazilari-marmaray-metro-projeleri-ve-arkeolojik-kurtarma-kazilarinin-sehir-tarihine-katkilari-15.pdf#page=2) · [Institute of Nautical Archaeology · Yenikapı shipwrecks](https://nauticalarch.org/projects/yenikapi-byzantine-shipwrecks-project/)
 
+## 02 · Early 3rd century · A track for chariots
+
+Later writers credit Emperor Severus with starting the Hippodrome. Here, crowds would watch chariots race below the imperial box.
+
+Roman forces devastated Byzantion after a siege in the 190s. How much Severus rebuilt here is disputed. Constantine gave the racecourse its monumental form in the fourth century. A passage from the Great Palace brought him to his box above the track.
+
+[Columbia University · Istanbul Documentation Project, the ancient city](https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient) · [The Byzantine Legacy · Hippodrome of Constantinople](https://www.thebyzantinelegacy.com/hippodrome) · [Robert Ousterhout · Origins of Byzantine architecture](https://smarthistory.org/origins-of-byzantine-architecture/)
+
