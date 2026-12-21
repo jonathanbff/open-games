@@ -86,6 +86,18 @@ function layers(which){
  if(audio.ctx)audio.pause(which==='modal'&&page!=='won')
  clock()
 }
+function home(){
+ director=null;hidden=false
+ game.restore()
+ stage.reset();audio.reset()
+ $('continue').hidden=!session
+ $('begin').classList.toggle('primary',!session)
+ $('begin').textContent=session?'New journey':'Begin journey'
+ $('status').textContent=win.length?win.length+' / 3 endings found':session?'Saved · '+names[session.zone]:''
+ $('popups').replaceChildren()
+ $('hud').classList.remove('preview')
+ layers('title')
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
