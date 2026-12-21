@@ -240,4 +240,13 @@ Notice how changes of color around the eyes and cheeks give weight to the faces.
 Many scholars associate this mosaic with the Byzantine recovery of Constantinople in 1261. Its precise date remains open. Much of the lower portion is lost.`,
     sources: ['deesis','herbst','hawkins']
   },
+  {
+    id: 'donors', place: 8, year: '11th–12th centuries', title: 'The imperial gifts',
+    body: `Two imperial couples appear at the eastern end of the south gallery. In one panel, Constantine IX and Zoe offer a purse and a document to Christ. Look at the place occupied by the emperor. Scholars think an earlier version showed Romanos III, Zoe’s first husband. Mosaicists changed the portrait and inscription after her marriage to Constantine.
+
+In the second panel, John II Komnenos and Irene stand beside the Virgin and Child. The repeated gifts show how rulers wished their support of the church to be remembered.
+
+The digital panels follow the surviving compositions. Their faces, inscriptions and individual tesserae have been recreated. Consult the photographic references for the original lettering and details of the alterations.`,
+    sources: ['icons','hawkins']
+  },
 ]
