@@ -9,5 +9,10 @@ export const examples=[
 ]
 export const fixed=id=>id==='qa'||id==='director'
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+export function matched(a,text){
+  const words=new Set(normal(text).split(/[^a-z0-9]+/).filter(Boolean))
+  const terms=normal(a.tags).split(/ +/).filter(Boolean)
+  return [...words].filter(word=>terms.some(t=>t.endsWith('*')?word.startsWith(t.slice(0,-1)):word===t))
+}
 
 
