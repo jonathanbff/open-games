@@ -34,6 +34,26 @@ export function justinian(m,rich=true){
     },gold,gilt)
     cross(x,y,z+.015,r*.625)
   }
+  // Silver-sheathed shafts, turned bases and curved, lobed basket capitals.
+  function column(x,z,r,h){
+    at(x,0,z,0,()=>{
+      box(0,r*.34,0,3*r,r*.68,3*r,'stone',ivory)
+      m.skin(0,0,0,[[1.42*r,.6*r],[1.45*r,.95*r],[1.16*r,1.15*r],
+        [1.28*r,1.38*r],[r,1.67*r],[r,h*.29],[.86*r,h-2.3*r],
+        [1.04*r,h-2.17*r],[.89*r,h-1.94*r]],silverwork,silver,18)
+      for(const y of [r*1.37,h-2.22*r])m.cyl(0,y,0,y>h/2?r*1.06:r*1.31,r*.18,gold,gilt,undefined,18,true)
+      sheet(40,5,(u,t)=>{
+        const a=u*TAU,flute=sin(a*6)**2
+        const d=r*(.98+.63*t*t+.16*flute*sin(PI*t))
+        return [sin(a)*d,h-r*(2.04-1.71*t),cos(a)*d,6*u,t]
+      },silverwork,silver)
+      orbit(12,a=>{
+        const bx=sin(a)*r,bz=cos(a)*r
+        rod([bx*1.065,h-r*1.61,bz*1.065],[bx*1.58,h-r*.46,bz*1.58],.018,gold,gilt,5,.031)
+      })
+      box(0,h-.186*r,0,3.18*r,.39*r,3.18*r,silverwork,silver)
+    })
+  }
 
   bema()
   screen()
