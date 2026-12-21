@@ -144,24 +144,74 @@ kbd{display:inline-grid;place-items:center;text-shadow:none;padding:3px 6px;bord
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .capture-credit{font-size:11px;line-height:1.5;color:#c0ae96;margin:26px auto 0;max-width:440px}
-#hud.practice>:not(#mobile,#stick,#drill){display:none}
+#hud.practice>:not(#mobile,#stick,#drill,#duel){display:none}
 #hud.practice #mobile button[data-bind="lock"]{display:none}
-#drillTitle{position:absolute;top:5%;left:var(--edge);display:grid;gap:3px}
-#drillTitle span{font:500 20px var(--serif)}
-#drill nav{position:absolute;right:var(--edge);top:4%;display:flex;align-items:center;background:#130d09be;border:1px solid var(--line)}
-#drill button{font-size:11px;letter-spacing:.08em;padding:9px 14px}
-#drill button[aria-pressed=true]{color:#ffdf97;background:#e4aa5626}
-#drillKeys{position:absolute;bottom:4%;font-size:12px;text-align:center;width:100%}
-@media(max-width:690px){
- #drill nav{top:2%;left:3%;right:3%;justify-content:space-around}
- #drill button{font-size:10px;padding:7px}
- #drillTitle{top:calc(2% + 54px)}
- #drillTitle span{font-size:15px}
-}
-@media(pointer:coarse){#drillKeys{display:none}}
 @media(max-height:480px){
  .title{padding:0}.title .rule{margin:1vh auto}
  #choices button{min-height:25px;padding:6px 10px;font-size:11px}
  #choices button.primary{min-height:30px}
  #drillTitle small,#drillKeys{display:none}
 }
+
+/* Four gilt points mark the held weapon. The outer red lozenge indicates
+   an incoming stroke. The core swaps silhouette for parry or counter. */
+#duel{position:absolute;left:50%;top:50%;width:clamp(78px,11.4vh,122px);transform:translate(-50%,-50%);text-align:center;color:#fff1cc}
+#duel.aside{top:65%}
+#lines{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 1px 2px #090504d9)}
+#lines .point{fill:#27130972;stroke:#ffeac2ca;stroke-width:1.4}
+#lines .fuller{fill:none;stroke:#fbefdc9e;stroke-width:1.2}
+#lines .mine .point{fill:#ffd47c;stroke:#fff1c4;stroke-width:2}
+#lines .mine .fuller{stroke:#935516;stroke-width:1.8}
+#lines .threat{display:none;fill:#ee512e;stroke:#ffd1a3;stroke-width:1.7}
+#lines .incoming .threat{display:block}
+#lines .ring{stroke:#f4debca1;stroke-width:1;fill:#180d0880}
+#pull{fill:none;stroke:#ffdf9d;stroke-width:3.4;stroke-dashoffset:100}
+#lines .core{fill:#ffedc7}
+#lines .ward,#lines .edge{display:none;fill:#dbffdf;stroke:#d2ffe6;stroke-width:1.2}
+#duel:not([data-signal=""]) .core{display:none}
+#duel:is([data-signal=guard],[data-signal=block]) .ward,#duel:is([data-signal=riposte],[data-signal=counter]) .edge{display:block}
+#duel[data-signal=guard] .ward{fill:#efd7a2;stroke:#ffe9bb}
+#duel:is([data-signal=counter],[data-signal=block],[data-signal=riposte]) .ring{fill:#114136cf;stroke:#aefad6;stroke-width:2.3}
+#lineName,#duelStatus{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 3px #000,0 1px 7px #100701;background:linear-gradient(90deg,transparent,#100805b0 21%,#100805b0 79%,transparent);padding:3px 25px}
+#lineName{top:98%;font:600 11px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.reserve{display:none;margin:24px auto 0;height:4px;background:#23150fd9;box-shadow:0 0 3px #000a}
+.practice .reserve{display:none}
+#reserve{display:block;height:100%;background:#c3df9c;transform-origin:left}
+#duelStatus{top:calc(100% + 23px);font:650 13px Manrope,sans-serif}
+#duel:is([data-signal=counter],[data-signal=block],[data-signal=riposte]) #duelStatus{color:#d2ffe5}
+#duel.aside #duelStatus{top:auto;bottom:105%}
+#duel.aside #lineName{top:95%}
+
+.sheet .lessons{display:grid;text-align:left;gap:14px;width:min(100%,535px);margin:26px auto}
+.lessons div{border-left:1px solid var(--line);padding-left:16px;line-height:1.56;color:#e2d6c6}
+.lessons strong{font-family:var(--serif);font-weight:500;display:block;color:var(--gold);margin-bottom:2px}
+
+#hud.practice{background:linear-gradient(#0b0807cb,transparent 19%,transparent 74%,#080606c9)}
+#drillTitle,#drill nav,#modeSwitch{display:flex;align-items:center;position:absolute;top:clamp(14px,4vh,52px);min-height:42px}
+#drillTitle{left:var(--edge);gap:11px}
+#drillTitle svg{height:43px;width:43px;color:#edcb8f}
+#drillTitle small{display:block;font-size:10px;letter-spacing:.19em}
+#drillScore{font-size:13px;font-weight:550;letter-spacing:.02em}
+#drill nav{gap:5px;right:var(--edge)}
+#drill nav button{display:grid;place-items:center;padding:0;min-height:36px;width:36px;border:1px solid #ffe3b842;background:#130d098c;border-radius:50%;font:600 13px Manrope,sans-serif;letter-spacing:.04em;position:relative}
+#drill nav svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#drill nav button:hover,#drill nav button[aria-pressed=true]{border-color:var(--gold);background:#81502070;color:#ffe1aa}
+#drill nav button:last-child{margin-left:9px}
+#drill nav button:is(:focus-visible,:hover):after{content:attr(aria-label);position:absolute;top:115%;width:max-content;background:#160e0be8;border:1px solid #eaba713d;padding:5px 9px;text-transform:none;color:#ffefda;font:600 12px Manrope,sans-serif}
+#drill nav button:nth-last-child(-n+2):after{right:0}
+#modeSwitch{left:50%;transform:translateX(-50%);gap:3px;border:1px solid #f5d99a52;background:#0d0906aa;padding:3px;border-radius:4px}
+#modeSwitch button{font:650 12px Manrope,sans-serif;letter-spacing:.04em;text-transform:none;padding:6px 20px;min-height:34px;color:#f2e0c9;border-radius:2px}
+#modeSwitch button[aria-pressed=true]{color:#23170b;background:linear-gradient(115deg,#cca065,#ffe4a6 47%,#d5a96b);box-shadow:inset 0 0 0 1px #ffe7b4}
+#drillFoot{display:grid;justify-items:center;gap:13px;position:absolute;left:50%;transform:translateX(-50%);bottom:4.2%;text-align:center;width:min(100%,650px)}
+#drillEnergy{height:5px;width:clamp(150px,21vw,246px);background:#110c08d6;outline:1px solid #dec79161;outline-offset:2px;transform:skew(-20deg)}
+#drillEnergy i{display:block;height:100%;background:linear-gradient(90deg,#91ab68,#d2e8aa);transform-origin:left}
+#drillEnergy.low i{background:#e59c56}
+#exchange{font:500 16px Cinzel,serif;letter-spacing:.13em;text-shadow:0 1px 3px black,0 2px 7px #160800}
+#drillKeys{display:flex;justify-content:center;align-items:center;gap:20px;font-size:12px}
+#drillKeys kbd{margin-right:5px;border-color:#fff0d084}
+@media(max-width:930px){#drill nav button{width:31px;min-height:31px}#drill nav{gap:3px}#modeSwitch button{padding:6px 13px}#drillTitle svg{display:none}}
+@media(max-width:740px){#modeSwitch{top:75px;min-height:0}#modeSwitch button{min-height:24px;font-size:11px}#drillTitle small{font-size:9px}#drillTitle,#drill nav{top:12px}#drillTitle{left:12px}#drill nav{right:10px}#drill nav button:last-child{margin-left:2px}#drillScore{font-size:11px}#drillKeys{gap:9px;font-size:10px}}
+@media(pointer:coarse),(max-height:520px){#drillKeys{display:none}#drillFoot{bottom:6.8%}#duel.aside{top:57%}#duel{width:69px}#drill nav button:after{display:none}}
+@media(max-width:740px) and (max-height:520px){#modeSwitch{top:16px;left:41%}#modeSwitch button{padding:3px 7px}}
+@media(max-width:555px) and (max-height:520px){#modeSwitch{left:12px;transform:none;top:60px}}
+@media(max-width:430px){#drillTitle small{letter-spacing:.06em}#drillScore{font-size:10px}#drillFoot{bottom:2.6%}#drill nav button{width:29px;min-height:29px}}
