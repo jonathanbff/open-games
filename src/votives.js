@@ -67,6 +67,29 @@ void main(){
  gl_FragColor=vec4(color*burning*oilLevel*beat,1.);
 }`
 const v=(...p)=>new T.Vector3(...p)
+function body(h,r,seed){
+ const points=[[.89,0],[1,.003],[.979,h*.34],[.977,h*.62],[.963,h-.035],[.936,h-.004],[.88,h],[.53,h-.001],[.19,h-.002],[0,h-.002]]
+ const shell=new T.LatheGeometry(points.map(([x,y])=>new T.Vector2(x*r,y)),36)
+ const a=shell.attributes.position
+ for(let i=0;i<a.count;i++){
+   const x=a.getX(i),z=a.getZ(i),y=a.getY(i),theta=Math.atan2(x,z)
+   const s=1+.012*Math.sin(y*138+seed+2*theta)+.009*Math.cos(y*275+3*theta)
+   a.setXYZ(i,x*s,y+.0009*(y/h)**7*Math.sin(theta*3+seed),z*s)
+ }
+ shell.computeVertexNormals()
+ const parts=[shell]
+ for(let i=0;i<6;i++){
+   const angle=i*2.4+seed,L=(.104+.036*Math.sin(12.2*i+seed))*(i%2?.34:.69)
+   const start=v(.91*r*Math.sin(angle),h-.003,.91*r*Math.cos(angle))
+   const end=start.clone().add(v(.00055,-L,.00025))
+   const mid=start.clone().lerp(end,.48).multiply(v(1.044,1,1.044))
+   const drip=new T.TubeGeometry(new T.CatmullRomCurve3([start,mid,end]),9,.00145,7)
+   parts.push(drip,new T.SphereGeometry(.0019,8,6).scale(1,1.45,1).translate(...end.toArray()))
+ }
+ const g=mergeGeometries(parts)
+ for(const p of parts)p.dispose()
+ return g
+}
 const glowGeometry=new T.PlaneGeometry(1,1)
 
 
