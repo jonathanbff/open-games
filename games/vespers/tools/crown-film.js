@@ -33,8 +33,26 @@ function compositor() {
   const surface=document.createElement('canvas')
   surface.width=width;surface.height=height
   const c=surface.getContext('2d',{alpha:false})
-  return n=>{
+  return (n,i,name)=>{
     const t=n/fps
+    if(duel){
+      c.drawImage(canvas,0,0,width,height)
+      c.save()
+      const shade=c.createLinearGradient(0,height-208,0,height)
+      shade.addColorStop(0,'#0b070400')
+      shade.addColorStop(1,'#0b0704c2')
+      c.fillStyle=shade
+      c.fillRect(0,height-208,width,208)
+      const [mode,action]=name.split(' · ')
+      c.shadowColor='#110907';c.shadowBlur=5
+      c.font='500 19px Cinzel';c.letterSpacing='4px';c.fillStyle='#f3cd8f'
+      c.fillRect(73,height-107,43,1.5)
+      c.fillText(mode.toUpperCase(),132,height-100)
+      c.fillStyle='#fff3de';c.font='500 36px Cinzel';c.letterSpacing='2px'
+      c.fillText(action,70,height-49)
+      c.restore()
+      return surface
+    }
     if(t>=3.1&&t<duration-1)return canvas
     c.drawImage(canvas,0,0,width,height)
     const opacity=smoothstep(t,.18,.94)*(1-smoothstep(t,2.31,3.08))
