@@ -201,6 +201,11 @@ function waterfront(m,year,horn){
       m.ring(x,.061+(i>3?.047:0),z,.236+.041*(i%4),.024,'linen',rope,12)
     }
   }
+  function roof(w,d,y,h,c=clay){
+    for(const s of signs)face(1,1,(u,v)=>[(u-.5)*(w+.82),y+h*v,s*(d*.5+.47)*(1-v)],'shingles',c)
+    for(const s of signs)face(1,1,(u,v)=>[s*w*.5,y+v*h,(u-.5)*d*(1-.993*v)],'plaster',plaster)
+    beam(0,y+h,0,w+1,.23,.214,nut)
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
