@@ -198,6 +198,14 @@ function begin(){
   if(!measure)requestLook()
   launch()
 }
+function pause(){
+  if(!running&&!wanted)return
+  wanted=running=false;paused=true;cancelAnimationFrame(frameHandle);inspect(false)
+  player?.stop();screenTouches.clear();pressed=false;nearest=-1;hint.style.opacity=0;sound.pause()
+  if(document.pointerLockElement)document.exitPointerLock()
+  veil.inert=false;veil.classList.add('pause');veil.classList.remove('away')
+  enter.querySelector('em').textContent='Resume';enter.focus({preventScroll:true})
+}
 document.addEventListener('pointerlockchange',()=>{
   const prev=locked;locked=document.pointerLockElement===world
   if(prev&&!locked&&running)pause()
