@@ -34,3 +34,9 @@ Photographs of the [Imperial Door, apse and donor mosaics](https://smarthistory.
 
 [Paul the Silentiary’s poem of 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) survives in the translation by Cyril Mango. Lines 682–719 describe the sanctuary screen. The altar canopy follows from line 720, with lighting described later in the poem. These details supply comparisons for what a church could contain. They leave nearly nine centuries of changes before 1453. The [modern Orthodox outline of the Divine Liturgy](https://www.oca.org/cdn/PDFs/evangelization/pamphlets/divine-liturgy-bw.pdf#page=2) explains the Eucharist and chant types for readers unfamiliar with the rite. It cannot settle a late Byzantine ceremonial question.
 
+### Hearing and seeing the space
+
+[The study of daylight and orientation](https://susi.usi.ch/rerodoc/278106/files/Manipolare_la_luce.pdf#page=34) gives a longitudinal axis approximately 33.5° south of geographic east. The model uses a simplified solar calculation for the late spring date. Clouds, historical glazing, intervening buildings and the exact transparency of the air cannot be recovered.
+
+[Cappella Romana’s historical notes](https://cappellaromana.org/pentecost-from-the-traditions-of-constantinople-program-notes/) describe solo and group singing in the rites of Constantinople. [UNESCO](https://ich.unesco.org/en/RL/byzantine-chant-01508) describes the living vocal tradition. The in-game voices are synthesized studies. Their syllables and melody should not be used as a Greek liturgical text or a reading of medieval notation. The [Stanford acoustics project](https://art.stanford.edu/news/california-sounds-new-years-day-music-hasnt-been-heard-500-years) informs the duration of reverberation. Its measurements reflect a different interior and period. No recording by that ensemble or measured impulse response from that project is used here.
+
