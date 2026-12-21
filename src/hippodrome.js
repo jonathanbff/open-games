@@ -18,6 +18,11 @@ export function hippodrome(m,year){
   // Keep wear independent of the random sequence that defines the
   // surviving bays and their collision footprints.
   const wear=rng(12543)
+  function weeds(x,y,z,h){
+    const a=wear()*PI,w=h*(1.6+wear()),c=wear()<.52?0xf0c278:0xd4cc8a
+    for(let j=0;j<3;j++)at(x,y,z,a+j*1.043,()=>sheet(1,1,(u,v)=>
+      [(u-.5)*w,v*h,h*.19*v,.01+u*.426,.026+v*.45],'canopyLeaf',c))
+  }
 
 
 
