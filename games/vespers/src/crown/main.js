@@ -156,6 +156,32 @@ function report(){
  const r=game.run
  return facts([textTime(r.time),r.kills.length+' defeated',r.parries+' parries',game.siege?'Wave '+game.wave:r.downs+' falls',...(!game.siege?[r.relics.length+' / 3 relics']:[])])
 }
+function checkMode(){
+ const m=game.mode
+ if(m==='play')return
+ if(director){
+  if(m==='gifts'){game.choose(game.zone);return}
+  if(m==='fate'){game.choose(game.run.relics.length===3?2:0)}
+  menu('previewEnd','Live gameplay','The Ashen Crown',report()+stack(tag('begin','Play campaign','primary')+tag('title','Title screen')))
+  return
+ }
+ if(m==='dead'){
+  if(game.siege){best=Math.max(game.wave,best);store.set('wave',best)}
+  menu('dead',game.siege?'Best wave · '+best:names[game.zone],game.siege?'The court fell':'You have fallen',report()+stack(tag('restart',game.siege?'Fight again':'Rise again','primary')+tag('title','Title screen')))
+ }
+ if(m==='gifts'){
+  menu('gifts','Oath of the gate','Choose a boon','<p>Passage restores your health and flasks. One gift will travel with you.</p>'+
+   gifts.map(([title,detail],n)=>option('choose'+n,title,detail)).join('')+wayback)
+ }
+ if(m==='fate'){
+  const whole=game.run.relics.length===3
+  menu('fate','The final vow','The Ashen Crown',option('choose0','Shatter it','Free the city from the king’s spell.')+option('choose1','Wear it','Take the throne and the burden of his reign.')+option('choose2','Ring the bells',whole?'Return the keepsakes to their owners.':'Find the three lost keepsakes to restore the bells.',!whole)+tag('back','Keep exploring'))
+ }
+ if(m==='won'){
+  const [title,words]=endings[game.ending]
+  menu('won','Ending '+['I','II','III'][game.ending]+'  ·  '+win.length+' of 3 discovered',title,'<p>'+words+'</p>'+report()+stack(tag('plus','New journey +','primary')+tag('title','Title screen')))
+ }
+}
 boot().catch(e=>{
  $('loadMsg').textContent='Could not start · '+e.message
  console.error(e)
