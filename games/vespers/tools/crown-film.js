@@ -18,7 +18,7 @@ const intro=195
 // unbroken from the approach to the recovery.
 const shots=[
   [0,465,'Outer ward'],
-  [840,1155,'Ashblade'],
+  [840,1155,'Sword practice'],
   [2310,2715,'Cloister gate'],
   [3345,3660,'The counterstroke'],
   [6165,6495,'The quickstep'],
