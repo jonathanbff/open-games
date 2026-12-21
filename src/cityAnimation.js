@@ -213,6 +213,12 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
     camera.aspect=width/height
     invalidate()
   }
+  function show(event,previousEvent){
+    origin=previousEvent&&view?[...view]:null
+    chapter=event;comparison=null;time=0;external=false;paused=false;prior=0;lastShadow=-1000
+    reset()
+    Object.assign(offset,target)
+  }
   function seek(seconds){time=max(0,seconds);external=true}
   function pause(value){paused=value;prior=0;invalidate()}
   // Hold the new camera and advance only the reference model to its final
