@@ -90,3 +90,9 @@ export function district(year,emit){
  if(emit)m.finish(emit)
  return m.bounds
 }
+export function occupied(p,b){
+  const x=p.x-b.x,z=p.z-b.z
+  if(Math.abs(x)>b.w+b.d+.3||Math.abs(z)>b.w+b.d+.3)return false
+  const dx=Math.max(0,Math.abs(x*b.c-z*b.s)-b.w),dz=Math.max(0,Math.abs(x*b.s+z*b.c)-b.d)
+  return dx*dx+dz*dz<.294999**2
+}
