@@ -94,5 +94,44 @@ function mergeParts(parts) {
   return mesh;
 }
 
+// Store diffuse candle illumination in the second UV set. The shared two-texel
+// light map is a black-to-amber ramp. Its coordinates are baked in world space
+// so a brass rim facing a flame catches the light, even on low-power devices.
+function candleBake(records) {
+  const map = new THREE.DataTexture(new Uint8Array([0,0,0,255,255,105,25,255]),2,1);
+  map.channel=1;
+  map.magFilter=map.minFilter=THREE.LinearFilter;
+  map.needsUpdate=true;
+  const bins=new Map();
+  const index=(x,y,z)=>Math.floor(x)*16384+Math.floor(y)*128+Math.floor(z);
+  for(let j=0;j<records.length;j+=7) {
+    if(records[j+4]!==0)continue;
+    const key=index(records[j],records[j+1]+.032,records[j+2]);
+    for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++) {
+      const k=key+index(x,y,z);
+      if(!bins.has(k))bins.set(k,[]);
+      bins.get(k).push(j);
+    }
+  }
+  function bake(geometry) {
+    const {position,normal}=geometry.attributes;
+    const p=position.array,n=normal.array,uv=new Uint16Array(position.count*2);
+    for(let i=0;i<position.count;i++) {
+      const k=3*i,x=p[k],y=p[k+1],z=p[k+2], list=bins.get(index(x,y,z));
+      let flux=0;
+      if(list) for(const j of list) {
+        const dx=records[j]-x,dy=records[j+1]+.032-y,dz=records[j+2]-z;
+        const d2=dx*dx+dy*dy+dz*dz;
+        if(d2>=1)continue;
+        const facing=Math.max(0,dx*n[k]+dy*n[k+1]+dz*n[k+2])/Math.sqrt(.0001+d2);
+        flux+=.022*(.13+facing)*(1-d2)*(1-d2)/(.018+d2);
+      }
+      uv[i*2]=16384+32767*flux/(1+flux);
+      uv[i*2+1]=32768;
+    }
+    geometry.setAttribute('uv1',new THREE.BufferAttribute(uv,2,true));
+  }
+  return {map,bake};
+}
 
 
