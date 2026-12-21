@@ -68,6 +68,22 @@ const q1=new T.Quaternion(),q2=new T.Quaternion(),twist=new T.Quaternion()
 const origin=new T.Vector3(),end=new T.Vector3(),mat=new T.Matrix4()
 const axes=[new T.Vector3(),new T.Vector3(),new T.Vector3()]
 
+// Solve knee or elbow from the intersection of two spheres. The pole lies
+// ahead of a knee, or outward and behind an elbow, in the local actor frame.
+function solve(a,b,relative,facing,L,M,tw=0) {
+  const d=min(L+M-.0005,max(.083,relative.length()))
+  delta.copy(relative).normalize()
+  pole.copy(facing).addScaledVector(delta,-delta.dot(facing))
+  if(pole.lengthSq()<.0001)pole.set(0,0,1).addScaledVector(delta,-delta.z)
+  pole.normalize()
+  const split=(d*d+L*L-M*M)/(2*d)
+  first.copy(delta).multiplyScalar(split).addScaledVector(pole,sqrt(max(0,L*L-split*split)))
+  last.copy(delta).multiplyScalar(d).sub(first)
+  twist.setFromAxisAngle(up,tw)
+  a.quaternion.setFromUnitVectors(down,temp.copy(first).normalize()).multiply(twist)
+  q1.setFromUnitVectors(down,temp.copy(last).normalize()).multiply(twist)
+  b.quaternion.copy(a.quaternion).invert().multiply(q1)
+}
 
 
 
