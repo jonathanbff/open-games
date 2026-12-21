@@ -124,6 +124,38 @@ export function justinian(m,rich=true){
       for(let i=-4;i<=4;i++)at(0,0,0,i*PI/9,()=>m.obstacle(0,-3.51,2.51,7.02))
     })
   }
+  function screen(){
+    at(0,base,front,0,()=>{
+      // Eight shafts across the front and two additional shafts per return.
+      // The two smaller lateral openings supplement the central passage.
+      const h=3.637,bays=[1.28,3.18,5.08,6.98]
+      function beam(w){
+        box(0,h+.275,0,w,.55,.31,silverwork,silver)
+        for(const side of pair){
+          box(0,h+.275+.25*side,0,w+.07,.089,.416,gold,gilt)
+          box(0,h+.275+.317*side,0,w+.084,.067,.448,silverwork,silver)
+        }
+        const n=Math.round(w/1.1)
+        for(let i=0;i<n;i++)medallion(w*((i+.5)/n-.5),h+.275,.16,.19,i%2?'green':'purple')
+      }
+      beam(14.45)
+      for(const s of pair){
+        for(const [i,b] of bays.entries()){
+          column(s*b,0,.168,h)
+          lampTree(s*b,h+.631,0)
+          if(i)at(s*(b-.95),0,0,0,()=>pluteus(1.69))
+        }
+        at(s*6.98,0,-2.31,s*PI/2,()=>{
+          beam(4.63)
+          for(const x of [0,s*2.31])column(x,0,.168,h)
+          at(s*1.155,0,0,0,()=>pluteus(2.1))
+        })
+      }
+      cross(0,5.61,.036,.795,gold,gilt,1.77)
+      for(const [x,y] of [[0,5.62],[0,6.33],[.71,5.62],[-.71,5.62],[0,4.87]])m.flare(x,y,.213,.74)
+      m.light(0,5.57,.41,4.35)
+    })
+  }
 
   bema()
   screen()
