@@ -352,6 +352,18 @@ export function witness(api){
    const level=p.y!==y?(y===12?' · upstairs':' · downstairs'):''
    prompt(c.stop.place[0]+' · '+d+' m '+dir+level,'clue')
  }
+ function interact(t){
+   if(!active||!action)return false
+   if(action==='skip'){attack(t);prompt('“The Ottomans are inside the walls!”','open')}
+   else if(action==='open')intro()
+   else if(action==='return')travel(book.current)
+   else if(action==='end')ending()
+   else if(action==='align')api.turn(bearing,elevation)
+   else if(action==='draw')draw(nearby)
+   else if(action==='collect')collect(nearby)
+   else if(action==='clue')leaf(book.pages[book.current].filed?book.next():book.current)
+   return true
+ }
  badge.onclick=menu
  seal.onclick=()=>{if(nearby>=0&&!seal.hidden)collect(nearby)}
  cue.onclick=()=>interact(api.time())
