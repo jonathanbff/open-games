@@ -179,3 +179,116 @@ function waterMaterial(clock,fire) {
   })
 }
 
+export function fountain(group,m) {
+  const clock={value:0},fire={value:0}
+  const groupCentre=new T.Group()
+  groupCentre.position.z=-35
+  groupCentre.name='The herald of dawn'
+  group.add(groupCentre)
+  const g=courtBatch(groupCentre)
+  const {lathe,oval,grid,tube}=g
+  const water=waterMaterial(clock,fire)
+  water.userData.casts=false
+  const gold=m.gilt,stone=m.carved
+  const ovalBasin=(mat,profile)=>lathe(mat,0,0,0,profile,56,0xffffff,1,.569)
+  ovalBasin(stone,[[.001,-.02],[1.694,-.02],[1.69,.083],[1.579,.143],[1.573,.217],[1.444,.24],[1.49,.284],[1.652,.452],[1.686,.532],[1.714,.551],[1.711,.627],[1.679,.651],[1.493,.651],[1.464,.604],[1.377,.36]])
+  ovalBasin(gold,[[1.674,.496],[1.702,.514],[1.704,.541],[1.685,.55]])
+  ovalBasin(gold,[[1.559,.65],[1.564,.66],[1.61,.661],[1.625,.651]])
+  ovalBasin(water,[[.001,.568],[1.471,.568]])
+  for(let i=0;i<54;i++){
+    const a=tau*i/54
+    oval(gold,sin(a)*1.58,.389,cos(a)*.91,.064,.102,.059,0xffd582,.89,8,5)
+  }
+  lathe(stone,0,0,0,[[.674,.48],[.689,.608],[.522,.683],[.298,.735],[.255,.887],[.534,1.012],[.559,1.099],[.04,1.108]],36)
+  lathe(gold,0,0,0,[[.491,.902],[.532,.97],[.568,1.027],[.546,1.062]],36)
+  lathe(stone,0,0,.279,[[.141,1.066],[.123,1.459],[.272,1.521],[.357,1.583],[.489,1.73],[.501,1.765],[.422,1.776],[.259,1.61]],32)
+  lathe(gold,0,0,.279,[[.437,1.65],[.486,1.671],[.542,1.73],[.522,1.786],[.479,1.796],[.451,1.756]],32)
+  lathe(water,0,0,.279,[[.002,1.77],[.49,1.77]],32)
+  for(let i=0;i<24;i++){
+    const a=i*tau/24
+    oval(gold,.412*sin(a),1.644,.279+.412*cos(a),.059,.083,.061)
+  }
+  sculpture(g,m)
+  const luminous=new T.MeshStandardMaterial({name:'Sunstone',color:0xffbd45,emissive:0xffad3a,emissiveIntensity:.32,metalness:.62,roughness:.247})
+  oval(luminous,0,2.159,.405,.117,.118,.11,0xffeed5,1,24,16)
+  const haloZ=-.268
+  for(const [r,size,mat] of [[.382,.048,gold],[.455,.018,luminous],[.539,.029,gold],[.572,.01,gold]]) {
+    tube(mat,Array.from({length:73},(_,i)=>[r*sin(tau*i/72),2.966+r*cos(tau*i/72),haloZ,size]),8)
+  }
+  for(let i=0;i<48;i++) {
+    const a=i*tau/48,len=i%4===0?1.054:i%2?.662:.828
+    const pt=(angle,r,z)=>[r*sin(angle),2.966+r*cos(angle),haloZ+z]
+    grid(i%4?gold:luminous,2,4,(u,v,j,k)=>{
+      const r=[.477,.596,len*.83,len*.954,len][k]
+      const w=[.036,.069,.033,.012,.002][k]
+      return pt(a+(u-.5)*w*1.65,r,j===1?.057:0)
+    })
+    oval(gold,...pt(a,.463,.005),.022,.022,.026,0xffda96,1,6,4)
+  }
+  g.finish()
+  const lamp=new T.PointLight(0xffbc56,.36,4.4,1.82)
+  lamp.position.set(0,2.19,.891)
+  groupCentre.add(lamp)
+
+  // Ballistic sheets share the same parametric trajectories as the spray.
+  const paths=[]
+  for(let i=0;i<11;i++){
+    const a=(i/10-.5)*2.945
+    const x=sin(a),z=cos(a)
+    paths.push([.518*x,1.768,.279+.516*z,1.39*x,.571,.15+.63*z,.182,.148,.014])
+  }
+  for(const d of [-1,1])for(let i=0;i<3;i++){
+    paths.push([d*(1.422-.087*i),.581,.173-.091*i,d*(.511+.176*i),.574,.429-.221*i,.177,.943+i*.377,.012])
+  }
+  const sections=19,n=5
+  const streams=courtBatch(groupCentre)
+  for(const p of paths)
+    streams.grid(water,n,sections,(u,v)=>[p[0]+cos(u*tau)*.018,p[1]-v,p[2]+sin(u*tau)*.018,u,v])
+  const flowing=streams.finish()[0]
+  const geom=flowing.geometry
+  geom.boundingSphere=new T.Sphere(new T.Vector3(0,1.443,0),2.26)
+  const pos=geom.attributes.position.setUsage(T.DynamicDrawUsage)
+  const droplets=new T.BufferGeometry(),count=670
+  const sprayPos=new T.Float32BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage)
+  droplets.setAttribute('position',sprayPos)
+  droplets.boundingSphere=geom.boundingSphere
+  const spray=new T.Points(droplets,new T.PointsMaterial({
+    color:0xffe6ac,size:.019,transparent:true,opacity:.74,
+    depthWrite:false,blending:T.AdditiveBlending
+  }))
+  groupCentre.add(spray)
+  spray.visible=flowing.visible=false
+  const ripple=(p,t)=>p[1]+t*(p[4]-p[1])+4*t*(1-t)*(p[6]+p[7]*fire.value)
+  return (time,dt,lit)=>{
+    if(!lit)fire.value=0
+    else fire.value+=(1-fire.value)*(1-Math.exp(-dt*2.71))
+    clock.value=time
+    luminous.emissiveIntensity=.297+fire.value*(5.74+.3*sin(time*4.81))
+    lamp.intensity=.482+fire.value*(7.11+.53*sin(time*3.72))
+    spray.visible=flowing.visible=fire.value>.041
+    if(!flowing.visible)return
+    const reach=min(1,1.55*fire.value)
+    let k=0
+    for(const p of paths){
+      for(let j=0;j<=sections;j++){
+        const f=reach*j/sections,X=p[0]+(p[3]-p[0])*f,Z=p[2]+(p[5]-p[2])*f
+        const y=ripple(p,f),r=p[8]*(.89+fire.value*.375+.13*sin(f*54-time*14.3))
+        for(let i=0;i<=n;i++){
+          const a=tau*i/n
+          pos.setXYZ(k++,X+cos(a)*r,y+sin(a)*r,Z+sin(a)*r)
+        }
+      }
+    }
+    pos.needsUpdate=true
+    geom.computeVertexNormals()
+    for(let i=0;i<count;i++){
+      const p=paths[i%paths.length]
+      const t=reach*((i*.618+time*(1.6+.41*sin(i*7.3)))%1)
+      const d=(.026+.064*t)*(.691+fire.value)
+      const x=p[0]+(p[3]-p[0])*t+d*sin(i*86.43)
+      const z=p[2]+(p[5]-p[2])*t+d*cos(i*59.11)
+      sprayPos.setXYZ(i,x,ripple(p,t)+d*sin(i*15.48),z)
+    }
+    sprayPos.needsUpdate=true
+  }
+}
