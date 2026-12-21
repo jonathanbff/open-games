@@ -218,5 +218,15 @@ function forum(b){
   b.round(gold,0,54,0,1.6,6)
   b.cap(gold,0,60,0,1.45,2)
 }
+function road(b,route,w,portico){
+  trace(route,19,(x,z,a,d,f,i)=>{
+    b.origin(x,z,height(x,z),a,.45*(1-f))
+    b.box(cream,0,-1.8,0,d+.7,3.6,w)
+    if(portico&&x> -1970&&abs(x+635)>106)for(const side of both){
+      b.box(cream,0,-2,side*w*.5,2,12,2)
+      b.box(red,0,10,side*w*.5,d+.6,1.8,6)
+    }
+  })
+}
 const seen=new Set()
 
