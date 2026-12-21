@@ -127,3 +127,65 @@ function surface(body){
 function shadowTarget(n){
  return new T.WebGLRenderTarget(n,n,{depthTexture:new T.DepthTexture(n,n,T.UnsignedIntType),format:T.RedFormat})
 }
+export async function exterior(renderer,base){
+ const scene=new T.Scene(),sets=new Map()
+ const atlas=await Promise.all(['city.jpg','sky.jpg','foliage.png'].map(async file=>{
+   const name='art/'+file
+   const texture=await new T.TextureLoader().loadAsync(window.dawnFiles?.[name]??'./'+name)
+   texture.anisotropy=4
+   return texture
+ }))
+ atlas[1].wrapS=T.RepeatWrapping
+ const broad=shadowTarget(4096),near=shadowTarget(2048)
+ const U={sun:base.sun,stoneMap:base.stoneMap,daylight:base.daylight,epoch:base.epoch,time:base.time,inside:base.inside,
+  streetsMap:u(atlas[0]),skyMap:u(atlas[1]),foliageMap:u(atlas[2]),contact:u(null),
+  citySpace:u(new T.Matrix4()),closeSpace:u(new T.Matrix4()),shadowMapCity:u(broad.depthTexture),shadeNear:u(near.depthTexture)}
+ const mat=new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,uniforms:U})
+ const depth=new T.ShaderMaterial({vertexShader,side:T.DoubleSide,colorWrite:false,uniforms:U,
+   fragmentShader:`varying vec2 U;varying vec4 shade;uniform sampler2D foliageMap;
+   void main(){if(shade.a>65.5&&shade.a<66.5&&texture2D(foliageMap,U).a<.52)discard;gl_FragColor=vec4(1.);}`})
+ const vault=sky(U),gulls=birds(U);scene.add(vault,gulls)
+ let active,dirty=true,focus=new T.Vector3(),prior=new T.Vector3(),activeYear
+ function select(year){
+   if(activeYear===year)return active.index
+   activeYear=year
+   if(active)scene.remove(active.group)
+   if(!sets.has(year)){
+     const group=new T.Group()
+     function emit(g){group.add(new T.Mesh(g,mat))}
+     const bounds=district(year,emit)
+     for(const g of skin(year))emit(surface(g))
+     sets.set(year,{group,index:cityIndex(bounds),shade:occlusion(bounds)})
+   }
+   active=sets.get(year);scene.add(active.group);U.contact.value=active.shade;dirty=true
+   return active.index
+ }
+ function cast(center,radius,target,matrix){
+    const cam=new T.OrthographicCamera(-radius,radius,radius,-radius,.4,750)
+    cam.position.copy(center).addScaledVector(U.sun.value,368)
+    cam.lookAt(center);cam.updateMatrixWorld()
+    matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+    renderer.setRenderTarget(target);renderer.render(scene,cam)
+ }
+ function prepare(camera){
+   const eye=camera.position
+   const out=outdoor(eye)
+   U.inside.value=out?0:1
+   if(!out){
+     if(eye.y>6.5||eye.z< -3||eye.x< -32.5)return 0
+     const facing=camera.getWorldDirection(new T.Vector3())
+     const gate=new T.Vector3(0,2.64,44.73).sub(eye)
+     if(gate.length()>4.2&&gate.normalize().dot(facing)<-.05)return 0
+   }
+   const next=dirty||prior.distanceToSquared(U.sun.value)>.000003
+   if(next||focus.distanceToSquared(eye)>81){
+     scene.overrideMaterial=depth;vault.visible=gulls.visible=false
+     if(next)cast(new T.Vector3(21,8,34),269,broad,U.citySpace.value)
+     focus.copy(eye);cast(focus,37,near,U.closeSpace.value)
+     prior.copy(U.sun.value);dirty=false
+     scene.overrideMaterial=null;vault.visible=gulls.visible=true
+   }
+   return out?2:1
+ }
+ return {select,prepare,scene}
+}
