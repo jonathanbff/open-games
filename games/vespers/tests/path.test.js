@@ -30,6 +30,39 @@ test('spawn, acceleration, coast and reset preserve animation bindings', () => {
   assert.deepEqual(path, new Procession())
 })
 
+test('unlit stations block traversal, with the guide waiting opposite the taper', () => {
+  const p = new Procession()
+  p.update(20, 2)
+  near(p.player.z, -15)
+  near(p.heading, 0)
+  near(p.guide.z, -17.05)
+  assert.ok(p.guide.x < 0)
+  near(p.remaining, 0)
+  assert.ok(p.canLight && p.light())
+  assert.equal(p.light(), false)
+
+  p.update(25, 2)
+  near(p.player.x, 9)
+  near(p.heading, -Math.PI / 2)
+  near(p.guide.x, 11.05)
+  assert.ok(p.guide.z > -27)
+  assert.ok(p.canLight && p.light())
+
+  p.update(30, 2)
+  near(p.player.z, -44)
+  near(p.guide.x, 22.8)
+  near(p.guide.z, -44.27)
+  near(p.progress, p.length)
+  near(p.player.speed, 0)
+  near(p.guide.speed, 0)
+  assert.ok(p.canLight && p.light())
+  p.update(10, 2)
+  assert.equal(p.litCount, 3)
+  assert.equal(p.canLight, false)
+  assert.equal(p.light(), false)
+  assert.equal(p.remaining, 0)
+  near(p.progress, p.length)
+})
 
 
 
