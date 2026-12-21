@@ -272,6 +272,59 @@ export function shell(m,year){
     box(x,1.01,0,1.183,.087,1.158,'green',ivory)
     block(x,0,1.331,1.267)
   }
+  function portico(w,n,west=false){
+    const d=w/n,spring=4.423,arc=1.473,top=6.797
+    const wallZ=-5.046
+    for(let i=0;i<=n;i++){
+      const x=d*i-w/2
+      if(i%3===0){if(!west||i&&i<n)pier(x,spring)}
+      else shaft(x,0,.327,spring)
+      // Tie beams support the tiled underside of each covered walk.
+      box(x,6.314,-2.468,.154,.276,4.762,'timber',0xa67449)
+      if(i===n)break
+      at(x+d/2,0,0,0,()=>{
+        haunches(d,top,spring,d/2,arc,0,.727,wall,paint)
+        archivolt(0,spring,0,d/2-.085,arc-.075,.347,.854,'ashlar',limestone)
+        voussoirs(spring,.435,d/2-.07,arc-.058,.319,17)
+        if(i===Math.floor(n/2)){
+          const gap=west?3.26:2.962
+          // Leave a way to reach the north and south exterior as well as
+          // the central western propylon, without crossing the colonnades.
+          at(0,0,wallZ,0,()=>{
+            for(const s of signs){
+              box(s*(gap+d)/4,2.431,0,(d-gap)/2,4.862,.777,'ashlar',cream)
+              block(s*(gap+d)/4,0,(d-gap)/2,.826)
+            }
+            haunches(d,top,4.862,gap/2,1.329,0,.777,'ashlar',cream)
+            archivolt(0,4.862,0,gap/2,1.329,.241,1.011)
+            for(const s of signs){
+              box(s*(gap/2+.134),2.432,0,.268,4.86,.962,'ashlar',ivory)
+              box(s*(gap/2+.134),4.711,0,.41,.266,1.1,'stone',ivory)
+            }
+          })
+        }else{
+          box(0,top/2,wallZ,d,top,.777,wall,paint)
+          block(0,wallZ,d,.947)
+          for(const s of signs){
+            if(west&&s<0&&Math.abs(i-(n-1)/2)===1)continue
+            at(0,0,wallZ+s*.392,s>0?0:PI,()=>halfWindow(.017,2.838,1.301,2.774))
+          }
+        }
+        if(i%3===0){
+          box(-d/2,top/2,wallZ,.613,top,1.104,'ashlar',limestone)
+          block(-d/2,wallZ,.625,1.117)
+        }
+      })
+    }
+    for(const f of [0,wallZ]){
+      box(0,6.364,f,w,.13,.951,'ashlar',ivory)
+      box(0,6.746,f,w+.042,.23,1.064,'ashlar',ivory)
+    }
+    for(let j=0;j<10;j++)box(0,6.538,-j*.504,w,.17,.493,'timber',0xc3a072)
+    box(0,6.872,-2.496,w+.303,.251,6.38,'lead',lead)
+    for(let j=0;j<=n*3;j++)box(w*(j/(n*3)-.5),7.017,-2.496,.043,.061,6.363,'lead',ivory)
+    box(0,.004,-2.51,w,.011,5.262,'flags',cream)
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
