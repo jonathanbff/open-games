@@ -240,6 +240,20 @@ function build(scene,noise,facing){
     })
   }
 
+  // Ground plane, foundation courses and raised marble stylobate.
+  function plinth(x,z,w,d){
+    at(x,0,z,0,()=>{
+      box(0,-2.88,0,w+.25,.97,d+.25,0x47372c)
+      box(0,-2.28,0,w+.42,.23,d+.42,0xb1894f,PLAIN)
+      box(0,-1.51,0,w,1.32,d,0x78553a)
+      box(0,-.77,0,w+.25,.23,d+.25,0xc89f74)
+      box(0,-.342,0,w,.684,d,0xc6b394)
+      for(const s of signs){
+        box(0,.002,s*(d/2-1.1),w-2.2,.04,.079,0x655039)
+        box(s*(w/2-1.1),.002,0,.079,.04,d-2.2,0x655039)
+      }
+    })
+  }
   layer(0,5,()=>plinth(-22,0,151,101))
   layer(6,7,()=>plinth(-9,6.5,132,122))
   layer(0,7,()=>{
