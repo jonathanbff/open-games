@@ -60,6 +60,19 @@ function whiteRoses(r,x,z) {
   }
 }
 
+function stoneCross(r,x,z,yaw,s) {
+  const {g,m}=r
+  g.frame(x,0,z,yaw)
+  r.block(x,z,s*.529)
+  g.box(m.dark,0,.16*s,0,1.03*s,.32*s,.739*s)
+  g.box(m.trim,0,.32*s,0,.902*s,.11*s,.66*s)
+  g.box(m.stone,0,.575*s,0,.763*s,.459*s,.469*s)
+  g.box(m.trim,0,.802*s,0,.876*s,.103*s,.518*s)
+  g.box(m.trim,0,1.309*s,0,.163*s,1.05*s,.189*s)
+  g.box(m.trim,0,1.489*s,0,.812*s,.174*s,.19*s)
+  g.tube(m.dark,Array.from({length:21},(_,i)=>[s*.285*sin(i*PI/10),s*(1.489+.285*cos(i*PI/10)),0,.045*s]),6)
+  for(const a of [-1,1])g.oval(m.dark,0,1.489*s,a*.095*s,.11*s,.11*s,.039*s)
+}
 
 
 
