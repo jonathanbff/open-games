@@ -308,6 +308,63 @@ export class Campaign{
   a.impulseX*=exp(-dt*8);a.impulseZ*=exp(-dt*8)
   this.confine(a)
  }
+ wound(a,power,from,force=2,stagger=false){
+  if(a.hp<=0||a.invuln>0)return
+  const hero=a===this.p,king=a.kind==='king'
+  let dmg=power
+  if(hero){
+   const angle=abs(arc(bearing(a,from)-a.yaw))
+   const guarded=(a.action==='block'||a.action==='parry')&&angle<1.77
+   if(guarded&&this.parryTime>0&&from.action==='attack'){
+    act(a,'parry',.39);act(from,'stun',king?1.3:1.65)
+    this.run.parries++;a.invuln=.33
+    a.focus=min(100,a.focus+38);a.stamina=min(100,a.stamina+22)
+    this.hitStop=.086
+    shove(from,bearing(a,from),3.7)
+    this.emit('parry',from)
+    return
+   }
+   if(guarded&&a.stamina>=15){
+    a.stamina-=15;this.staminaDelay=.7
+    shove(a,bearing(from,a),force*.49)
+    this.emit('block',a)
+    return
+   }
+   dmg=Math.round(dmg*[.56,1,1.4][this.run.difficulty]*a.armor*(1+.08*this.run.cycle))
+   a.invuln=.66
+   this.emit('hurt',a,dmg)
+  }else{
+   if(a.action==='stun')dmg*=1.48
+   a.alert=true
+   dmg=Math.round(dmg*this.p.power)
+   this.p.focus=min(100,this.p.focus+12)
+   this.emit('hit',a,dmg)
+  }
+  this.hitStop=max(this.hitStop,stagger?.059:.032)
+  a.hp=max(0,a.hp-dmg)
+  a.flash=.16
+  shove(a,bearing(from,a),force*(king?.16:1))
+  if(a.hp===0){
+   act(a,'dead',hero?1.4:king?2.4:1.16)
+   if(hero){
+    this.delay=1.83;this.killing=true;this.run.downs++
+    this.checkpoint()
+   }else{
+    if(this.lock===a)this.lock=null
+    this.run.kills.push(a.index)
+    if(king){
+     for(const e of this.stage.slice(1))if(e.hp>0){act(e,'dead',1.2);e.hp=0}
+     this.p.hp=this.p.maxHp
+     this.lock=null
+    }
+    this.checkpoint()
+   }
+   this.emit('death',a)
+  }else if(hero)act(a,'hit',.285)
+  else if(a.action!=='stun'&&(!king&&(stagger||a.action!=='attack'||a.kind==='hound')||king&&stagger&&a.action!=='attack'&&a.action!=='cast')){
+   act(a,'hit',stagger?.52:.24)
+  }
+ }
  cycleLock(){
   if(this.lock){this.lock=null;return}
   this.lock=this.nearest(15)||null
