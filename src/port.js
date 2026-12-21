@@ -331,6 +331,26 @@ function waterfront(m,year,horn){
       for(const s of signs)beam(s*(w*.5-.103),h*.5,d*.5,.165,h,.205,nut)
     })
   }
+  // Timber hoist. The standing A frame carries a movable boom over the quay.
+  function derrick(x){
+    at(x,0,-2.92,0,()=>{
+      solid(0,0,3.1,3.35)
+      for(const s of signs){
+        beam(s*1.19,.174,0,.411,.348,3.36,tar)
+        beam(0,.35,s*1.39,3.08,.233,.327,nut)
+        bar([s*1.23,.36,.65],[s*.152,6.36,.276],.164,oak)
+        bar([s*1.23,.36,-1.31],[s*.12,5.68,.35],.137,nut)
+        cord([s*1.2,.33,-1.42],[s*.076,6.37,.273],.044)
+      }
+      bar([0,.27,-1.39],[0,5.38,5.86],.165,oak)
+      bar([-.95,1.66,-.98],[.95,1.66,-.98],.245,tar,8)
+      const q=[0,5.38,5.86]
+      for(const s of signs)cord([s*.16,6.37,.26],q,.064)
+      cord([0,1.71,-.98],[0,6.38,.26],.044)
+      cord(q,[0,2.41,5.86],.034)
+      m.ring(0,2.31,5.86,.109,.027,'iron',iron,10,true)
+    })
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
