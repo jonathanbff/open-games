@@ -122,6 +122,11 @@ export function chronicle(dialog,{showBuilding,walk}){
     }
     resumeAfterCompare=false
   }
+  function align(container,b,vertical=false){
+    const amount=vertical?b.offsetTop+(b.offsetHeight-container.clientHeight)/2:
+                           b.offsetLeft+(b.offsetWidth-container.clientWidth)/2
+    container.scrollTo({[vertical?'top':'left']:amount,behavior:motion&&!vertical?'smooth':'instant'})
+  }
   function pause(){
     after(false)
     request++;voice.pause()
