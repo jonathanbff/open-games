@@ -62,6 +62,14 @@ function loaf(m,x,y,z,r){
   for(const s of sides)m.surface(1,3,(u,v)=>[x+s*.046+.013*(u-.5),y+.091-.017*Math.abs(v-.5),z+r*(v-.5)],'plain',0x96572c)
 }
 
+function stack(m,x,y,z,c,w=.58){
+  for(let i=0;i<3;i++){
+    const dye=i===1?bone:c
+    const X=x+.026*sin(i*9),Y=y+.049+i*.096
+    m.box(X,Y,z,w,.094,.36,'linen',dye)
+    for(const s of sides)m.panel(X+s*w*.34,Y,z+.184,.029,.09,'linen',i===1?c:chalk)
+  }
+}
 
 
 
