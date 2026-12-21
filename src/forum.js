@@ -385,6 +385,13 @@ export function forum(m,year){
    }
  }
 
+ function meshWindow(x,y,z,s,w,h){
+   p(x,y,z,w+.43,h+.43,'stone',cream)
+   p(x,y,z+.024*s,w,h,'pane',iron)
+   for(let j=-2;j<=2;j++)b(x+j*w*.187,y,z+s*.068,.025,h,.028,'iron',iron)
+   for(let j=-3;j<=3;j++)b(x,y+j*h*.138,z+s*.072,w,.03,.024,'iron',iron)
+   b(x,y-.5*h-.079,z+s*.05,w+.5,.164,.369,'ashlar',cream)
+ }
  column()
  if(now)today()
  else antiquity()
