@@ -71,6 +71,37 @@ export function basilica(m){
     for(const j of [.065,.477,.51,.549,.88,.932])box(0,y+h*j,.09,w,h*(j===.477?.06:.022),.12,j===.477?'band':'green')
     box(0,y+.14,.1,w,.28,.25,'stone',charcoal)
   }
+  function column(r,h,k='green',base=0,detail=true){
+    const n=r>.6?40:22
+    m.obstacle(0,0,2.24*r,2.24*r,base,h)
+    m.shade(0,base,0,r*2.4)
+    box(0,base+.12,0,2.43*r,.24,2.43*r,'stone',iv)
+    m.skin(0,base,0,[[1.25*r,.2],[1.26*r,.31],[1.1*r,.35],[1.12*r,.42],[1.04*r,.49],[r,.54]],'stone',iv,n)
+    const collar=base+h-r*1.44
+    m.cyl(0,(collar+.44+base)/2,0,r,collar-.44-base,k,0xf5f1ed,r*.86,n,true)
+    for(const y of [base+.56,collar-.09]){
+      const f=y>base+1?.88*r:r
+      m.cyl(0,y,0,f+.025,.16,'brass',undefined,f+.025,n,true)
+      for(const s of signs)m.ring(0,y+.08*s,0,f+.024,.023,'brass',undefined,n)
+    }
+    // Flared basket, drilled scrollwork and projecting impost.
+    sheet(32,6,(u,t)=>{
+      const a=u*TAU,fac=r*(.86+.35*t)/((1-t)+t*max(abs(sin(a)),abs(cos(a))))
+      return [fac*sin(a),collar+1.25*r*t,fac*cos(a),u*8,t]
+    },'lace',iv)
+    box(0,base+h-.11*r,0,2.65*r,.24*r,2.65*r,'lace',iv)
+    box(0,base+h-.01,0,2.73*r,.07,2.73*r,'stone',iv)
+    if(detail)for(let j=0;j<4;j++)at(0,collar,0,j*PI/2,()=>{
+      m.ring(0,.68*r,1.1*r,r*.29,.052,'stone',iv,16,true)
+      for(const s of signs){
+        m.ring(s*.88*r,r,1.18*r,r*.21,r*.072,'stone',iv,13,true)
+        for(let a=0;a<4;a++){
+          const x=s*(.16+a*.235)
+          rod([x*r,.13*r,.9*r],[x*r*1.35,.99*r,1.19*r],.042*r,'stone',iv,5,.021*r)
+        }
+      }
+    })
+  }
   // The crown is exactly 55.60 m above the nave floor.
   const drumTop=43.25, rise=55.6-drumTop, angle=TAU/40
   for(let i=0;i<40;i++)at(0,0,0,i*angle,()=>{
