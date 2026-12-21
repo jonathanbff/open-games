@@ -15,6 +15,42 @@ function slab(g,x,z,w,d,y,mat,light,rand){
     g.face(mat,[top[j],top[i],rim[i],rim[j]],light*1.13)
   }
 }
+function path(g,rand){
+  g.box('brick',0,-.498,-14.5,3.91,.864,45.6,.54)
+  for(let i=0;i<48;i++){
+    const z=7.5-i*.93
+    for(let side of [-1,1]){
+      const x=side*1.799
+      slab(g,x,z,.352,.919,.027,'edge',.65+.26*rand(),rand)
+      g.box('basalt',x,-.12,z,.356,.242,.919,.86)
+      g.box('bronze',side*1.614,-.011,z,.031,.052,.901)
+      // Opus sectile. A bronze lozenge set into each run of edging.
+      g.face('bronze',[[x-.092,.029,z],[x,.029,z+.252],[x+.092,.029,z],[x,.029,z-.252]])
+      g.face('basalt',[[x-.058,.030,z],[x,.03,z+.185],[x+.058,.03,z],[x,.03,z-.185]])
+      if(i%3){
+        for(let j=0;j<3;j++){
+          const r=.015+rand()**3*.058
+          g.orb('brick',x+(rand()-.5)*.28,.027,z+(rand()-.5)*.71,r,r*.37,r*.74,5,.62+rand()*.31)
+        }
+      }
+    }
+    let start=-1.598
+    const columns=i%3===1?2:3
+    for(let k=0;k<columns;k++){
+      const end=k===columns-1?1.598:-1.598+3.196*(k+1)/columns+(rand()-.5)*.419
+      slab(g,(start+end)*.5,z,end-start-.012,.918,-.006+.01*rand(),'road',.69+.36*rand(),rand)
+      start=end
+    }
+  }
+  for(const z of [3.52,-3.92,-11.36,-18.8,-26.24]){
+    // A set of weathered, inset eight-point compass roses.
+    for(let i=0;i<8;i++){
+      const a=tau*i/8
+      const p=(r,t)=>[r*cos(a+t),.006,z-r*sin(a+t)]
+      g.face('bronze',[p(.084,0),p(.17,-.34),p(i%2?.298:.382,0),p(.17,.34)],.75)
+    }
+  }
+}
 
 function cluster(g,flames,x,y,z,n,rand){
   for(let i=0;i<n;i++){
