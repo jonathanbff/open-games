@@ -78,6 +78,9 @@ const sequence = [
   ['fossati', 1849, '1845–1849', 'bridge', 'restore', 7, 139.38,
     'A bridge and a restoration',
     'A new bridge linked the old city to Galata. Nearby, the Fossati brothers repaired Hagia Sophia and recorded mosaics hidden under plaster.'],
+  ['museum', 1935, '1935', 'sophia', 'museum', 7, 143.16,
+    'The museum opens',
+    'In 1935, Hagia Sophia opened as a museum. Conservators were uncovering tiny glass tiles that brought faces back into the light.'],
 ]
 
 const bibliography = {
