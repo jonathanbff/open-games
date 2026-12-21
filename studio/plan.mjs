@@ -26,5 +26,14 @@ export function batches(roles){
   for(let i=0;i<builders.length;i+=3)groups.push(builders.slice(i,i+3))
   return groups
 }
+export function relevant(text){
+  const words=new Set(normal(text).split(/[^a-z0-9]+/))
+  if(words.has('today')||words.has('hoje'))words.add('2026')
+  const periods=['537','1453','2026'].filter(y=>words.has(y))
+  return landmarks.map(l=>{
+    const score=new Set(normal(l.terms).split(' ').filter(w=>words.has(w))).size
+    return {l,score:score?(score*2+Number(periods.includes(String(l.year)))):0}
+  }).filter(m=>m.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(m=>m.l)
+}
 
 
