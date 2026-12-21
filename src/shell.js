@@ -356,6 +356,54 @@ export function shell(m,year){
       })
     })
   }
+  function atrium(){
+    // Three porticoes. Piers alternate with pairs of columns. There are
+    // about 42 m from the exonarthex to the outer face of the west gate.
+    const half=28.6,back=85.2,first=50.1
+    at(0,0,back,PI,()=>portico(half*2,15,true))
+    for(const side of signs){
+      at(side*half,0,(back+first)/2,-side*PI/2,()=>portico(back-first,9))
+      // Return the wall, entablature and ceiling around each corner.
+      at(side*half,0,back,0,()=>{
+        box(side*5.046,3.396,2.718,.777,6.792,5.436,wall,paint)
+        box(side*2.335,3.396,5.046,4.671,6.792,.777,wall,paint)
+        block(side*5.046,2.718,.811,5.46)
+        block(side*2.335,5.046,4.684,.805)
+        box(side*2.727,6.636,2.736,5.438,.53,5.473,'ashlar',limestone)
+        box(side*2.82,6.918,2.82,5.759,.224,5.759,'lead',lead)
+        box(side*2.53,.006,2.53,5.11,.012,5.11,'flags',cream)
+        for(const s of [0,side*PI/2])at(0,0,0,s,()=>at(s? -side*2.686:side*2.686,0,5.469,0,()=>halfWindow(0,2.825,1.361,2.816)))
+      })
+      // Flanking leaves and their high frontispiece frame the axial entrance.
+      at(side*3.882,0,90.767,0,()=>{
+        portal(2.269,4.247,0,false,false)
+        for(const s of signs){
+          box(s*1.874,3.821,.051,.618,7.641,.934,'ashlar',cream)
+          box(s*1.874,.341,.067,.771,.682,1.074,'ashlar',limestone)
+          box(s*1.874,6.696,.067,.784,.433,1.11,'stone',ivory)
+          block(s*1.874,.051,.704,1.056)
+        }
+      })
+    }
+    at(0,0,90.417,0,()=>{
+      box(0,7.216,0,12.08,1.435,1.47,wall,paint)
+      for(const y of [6.843,7.757,8.095])box(0,y,0,12.733,.234,1.914,'stone',ivory)
+      box(0,8.262,0,13.184,.17,2.401,'lead',lead)
+      shield(0,7.42,.739,.422)
+      for(const s of signs)box(s*3.623,6.526,.053,4.035,.39,1.317,'ashlar',limestone)
+      archivolt(0,4.862,.313,1.652,1.336,.314,1.128,'stone',ivory)
+      voussoirs(4.862,.887,1.683,1.376,.258)
+    })
+    phiale()
+    // The court is paved flush. Small pieces of coloured stone line the
+    // processional route instead of a raised exhibition plinth.
+    box(0,.009,67.592,57.23,.017,35.236,'flags',0xe9d8c1)
+    for(const s of signs){
+      for(const [x,w,k] of [[1.212,.077,'green'],[1.325,.119,'stone'],[1.439,.059,'purple']])
+        box(s*x,.021,67.59,w,.013,35.28,k,ivory)
+      box(s*26.834,.022,67.59,.14,.013,35.23,'green',ivory)
+    }
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
