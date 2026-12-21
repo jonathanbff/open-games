@@ -29,7 +29,7 @@ function plan(cx,level){
    s+=text(0,-28.5,'Sanctuary',1.75)
    s+=path('M5.38 -13.27h5.65v5.65H5.38Z',accent,.23,'#e4d3b4')
    s+='<circle cx="8.2" cy="-10.44" r="1.4" fill="'+accent+'"/>'
-   s+=text(8.2,-5.67,'Omphalion',1.42,accent)
+   s+=text(8.2,-2.2,'Omphalion',1.42,accent)
    s+=text(7,5,'Nave',2.65,ink,'Georgia')
    s+=text(-23,42.65,'Narthex',1.66)
    s+=text(11,42.65,'Entrance',1.66,accent)
@@ -41,7 +41,7 @@ function plan(cx,level){
    s+=path('M19.41 -34.4H24M26 -34.4H30.59',accent,.63)
    s+=text(25,-31.61,'Imperial donors',1.57,accent)
    s+=path('M16.5 9.6H23.5',accent,.58)
-   s+=text(20,3.51,'Deësis',1.85,accent)
+   s+=text(20,-.37,'Deësis',1.85,accent)
  }
  s+=text(0,-37,'Apse',1.73)
  s+=text(-39.25,28.68,'Ramp',1.66,blue)
