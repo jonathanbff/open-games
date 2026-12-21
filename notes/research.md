@@ -190,3 +190,15 @@ Ceremonial use once shaped who could go where. Parts of the south gallery had cl
 
 [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/)
 
+### The Deësis
+
+Often dated c. 1261 · View 8 · Deësis
+
+In the south gallery, the Virgin and John the Baptist turn toward Christ from either side. The Greek word Deësis means a plea. The two figures ask Christ for mercy on behalf of humanity. Their bowed heads direct attention inward. Christ faces the person looking at the image.
+
+Notice how changes of color around the eyes and cheeks give weight to the faces. The mosaicists worked with small pieces of glass and stone called tesserae. From several steps away, individual pieces merge into delicate transitions between light and shadow.
+
+Many scholars associate this mosaic with the Byzantine recovery of Constantinople in 1261. Its precise date remains open. Much of the lower portion is lost.
+
+[Smarthistory · The Deësis mosaic in the south gallery](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305)
+
