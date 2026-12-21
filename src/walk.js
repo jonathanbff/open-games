@@ -1,3 +1,4 @@
+import {limits,outdoor} from './district.js'
 import {TAU,PI,G,abs,sin,cos,hypot,max,min} from './model.js'
 import {rampX as cx,rampZ as cz,rampR as r,arc} from './basilica.js'
 const clip=(n,l,h)=>min(h,max(l,n))
@@ -10,7 +11,11 @@ export function move(p,dx,dz,bounds){
 function advance(p,dx,dz,bounds){
  let x=p.x+dx,z=p.z+dz
  const deck=p.y>6?G:0
- if(p.angle!=null){
+ const street=bounds.city&&outdoor(p)
+ if(street){
+   x=clip(x,limits[0],limits[1]);z=clip(z,limits[2],limits[3])
+   bounds=bounds.city(x,z)
+ }else if(p.angle!=null){
    let a=Math.atan2(cx-x,z-cz)
    a+=TAU*Math.round((p.angle-a)/TAU)
    if(a<=0||a>=arc){
@@ -37,9 +42,10 @@ function advance(p,dx,dz,bounds){
      }
    }
  }else{
-   x=clip(x,-32.42,32.42);z=clip(z,-34.22,43.43)
+   x=clip(x,-32.42,32.42);z=clip(z,-34.22,bounds.city&&!deck&&Math.abs(x)<1.75?44.89:43.43)
+   if(p.z>43.43&&bounds.city&&!deck&&Math.abs(p.x)<1.751){x=clip(x,-1.749,1.749);z=clip(p.z+dz,-34.22,44.89)}
  }
- if(p.angle==null&&x>=-32.43){
+ if(street||p.angle==null&&x>=-32.43){
    for(let n=0;n<2;n++)for(const b of bounds){
      if(b.y>p.y+1.72||b.y+b.height<=p.y)continue
      const vx=x-b.x,vz=z-b.z
@@ -65,15 +71,16 @@ export function walker(m,camera,audio){
    look(((+keys.has('ArrowRight'))-keys.has('ArrowLeft'))*dt*1.61,(+keys.has('ArrowDown')-keys.has('ArrowUp'))*dt*1.28)
    let right=+keys.has('KeyD')-keys.has('KeyA')+touch.x
    let front=+keys.has('KeyW')-keys.has('KeyS')-touch.z
-   const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?3.56:1.87)/max(1,hypot(right,front))*(p.angle==null?1:.84)
+   const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?(outdoor(p)?6.35:3.56):1.87)/max(1,hypot(right,front))*(p.angle==null?1:.84)
    const blend=1-Math.exp(-dt*14)
    dx+=((right*cos(p.yaw)-front*sin(p.yaw))*speed-dx)*blend
    dz+=((-front*cos(p.yaw)-right*sin(p.yaw))*speed-dz)*blend
    const x=p.x,z=p.z
    move(p,dx*dt,dz*dt,m.bounds)
    const dist=hypot(p.x-x,p.z-z)
-   stride+=dist*PI/.79;walked+=dist
-   if(walked>.79){walked-=.79;audio.step(p.angle!=null,p)}
+   const length=outdoor(p)&&speed>4?1.44:.79
+   stride+=dist*PI/length;walked+=dist
+   if(walked>length){walked-=length;audio.step(p.angle!=null,p)}
    const bob=min(1,dist/max(.00001,dt*1.8))*motion
    camera.position.set(p.x,p.y+1.65+.021*bob*sin(2*stride),p.z)
    camera.rotation.set(p.pitch,p.yaw,.0047*bob*sin(stride),'YXZ')
