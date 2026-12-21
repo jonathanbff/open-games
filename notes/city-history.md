@@ -170,3 +170,11 @@ Earthquakes had weakened the eastern end. As the empire struggled to pay for rep
 
 [Interparliamentary Assembly on Orthodoxy · Hagia Sophia, p. 32](https://eiao.org/wp-content/uploads/2022/11/HAGIA-SOPHIA-EN.pdf#page=32) · [Foundation of the Hellenic World · Financing repairs in 1350](https://www.ime.gr/chronos/10/en/o/oc/oc2c.html) · [The Byzantine Legacy · Byzantine and Genoese Galata](https://www.thebyzantinelegacy.com/galata)
 
+## 21 · 29 May 1453 · The Ottoman conquest
+
+On the twenty-ninth of May, 1453, Ottoman troops entered Constantinople. Sultan Mehmed the Second made Hagia Sophia a mosque.
+
+The fall of the city ended Byzantine imperial rule in Constantinople. The mosque’s prayer niche, or mihrab, points towards Mecca, slightly off the axis of the nave. Successive Ottoman rulers added the minarets that frame the building today.
+
+[Ebru Boyar and Kate Fleet · A Social History of Ottoman Istanbul, p. 10](https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html)
+
