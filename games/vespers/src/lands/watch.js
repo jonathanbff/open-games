@@ -68,5 +68,65 @@ function signal(scene,metals,random) {
   for(const mesh of b.finish())mesh.name='The four guardians of the winter fire'
 }
 
+function pennants(scene,flags) {
+  const w=320,h=192,buf=new Uint8Array(w*h*4)
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++) {
+    const x=(i-w*.359)/h,y=(j-h*.5)/h,a=Math.atan2(y,x),r=Math.hypot(x,y)
+    const edge=min(i/h,j/h,1-j/h)
+    const rays=r<.063+.061*Math.pow(abs(cos(4*a)),4)
+    const halo=r>.157&&r<.175 || (r>.24&&r<.254)
+    const pearls=abs(r-.207)<.015&&cos(24*a)>.33
+    const band=(edge>.036&&edge<.051)||(edge>.079&&edge<.093)
+    const scroll=abs(edge-.067)<.025*(.5+.44*sin((i+j)*.229))
+    const weave=.9+.083*sin(i*tau*.38)+.058*sin(j*tau*.41)
+    const tint=rays||halo||band||pearls||scroll?[244,177,77]:[148,21,29]
+    const n=(i+j*w)*4
+    for(let k=0;k<3;k++)buf[n+k]=min(255,tint[k]*weave)
+    buf[n+3]=255
+  }
+  const textile=new T.DataTexture(buf,w,h,T.RGBAFormat)
+  textile.colorSpace=T.SRGBColorSpace
+  textile.generateMipmaps=true
+  textile.minFilter=T.LinearMipmapLinearFilter
+  textile.magFilter=T.LinearFilter
+  textile.needsUpdate=true
+  const geo=new T.BufferGeometry(),uv=[],faces=[],cols=23,rows=12
+  let count=0
+  for(const flag of flags)for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+    const u=i/cols,v=j/rows
+    uv.push(u,v)
+    const k=count++
+    if(i<cols&&j<rows)faces.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1)
+  }
+  const position=new T.BufferAttribute(new Float32Array(3*count),3)
+  position.setUsage(T.DynamicDrawUsage)
+  geo.setAttribute('position',position)
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setIndex(faces)
+  const group=new T.Mesh(geo,new T.MeshStandardMaterial({
+    side:T.DoubleSide,map:textile,roughness:.93,emissive:0x280204
+  }))
+  group.castShadow=group.receiveShadow=true
+  group.frustumCulled=false
+  group.name='The sun pennons'
+  scene.add(group)
+  function wave(t) {
+    let n=0
+    for(const [x,y,z,length] of flags) {
+      const w=abs(length),a=t*3.2+z*.274
+      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++) {
+        const u=i/cols,v=j/rows,edge=(1-abs(2*v-1))
+        const f=u*(1-.29*edge),lift=sin(a-6.44*f),fold=cos(a*1.34-8.31*f+v*1.8)
+        position.setXYZ(n++,x+length*f*(.91+.034*fold),
+          y+w*(.591*(v-1)-f*.153+f*.049*lift),
+          z+w*f*(.174+.09*lift+.066*fold)+w*.051*sin(f*11+v)*f)
+      }
+    }
+    position.needsUpdate=true
+    geo.computeVertexNormals()
+  }
+  wave(0)
+  return wave
+}
 
 
