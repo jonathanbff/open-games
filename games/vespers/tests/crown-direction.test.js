@@ -42,6 +42,22 @@ function readWeapon(game, weapon, input = {}) {
   return readDuel(game)
 }
 
+test('number keys, arrows, stick and swipe agree on each blade direction', () => {
+  const weapon = weaponInput()
+  for (const [n, arrow, x, y, line] of [
+    [1, 'Left', -1, 0, 'left'], [2, 'Up', 0, -1, 'high'],
+    [3, 'Right', 1, 0, 'right'], [4, 'Down', 0, 1, 'thrust']
+  ]) {
+    assert.equal(keyLine['Digit' + n], line)
+    assert.equal(keyLine['Arrow' + arrow], line)
+    assert.equal(axisLine(x, y), line)
+    weapon.pick(opposite[line])
+    weapon.deflect(4 * x, 4 * y)
+    assert.equal(weapon.line, opposite[line], 'small movements should leave the stance alone')
+    weapon.deflect(30 * x, 30 * y)
+    assert.equal(weapon.line, line)
+  }
+})
 
 
 
