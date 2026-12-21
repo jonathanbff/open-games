@@ -171,6 +171,12 @@ export function bronzeHorse(m){
   }
   form([[0,4.159,.038,.543,.393],[0,4.089,.044,.531,.38],
     [0,4.029,.079,.545,.388]],edge,17,1)
+  const mantle=(u,t)=>{
+    const a=(u-.5)*PI*1.045
+    const fold=.023+.091*t
+    return [(.692+.334*t)*sin(a),4.986-1.726*t+.087*cos(a*6)*t*t,
+      .075+(.31+1.056*t)*cos(a)+fold*cos(22*a+2*t)]
+  }
   m.surface(68,10,mantle,'metal',shade)
   m.surface(68,1,(u,t)=>{
     const [x,y,z]=mantle(u,.938+.035*t)
