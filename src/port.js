@@ -139,6 +139,21 @@ function waterfront(m,year,horn){
       cord(yard1,[L*.425,L*.12,-W*.23],.028,nut)
     })
   }
+  function wharf(x,length){
+    at(x,0,0,0,()=>{
+      const w=3.1
+      for(const s of signs){
+        beam(s*1.09,-.27,length*.5,.23,.23,length,nut)
+        for(let i=0;i<length;i+=3.7){
+          cyl(w*.5*s,-.758,i+.26,.172,2.25,'timber',nut,.159,8)
+          cyl(w*.5*s,.184,i+.26,.18,.101,'iron',iron,.185,8)
+        }
+      }
+      for(let i=0;i<length;i+=.357){
+        beam(0,-.064-rnd()*.024,i+.175,w,.16,.35,pick([oak,nut,0x94663c,0x955c38]))
+      }
+    })
+  }
   function coil(x,z){
     for(let i=0;i<6;i++){
       m.ring(x,.061+(i>3?.047:0),z,.236+.041*(i%4),.024,'linen',rope,12)
