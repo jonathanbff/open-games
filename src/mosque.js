@@ -417,6 +417,63 @@ export function mosque(m){
     rod([-.098,.942,.748],[.098,.942,.748],.021,gilt)
   })
 
+  // Wrought iron suspension, gilded sockets, and warm electric lamp glasses.
+  // Leave a clear aperture through the big wheel on the central dome axis.
+  function wheel(x,y,z,r,ceiling,n,tiers=false){
+    const spokes=r>2?8:r>1?6:4,top=r*1.15+1.14,iron='metal'
+    at(x,y,z,0,()=>{
+      function hoop(radius,lift,lamps,offset=0){
+        const segments=Math.max(20,lamps*2),small=radius<1
+        ring(0,lift,0,radius,small?.024:.042,gilt,undefined,segments)
+        if(!small){
+          ring(0,lift-.107,0,radius,.022,gilt,undefined,segments)
+          face(segments,1,(u,v)=>[radius*sin(u*TAU),lift-.11+v*.106,radius*cos(u*TAU)],iron)
+        }
+        for(let i=0;i<lamps;i++){
+          const a=(i+offset)*TAU/lamps,x=radius*sin(a),z=radius*cos(a)
+          cyl(x,lift+.036,z,.041,.121,gilt,undefined,.088,6,true)
+          // Narrow-footed, lightly flared glasses with a rolled outer rim.
+          skin(x,lift+.079,z,[[.031,0],[.073,.069],[.098,.214],[0,.206]],'electric',undefined,small?6:8)
+          if(small)continue
+          cyl(x,lift+.294,z,.1,.015,gilt,undefined,.101,8,true)
+          cyl(x,lift-.136,z,.024,.092,gilt,undefined,.052,6,true)
+        }
+      }
+      hoop(r,0,n)
+      if(tiers){
+        hoop(r*.577,.335,24,.5)
+        hoop(r*.319,1.424,16)
+      }
+      for(let i=0;i<spokes;i++){
+        const a=TAU*i/spokes,a2=TAU*(i+1)/spokes
+        const point=(radius,h,b=a)=>[radius*sin(b),h,radius*cos(b)]
+        rod(point(r,.032),point(0,top),r>1?.018:.012,iron,5)
+        if(r>1){
+          for(const f of [.189,.539])m.sphere(...point(r*(1-f),top*f+.032*(1-f)),.043,.091,.043,gilt,undefined,5)
+          // The festoons have their own sag, independent of the straight supports.
+          const arc=u=>{
+            const angle=a+(a2-a)*u
+            return point(r*.814*(1-.056*sin(PI*u)),.189*top-.39*sin(PI*u),angle)
+          }
+          for(let j=0;j<7;j++)rod(arc(j/7),arc((j+1)/7),.013,gilt,undefined,4)
+          m.sphere(...arc(.5),.042,.087,.042,gilt,undefined,5)
+          if(tiers){
+            rod(point(.577*r,.334),point(.319*r,1.428),.022,gilt)
+            rod(point(.319*r,1.428),point(0,top),.015,iron)
+            rod(point(r,-.046),point(.577*r,.333),.032,gilt)
+          }
+        }
+        if(!tiers)rod(point(r,0),point(0,-.059),.021,gilt)
+      }
+      rod([0,top,0],[0,ceiling-y,0],r>1?.033:.018,iron)
+      skin(0,top-.27,0,[[.036,0],[.102,.112],[.126,.236],[.151,.269],[.084,.392],[.035,.547]],gilt,undefined,10)
+      if(!tiers){
+        cyl(0,-.137,0,.108,.23,gilt,undefined,.148,9)
+        m.sphere(0,-.305,0,.068,.149,.068,gilt,undefined,7)
+      }
+      m.light(0,.12,0,n*.85)
+    })
+  }
   wheel(0,5.86,0,3.972,55.64,48,true)
   for(const s of sides){
     for(const z of [-8.84,0,8.84])wheel(s*8.61,4.816,z,2.038,z?51.1:53.69,24)
