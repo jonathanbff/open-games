@@ -12,3 +12,9 @@ For a different image of imperial arrival, the [Art Institute of Chicago’s cat
 
 The Metropolitan Museum of Art, 2025.830.1. Gift of Cindy and David Sofer Collection, 2025. [Obverse photograph](https://images.metmuseum.org/CRDImages/gr/original/DP-42915-001.jpg) · [Reverse photograph](https://images.metmuseum.org/CRDImages/gr/original/DP-42915-002.jpg)
 
+## The land walls · 413
+
+The Cleveland Museum of Art dates this gold solidus from Constantinople to 408–425 CE. It measures 23 mm across. Theodosius II faces us on the obverse. The reverse pairs him with the smaller Valentinian III. The coin offers evidence for the representation of joint imperial authority. The date of the land walls belongs to a separate history of the city.
+
+[Cleveland Museum of Art, 1968.54.a · obverse](https://www.clevelandart.org/art/1968.54.a) · [1968.54.b · reverse](https://www.clevelandart.org/art/1968.54.b)
+
