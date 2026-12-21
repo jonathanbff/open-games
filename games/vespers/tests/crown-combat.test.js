@@ -38,6 +38,17 @@ test('sprint spends stamina, then idle recovers it without drifting through a pr
   assert.ok(game.p.speed < .001)
 })
 
+test('lock follows a strafing opponent and releases when that opponent dies', () => {
+  const { game, p, foe } = duel()
+  game.step(dt, { lock: true })
+  assert.equal(game.lock, foe)
+  runFor(game, .17, { x: 1 })
+  assert.ok(p.x > .2 && Math.abs(p.moveAngle) > .5)
+  game.wound(foe, 1000, p)
+  assert.equal(game.lock, null)
+  assert.equal(game.nearest(), undefined)
+  assert.equal(foe.action, 'dead')
+})
 
 
 
