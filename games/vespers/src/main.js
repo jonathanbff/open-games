@@ -116,6 +116,18 @@ function clearInput(){
   $('pad').firstElementChild.style.transform=''
   keys.clear()
 }
+function pause(v){
+  if(!ready||ended)return
+  paused=v
+  clearInput()
+  audio.pause(v)
+  $('pauseScreen').hidden=!v
+  $('hud').inert=v||clean
+  if(v)$('resume').focus({preventScroll:true})
+  else document.activeElement.blur()
+  prev=performance.now()
+  grace=1
+}
 
 
 
