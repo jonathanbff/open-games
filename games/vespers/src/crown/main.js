@@ -1,0 +1,51 @@
+import {makeStage} from './stage.js'
+import {Campaign,clamp,names,difficulties,endings,gifts,stories,validSave} from './simulation.js'
+import {Champion} from './champion.js'
+import {KeepSound} from './sound.js'
+import {controls} from './inputs.js'
+import {makeHud,drawMap} from './hud.js'
+
+const $=id=>document.getElementById(id)
+const canvas=$('game')
+const audio=new KeepSound()
+const store={
+ get(k,d=null){try{return JSON.parse(localStorage.getItem('ashen-'+k))??d}catch{return d}},
+ set(k,v){try{localStorage.setItem('ashen-'+k,JSON.stringify(v));return true}catch{return false}}
+}
+let session=store.get('journey')
+if(!validSave(session))session=null
+let win=store.get('victories',[]),best=store.get('wave',0)
+let settings=store.get('settings',{graphics:0,audio:true})
+audio.setMuted(!settings.audio)
+let stage,game,input,hud,director,layer='load',page,oldLayer,hidden=false,record=false
+let accum=0,last=0,num=0,sample=0,slow=0,fast=0,scale=1,changed=0,ready=false
+const coarse=matchMedia('(pointer:coarse)').matches
+const show=(id,v)=>$(id).hidden=!v
+const textTime=t=>Math.floor(t/60)+'m '+String(Math.floor(t%60)).padStart(2,'0')+'s'
+const tag=(id,label,cl='')=>'<button class="'+cl+'" data-act="'+id+'">'+label+'</button>'
+const option=(id,label,detail,disabled=false)=>'<button class="option" data-act="'+id+'" '+(disabled?'disabled':'')+'>'+label+'<span>'+detail+'</span></button>'
+const stack=content=>'<div class="stack">'+content+'</div>'
+const facts=items=>'<div class="facts">'+items.map(v=>'<span>'+v+'</span>').join('')+'</div>'
+const wayback=tag('back','Return')
+const clock=()=>{last=performance.now();accum=num=sample=0}
+function resize(){
+ const mode=settings.graphics,w=innerWidth,h=innerHeight
+ const budget=[coarse?980000:1850000,3300000,740000][mode]||1600000
+ const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(budget/(w*h)))*(mode===0?scale:1)
+ stage.resize(Math.max(2,Math.round(w*ratio)),Math.max(2,Math.round(h*ratio)),mode!==2&&scale>.93)
+ changed=2;slow=fast=0
+}
+function sound(){
+ $('audio').textContent=audio.muted?'Sound off':'Sound on'
+ settings.audio=!audio.muted;store.set('settings',settings)
+}
+function toggle(){audio.setMuted(!audio.muted);sound()}
+let previous='title',journalFrom='play'
+function report(){
+ const r=game.run
+ return facts([textTime(r.time),r.kills.length+' defeated',r.parries+' parries',game.siege?'Wave '+game.wave:r.downs+' falls',...(!game.siege?[r.relics.length+' / 3 relics']:[])])
+}
+boot().catch(e=>{
+ $('loadMsg').textContent='Could not start · '+e.message
+ console.error(e)
+})
