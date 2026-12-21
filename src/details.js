@@ -12,3 +12,8 @@ export const details=[
  view('homes','Houses of the quarter','North lane','windows homes dwellings residential street',-73,11,-82.85,4.67,18.8,54),
  view('porphyry','Column of Constantine','Forum of Constantine','forum monument porphyry stone cross capital',468,551,493,17.9,576,59)
 ]
+export function framing(stop,aspect){
+ const lens=stop?.[7]?.lens
+ if(!lens)return 73
+ return Math.min(87,Math.atan(Math.tan(lens*Math.PI/360)*Math.max(1,1/aspect))*360/Math.PI)
+}
