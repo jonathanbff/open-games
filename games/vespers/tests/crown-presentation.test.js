@@ -34,31 +34,39 @@ test('sub-frame poses share one timeline and never write into gameplay',()=>{
 })
 
 test('every held cut extends on impact and feeds the next stroke without a return flourish',()=>{
- const model=makeFighter(),game=new Campaign()
- for(const e of game.stage)e.hidden=true
+ const model=makeFighter()
  const tip=new T.Vector3(),last=tip.clone()
- const contacts=[]
- const p=game.p
- let peak=0
- for(let i=0;i<165;i++){
-  const prior=p.phase
-  game.step(1/60,{attack:i<135})
-  model.root.position.set(p.x,0,p.z)
-  model.root.rotation.y=p.yaw
-  model.update(1/60,game.time,p)
-  model.tip.getWorldPosition(tip)
-  if(i>0)peak=Math.max(peak,tip.distanceTo(last)*60)
-  last.copy(tip)
-  if(p.action!=='attack')continue
-  if(prior<.48&&p.phase>=.48){
-   assert.ok(p.z-tip.z>1.7)
-   assert.ok(tip.y>.81&&tip.y<1.66)
-   contacts.push(p.combo)
+ for(const hz of [30,60,120]){
+  const game=new Campaign(),p=game.p,contacts=[]
+  for(const e of game.stage)e.hidden=true
+  let peak=0
+  for(let i=0;i<2.75*hz;i++){
+   const prior=p.phase
+   // Hold through the third contact. The remainder of the sample covers
+   // the overhead recovery, including the return to the idle stance.
+   game.step(1/hz,{attack:contacts.length<3})
+   model.root.position.set(p.x,0,p.z)
+   model.root.rotation.y=p.yaw
+   model.update(1/hz,game.time,p)
+   model.tip.getWorldPosition(tip)
+   if(i>0)peak=Math.max(peak,tip.distanceTo(last)*hz)
+   if(p.action==='attack'){
+    if(prior<.44&&p.phase>=.44){
+     // Interpolate to the exact contact phase. At 30 Hz an edge can
+     // cross the centre line between two frame samples.
+     const x=last.x+(tip.x-last.x)*(.44-prior)/(p.phase-prior)
+     assert.ok(Math.abs(x)<.32,'lateral miss '+x+' at '+hz+' Hz on cut '+p.combo)
+     assert.ok(p.z-tip.z>1.7)
+     assert.ok(tip.y>.81&&tip.y<1.66)
+     contacts.push(p.combo)
+    }
+    if(p.combo===0&&p.phase>.7||p.combo===1&&p.phase<.25)assert.ok(tip.x<-.17)
+   }
+   last.copy(tip)
   }
-  if(p.combo===0&&p.phase>.7||p.combo===1&&p.phase<.25)assert.ok(tip.x<-.17)
+  assert.deepEqual(contacts,[0,1,2])
+  assert.ok(peak<26,'peak tip speed '+peak)
  }
- assert.deepEqual(contacts,[0,1,2])
- assert.ok(peak<26,'peak tip speed '+peak)
 })
 
 test('mid-cut interruption preserves the pose across refresh rates',()=>{
