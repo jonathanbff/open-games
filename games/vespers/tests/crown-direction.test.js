@@ -137,6 +137,19 @@ test('a selected attack line persists and commits to one cut or thrust', () => {
   }
 })
 
+test('the thrust bypasses a nearer off-axis opponent while a lateral cut stops on that opponent', () => {
+  for (const line of ['thrust', 'right']) {
+    const { game, foe } = duel()
+    foe.z = 3.7
+    const other = game.stage[1]
+    Object.assign(other, { hidden: false, x: 1.06, z: 4.63, alert: true, strafe: 0, cooldown: 30 })
+    game.lock = foe
+    game.step(dt, { attack: true, line })
+    run(game, .56)
+    assert.equal(foe.hp < foe.maxHp, line === 'thrust')
+    assert.equal(other.hp < other.maxHp, line === 'right')
+  }
+})
 
 
 
