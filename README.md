@@ -8,7 +8,7 @@ Choose **Construction history** or press **T**. Play the 4 minute 14 second guid
 
 * Start at **324–330** to see the forum and racecourse in Constantine’s new capital. Follow the water from the aqueduct to the exposed columns of the Basilica Cistern.
 * Choose **558** and watch the eastern section of Hagia Sophia give way. On **562**, hold **B** or **Hold to compare** to see the damaged building from exactly the same viewpoint. Release to return. **Hagia Sophia in detail** opens the corresponding passage of the separate building study.
-* Jump to **29 May 1453** and follow the old city walls. Choose **Walk the city · 1453** to leave the relief and stand at the western approach. **T** returns to your last event.
+* Jump to **29 May 1453** and follow the old city walls. Choose **Walk the walls · 1453** to leave the relief and stand by the land walls. **T** returns to your last event.
 * Try **843–867** and **1935** for an illustration of the apse and a photograph of the Deësis. Open **Historical note & sources** to read about the evidence.
 
 Press **?** to see the clickable controls. **K** plays and pauses the city timeline. **S** opens the selected event’s sources. **L** changes sunlight. **I** switches illustrated cutaways on or off. Drag or zoom the map to return to the model during a cutaway. **G** opens eleven AI illustrations. **M** opens [the museum catalogue](notes/coins.md) with photographs of four coins and two medals. Compare their faces with **R**, zoom with **+** or **−**, and use the arrows to move through the collection. Each object's own date appears next to it. The collection opens to the nearest preceding exhibit when there is one. **View on timeline** goes to the associated event.
@@ -21,9 +21,9 @@ Use **←** and **→** for adjacent events, **Home** and **End** to jump to eit
 
 ## Stand in one place
 
-Choose **537**, **1453** or **Today** on the title screen. You begin at the west approach. Hold **W** to follow the central path through the open doors into Hagia Sophia. Hold **Shift** to move faster. Press **K** for the interactive district map or **O** to return to the entrance approach. Press **2** to stand in the nave, then **Q** to move forward in time or **Shift Q** to move back. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date. The same controls work on the gallery and during the ramp ascent.
+Choose **537**, **1453** or **Today** on the title screen. You begin at the west approach. Hold **W** to follow the central path through the open doors into Hagia Sophia. Hold **Shift** to move faster. Press **K** for the interactive city map or **O** to return to the entrance approach. Press **2** to stand in the nave, then **Q** to move forward in time or **Shift Q** to move back. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date. The same controls work on the gallery and during the ramp ascent.
 
-The streets, court and three interiors share a common coordinate system. Your heading, pitch, floor, elevation and sun angle carry over. When a new solid occupies the same floor point, the engine searches outward for clear floor at the same elevation. Return before walking to recover the original position. A time change may reset a candlelight-only preset when the destination has no candles.
+The streets, court and three interiors share a common coordinate system. Your heading, pitch, floor, elevation and sun angle carry over. When a solid or an earlier waterline covers your location, the engine finds nearby clear ground. Return before walking to recover the original position. A time change may reset a candlelight-only preset when the destination has no candles.
 
 ![A single view in three periods](stills/three-eras.jpg)
 
@@ -47,13 +47,13 @@ Press **2**, then **V** to compare the same view of the nave. **G** hides or res
 
 ![A taper at the portable icon](stills/offering.jpg)
 
-## A walk around the church
+## Walk the city
 
-**Shift + 1–6** takes you to the west approach, forecourt, southern square, east end, market and north lane. Press **K** to open the map. Select a number or its legend to travel there. The red marker and arrow show your current position and bearing. East is at the top, along the main axis of the church. The dashed line traces an open walk. **1** takes you directly into the narthex. Set your direction with mouse drag, the arrow keys or a slide on the right of a touch screen.
+Choose **Walk the city** or press **K**. **Follow route** starts a 2.9 km walk at Hagia Sophia. Walk through the Hippodrome, turn onto the Mese, pass the column in the Forum of Constantine and descend to the Harbour of Theodosius. On the way, move the mouse to look around, hold **Shift** to run or press **Q** to change the century. Press **Space** to stop or resume close to the trail. Moving with **WASD** takes over immediately. **Tab** toggles the gold markers. You can walk the route in either direction manually. On a touch screen, drag on the left to take over, look with the right, or tap with two fingers for controls.
 
-Try **Shift + 3** and **Q** to compare the southern square. Span the centuries at **Shift + 5** to compare the storefronts. Step into the open court at **Shift + 2** and walk straight forward. Turn around to see the street from the narthex. The outdoor sound recedes as you enter. Spring water and gull calls are synthesized. A warm-up pause may occur on the first switch to each date.
+The atlas opens at **#city**. It shows your location in red and your heading relative to geographic north. Switch to **Peninsula** to find the land walls, Golden Horn and Aqueduct of Valens. **Nearby** shows local streets. Select a named stop or number for a direct visit. Press **Shift + 7**, **Shift + 8** or **Shift + 9** during a walk to compare the Hippodrome, Forum or harbour across time. **O** takes you to the western approach facing Hagia Sophia. Hold **W** to walk back through its doors.
 
-The walk has a 369 × 343 m boundary including the building footprints. The [historical notes on the square and streets](notes/city.md) explain the compressed spacing and reconstructed monuments. You can circle the Great Church. The outer residential streets, roofs, houses, stall layouts, greenery and terrain are interpretive scenery. The other buildings have no playable interiors. Visitors, merchants, modern crowds, traffic and distant districts are omitted. The open gate in 1453 permits a continuous walk. The chapter on refugees discusses the closing of the doors. These exterior choices also apply in architectural study mode.
+The [walking atlas and historical sources](notes/peninsula.md) explain the reconstructed streets and [cathedral quarter](notes/city.md). Public outdoor spaces are walkable across the peninsula. Housing, street details and elevation are interpretive. Other buildings have no playable interiors. The model omits outdoor crowds and real-time vehicle traffic. A warm-up pause may occur on the first switch to each date.
 
 ## A route through 1453
 
@@ -61,7 +61,7 @@ The walk has a 369 × 343 m boundary including the building footprints. The [his
 2. Enter the nave. **J** brings you close to the Hodegetria. Press **E**, click or tap to take a beeswax taper, light it from a neighbour and set it before the icon. Each of the four icons keeps its own flame for this session. Choose **Shift + E** for the prayer alone. The chant recedes. A Greek voice speaks the Jesus Prayer as your right hand rises to the forehead, descends to the chest and crosses from right to left. The Greek and English lines fade after the bow. The voice is an interpretation with present-day Greek pronunciation. Turn away, walk, or press **E** again to finish. Reduced motion replaces the hand and bow with still guidance and keeps the voice. **U** toggles sound. Press **3** to study the ring of windows, then **2** and **Y** to see the light travel across the nave. The time control spans 5 minutes to 4 hours 45 minutes after geometric sunrise. Try **4h 05m** to see the beams high in the dome. **0** restores the initial sun, light and exposure.
 3. At **5**, look down at the Omphalion pavement. **R** takes you to the imagined service. The sanctuary approach ends at the screen.
 4. Return to the narthex. Facing the open doors, turn left to reach the ramp or press **6**. Walk around the stone core to the upper level. Cross the gallery over the entrance hall, then follow the south gallery to the Deësis and donor mosaics. **M** opens the clickable [floor plan](notes/plan.svg). **H** opens the [longitudinal section](notes/section.svg).
-5. Use **N** to browse 26 subjects and historical questions. Each essay has source links and a button for a relevant view. Press **T**, then choose **Hagia Sophia** for the exterior model. Select an era, use the arrow keys or press **Play tour**. The 2 minute 40 second English narration follows the illustrations from the two lost churches through the working mosque. Select a small event button in the text panel to inspect that moment. Try **562** then **558**, or **1453** then **989** and **1346**. The gilded edges mark explanatory cutaways of the damaged sectors. They do not trace the precise breaks. The early line models indicate a building type and share the same schematic outline because the earlier plans are unknown.
+5. Use **N** to browse 32 subjects and historical questions. Each essay has source links and a button for a relevant view. Press **T**, then choose **Hagia Sophia** for the exterior model. Select an era, use the arrow keys or press **Play tour**. The 2 minute 40 second English narration follows the illustrations from the two lost churches through the working mosque. Select a small event button in the text panel to inspect that moment. Try **562** then **558**, or **1453** then **989** and **1346**. The gilded edges mark explanatory cutaways of the damaged sectors. They do not trace the precise breaks. The early line models indicate a building type and share the same schematic outline because the earlier plans are unknown.
 
 Use the audio slider to seek. **CC** toggles captions. **Voice on** mutes the narration while the tour continues. The player pauses when the page is hidden. Manual camera movements take priority over the tour camera. **Reset view** returns to the guided framing. [The caption track](notes/audio-guide.vtt) includes the transcript. Jack, a synthetic documentary voice from ElevenCreative, narrates the text. This recording is separate from the score for the social films.
 
@@ -75,8 +75,10 @@ The separate construction model has eight stages. The first three separate the f
 
 | Key or gesture | Action |
 | --- | --- |
-| K, O | District map, return to the west approach |
+| K, O | City map, return to the west approach |
 | Shift + 1–6 | West approach, forecourt, southern square, east end, market, north lane |
+| Shift + 7, 8, 9 | Hippodrome, Forum of Constantine, Harbour of Theodosius |
+| Tab, Space | Show or hide route markers, start or stop guided walking along the route |
 | Q, Shift Q | Next or previous era at this spot |
 | Z, X, F | 537, 1453 or Today |
 | WASD, Shift | Walk, walk faster |
@@ -112,7 +114,7 @@ The WebGL 2 renderer uses half-float HDR, tone mapping, depth-based volume scatt
 
 ## Source and checks
 
-Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, six map positions and six outdoor story views, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The tests also check the grip and ignition paths, seated candle state, early cancellation, linked city events, narration and smoke resets. The portable build checks the embedded resources against the originals.
+Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, twelve map positions, hands-free steering, moving era switches and shoreline changes, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The tests also check the grip and ignition paths, seated candle state, early cancellation, linked city events, narration and smoke resets. The portable build checks the embedded resources against the originals.
 
 To rebuild assets, run `node checks/plan.mjs` for the drawings. Run `node checks/bake.mjs 537`, `node checks/bake.mjs 1453` and `node checks/bake.mjs 2026` for the three diffuse fields. Use `node checks/hand.mjs` to rebuild the animated hand from the [MIT-licensed](notes/webxr-hand.txt) reference mesh. The optional `node checks/voices.mjs` rebuilds the synthesized chants and whispers with FFmpeg. Run `node checks/hand.mjs --candle` for the separate grip poses. The spoken prayer and both tours are supplied as separate recordings. The included assets are ready to use.
 
