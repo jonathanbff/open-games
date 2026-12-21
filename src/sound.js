@@ -129,9 +129,10 @@ export class Acoustics{
     if(this.master)this.master.gain.setTargetAtTime(s?0:.81,this.ctx.currentTime,.07)
   }
   pause(){this.ctx?.suspend()}
-  step(ramp){
+  step(ramp,p){
     if(!this.started)return
-    this.play(this.foot,this.stepGain,.77+Math.random()*.23,.82+Math.random()*.21)
+    const soft=this.era===2026&&!ramp&&p.y===0&&p.z<34.78
+    this.play(this.foot,this.stepGain,(soft?.29:1)*(.77+Math.random()*.23),(soft?.64:.82)+Math.random()*.21)
     if(ramp)this.play(this.grit,this.stepGain,.34)
   }
   catchFlame(){
