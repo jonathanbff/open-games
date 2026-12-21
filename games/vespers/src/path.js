@@ -49,6 +49,13 @@ function place(actor, s, offset) {
   return 0
 }
 
+// Keep the cantor opposite the side altars, then peel left to clear the
+// player's approach to the high altar. This stays continuous after lighting.
+function guideLane(s) {
+  const first = ease(11.6, 18.1, s) - ease(19, 24.8, s)
+  const second = ease(31, 38.2, s) - ease(39, 45, s)
+  return .48 - 1.33 * first + .38 * second - 1.68 * ease(length - 7, length - 1.5, s)
+}
 
 
 
