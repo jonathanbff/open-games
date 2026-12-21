@@ -1,0 +1,183 @@
+import './chronicle.css'
+import {cityEvents} from './cityHistory.js'
+import {createCityAnimation} from './cityAnimation.js'
+import {createCityVoice,cityLines} from './cityVoice.js'
+
+const icon=path=>`<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`
+const playIcon=icon('<path fill="currentColor" d="M6 4l13 8-13 8z"/>')
+const pauseIcon=icon('<path stroke-width="4" d="M7 5v14M17 5v14"/>')
+const replayIcon=icon('<path d="M4 9a8.5 8.5 0 1 1 0 6M4 3v6h6"/>')
+const forwardIcon=icon('<path d="M4 12h15m-6-6 6 6-6 6"/>')
+const listIcon=icon('<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>')
+const backIcon=icon('<path d="M5 5v14M19 5 8 12l11 7Z"/>')
+const nextIcon=icon('<path d="M19 5v14M5 5l11 7-11 7Z"/>')
+const centerIcon=icon('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>')
+const audioIcon=icon('<path d="M11 4 6 9H3v6h3l5 5zM15 8q4 4 0 8M18 5q7 7 0 14"/>')
+const muteIcon=icon('<path d="M11 4 6 9H3v6h3l5 5zM16 9l6 6m0-6-6 6"/>')
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const count=n=>String(n).padStart(2,'0')
+const last=cityEvents.length-1
+
+export function chronicle(dialog,{showBuilding,walk}){
+  const section=document.createElement('section')
+  section.id='chronicle'
+  section.hidden=true
+  section.setAttribute('aria-label','The city and Hagia Sophia')
+  section.innerHTML=`
+    <div id="cityScene">
+      <canvas id="cityModel" aria-label="Animated model of the historic peninsula. Drag to orbit. Choose a date below to visit a landmark."></canvas>
+      <div id="cityCamera" role="group" aria-label="Model view">
+        <button id="cityCompare" title="Hold to compare with the previous event (B)" aria-pressed="false" hidden>
+          ${icon('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 2v20M6 8v8M9 8v8"/>')}
+          <span>Hold to compare</span>
+        </button>
+        <button id="cityWideView" title="Expand the map (F)" aria-label="Expand the map" aria-pressed="false">
+          ${icon('<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>')}
+        </button>
+        <button id="cityZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="cityZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="cityReset" title="Reset view" aria-label="Reset view">${centerIcon}</button>
+      </div>
+      <div id="citySceneName" hidden></div>
+      <div id="cityStatus" role="status">Drawing the city…</div>
+      <div id="cityHint">Select a landmark &nbsp; · &nbsp; Drag to orbit<span> &nbsp; · &nbsp; Scroll to zoom</span></div>
+      <div id="cityCaption" hidden></div>
+    </div>
+    <aside id="cityStory" aria-label="Event details">
+      <div id="cityIndex">
+        <span id="cityNumber"></span>
+        <button id="cityFootnotes" aria-controls="citySources">Sources</button>
+        <button id="cityBrowse" aria-expanded="false" aria-controls="cityList">${listIcon} All events</button>
+      </div>
+      <div id="cityEntry" tabindex="0">
+        <div id="cityHeading" aria-live="polite" aria-atomic="true">
+          <div id="cityDate"></div>
+          <h2 id="cityTitle"></h2>
+        </div>
+        <p id="cityText"></p>
+        <div id="cityLinks">
+          <button id="cityBuilding">Explore the building ${forwardIcon}</button>
+          <button id="cityWalk"></button>
+        </div>
+        <details id="citySources">
+          <summary>Historical note &amp; sources</summary>
+          <p id="cityNote"></p>
+          <div id="cityReferences"></div>
+          <small>These models interpret historical evidence. Buildings, street patterns and sequences of damage are schematic.</small>
+        </details>
+      </div>
+      <nav id="cityList" aria-label="All events" hidden></nav>
+    </aside>
+    <div id="cityPlayer" role="group" aria-label="Narrated city history">
+      <button id="cityPrev" title="Previous event (←)" aria-label="Previous event">${backIcon}</button>
+      <button id="cityPlay"></button>
+      <button id="cityNext" title="Next event (→)" aria-label="Next event">${nextIcon}</button>
+      <button id="cityReplay" title="Play from the beginning" aria-label="Play from the beginning">${replayIcon}</button>
+      <output id="cityClock" aria-live="off"></output>
+      <input type="range" id="citySeek" min="0" value="0" step="0.1" aria-label="City tour position">
+      <button id="cityCC" aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button>
+      <button id="cityVoice" aria-pressed="true" aria-label="Narration audio" title="Narration (V)"></button>
+    </div>
+    <nav id="cityRail" aria-label="Timeline"></nav>`
+  dialog.querySelector('#modelView').before(section)
+  const $=id=>section.querySelector('#city'+id)
+  const rail=$('Rail'),list=$('List'),entry=$('Entry'),seek=$('Seek'),caption=$('Caption')
+  const voice=createCityVoice(),starts=[0],captions=cityEvents.map((e,i)=>cityLines(i,e.caption))
+  for(let i=0;i<=last;i++)starts.push(starts[i]+voice.duration(i))
+  const total=starts.at(-1)
+  seek.max=total
+  seek.step='any'
+  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  let index=0,elapsed=0,playing=false,narrated=true,cc=true
+  let scene,creating,frameId,stamp,request=0,buffering=false,resumeAfterSeek=false
+  let lastClock='',selected=false,comparing=false,resumeAfterCompare=false
+  const compare=$('Compare')
+  const current=()=>cityEvents[index]
+  const ended=()=>index===last&&elapsed>=voice.duration(index)-.001
+  function pause(){
+    after(false)
+    request++;voice.pause()
+    if(playing)scene?.pause(true)
+    playing=buffering=resumeAfterSeek=false
+    transport()
+  }
+  function toggle(){if(playing)pause();else play()}
+  for(const [i,event] of cityEvents.entries()){
+    const node=document.createElement('button'),row=document.createElement('button')
+    // The internal year is an ordering key. Do not turn a period into
+    // a falsely precise date on the ruler.
+    node.textContent=event.date.replace('century','c.').replace(/^(?:\d+ )?(?:January|April|May|December) /,'')
+    node.title=event.date+' · '+event.title
+    node.setAttribute('aria-label',node.title)
+    row.append(document.createElement('span'),document.createElement('span'))
+    row.firstChild.textContent=event.date;row.lastChild.textContent=event.title
+    row.onclick=()=>{select(i);$('Browse').focus({preventScroll:true})}
+    node.onclick=()=>select(i)
+    rail.append(node);list.append(row)
+  }
+  $('Browse').onclick=()=>browse(list.hidden)
+  $('Building').onclick=()=>showBuilding(current())
+  $('Footnotes').onclick=()=>{
+    if(!list.hidden)browse(false)
+    const details=$('Sources')
+    details.open=true
+    entry.scrollTop=details.offsetTop
+    details.querySelector('summary').focus({preventScroll:true})
+  }
+  $('Sources').ontoggle=()=>{
+    if($('Sources').open&&!section.hidden){
+      pause()
+      entry.scrollTo({top:$('Sources').offsetTop-8,behavior:motion?'smooth':'instant'})
+    }
+  }
+  $('Play').onclick=toggle
+  $('Prev').onclick=()=>select(index-1)
+  $('Next').onclick=()=>select(index+1)
+  $('Replay').onclick=()=>select(0,true)
+  $('Voice').onclick=()=>{
+    narrated=!narrated
+    $('Voice').title='Narration (V)'
+    if(playing){voice.pause();play()}
+    else transport()
+  }
+  $('CC').onclick=()=>{cc=!cc;transport()}
+  const wide=$('WideView')
+  wide.onclick=()=>expand(!section.classList.contains('wideMap'))
+  $('ZoomIn').onclick=()=>scene?.zoom(1.2)
+  $('ZoomOut').onclick=()=>scene?.zoom(1/1.2)
+  $('Reset').onclick=()=>scene?.reset()
+  compare.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return
+    compare.setPointerCapture(e.pointerId)
+    before()
+  }
+  compare.onpointerup=()=>after()
+  compare.onpointercancel=compare.onlostpointercapture=()=>after(false)
+  compare.oncontextmenu=e=>e.preventDefault()
+  compare.onblur=()=>after(false)
+  const compareKey=e=>e.code==='KeyB'||e.target===compare&&(e.code==='Space'||e.code==='Enter')
+  dialog.addEventListener('keyup',e=>{if(compareKey(e))after()})
+  window.addEventListener('blur',()=>after(false))
+  rail.addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+    e.preventDefault()
+    rail.scrollLeft+=e.deltaY*(e.deltaMode===1?22:1)
+  },{passive:false})
+  seek.oninput=()=>{
+    resumeAfterSeek||=playing
+    const t=Number(seek.value)
+    const i=Math.min(last,starts.findLastIndex(s=>s<=t))
+    select(i,false,t-starts[i],true)
+  }
+  seek.onchange=seek.onpointercancel=()=>{
+    if(resumeAfterSeek&&!ended())play()
+    resumeAfterSeek=false
+  }
+  const resize=new ResizeObserver(()=>{
+    if(section.hidden)return
+    scene?.resize()
+    if(selected)align(rail,rail.children[index])
+  })
+  resize.observe($('Scene'))
+  return {open,exit,key,pause,escape}
+}
