@@ -4,7 +4,9 @@ const write=(id,str)=>{const node=$(id);if(node.textContent!==String(str))node.t
 const scale=(id,f)=>$(id).style.transform='scaleX('+clamp(f,0,1)+')'
 const {abs,cos,sin,min,max,PI}=Math
 export function makeHud(stage){
- let messageTo=0,hurt=0,lastPrompt='',marks=[]
+ let messageTo=0,hurt=0,lastPrompt='',marks=[],bearingWidth=0
+ const observer=new ResizeObserver(rows=>{bearingWidth=rows[0].contentRect.width})
+ observer.observe($('bearing'))
  const note=(title,sub='',duration=2.45)=>{
   write('note',title);write('subnote',sub)
   $('banner').classList.add('show')
@@ -47,7 +49,10 @@ export function makeHud(stage){
   const h=(Math.round(-yaw*4/PI)+8)%8
   write('compass',['N','NE','E','SE','S','SW','W','NW'][h])
   $('needle').hidden=!target
-  if(target)$('needle').style.left=50+clamp(arc(yaw-bearing(p,target))*39,-49,49)+'%'
+  if(target){
+   const angle=clamp(arc(yaw-bearing(p,target))*.39,-.49,.49)
+   $('needle').style.transform='translateX(calc(-50% + '+(angle*bearingWidth).toFixed(2)+'px)) rotate(45deg)'
+  }
   const info=g.prompt
   $('use').hidden=!info
   const text=info?(info.locked?'':'<kbd>E</kbd> ')+info.text:''
@@ -63,8 +68,7 @@ export function makeHud(stage){
    used++;node.hidden=false
    if(node.cache!==html){node.innerHTML=html;node.cache=html}
    node.className=cls
-   node.style.left=(100*uv[0]).toFixed(2)+'%'
-   node.style.top=(100*uv[1]).toFixed(2)+'%'
+   node.style.transform='translate('+ (100*uv[0]).toFixed(3)+'vw,'+(100*uv[1]).toFixed(3)+'vh) translate(-50%,-100%)'
   }
   const boss=g.boss
   const fight=g.stage.includes(boss)&&boss.hp>0&&boss.alert
