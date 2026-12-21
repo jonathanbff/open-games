@@ -66,6 +66,29 @@ function show(){
   const hits=matched(a,task.value)
   $('why').textContent=fixed(a.id)?a.name+' is included in every brief.':hits.length?a.name+' matched “'+hits.slice(0,3).join('”, “')+'”.':inTeam?a.name+' was assigned manually.':'Select the box beside a specialist to include them.'
 }
+function update(){
+  chosen=selectTeam(task.value,custom)
+  const fitted=relevant(task.value)
+  $('locations').textContent=fitted.length?'View project context · '+fitted.length+' matched '+(fitted.length===1?'stop':'stops'):'View project context'
+  $('count').textContent=chosen.length+' / '+team.length
+  $('auto').textContent=custom?'Reset to auto':'Auto'
+  $('auto').disabled=!custom
+  $('preview').disabled=$('createAgent').disabled=!task.value.trim()
+  for(const {line,select,tick,a} of controls){
+    select.setAttribute('aria-current',String(focusRole===a))
+    line.classList.toggle('active',focusRole===a)
+    tick.setAttribute('aria-pressed',String(chosen.includes(a)))
+    tick.textContent=chosen.includes(a)?'✓':''
+    tick.title=fixed(a.id)?'Included in every brief':chosen.includes(a)?'Remove from team':'Add to team'
+  }
+  $('route').replaceChildren()
+  row('Scope','Game director')
+  for(const g of batches(chosen))row(g[0].id==='historian'?'Evidence':g.length>1?'Parallel':'Build',g.map(a=>a.name).join(' · '))
+  row('Integrate','Game director')
+  row('Review','Release reviewer')
+  row('Package','Game director')
+  show()
+}
 $('context').onclick=()=>{
   const body=sheet('Project context')
   const numbers=create(body,'div',null,'stats')
