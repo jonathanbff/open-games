@@ -50,3 +50,11 @@ A gently sloping channel carried water between two hills. Around 373 the new sup
 
 [The Byzantine Legacy · The aqueduct of Valens](https://www.thebyzantinelegacy.com/valens-aqueduct) · [University of Edinburgh · Mapping the water supply of Constantinople](https://www.pure.ed.ac.uk/ws/portalfiles/portal/54252366/A_GIS_based_assessment_of_the_Byzantine_water_supply_system_of_Constantinople_manuscript.pdf#page=2)
 
+## 06 · Late 4th century · The southern harbour
+
+Along the Sea of Marmara, ships found shelter in the harbour of Theodosius. Centuries of silt would bury their timbers.
+
+Theodosius I gave the city a commercial harbour on its southern shore. Silt gradually left little room for large ships. At modern Yenikapı, rail excavations uncovered dozens of wrecks, including merchant vessels and long, narrow galleys from later centuries.
+
+[Institute of Nautical Archaeology · Yenikapı shipwrecks](https://nauticalarch.org/projects/yenikapi-byzantine-shipwrecks-project/) · [History of Istanbul · Excavations on the historic peninsula (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kazilari-marmaray-metro-projeleri-ve-arkeolojik-kurtarma-kazilarinin-sehir-tarihine-katkilari-15.pdf#page=2)
+
