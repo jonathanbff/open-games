@@ -121,6 +121,31 @@ function mail(ctx) {
   return buf;
 }
 
+function air(ctx,target) {
+  const sr=12000, length=sr*5, buf=ctx.createBuffer(1,length,sr);
+  const samples=buf.getChannelData(0);
+  let dark=0,mid=0,bright=0;
+  for(let i=0;i<length;i++) {
+    const w=noise();
+    dark+=(w-dark)*.034;
+    mid+=(w-mid)*.154;
+    bright+=(w-bright)*.55;
+    samples[i]=(mid-dark+.09*(bright-mid))*Math.min(1,i/512,(length-i)/512);
+  }
+  for(const side of [-1,1]) {
+    const source=ctx.createBufferSource();
+    source.buffer=buf;
+    source.loop=true;
+    source.playbackRate.value=side<0 ? .84 : 1.071;
+    const flow=gain(ctx,pan(ctx,target,side*.63),.014);
+    const wind=ctx.createOscillator();
+    wind.frequency.value=side<0 ? .051 : .074;
+    wind.connect(gain(ctx,flow.gain,.005));
+    wind.start();
+    source.connect(flow);
+    source.start(0,side<0 ? 0 : 2.13);
+  }
+}
 
 // Four parts in D minor, with rests, open fifths and suspensions. Numbers are
 // MIDI notes. Each row begins with the duration before the next change.
