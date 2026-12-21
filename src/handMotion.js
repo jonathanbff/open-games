@@ -26,7 +26,8 @@ const keys=[
  [7.87,127,-337,-415,-29,-49,29,.22],
  [8.27,177,-449,-409,-39,-59,22,.04]
 ]
-export function wristKey(time){
+export const wristKey=time=>sampleMotion(keys,time)
+export function sampleMotion(keys,time){
  const k=Math.max(0,Math.min(keys.length-2,keys.findLastIndex(a=>a[0]<=time)))
  const a=keys[k],b=keys[k+1],h=b[0]-a[0],u=Math.max(0,Math.min(1,(time-a[0])/h))
  // Shape-preserving Hermite interpolation, zero velocity at contact reversals.
