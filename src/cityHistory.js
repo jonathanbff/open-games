@@ -6,6 +6,9 @@ const sequence = [
   ['byzantion', -650, '7th century BCE', 'acropolis', 'settlement', -1, null,
     'The headland of Byzantion',
     'Before Constantinople, Greek settlers founded Byzantion on this headland, where the Golden Horn meets the Bosporus.'],
+  ['arena', 203, 'Early 3rd century', 'hippodrome', 'arena', -1, null,
+    'A track for chariots',
+    'Later writers credit Emperor Severus with starting the Hippodrome. Here, crowds would watch chariots race below the imperial box.'],
 ]
 
 const bibliography = {
