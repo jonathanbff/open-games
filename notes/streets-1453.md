@@ -14,3 +14,6 @@ Clear evidence for ordinary late Byzantine houses in Constantinople is scarce. [
 
 [Return to the cathedral quarter](city.md)
 
+## Water in the lanes
+
+[Water-supply infrastructure of Byzantine Constantinople](https://www.cambridge.org/core/journals/journal-of-roman-archaeology/article/abs/watersupply-infrastructure-of-byzantine-constantinople/7B4E7B1C76D544D1A5719ABFD99E6184) describes the extensive network of cisterns. The three access shafts, including one in the north lane, are imagined details. Their positions and lifting gear are illustrative.
