@@ -1,3 +1,4 @@
+import {leanToStand,PRAYER,SEATED} from './offering.js'
 // Painted face points along the stand's local +Z. The order also indexes
 // the four quadrants of the tempera texture used in furnish.js.
 export const shrines=[
@@ -43,20 +44,31 @@ export function devotion(panel,sound){
   const guide=panel.querySelector('strong'),end=panel.querySelector('small')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let active=null
+  const offering={lit:0,index:-1,age:0}
+  const hasCandle=i=>!!(offering.lit&(1<<i))
   function leave(){
     active=null
+    offering.index=-1
     sound.endPrayer()
     sound.praying=false
     panel.classList.remove('praying','still')
     panel.setAttribute('aria-hidden','true')
   }
-  function start(index,p,time,touch){
+  function start(index,p,time,touch,skip=false){
     if(index<0||active)return
-    active={index,x:p.x,z:p.z,since:time,last:-1}
+    const first=!hasCandle(index)&&!skip
+    const delay=first&&!reduced.matches?PRAYER:0
+    if(first&&reduced.matches)offering.lit|=1<<index
+    offering.index=delay?index:-1
+    offering.age=0
+    active={index,x:p.x,z:p.z,pitch:p.pitch,yaw:p.yaw,since:time,last:-1,delay}
     sound.praying=true
-    sound.beginPrayer?.()
+    sound.beginPrayer?.(delay)
     panel.classList.toggle('guided',reduced.matches)
     end.textContent=(touch?'Tap':'Press E')+' or walk away to finish'
+    if(!delay)showWords()
+  }
+  function showWords(){
     panel.setAttribute('aria-hidden','false')
     panel.classList.add('praying')
     guide.textContent=cues[0][1]
@@ -64,7 +76,15 @@ export function devotion(panel,sound){
   function update(index,p,time,camera){
     if(!active)return
     if(active.index!==index||Math.hypot(p.x-active.x,p.z-active.z)>.14){leave();return}
-    const age=sound.prayerTime??(time-active.since)
+    const elapsed=sound.prayerTime??(time-active.since)
+    const age=elapsed-active.delay
+    if(active.delay&&elapsed>=SEATED)offering.lit|=1<<index
+    if(age<0){
+      offering.age=elapsed
+      leanToStand(camera,shrines[index],active,elapsed)
+      return
+    }
+    if(offering.index!==-1){offering.index=-1;showWords()}
     active.handTime=reduced.matches?null:age
     const {phase,bow}=devotionalPose(age,reduced.matches)
     if(phase!==active.last){
@@ -78,5 +98,5 @@ export function devotion(panel,sound){
       camera.rotation.x-=.216*bow
     }
   }
-  return {start,leave,update,get handTime(){return active?.handTime},get active(){return !!active}}
+  return {start,leave,update,offering,hasCandle,get handTime(){return active?.handTime},get active(){return !!active}}
 }
