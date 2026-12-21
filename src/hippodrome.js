@@ -74,6 +74,12 @@ export function hippodrome(m,year){
     }
     for(const [x,h] of [[-61,4.1],[-15,2.6],[24,3.15],[69,2.71]])spolia(x,.767,0,h)
   }
+  function pillar(x,y,z,h,radius=.42,k=stone,n=9){
+    const a=radius
+    box(x,y+a*.22,z,2.87*a,a*.44,2.87*a,stone,iv)
+    skin(x,y,z,[[a*1.29,.42*a],[a*1.24,a*.79],[a,a*.84],[a*.83,h-a*2.4],[a*1.13,h-a*2.29],[a*.92,h-a*2.03],[a*1.33,h-a*.47]],k,white,n)
+    box(x,y+h-a*.25,z,a*2.7,a*.5,a*2.7,stone,iv)
+  }
 
 
 
