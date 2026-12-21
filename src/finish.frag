@@ -1,0 +1,24 @@
+uniform sampler2D picture,shafts,glare,halo,zBuffer;
+uniform float exposure,daylight;
+varying vec2 uv0;
+vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+  vec2 uv=uv0,px=1./vec2(textureSize(picture,0)),stepS=1./vec2(textureSize(shafts,0));
+  float lengthRay=texture2D(shafts,uv).g;
+  vec3 c=texture2D(picture,uv).rgb;
+  float fog=1.-exp(-.00445*lengthRay);
+  vec3 mist=vec3(.061,.102,.157)*(.16+.84*daylight);
+  vec3 atm=vec3(0.);
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+    vec3 sampleAir=texture2D(shafts,uv+vec2(i,j)*stepS*1.1).rgb;
+    float w=1./(1.+abs(sampleAir.g-lengthRay));
+    atm+=vec3(sampleAir.r,1.,sampleAir.b)*w;
+  }
+  c=c*(atm.z/atm.y)*(1.-fog)+mist*fog*min(1.,lengthRay*.023)+daylight*vec3(.7,.83,1.)*atm.x/atm.y;
+  c+=texture2D(glare,uv).rgb*.088+texture2D(halo,uv).rgb*.12;
+  vec2 d=uv-.5;
+  c*=exposure*(1.-.9*dot(d,d));
+  c=pow(film(c),vec3(.465));
+  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  gl_FragColor=vec4(c+(grain-.5)*.016,1.);
+}
