@@ -198,6 +198,25 @@ export function chronicle(dialog,{showBuilding,walk}){
     playing=buffering=resumeAfterSeek=false
     transport()
   }
+  async function play(){
+    after(false)
+    if(ended())return select(0,true)
+    if(!list.hidden)browse(false)
+    const token=++request
+    playing=true;buffering=narrated
+    transport()
+    scene?.seek(elapsed)
+    scene?.pause(buffering)
+    stamp=performance.now()
+    if(!narrated)return
+    const started=await voice.play(index,elapsed)
+    if(token!==request)return
+    buffering=false;stamp=performance.now();scene?.pause(false)
+    if(!started){
+      narrated=false;cc=true;transport()
+      $('Voice').title='Audio unavailable · Try again'
+    }
+  }
   function toggle(){if(playing)pause();else play()}
   for(const [i,event] of cityEvents.entries()){
     const node=document.createElement('button'),row=document.createElement('button')
