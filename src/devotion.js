@@ -24,10 +24,10 @@ export function facingIcon(p,service){
 
 export const cues=[
   [0,'Sign of the cross'],
-  [1.9,'Forehead'],
-  [3.4,'Chest'],
-  [4.9,'Right shoulder'],
-  [6.4,'Left shoulder'],
+  [1.54,'Forehead'],
+  [3.01,'Chest'],
+  [4.48,'Right shoulder'],
+  [6.17,'Left shoulder'],
   [8,'Bow'],
   [10.6,'The Jesus Prayer']
 ]
@@ -45,6 +45,7 @@ export function devotion(panel,sound){
   let active=null
   function leave(){
     active=null
+    sound.endPrayer()
     sound.praying=false
     panel.classList.remove('praying','still')
     panel.setAttribute('aria-hidden','true')
@@ -53,6 +54,8 @@ export function devotion(panel,sound){
     if(index<0||active)return
     active={index,x:p.x,z:p.z,since:time,last:-1}
     sound.praying=true
+    sound.beginPrayer?.()
+    panel.classList.toggle('guided',reduced.matches)
     end.textContent=(touch?'Tap':'Press E')+' or walk away to finish'
     panel.setAttribute('aria-hidden','false')
     panel.classList.add('praying')
@@ -61,18 +64,19 @@ export function devotion(panel,sound){
   function update(index,p,time,camera){
     if(!active)return
     if(active.index!==index||Math.hypot(p.x-active.x,p.z-active.z)>.14){leave();return}
-    const age=time-active.since
+    const age=sound.prayerTime??(time-active.since)
+    active.handTime=reduced.matches?null:age
     const {phase,bow}=devotionalPose(age,reduced.matches)
     if(phase!==active.last){
       panel.dataset.step=phase
       guide.textContent=cues[phase][1]
       active.last=phase
     }
-    if(age>16&&!panel.classList.contains('still'))panel.classList.add('still')
+    if(age>10.7&&!panel.classList.contains('still'))panel.classList.add('still')
     if(bow){
       camera.position.y-=.177*bow
       camera.rotation.x-=.216*bow
     }
   }
-  return {start,leave,update,get active(){return !!active}}
+  return {start,leave,update,get handTime(){return active?.handTime},get active(){return !!active}}
 }

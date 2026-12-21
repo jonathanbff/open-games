@@ -89,6 +89,14 @@ export const sources = {
     title: 'The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium',
     url: 'https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium'
   },
+  greekInvocation: {
+    title: 'Pemptousia · The short Greek invocation',
+    url: 'https://www.pemptousia.gr/vivliothiki/liamis_theoliptos_book/files/basic-html/page2.html'
+  },
+  fingers: {
+    title: 'Transfiguration Greek Orthodox Church · The sign of the cross',
+    url: 'https://www.tgoc.ut.goarch.org/etiquette.htm'
+  },
   hesychasm: {
     title: 'Orthodox Church in America · Gregory Palamas and the Jesus Prayer',
     url: 'https://www.oca.org/orthodoxy/the-orthodox-faith/church-history/fourteenth-century/saint-gregory-palamas'
@@ -358,8 +366,8 @@ Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabr
 
 Press J to stand before the Virgin and Child. Press E to pray. The Jesus Prayer addresses Christ. An icon helps focus that prayer. The practice of repeating this short invocation was known in Byzantium before 1453.
 
-The prompts follow a living Orthodox custom. Join the thumb and first two fingers of the right hand, touch the forehead and chest, then the right shoulder and the left. The timing, the bow and the choice of prayer here are an interpretation. We have no record of an individual worshipper’s gestures at these stands.`,
-    sources: ['iconType','screens','hesychasm','gesture']
+The hand follows a living Orthodox custom. Join the thumb and first two fingers of the right hand, touch the forehead and chest, then the right shoulder and the left. The voice uses modern Greek pronunciation of the traditional words. The voice, timing, bow and choice of prayer are interpretations. We have no record of an individual worshipper’s gestures at these stands.`,
+    sources: ['iconType','screens','hesychasm','gesture','fingers','greekInvocation']
   },
   {
     id: 'firstdome', era: 537, place: 2, year: '537–558', title: 'A lower sky',
