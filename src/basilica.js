@@ -456,8 +456,39 @@ export function basilica(m){
       at(0,f,9.35,PI,()=>{
         if(f)windowBay(w*2,1.27,6.51,1.55,12,'stone',.74)
         else if(!i){
-          // Through passage between the two narthexes. The jambs continue up
-          // to the ceiling. Leave the centre and its floor unobstructed.
+          // The outer threshold is only open for the Constantinople walk.
+          // Recessed timber leaves, strapwork and paired bronze ring pulls.
+          m.period='closed'
+          box(0,2.69,.032,4.15,5.44,.18,'wood',0x443022)
+          for(const s of signs){
+            const mid=s*1.025
+            box(mid,2.69,.151,2.025,5.35,.112,'door')
+            for(let j=0;j<4;j++){
+              const yc=.68+j*1.335
+              box(mid,yc,.218,1.74,1.108,.042,'wood',0x694332)
+              box(mid,yc,.248,1.606,.977,.032,'door')
+              for(const q of signs){
+                box(mid+q*.835,yc,.249,.043,1.08,.036,'brass',0xbd9259)
+                box(mid,yc+q*.512,.251,1.64,.04,.034,'brass',0xbd9259)
+              }
+              m.ring(mid,yc,.279,.254,.018,'brass',0xd29d59,36,true)
+              for(let i=0;i<8;i++){
+                const a=i*PI*.25
+                m.sphere(mid+.13*sin(a),yc+.13*cos(a),.282,.045,.095,.033,'brass',0xdab174,8,[0,0,-a])
+              }
+              m.sphere(mid,yc,.281,.069,.069,.051,'brass',0xf9da94,10)
+            }
+            for(let j=0;j<=4;j++){
+              const y=.052+j*1.32
+              box(mid,y,.257,2.03,.085,.055,'metal')
+              for(let r=-3;r<=3;r++)m.sphere(mid+r*.26,y,.288,.024,.025,.017,'brass',0xe3b76b,7)
+            }
+            box(s*.04,2.69,.296,.057,5.38,.066,'brass',0xd3a25d)
+            box(s*.324,1.47,.276,.31,.373,.052,'metal')
+            m.sphere(s*.324,1.524,.316,.072,.072,.101,'brass',0xd3a665,12)
+            m.ring(s*.324,1.386,.395,.144,.026,'brass',0xc39c5a,32,true)
+          }
+          m.period=''
           for(const side of signs){
             box(side*(w+2.05)*.5,6,0,w-2.05,12,.76,'stone',iv)
             for(let j=0;j<3;j++)box(side*(2.105+j*.135),2.73,.405,.12,5.46,.19+j*.11,j===1?'green':'stone',iv)
