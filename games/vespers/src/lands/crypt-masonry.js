@@ -56,6 +56,17 @@ export class Mason {
       prev=row
     }
   }
+  rod(mat,p,q,r,n=5,k=1) {
+    const axis=new T.Vector3().fromArray(q).sub(new T.Vector3().fromArray(p)).normalize()
+    const a=new T.Vector3(0,abs(axis.y)>.96?0:1,abs(axis.y)>.96?1:0).cross(axis).normalize().multiplyScalar(r)
+    const b=new T.Vector3().crossVectors(axis,a)
+    function ring(c) {return Array.from({length:n},(_,j)=>{
+      const f=cos(tau*j/n),g=sin(tau*j/n)
+      return [c[0]+a.x*f+b.x*g,c[1]+a.y*f+b.y*g,c[2]+a.z*f+b.z*g]
+    })}
+    const start=ring(p),end=ring(q)
+    for(let j=0;j<n;j++)this.face(mat,[start[j],start[(j+1)%n],end[(j+1)%n],end[j]],k)
+  }
   hoop(mat,x,y,z,r,w,n=48) {
     this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
   }
