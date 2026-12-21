@@ -210,6 +210,7 @@ function checkMode(){
  }
 }
 function back(){
+ if(page==='lesson'){if(lessonFrom==='drill')layers('play');else options();return}
  if(page==='settings'){if(previous==='pause')pause();else layers('title');return}
  if(page==='journal'){if(journalFrom==='pause')pause();else layers('play');return}
  if(page==='story'){journal();return}
