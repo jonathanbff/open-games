@@ -66,3 +66,11 @@ The bishop’s supporters opposed his removal by the imperial court. Accounts li
 
 [Cambridge University Press · The first two churches, p. 25](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC7BA9F254A688DB388BD319F3C4DAE4/9781009564700int_1-42.pdf/introduction.pdf#page=25) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+## 08 · By 413 · A new western edge
+
+Follow the line of towers from the Sea of Marmara to the Golden Horn. The new land walls enclosed whole hillsides beyond the old city.
+
+Under Theodosius II, the prefect Anthemius oversaw a line of towers roughly a kilometre and a half west of Constantine’s wall. The first phase was complete around 413. Repairs after earthquakes, especially in 447, helped shape the defences that survive.
+
+[The Byzantine Legacy · The Theodosian land walls](https://www.thebyzantinelegacy.com/theodosian-walls)
+
