@@ -53,6 +53,15 @@ export function shell(m,year){
     for(const s of signs)surface(n,1,(u,t)=>[...xy(u,t),z+s*d/2],k,c)
     for(const edge of [0,1])surface(n,1,(u,t)=>[...xy(u,edge),z+d*(t-.5)],k,c)
   }
+  function voussoirs(y,z,r,rise,w,n=21){
+    for(let j=0;j<n;j++){
+      const k=j%2?'roman':'ashlar'
+      surface(2,1,(u,t)=>{
+        const a=PI*(j+.019+.962*u)/n
+        return [(r+t*w)*cos(a),y+(rise+t*w)*sin(a),z]
+      },early?'ashlar':k,early?(j%2?limestone:ivory):(j%2?red:ivory))
+    }
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
