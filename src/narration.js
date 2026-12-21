@@ -17,6 +17,14 @@ export function narration(filename,length){
     silent=value
     if(volume)volume.gain.setTargetAtTime(value?0:1,context.currentTime,.012)
   }
+  async function load(){
+    const uri=window.dawnFiles?.[filename]??'./'+filename
+    const response=await fetch(uri)
+    if(!response.ok)throw Error('Missing audio guide')
+    const decoded=await context.decodeAudioData(await response.arrayBuffer())
+    if(Math.abs(decoded.duration-length)>.4)throw Error('Incomplete audio guide')
+    return decoded
+  }
   function dispose(){pause();volume?.disconnect();volume=data=null}
   return {position,play,pause,mute,dispose}
 }
