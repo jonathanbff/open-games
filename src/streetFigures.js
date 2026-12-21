@@ -45,6 +45,66 @@ function load(m,pose){
     m.sphere(0,.264,z,.069,.05,.058,'wood',0x8c5331,10)
   }
 }
+function torso(kind){
+  const [portrait,dye,wrap,pose,cap]=cast[kind]
+  const hood=portrait===0||portrait===3||cap===3
+  const phase=kind*1.916
+  const body=new Part(),head=new Part(),arms=[],leg=new Part(),skirt=new Part()
+  const band=kind%3?0xc29451:0xf0d093
+  const collar=[[-.09,.204,.158,0,.019],[.01,.198,.152,0,.018],[.062,.186,.149,.002,.011],
+    [.121,.181,.144,.004,.024],[.24,.194,.158,.008,.021],[.38,.218,.144,.017,.018],
+    [.464,.229,.149,.015,.014],[.52,.212,.133,.019,.014],[.562,.173,.115,.019,.012],[.599,.063,.069,.016,.01]]
+  cloth(body,collar,dye,phase)
+  body.skin(0,.55,.025,[[.083,0],[.069,.042],[.059,.111],[.065,.147]],'flesh',0xa97a60,15)
+  cloth(body,[[.045,.205,.162,0,.01],[.097,.198,.156,0,.009]],0x613d27,phase,0,'wood',30)
+  body.box(0,.071,.167,.072,.038,.012,'brass',0xb58753)
+  const loose=pose==='loose'
+  if(!loose||kind!==9){
+    const length=kind%3===1?.16:hood?.06:-.34
+    const drape=[[length-.055,.303,.204,-.084,.032,.046],[length,.307,.212,-.084,.031,.042],
+      [.258,.321,.231,-.028,.03,.021],[.481,.319,.188,-.009,.019,.019],[.538,.266,.159,.01,.014],
+      [.581,.184,.124,.016,.01],[.606,.096,.104,.022,.009]]
+    cloth(body,drape,wrap,phase,1.13)
+    if(kind!==8)cloth(body,drape.slice(0,2).map(([h,x,r,z,a,t])=>[h,x+.005,r+.006,z,a,t]),band,phase,1.13,'brocade')
+  }
+  if(hood)cloth(body,[[.304,.227,.175,-.035,.021],[.482,.246,.19,-.015,.014],[.582,.184,.141,.001,.012],[.681,.113,.124,.003,.006]],wrap,phase,.783)
+  facePart(head,portrait,wrap,phase,hood,true,false)
+  if(cap===1||cap===2){
+    const height=cap===1?.167:.207
+    cloth(head,[[.054,.102,.103,-.014,.002],[.087,.113,.124,-.017,.004],[.12,.114,.122,-.012,.007],[height,.075,.07,-.021,.006],[height+.012,.003,.003,-.028,.001]],dye,phase,0,'cloth',27)
+    cloth(head,[[.061,.111,.119,-.014,.003],[.092,.117,.13,-.016,.003]],wrap,phase,0,'cloth',26)
+  }
+  load(body,pose)
+  for(const s of sides){
+    const arm=(a,b,t,gesture='open')=>fixedArm(body,s,dye,kind===8?0:band,a,b,t,gesture,true)
+    if(loose){
+      const part=new Part()
+      fixedArm(part,s,dye,0,[s*.316,-.029,.104],[s*.303,-.178,.154],-.51*s,'grip',true)
+      arms.push(part)
+    }else if(pose==='mother'){
+      if(s<0)arm([-.145,.159,.269],[-.003,.184,.31],2.83)
+      else arm([.176,.276,.325],[.044,.352,.357],-2.93)
+    }else if(pose==='clasp'){
+      arm([.071*s,.231+s*.039,.203],[-.054*s,.318+s*.039,.19],s*2.61)
+    }else {
+      // Curl the palms inward around the vessel, with the thumbs above
+      // the handles and the fingertips following the forward curve.
+      const jar=pose==='jar',h=jar?.094:.039,r=jar?.157:.168
+      arm([s*r,h,.365],[s*(r-.078),h+.042,.502],-s*2.03)
+    }
+  }
+  const bottom=hood?.143:loose?.37:.251
+  const rings=[[bottom,.268,.223,0,.037],[bottom+.042,.263,.218,0,.038],
+     [bottom+.127,.252,.205,-.002,.029],[.594,.218,.176,-.007,.031],
+     [.785,.214,.154,.007,.023],[.94,.202,.15,0,.016],[1.025,.178,.14,0,.015]]
+  cloth(skirt,rings,dye,phase,0,'cloth',36)
+  if(kind!==8)cloth(skirt,rings.slice(0,2).map(([y,x,r,z,a])=>[y,x+.004,r+.006,z,a]),band,phase,0,'brocade',36)
+  leg.sphere(0,.059,.049,.067,.052,.146,'wood',0x644631,12)
+  leg.sphere(0,.024,.036,.07,.021,.16,'wood',0x37251a,12)
+  leg.skin(0,.047,0,[[.075,0],[.061,.082],[.066,.183],[.079,.264],[.087,.411],[.076,.602]],'cloth',0x47362c,12)
+  for(const y of [.131,.16,.273])leg.cyl(0,y,0,.083,.022,'wood',0x875934,.083,12,true)
+  return {head,body,arms,skirt,leg,pose}
+}
 function atan2Local(dx,dz,yaw){
   const a=Math.atan2(dx,dz)-yaw
   return Math.atan2(sin(a),cos(a))
