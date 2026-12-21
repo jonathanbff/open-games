@@ -43,6 +43,18 @@ export function mosque(m){
       face(20,1,(u,v)=>[(w-.114*v)*(u-.5),y+shape(u)-.067*v,s*(d*.5+.012+.02*v)],trim)
     }
   }
+  function column(x,z,h,r,ornate=false){
+    at(x,0,z,0,()=>{
+      box(0,r*.46,0,2.76*r,r*.92,2.76*r,stone,grey)
+      skin(0,0,0,[[1.28*r,r*.9],[1.29*r,1.22*r],[r,1.57*r],[r*.86,h-2.5*r],[r*1.37,h-1.2*r],[r*1.4,h-.45*r]],stone,warm,16)
+      for(const [y,b] of [[r*1.53,r*1.12],[h-r*2.55,r*.97],[h-r*.68,r*1.47]])cyl(0,y,0,b,r*.32,gilt,undefined,b,16)
+      cyl(0,h-1.63*r,0,r*.9,r*1.57,ornate?leaf:stone,warm,r*1.54,8)
+      box(0,h-r*.22,0,3.31*r,r*.45,3.31*r,stone)
+      if(ornate)for(let i=0;i<8;i++)at(0,0,0,i*PI/4,()=>{
+        m.sphere(0,h-1.55*r,1.31*r,.27*r,.83*r,.27*r,gilt,undefined,6,[-.34,0,0])
+      })
+    })
+  }
   // A continuous carpeted apse, with three marble risers before the prayer area.
   const base=.428
   for(let j=0;j<3;j++){
