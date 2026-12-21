@@ -1,0 +1,92 @@
+import * as T from 'three'
+import {pavement} from './pavement.js'
+import {v,sun,G} from './model'
+import fragmentShader from './stone.frag?raw'
+import scatter from './air.frag?raw'
+import finish from './finish.frag?raw'
+const vertexShader=`
+  attribute vec4 tint;
+  varying vec3 P,N;varying vec2 U;
+  varying vec4 shade;
+  void main(){
+    vec4 p=modelMatrix*vec4(position,1.);
+    P=p.xyz;N=mat3(modelMatrix)*normal;shade=tint;U=uv;
+    gl_Position=projectionMatrix*viewMatrix*p;
+  }`
+const quad=`varying vec2 uv0;
+void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`
+const blur=`uniform sampler2D src;uniform float spread,threshold;
+varying vec2 uv0;
+void main(){
+ vec2 px=spread/vec2(textureSize(src,0));vec3 c=vec3(0.);
+ for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){
+   vec3 rgba=texture2D(src,uv0+vec2(i,j)*px).rgb;
+   c+=min(max(rgba-vec3(threshold),vec3(0.)),vec3(9.))*float((3-abs(i))*(3-abs(j)));
+ }
+ gl_FragColor=vec4(c/81.,1.);
+}`
+const u=value=>({value})
+function contactTexture(m){
+  const c=document.createElement('canvas'),size=2048
+  c.width=c.height=size
+  const ctx=c.getContext('2d')
+  ctx.fillStyle='#000';ctx.fillRect(0,0,size,size)
+  for(const deck of [0,G]){
+    ctx.save()
+    ctx.scale(size/84,size/92);ctx.translate(45,46)
+    ctx.globalCompositeOperation='lighter'
+    for(const [x,y,z,rx,rz,a,strength] of m.contacts){
+      if(Math.abs(y-deck)>.5)continue
+      ctx.save();ctx.translate(x,z);ctx.rotate(a);ctx.scale(rx,rz)
+      const g=ctx.createRadialGradient(0,0,0,0,0,1)
+      const col=deck?'0,255,0':'255,0,0'
+      g.addColorStop(0,'rgba('+col+',1)');g.addColorStop(.35,'rgba('+col+',.93)')
+      g.addColorStop(.66,'rgba('+col+',.23)');g.addColorStop(1,'rgba('+col+',0)')
+      ctx.globalAlpha=strength;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+    }
+    ctx.restore()
+  }
+  const tex=new T.CanvasTexture(c);tex.flipY=false;return tex
+}
+export async function renderHall(m,scene,camera,canvas){
+  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,antialias:false})
+  const loader=new T.TextureLoader()
+  const maps={}
+  const raw=fetch(window.dawnFiles?.['transport.bin']??'./transport.bin').then(r=>r.arrayBuffer())
+  await Promise.all(['stone','finery','icons','deesis','faces','saints','inlay','donors','linens'].map(async name=>{
+    const map=await loader.loadAsync(window.dawnFiles?.['art/'+name+'.jpg']??'./art/'+name+'.jpg')
+    map.anisotropy=4;maps[name+'Map']=u(map)
+  }))
+  const probes=new T.Data3DTexture(new Uint8Array(await raw),84,60,92)
+  probes.format=T.RGFormat;probes.minFilter=probes.magFilter=T.LinearFilter;probes.needsUpdate=true
+  const shade=target(true,Math.min(4096,renderer.capabilities.maxTextureSize),false)
+  const hdr=target(true),air=target(),glare=target(),halo=target(),mirror=target(true)
+  hdr.samples=2
+  mirror.texture.generateMipmaps=true;mirror.texture.minFilter=T.LinearMipmapLinearFilter
+  const sunCam=new T.OrthographicCamera(-58,58,42,-42,.1,198)
+  sunCam.position.copy(sun).multiplyScalar(93).add(v(0,24,0));sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
+  const U={...maps,daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(contactTexture(m)),time:u(0),
+    sun:u(sun),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
+    sunSpace:u(new T.Matrix4().multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)),
+    mirrorSpace:u(new T.Matrix4()),mirror:u(0),deck:u(0),reflectionMap:u(null),picture:u(hdr.texture),zBuffer:u(hdr.depthTexture),
+    shafts:u(air.texture),glare:u(glare.texture),halo:u(halo.texture),viewInv:u(new T.Matrix4()),eye:u(camera.position),steps:u(42),
+    exposure:u(.94),src:u(null),threshold:u(0),spread:u(1)}
+  const marble=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:U,side:T.DoubleSide})
+  const stage=new T.Group();scene.add(stage)
+  const windows=[],floor=[],balcony=[]
+  add(m)
+  const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
+  const pass=fs=>new T.ShaderMaterial({vertexShader:quad,fragmentShader:fs,uniforms:U,depthTest:false,depthWrite:false})
+  const scatterPass=pass(scatter),finishPass=pass(finish),blurPass=pass(blur)
+  const card=new T.Mesh(new T.PlaneGeometry(2,2),scatterPass);card.frustumCulled=false
+  screen.add(card)
+  const full=(material,output)=>{card.material=material;renderer.setRenderTarget(output);renderer.render(screen,flat)}
+  const depth=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
+  const bounceCam=camera.clone()
+  let scale=1,quality='auto',frame=0
+  let day=1,oil=1,exposure=1
+  function setLight(d,o,e){day=d;oil=o;exposure=e}
+  const direct=m.lights.map(([x,y,z,p])=>({x,y,z,p,score:0}))
+  const forward=v(),up=v()
+  return {renderer,add,U,draw,setLight,resize,shadows,get scale(){return scale}}
+}
