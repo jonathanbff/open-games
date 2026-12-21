@@ -404,6 +404,51 @@ export function shell(m,year){
       box(s*26.834,.022,67.59,.14,.013,35.23,'green',ivory)
     }
   }
+  function sadirvan(){
+    // Mahmud I's ablution fountain. The octagonal eaves, metal grille and
+    // taps are modelled in relief, without fabricating sacred inscriptions.
+    at(19,0,61.5,0,()=>{
+      m.cyl(0,.013,0,7.554,.026,'flags',ivory,7.554,48)
+      round(0,0,3.233)
+      m.cyl(0,.147,0,3.226,.255,'stone',ivory,3.226,32)
+      m.skin(0,0,0,[[3.224,.243],[3.209,.425],[3.038,.457],[2.968,.32],[2.318,.341],
+        [2.314,.525],[2.376,.564],[2.38,1.914],[2.482,2.013],[2.497,2.118],[2.362,2.164]],'stone',ivory,32)
+      m.cyl(0,2.182,0,2.323,.085,'pool',0x92bfb7,2.323,32)
+      for(const y of [.654,1.881,2.118,3.936,4.096])m.ring(0,y,0,y<2?2.392:2.346,.026,'brass',gilt,40)
+      radial(16,()=>{
+        box(0,1.226,2.369,.591,.943,.087,'green',ivory)
+        box(0,1.224,2.419,.478,.838,.055,'stone',ivory)
+        m.sphere(0,1.226,2.474,.123,.126,.071,'brass',gilt,10)
+        rod([0,1.226,2.46],[0,1.226,2.737],.036,'brass',gilt,9)
+        rod([0,1.231,2.732],[0,1.144,2.732],.039,'brass',gilt,9)
+        rod([0,1.232,2.632],[0,1.349,2.632],.016,'brass',gilt,7)
+        rod([-.056,1.348,2.632],[.056,1.348,2.632],.019,'brass',gilt,7)
+        for(let j=-3;j<=3;j++)box(j*.13,3.064,2.306,.019,1.838,.026,'iron',black)
+        for(const s of signs)for(let i=0;i<3;i++)rod([s*.429,2.111+i*.608,2.318],[-s*.429,2.719+i*.608,2.318],.014,'brass',ochre,5)
+        box(.449,3.138,2.306,.041,2.113,.051,'brass',gilt)
+      })
+      m.cyl(0,4.187,0,2.594,.266,'timber',black,2.667,16)
+      m.cyl(0,4.433,0,2.728,.26,'lead',lead,2.168,16)
+      m.cyl(0,4.869,0,2.193,.738,'lead',lead,.046,16)
+      radial(8,()=>shaft(0,5.62,.282,5.64),PI/8)
+      const half=5.62*sin(PI/8)
+      radial(8,()=>at(0,0,5.62*cos(PI/8),0,()=>{
+        archivolt(0,5.641,0,half,.628,.162,.31,'brass',gilt)
+        for(const y of [5.82,6.23])box(0,y,0,half*1.982,.067,.055,'iron',black)
+      }))
+      at(0,0,0,PI/8,()=>{
+        for(const [y,r,h,k,c] of [[6.417,5.981,.224,'timber',black],[6.613,6.149,.223,'brass',gilt],
+          [6.809,7.888,.211,'timber',0x87533c],[6.951,8.232,.126,'brass',ochre]])
+          m.cyl(0,y,0,r,h,k,c,r,8)
+        m.cyl(0,7.783,0,8.346,1.566,'lead',lead,3.705,8)
+      })
+      for(let j=0;j<6;j++)m.ring(0,6.696,0,5.55+j*.32,.024,'brass',gilt,48)
+      surface(48,16,(u,t)=>[3.727*cos(t*PI/2)*sin(u*TAU),8.546+2.829*sin(t*PI/2),3.727*cos(t*PI/2)*cos(u*TAU)],'lead',lead)
+      radial(24,()=>surface(1,14,(u,t)=>[.075*(u-.5),8.56+2.832*sin(t*PI/2),3.751*cos(t*PI/2)],'lead',ivory))
+      m.cyl(0,11.952,0,.171,1.362,'brass',gilt,.023,12)
+      for(const [h,r] of [[11.586,.232],[11.983,.16],[12.238,.086]])m.sphere(0,h,0,r,r,r,'brass',gilt,11)
+    })
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
