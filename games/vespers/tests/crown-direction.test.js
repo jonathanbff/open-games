@@ -177,6 +177,27 @@ test('preparation holds until release, adds force and can be cancelled by guardi
   assert.ok(!cancel.events.includes('swing'))
 })
 
+test('a guard learns repeated attacks and a late change of line defeats the read', () => {
+  for (const strategy of ['repeat', 'change', 'feint']) {
+    const { game, p, foe } = duel()
+    game.step(dt, { line: 'right', attack: true })
+    until(game, () => p.action === 'idle')
+    const afterFirst = foe.hp
+    assert.ok(afterFirst < foe.maxHp)
+    if (strategy === 'feint') {
+      run(game, .26, { line: 'left', charge: true })
+      game.step(dt, { line: 'right', charge: true })
+      assert.equal(p.feint, true)
+      game.step(dt)
+    } else {
+      game.step(dt, { line: strategy === 'repeat' ? 'right' : 'left', attack: true })
+    }
+    assert.equal(p.action, 'attack')
+    until(game, () => p.action === 'idle')
+    if (strategy === 'repeat') assert.equal(foe.hp, afterFirst)
+    else assert.ok(foe.hp < afterFirst, strategy)
+  }
+})
 
 
 
