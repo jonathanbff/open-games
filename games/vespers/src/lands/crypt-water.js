@@ -142,3 +142,47 @@ export function buildPool(scene,renderer){
   }
 }
 
+// Thin mist around each shaft. The main renderer integrates actual light
+// through the grilles, this adds the denser damp air beneath each oculus.
+export function mist(scene,shafts){
+  const geometry=new T.CylinderGeometry(1.26,1.68,1,28,1,true)
+  const uniforms={time:{value:0}}
+  const mat=new T.ShaderMaterial({
+    uniforms,blending:T.AdditiveBlending,transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec3 shell;
+      varying vec3 at;
+      void main(){
+        vec3 p=position;
+        shell=position;
+        float t=.5-p.y;
+        p.x+=t*8.18;
+        p.z+=t*2.045;
+        p.y=8.18-t*8.39;
+        vec4 world=modelMatrix*instanceMatrix*vec4(p,1.);
+        at=world.xyz;
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }`,
+    fragmentShader:`
+      uniform float time;
+      varying vec3 shell;
+      varying vec3 at;
+      void main(){
+        vec3 V=cameraPosition-at;
+        float distanceToEye=length(V);
+        vec3 normal=normalize(vec3(shell.x,shell.x+.25*shell.z,shell.z));
+        float edge=pow(max(0.,dot(normal,V/distanceToEye)),2.4);
+        float drape=.86+.14*sin(at.y*2.+time+sin(at.x*5.+at.z));
+        float fog=1.-smoothstep(10.,38.,distanceToEye);
+        gl_FragColor=vec4(.065,.40,.57,.14*edge*drape*fog*smoothstep(-.2,1.,at.y));
+      }`
+  })
+  const rays=new T.InstancedMesh(geometry,mat,shafts.length)
+  const m=new T.Matrix4()
+  shafts.forEach(([x,z],i)=>rays.setMatrixAt(i,m.makeTranslation(x,0,z)))
+  rays.name='Crypt · Shafts of mist'
+  rays.frustumCulled=false
+  rays.renderOrder=2
+  scene.add(rays)
+  return t=>{uniforms.time.value=t}
+}
