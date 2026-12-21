@@ -168,6 +168,13 @@ function plant(m,b,rich){
    }
  })
 }
+function roof(m,w,d,h,r,tint){
+ const e=w*.5+.37,f=d*.5+.34
+ for(const k of signs){
+   m.surface(1,1,(u,t)=>[(2*u-1)*e*(1-t*.46),h+r*t,k*f*(1-t)],'shingles',tint)
+   m.surface(1,1,(u,t)=>[k*e*(1-t*.46),h+r*t,(2*u-1)*f*(1-t)],'shingles',tint)
+ }
+}
 export function tile(lots,year,rich,emit){
  const m=new Model();m.patch=220
  for(const b of lots)if(b.type===1)plant(m,b,rich);else building(m,b,year,rich)
