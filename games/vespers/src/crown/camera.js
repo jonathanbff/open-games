@@ -146,7 +146,31 @@ export function createCameraRig(camera,reduced=false) {
     return min(hard,next)
   }
 
+  // Hold both feet and the weapon arm in the same plane for a bout.
+  // A fixed azimuth avoids circling the fighters as they trade places.
+  function profile(game,dt,foe){
+    const p=game.p
+    const side=1.845
+    const midX=foe?(foe.x+p.x)/2:p.x
+    const midZ=foe?(foe.z+p.z)/2:p.z-.31
+    trackX=fresh?midX:ease(trackX,midX,7,dt)
+    trackZ=fresh?midZ:ease(trackZ,midZ,7,dt)
+    const gap=foe?distance(p,foe):1.75
+    const arm=max(4.32,(min(5,gap)+1.93)*1.39/camera.aspect)
+    const dx=sin(side)*arm,dz=cos(side)*arm
+    const limit=boomLimit({x:trackX,z:trackZ},dx,dz,game.colliders,.19,1.33)
+    compression=fresh?limit:min(limit,ease(compression,limit,5,dt))
+    focus.arm=arm*compression
+    focus.yaw=side
+    focus.aim=0
+    camera.position.set(trackX+dx*compression,1.35,trackZ+dz*compression)
+    camera.lookAt(trackX,1.249,trackZ)
+    if(camera.fov!==39){camera.fov=39;camera.updateProjectionMatrix()}
+    camera.updateMatrixWorld()
+    fresh=false
+  }
   function move(game,elapsed,mode,director) {
+    if(game.practice||director?.profile)return profile(game,elapsed,game.lock||director?.target)
     const dt=clamp(elapsed,0,.1)
     const p=game.p,k=focus,menu=mode==='title',demo=!menu&&!!director
     const foe=!demo&&!menu&&game.lock?.hp>0?game.lock:null
