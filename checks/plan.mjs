@@ -8,6 +8,9 @@ const paper='#f6f2e9',ink='#283039',accent='#93451e',blue='#2c6266'
 function path(d,line,width=.2,fill='none',extra=''){
  return '<path d="'+d+'" stroke="'+line+'" stroke-width="'+width+'" fill="'+fill+'" '+extra+'/>'
 }
+function text(x,y,copy,sz=1.84,color=ink,ff='Arial',anchor='middle'){
+ return '<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="'+ff+'" font-size="'+sz+'" text-anchor="'+anchor+'">'+copy+'</text>'
+}
 const out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 980" width="1360" height="980"><rect width="1360" height="980" fill="'+paper+'"/>'+
  text(65,64,'THE LAST DAWN    /    HAGIA SOPHIA',16,accent,'Arial','start')+
  text(65,119,'From the Imperial Door to the galleries',43,ink,'Georgia','start')+
