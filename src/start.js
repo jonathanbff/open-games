@@ -290,7 +290,7 @@ function refreshMenu(){
     year===537?(rich?
     'An inferred lower dome and silver sanctuary. The furnishings draw on a description from 563.':
     'The architecture of the first church. The lost dome profile and early ornament are estimates.'):service?
-    '29 May 1453. The people, service and portable icons are an imagined gathering at dawn.':
+    '29 May 1453. The residents outside, liturgy and portable icons are imagined details of this morning.':
     'Study surviving architecture and mosaic subjects. Geometry, colors and light are approximations.'
   $('cityTools').hidden=$('explore').hidden=$('closeViews').hidden=!cityOpen(year)
   $('modeNote').textContent+=cityOpen(year)?(player&&outdoor(player.p)?' Switching eras takes you inside Hagia Sophia.':' The city is an interpretation.'):' Explore the interior and galleries. Choose 1453 to walk outside.'
@@ -457,7 +457,7 @@ for(const [i,track] of canticles.entries())$('voices').add(new Option(track.name
 $('voices').onchange=e=>{sound.chant(Number(e.target.value));refreshMenu()}
 $('nextVoice').onclick=()=>{sound.next();refreshMenu()}
 $('mute').onclick=()=>{$('sound').click();refreshMenu()}
-$('showPeople').onclick=()=>chooseMode(true,!people)
+$('showPeople').onclick=()=>chooseMode(true,!service||!people)
 $('solar').oninput=e=>{
   sunMinutes=Number(e.target.value)
   $('minutes').value='+ '+elapsed(sunMinutes)
@@ -637,7 +637,7 @@ const actions=[
   ['Experience','Toggle furnishings','study liturgy',toggleStyle,'V'],
   ['Experience','1453 · Documented features','architecture evidence',()=>chooseMode(false)],
   ['Experience','1453 · Imagined liturgy','worship',()=>chooseMode(true,true)],
-  ['Experience', 'Toggle worshippers','hide show people congregation',()=>chooseMode(true,!service||!people),'G'],
+  ['Experience', 'Toggle residents and worshippers','hide show people congregation citizens street',()=>chooseMode(true,!service||!people),'G'],
   ['City','Close views','details monuments sculpture zoom statue houses',null,'⇧ I'],
   ...details.map(stop=>['Close views',stop[0],stop[6],()=>place(player,stop)]),
   ['City','City map','outdoor city streets peninsula',null,'K'],
@@ -848,7 +848,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyN'||e.code==='KeyT'){read(e.code==='KeyT');return}
   if(e.code==='KeyV'){toggleStyle();return}
   if(e.code==='KeyG'){
-    if(!service){notice('Worshippers appear in the 1453 liturgy');return}
+    if(!service){notice(cityOpen(year)?'Press V for the imagined liturgy and street residents':'Worshippers appear in the 1453 liturgy');return}
     chooseMode(true,!people);notice(people?'People visible':'People hidden');return
   }
   if(e.code==='KeyJ'||e.code==='KeyR'||e.code==='KeyB'){
@@ -1003,6 +1003,3 @@ prepare().catch(err=>{
   status.textContent='The scene could not open. Check that WebGL 2 is available.'
   enter.querySelector('em').textContent='Retry'
 })
-
-
-
