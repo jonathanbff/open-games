@@ -96,3 +96,14 @@ export function occupied(p,b){
   const dx=Math.max(0,Math.abs(x*b.c-z*b.s)-b.w),dz=Math.max(0,Math.abs(x*b.s+z*b.c)-b.d)
   return dx*dx+dz*dz<.294999**2
 }
+export function cityIndex(bounds){
+ const index=new Map()
+ for(const b of bounds){
+  const r=Math.abs(b.w*b.c)+Math.abs(b.d*b.s)+.45,q=Math.abs(b.d*b.c)+Math.abs(b.w*b.s)+.45
+  for(let i=Math.floor((b.x-r)/8);i<=Math.floor((b.x+r)/8);i++)
+   for(let j=Math.floor((b.z-q)/8);j<=Math.floor((b.z+q)/8);j++){
+     const key=i*1024+j;if(!index.has(key))index.set(key,[]);index.get(key).push(b)
+   }
+ }
+ return Object.assign((x,z)=>index.get(Math.floor(x/8)*1024+Math.floor(z/8))||[],{bounds})
+}
