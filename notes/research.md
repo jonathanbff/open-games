@@ -118,3 +118,15 @@ The evidence cannot establish a Divine Liturgy at dawn. The imagined gathering h
 
 [The Cambridge History of Christianity · Byzantium and the West](https://www.cambridge.org/core/books/abs/cambridge-history-of-christianity/byzantium-and-the-west-12041453/61EC148D9529B41C1F7B6BAC2C8B04C1) · [Marios Philippides · Tears of the Great Church, pp. 720–25](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia)
 
+### The emperor who bows
+
+c. 900 · View 1 · Imperial Door
+
+Stand back in the inner narthex, the entrance hall, and look above the tallest of the nine doorways. Christ sits on a throne. On one side a crowned figure bends low, arms extended. Two smaller portraits flank Christ, traditionally identified as the Virgin and an archangel.
+
+The emperor has no identifying inscription. One interpretation connects him to Leo VI and the controversy over his fourth marriage. Another reads the figure as an image of imperial humility that could stand for many rulers.
+
+The Byzantine Book of Ceremonies describes emperors making a deep gesture of reverence at this threshold. For a ruler on his way into church, the image overhead offered a model for what his own body was about to do.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989)
+
