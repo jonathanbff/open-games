@@ -119,6 +119,22 @@ export function shell(m,year){
       m.sphere(s*.196,1.377,z+.255,.056,.048,.072,'brass',gilt,7)
     }
   }
+  function portal(w,h,z,open,rich=true){
+    const r=w/2,arc=r*.839
+    if(!open)leaves(w,h,z-.062,rich)
+    for(const s of signs){
+      for(const [d,b,depth,k,c] of [[.085,.17,.127,'stone',ivory],[.194,.056,.164,'green',cream],
+        [.29,.138,.24,'ashlar',ivory],[.389,.061,.19,'purple',ivory],[.451,.068,.225,'ashlar',cream]])
+        box(s*(r+d),h/2,z+.047,b,h,depth,k,c)
+      for(const y of [.16,h-.15])box(s*(r+.265),y,z+.044,.534,.298,.41,'stone',limestone)
+    }
+    box(0,h+.155,z+.041,w+1.06,.31,.439,'stone',ivory)
+    box(0,h+.339,z+.06,w+1.224,.1,.559,'green',cream)
+    box(0,h+.415,z+.061,w+1.312,.07,.616,'ashlar',ivory)
+    fanlight(h+.483,z+.042,r+.151,arc)
+    archivolt(0,h+.483,z+.081,r+.14,arc,.238,.272)
+    if(rich)voussoirs(h+.483,z+.219,r+.155,arc+.008,.196)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
