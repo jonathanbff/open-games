@@ -170,6 +170,15 @@ export function streets(m,year){
     })
   }
 
+  function balcony(w,y){
+    box(0,y,.711,w,.14,1.536,'timber',timber)
+    for(const s of leftRight){
+      rod([s*w*.419,y-.947,.066],[s*w*.419,y-.007,1.39],.085,'timber',walnut,4)
+      box(w*.486*s,y+.976,.728,.079,.093,1.441,'timber',walnut)
+    }
+    for(let i=0;i<=10;i++)box(w*(i*.0972-.486),y+.535,1.422,.081,.91,.082,'timber',timber)
+    box(0,y+.99,1.417,w+.092,.116,.137,'timber',walnut)
+  }
 
 
   const spans=[[-126,-115.1],[-104.7,-90.5],[-78,-46],[-40,-7],[7,45],[51,87],[101,119],[124,141],[155,177],[189,212]]
