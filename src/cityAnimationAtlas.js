@@ -35,6 +35,24 @@ function coast(x,z){
   const d=max(near(x,z,shore,true),near(x,z,pera,true),near(x,z,asia,true))
   return d+sin(x*.013+z*.027)*6+cos(x*.05-z*.04)*2.4
 }
+function height(x,z,d=coast(x,z)){
+  if(d<0)return max(-14,d*.18)
+  const rise=ease((hypot(x,z)-188)/385)
+  const hills=34+rise*(12+19*cos(.0032*x)*sin(.0045*z)+13*sin(.005*x+.001*z)+3*sin(.016*x-.005*z)*cos(.009*z)+max(0, -z-1900)*.016)
+  // Terraced forecourts on the first hill. In particular the race track
+  // needs a single level across the slope above the Sphendone.
+  let h=min(135,hills)
+  if(x>-920&&x<420&&z>-920&&z<890){
+    const arenaX=.868*(x+324)+.497*(z-310),arenaZ=-.497*(x+324)+.868*(z-310)
+    const level=(u,v,w,l,top)=>{h+=(top-h)*(1-ease(max(abs(u)-w,abs(v)-l)/97))}
+    level(x+635,z-74,111,111,45)
+    level(x,z,210,131,34)
+    level(x,z+418,182,258,35)
+    level(x+125,z-371,167,182,30)
+    level(arenaX,arenaZ,81,275,33)
+  }
+  return h*min(1,d/245+.065*sin(d*.0128))
+}
 function pathLength(path){
   return path.slice(1).reduce((total,[x,z],i)=>total+hypot(x-path[i][0],z-path[i][1]),0)
 }
