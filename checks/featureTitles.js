@@ -1,0 +1,75 @@
+import {ease} from './epicPath.js'
+const X=521,W=1080,H=1920
+const milk='#fff6df',sun='#ffda91'
+export function titles(c,t,pt,cover){
+ if(t>=40.25&&!cover)return
+ const k=c.canvas.width/W
+ const lang=(en,br)=>pt?br:en
+ const scale=(start,end)=>ease((t-start)/.26)*ease((end-t)/.25)
+ c.save();c.scale(k,k)
+ const church=lang('HAGIA SOPHIA','SANTA SOFIA')
+ if(cover){
+    shade(1248,604,.91)
+    label('THE LAST DAWN',X,1077,43,sun,710,8,true);ornament(1140)
+    label(church,X,1241,96,milk,850,3,true)
+    label(lang('One spot. Three eras.','Mesmo lugar. Três épocas.'),X,1352,66,sun,822,-1)
+ }else if(t<8.2){
+    const i=t<2.8?0:t<5.55?1:2
+    c.globalAlpha=ease((8.2-t)/.32)
+    shade(332,257,.61);shade(1337,412,.82)
+    label(church,X,328,55,milk,814,7,true);ornament(395)
+    rail([lang('Today','Hoje'),'537','1453'],i,1370)
+    const action=ease((t-4.88)/.48)
+    c.save();c.globalAlpha*=1-action
+    label(lang('One spot. Three eras.','Mesmo lugar. Três épocas.'),X,1250-14*action,79,milk,848,-1.7)
+    c.restore()
+    c.save();c.globalAlpha*=action;command('Q',lang('SWITCH ERAS','MUDAR DE ÉPOCA'),1250+12*(1-action));c.restore()
+ }else if(t<16.25){
+    const i=t<10.27?0:t<12.175?1:t<14.14?2:3
+    const names=pt?['A construção','A primeira cúpula','O desabamento parcial','Cerca de 6 m mais alta']:['From the foundations','The first dome','Partial collapse','About 6 m higher']
+    const a=scale(8.2,16.25)
+    c.globalAlpha=a
+    shade(1430,339,.89);shade(304,209,.85)
+    command('T',lang('CONSTRUCTION HISTORY','HISTÓRIA DA CONSTRUÇÃO'),298)
+    label(names[i],X,1350,67,milk,840,-1)
+    rail(['532','537','558','562'],i,1440)
+ }else if(t<21.75){
+    const i=t<18.25?0:t<20.25?1:2
+    const names=pt?['Fórum de Constantino','Aqueduto de Valente','Muralhas terrestres']:['Forum of Constantine','Aqueduct of Valens','The land walls']
+    c.globalAlpha=scale(16.25,21.75)
+    shade(353,313,.84);shade(1367,404,.89)
+    command('K',lang('NARRATED TIMELINE','LINHA DO TEMPO NARRADA'),339)
+    label(lang('27 events','27 eventos'),X,429,48,sun)
+    label(['324–330','373','1453'][i],X,1290,61,sun,600,2,true)
+    label(names[i],X,1387,66,milk,827,-1)
+    for(let j=0;j<27;j++){
+       c.fillStyle=j<=[2,4,20][i]?sun:'#faf0d14c'
+       c.fillRect(X-364+j*28-9,1470,18,5)
+    }
+ }else if(t<26.25){
+    c.globalAlpha=scale(21.75,26.25)
+    if(t<23.24)command('M',lang('MUSEUM COLLECTION','ACERVO DO MUSEU'),326)
+    else command('R',lang('FLIP THE COIN','VIRAR A MOEDA'),326)
+    label(lang('Justinian I','Justiniano I'),X,1387,65,milk,815,3,true)
+    label(lang('Gold solidus  ·  c. 545–565','Sólido de ouro  ·  c. 545–565'),X,1468,42,sun,828,.25)
+    label('Cleveland Museum of Art   /   1968.55',X,1537,31,'#f3e4cb',818,.8,false,620)
+ }else if(t<32.25){
+    c.globalAlpha=scale(26.25,32.25)
+    shade(1380,407,.79);shade(322,261,.69)
+    label(church+'   ·   1453',X,331,43,sun,827,4,true)
+    const on=t>=28.93
+    const title=on?lang('Imagined liturgy','Liturgia imaginada'):lang('Documented features','Elementos documentados')
+    label(title,X,1316,69,milk,840,-1)
+    command('V',lang('COMPARE VIEWS','ALTERNAR MODOS'),1430)
+ }else{
+    const i=t<35.85?0:t<37.9?1:2
+    const names=pt?['Constantinopla','Hipódromo','Corno de Ouro']:['Constantinople','Hippodrome','Golden Horn']
+    c.globalAlpha=scale([32.25,35.85,37.9][i],[35.85,37.9,39.98][i])
+    shade(1372,416,.81)
+    label(names[i],X,1308,73,milk,842,3,true)
+    if(i===0)command('K',lang('CITY MAP  ·  1453','MAPA DA CIDADE  ·  1453'),1422)
+    else{ornament(1385);label('1453',X,1447,51,sun,440,5,true)}
+ }
+ c.restore()
+}
+
