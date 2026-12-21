@@ -108,3 +108,40 @@ function vapor(scene,fire){
   }
 }
 
+export function atmosphere(scene){
+  const flame=vapor(scene,true),smoke=vapor(scene,false)
+  const chunks=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:0xbf7850}),97)
+  chunks.frustumCulled=false
+  scene.add(chunks)
+  const local=new T.Object3D()
+  const light=new T.PointLight(0xff8d32,0,135,2)
+  scene.add(light)
+  return function update(e,t,pixels){
+    const collapse=e.kind==='collapse',side=e.year===989?-1:1
+    const sites=e.kind==='fire'?[[1,65-19*min(1,max(0,(t-2)/2.4)),1,1],[-81,49,48,.72]]:
+      collapse?[[side*18,80,side*11,.59]]:e.kind==='conquest'?[[-4779,47,-341,2],[-4723,54,-930,2.8],[-4600,67,-85,1.72]]:
+      e.kind==='sack'?[[-1440,37,-871,2.1],[-1711,60,-992,2],[-993,33,-830,1.76]]:[]
+    const intensity=collapse?max(0,min(1,(t-1.4)*2,(5-t)*.49)):min(1,t*.95)
+    flame(t,sites,intensity,pixels,collapse)
+    smoke(t,sites,intensity,pixels,collapse)
+    chunks.visible=collapse&&t>1.37&&t<4.2
+    if(chunks.visible){
+      for(let j=0;j<chunks.count;j++){
+        const a=2.415*j,p=max(0,t-1.43-j*.009)
+        const r=(j%17+11)*min(1,p*5)
+        local.position.set((21+sin(a)*r*.52)*side,111-r*.63-p*p*39,(13+cos(a)*r*.43)*side)
+        local.rotation.set(a,p*j*.17,p*3+a)
+        local.scale.setScalar(p>0?1+(j%6)*.6:0);local.updateMatrix()
+        chunks.setMatrixAt(j,local.matrix)
+      }
+      chunks.instanceMatrix.needsUpdate=true
+    }
+    const golden=['mosaic','dedication','museum','rebuild'].includes(e.kind)
+    light.visible=e.kind==='fire'||golden
+    if(light.visible){
+      if(golden)light.position.set(62,84,36)
+      else light.position.set(10,87,11)
+      light.intensity=golden?18500*min(1,t*.4):30000*(.86+sin(t*15)*.11+sin(5*t)*.15)*intensity
+    }
+  }
+}
