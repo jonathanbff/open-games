@@ -68,4 +68,37 @@ export class KeepSound extends AbbeyAudio{
    this.play(s,v,at,duration+.02)
   }
  }
+ sound(type,a,p,index,rotation=0){
+  if(!this.ctx||this.muted||this.paused)return
+  const side=a===p?0:Math.sin(rotation-bearing(p,a))*.69
+  const k=1/(1+.145*distance(p,a))
+  const note=(f,to,len,v,delay=0,q=0,wet=false)=>this.tone(f,to,len,k*v,side,delay,q,wet)
+  if(['parry','block','hit','hurt'].includes(type)){
+   const bright=type==='parry'||type==='block'
+   note(140,31,.43,.26);note(1520,97,.23,.33,0,.72)
+   const pitch=(bright?940:505)*(1+Math.random()*.11)
+   for(const [h,amp] of [[1,.116],[1.42,.068],[2.57,.04],[3.59,.028]]){
+    note(pitch*h,pitch*h*.986,bright?1.68:.48,amp,.007,0,true)
+   }
+   if(type==='hurt')note(172,68,.55,.36,0,2)
+   if(type==='parry')note(790,1660,.69,.16,.034,1.6,true)
+  }else if(type==='swing'||type==='dodge'||type==='windup'){
+   const wind=type==='windup'
+   note(270,wind?1240:2500,.42,.19,wind?0:a===p?.092:0,1.08)
+   note(1510,174,.43,.13,wind?.18:a===p?.19:.05,1.25)
+   if(wind)note(440,588,.44,.036,.1,0,true)
+  }else if(type==='gate'){
+   for(let j=0;j<11;j++)note(1470-j*66,72,.53,.29,j*.164,.69,true)
+   note(97,34,2.28,.156)
+  }else if(type==='nova'||type==='death'||type==='rage'||type==='warn'||type==='summon'){
+   note(148,23,1.34,.3)
+   note(640,49,1.87,.55,.008,.87,true)
+   note(311,117,.96,.11,.027,0,true)
+   if(type==='warn')note(82,290,1.54,.14,.08)
+  }else if(type==='heal'||type==='relic'||type==='ignite'||type==='victory'){
+   this.chime(type==='victory'?3:index%2+1)
+   for(let j=0;j<4;j++)note(294*2**(j*5/12),296*2**(j*5/12),1.42,.044,.076*j,0,true)
+   note(330,3100,1.4,.17,0,1.4,true)
+  }else if(type==='notice')note(940,240,.55,.23,0,1.7,true)
+ }
 }
