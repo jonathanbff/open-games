@@ -90,3 +90,11 @@ The Blues and Greens usually supported opposing chariot teams. Their shared cry 
 
 [De Imperatoribus Romanis · Justinian and the Nika revolt](https://roman-emperors.sites.luc.edu/justinia.htm) · [The Byzantine Legacy · Hippodrome of Constantinople](https://www.thebyzantinelegacy.com/hippodrome) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
 
+## 11 · 532–537 · Four piers for a dome
+
+Justinian’s builders raised four immense piers. Between the arches, curved triangles of brick turned a square into a circle.
+
+Anthemius of Tralles and Isidore of Miletus designed the new church. Look for the curved triangles called pendentives above the four piers. Half domes extend the nave to east and west. Slender columns support the galleries along the sides.
+
+[Robert Ousterhout · Innovative architecture in the age of Justinian](https://smarthistory.org/innovative-architecture-in-the-age-of-justinian/) · [Procopius · Buildings I.1, especially §§29–30, 41–49 and 64–65](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1A%2A.html) · [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37)
+
