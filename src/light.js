@@ -50,6 +50,24 @@ function contactTexture(m){
     }
     ctx.restore()
   }
+  // R and G store contact occlusion. Accumulate illuminance on the nave
+  // pavement in B. Each fixture contributes power times cos(theta) / d².
+  // This keeps distant pools stable as the nearest six lights change.
+  ctx.save()
+  ctx.scale(size/84,size/92);ctx.translate(45,46)
+  ctx.globalCompositeOperation='lighter'
+  for(const [x,h,z,p] of m.lights){
+    if(h<.5||h>10)continue
+    const radius=Math.hypot(h,.68)*2.45
+    const fall=ctx.createRadialGradient(x,z,0,x,z,radius)
+    for(let j=0;j<=16;j++){
+      const t=j/16,d=Math.hypot(.68,h,t*radius)
+      const amount=Math.min(.91,p*h/(d*d*d)*.75)*(1-t**4)
+      fall.addColorStop(t,'rgba(0,0,255,'+amount+')')
+    }
+    ctx.fillStyle=fall;ctx.fillRect(x-radius,z-radius,radius*2,radius*2)
+  }
+  ctx.restore()
   const tex=new T.CanvasTexture(c);tex.flipY=false;return tex
 }
 export async function renderHall(m,scene,camera,canvas){
@@ -167,10 +185,11 @@ export async function renderHall(m,scene,camera,canvas){
     sunCam.position.copy(U.sun.value).multiplyScalar(93).add(v(0,24,0))
     sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
     U.sunSpace.value.multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)
-    for(const mesh of windows)mesh.visible=false
+    const shownWindows=windows.filter(mesh=>mesh.visible)
+    for(const mesh of shownWindows)mesh.visible=false
     scene.overrideMaterial=depth;renderer.setRenderTarget(shade);renderer.render(scene,sunCam)
     scene.overrideMaterial=null
-    for(const mesh of windows)mesh.visible=true
+    for(const mesh of shownWindows)mesh.visible=true
     renderer.setRenderTarget(null)
     // Capture the real arches, bright windows and lamps in HDR once. Box
     // projection in the shader adjusts the reflection for each surface.
