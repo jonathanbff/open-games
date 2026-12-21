@@ -179,6 +179,12 @@ guidebook.addEventListener('click',e=>{
   }
 })
 
+function launch(){
+  if(!ready||running)return
+  wanted=false;running=true;status.textContent='';veil.classList.add('away');veil.inert=true
+  last=performance.now();frames=seconds=0
+  frameHandle=requestAnimationFrame(loop)
+}
 function requestLook(){
   if(matchMedia('(pointer:coarse)').matches||!world.requestPointerLock)return
   try{world.requestPointerLock()?.catch(()=>{})}catch{}
