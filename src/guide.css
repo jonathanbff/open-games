@@ -253,3 +253,11 @@ body.observing #veil,body.observing #notice{opacity:0;visibility:hidden;transiti
 .detailsGrid kbd{position:absolute;top:6%;right:5%;border:1px solid #ffebc984;background:#191711b0;color:#fff1d7;font:500 14px/1.8 'Manrope Variable',sans-serif;width:1.8em;text-align:center}
 @media(max-width:820px),(max-height:510px){.detailsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#book.wide.detailBook{padding:12px;width:94vw}.detailsGrid button{aspect-ratio:1.12}}
 @media(max-width:570px){#book.wide.detailBook header{flex-wrap:wrap;gap:8px 18px}#book.wide.detailBook h2{font-size:18px;flex-basis:75%}#book.wide.detailBook #dismiss{order:1}#book.wide.detailBook :is(#charts,#switchPage){order:2}.detailsGrid button{aspect-ratio:.88}.detailsGrid small{font-size:10px;letter-spacing:.06em}.detailsGrid strong{font-size:15px}#book.wide.detailBook #location{font-size:12px}}
+
+@media(min-width:821px) and (min-height:511px){
+ #book.wide.detailBook{width:min(1140px,126dvh)}
+ .detailsGrid button{aspect-ratio:1.7;padding:4.9%}
+ .detailsGrid strong{font-size:clamp(15px,1.3vw,22px)}
+}
+@media(max-width:820px),(max-height:510px){#book.wide.detailBook{overflow-y:auto;touch-action:pan-y}.detailsGrid button:last-child{grid-column:1/-1;aspect-ratio:2.2}}
+
