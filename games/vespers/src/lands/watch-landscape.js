@@ -249,3 +249,13 @@ function firs(scene,locations,random) {
   scene.add(mesh)
 }
 
+export function landscape(scene,daystar,weather,random,trees) {
+  const uniforms={daystar:{value:daystar},weatherMap:{value:weather.map},hour:{value:0}}
+  const sky=heavens(scene,uniforms)
+  const forest=mountains(scene,uniforms,weather.noise,random)
+  firs(scene,forest.concat(trees),random)
+  return (time,camera)=>{
+    sky.position.copy(camera.position)
+    uniforms.hour.value=time
+  }
+}
