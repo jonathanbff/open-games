@@ -323,6 +323,34 @@ export function square(m,year){
       box(0,18.536,0,1.073,.128,.134,'metal',bronze)
     })
   }
+  // The Mese opened out near the Milion. Paired runs leave a route through
+  // the portico rather than sealing the street with a closed façade.
+  function westernApproach(){
+    for(const s of both)at(85+s*16.3,0,110.35,-s*PI/2,()=>{
+      const h=late?9.6:10.74,w=28.8
+      box(0,h*.5,-10.1,w,h,8.043,late?'masonry':'roman')
+      block(0,-10.1,w,8.043)
+      at(0,0,-10.1,0,()=>cornice(h,w,8.043))
+      for(let j=-2;j<=2;j++)aperture(5.484*j,8.977,-6.062,1.573,late?1.066:1.939)
+      for(const k of both)box(0,h+.886,-10.15+k*2.13,w+.489,.382,4.669,'shingles',clayTile,[k*.342,0,0])
+      if(!late)portico(0,0,0,6)
+      else{
+        for(let j=-2;j<=2;j++)at(j*5.464,0,-6.021,0,()=>{
+          box(0,2.034,0,3.88,4.068,.263,'timber',oak)
+          for(const k of both)box(k*2,2.391,0,.357,4.817,.641,cut)
+          box(0,4.257,0,4.665,.448,.741,cut)
+          box(0,4.218,1.608,5.132,.195,3.66,'shingles',0xbd7352,[.296,0,0])
+          for(const k of both){
+            box(k*2.246,1.892,3.168,.209,3.806,.209,'timber',oak)
+            block(k*2.246,3.168,.209,.209)
+            rod([k*2.246,2.672,3.168],[k*1.32,3.662,3.168],.127,'timber',grey,5)
+            box(k*.958,1.966,.191,1.686,3.598,.141,'timber',0xae9485)
+            for(const y of [.61,2.871])box(k*.965,y,.292,1.583,.122,.085,'iron',iron)
+          }
+        })
+      }
+    })
+  }
   if(year===2026){park();blueMosque()}
   else antiquity()
 }
