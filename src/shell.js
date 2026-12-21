@@ -1,0 +1,72 @@
+import {PI,TAU,sin,cos,sqrt,min,max} from './model.js'
+import {elevationSkin} from './evolution.js'
+
+// The large masses are exactly those of the construction model, in walking
+// coordinates. All surfaces near the passage and the courtyard are separate.
+export const skin=elevationSkin
+
+export function shell(m,year){
+  const early=year===537,modern=year===2026,signs=[-1,1]
+  const at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),surface=m.surface.bind(m)
+  const block=m.obstacle.bind(m)
+  const ivory=0xfff3dc,limestone=0xe7cdae,umber=0xab795d,black=0x41382d,gilt=0xf8cb72,
+    ochre=0xdbac73,lead=0xa6b0b7,red=0xc47859,walnut=0x99532c,cream=0xf8e9cb
+  const wall=early?'ashlar':modern?'plaster':'roman',paint=early?ivory:modern?0xda9172:0xd99175
+  function radial(n,fn,offset=0){
+    for(let i=0;i<n;i++)at(0,0,0,i*TAU/n+offset,()=>fn(i))
+  }
+  // Tangent boxes with a common centre closely follow a convex polygon.
+  function round(x,z,r,n=8,phase=0){
+    at(x,0,z,phase,()=>{
+      for(let i=0;i<n;i++)at(0,0,0,i*PI/n,()=>block(0,0,2*r,2*r*Math.tan(PI/(2*n))))
+    })
+  }
+  // Ground-level footprint of elevationSkin, excluding the nave and aisles.
+  // The church's side towers, apse and projecting foundations extend past
+  // the navigation core. Leave the centre of the west wall to the doorway.
+  for(const s of signs){
+    block(s*34.35,0,2.05,69.21)
+    block(s*34.05,-31.02,8.86,9.15)
+    block(s*34.05,37.39,8.86,9.15)
+    block(s*34.14,39.59,1.27,10.22)
+    block(s*21.19,-35.18,27.01,2.14)
+    for(const e of signs){
+      block(s*35.63,e*17.8,2.17,7.97)
+      if(!early)for(const t of signs)block(s*37.82,e*17.84+t*2.51,8.01,2.29)
+    }
+    if(!early){
+      for(const x of [11.41,25.82])block(s*x,-38.24,5.64,10.054)
+      for(const x of [10.86,24.61])block(s*x,52.3,3.48,5.56)
+    }
+  }
+  for(let j=-2;j<=2;j++)at(0,0,-35,PI+j*PI/5,()=>block(0,4.48,6.21,9.41))
+  round(-39.47,-28,7.15)
+  block(40.33,33.15,13.01,14.55)
+  if(modern){
+    for(const [x,z] of [[37.3,-39.6],[-36.56,-40],[-37.92,47.7],[37.92,47.7]])block(x,z,7.07,7.07)
+    for(const [x,z,r] of [[52,-20,10.81],[53,2,10.29],[54,21,8.49]])round(x,z,r*cos(PI/8),4)
+  }
+
+
+  // External casing of the northwest gallery ramp. The complete precinct
+  // registers this footprint before it builds the surrounding streets.
+  if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
+  at(-39,0,35.55,0,()=>{
+    box(0,9.36,0,10.719,18.72,10.57,wall,paint)
+    for(const y of [.415,1.044,9.173,17.733,18.367])
+      box(0,y,0,10.866,y<.5?.824:.243,10.767,'ashlar',limestone)
+    box(0,18.664,0,11.079,.29,10.914,'ashlar',ivory)
+    box(0,18.898,0,11.349,.229,11.229,'lead',lead)
+    for(let i=-4;i<=4;i++)box(i*1.28,19.041,0,.039,.066,11.232,'lead',ivory)
+    for(const face of [-PI/2,0,PI])at(0,0,0,face,()=>{
+      const d=face<0?5.382:5.296
+      for(const f of signs){
+        box(f*4.79,9.556,d,.572,17.195,.194,'ashlar',limestone)
+        for(const level of [4.469,12.849])at(f*1.834,0,d,0,()=>halfWindow(.008,level+f*.657,1.032,2.97))
+      }
+    })
+  })
+  exonarthex()
+  if(modern)forecourt()
+  else atrium()
+}
