@@ -70,3 +70,9 @@ The cathedral opened on 27 December 537, less than six years after the fire. Wor
 
 [The Metropolitan Museum of Art · Hagia Sophia, 532–37](https://www.metmuseum.org/essays/hagia-sophia-532-37) · [Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia)
 
+### 5 · 562 · A higher crown
+
+Damage from earthquakes in 557 preceded a partial collapse in 558. Isidore the Younger, a nephew of the original architect, directed the reconstruction. Workers rebuilt the dome with a higher profile and altered its supports. The church reopened in 562. Soon afterwards the poet Paul the Silentiary described its gold vaults and the lamps that hung beneath them.
+
+[Soil Dynamics and Earthquake Engineering · The first dome, 537–558](https://www.sciencedirect.com/science/article/pii/S0267726108001280) · [The Byzantine Legacy · Hagia Sophia, plans and sections](https://www.thebyzantinelegacy.com/hagia-sophia) · [Paul the Silentiary · A description of Hagia Sophia, 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm)
+
