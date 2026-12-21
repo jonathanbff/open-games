@@ -180,6 +180,20 @@ export function streets(m,year){
     box(0,y+.99,1.417,w+.092,.116,.137,'timber',walnut)
   }
 
+  function laundry(w,y){
+    const n=Math.max(3,Math.floor(w*.69))
+    for(const s of leftRight)rod([w*s*.5,y,.063],[w*s*.5,y,1.55],.041,'timber',walnut,4)
+    const point=t=>[(t-.5)*w,y-.533*sin(t*PI),1.474]
+    for(let j=0;j<n;j++){
+      rod(point(j/n),point((j+1)/n),.017,'timber',walnut,4)
+      const len=between(.74,1.46)
+      if(random()<.22)continue
+      face(5,2,(u,t)=>{
+        const [x,h,z]=point((j+.13+u*.718)/n)
+        return [x+.136*t,h-len*t,z+(.135*t+.061)*sin(4*PI*u)+.18*t]
+      },'linen',pick([cream,chalk,...fabrics]))
+    }
+  }
 
   const spans=[[-126,-115.1],[-104.7,-90.5],[-78,-46],[-40,-7],[7,45],[51,87],[101,119],[124,141],[155,177],[189,212]]
   const runs=[[-70,-45.5],[-34.5,-8],[8,32],[39,75],[89,107],[113,131]]
