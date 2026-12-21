@@ -303,6 +303,42 @@ export class AbbeyAudio {
     }
   }
 
+  sing(t,row) {
+    const c=this.ctx;
+    for(let voice=0;voice<4;voice++) {
+      const midi=row[voice+1];
+      if(!midi)continue;
+      const start=t+rand(.01,.43);
+      const duration=row[0]+rand(.54,1.42);
+      const envelope=gain(c,this.voices,0);
+      const level=[.082,.066,.06,.05][voice];
+      const control=envelope.gain;
+      control.setValueAtTime(0,start);
+      control.linearRampToValueAtTime(level*.42,start+.71);
+      control.linearRampToValueAtTime(level,start+rand(1.59,2.18));
+      control.linearRampToValueAtTime(level*rand(.63,.93),start+duration*.65);
+      control.linearRampToValueAtTime(0,start+duration);
+      for(let singer=0;singer<2;singer++) {
+        const source=c.createOscillator();
+        const freq=hz(midi), key=2*midi+singer;
+        if(!this.waves.has(key))this.waves.set(key,vowel(c,freq,singer));
+        source.setPeriodicWave(this.waves.get(key));
+        source.frequency.value=freq;
+        const drift=rand(0,TAU), rate=rand(4.1,5.3), bias=rand(-3,3)+(singer ? 4 : -4);
+        const scoop=rand(7,11);
+        const tuning=new Float32Array(Math.ceil(duration*40));
+        for(let j=0;j<tuning.length;j++) {
+          const a=duration*j/tuning.length;
+          tuning[j]=bias+4.1*Math.sin(drift+a*1.72)
+            +ease(a*.8)*(3+1.6*Math.sin(drift+a*.8))*Math.sin(TAU*a*rate+drift)
+            -scoop*Math.exp(-a*5);
+        }
+        source.detune.setValueCurveAtTime(tuning,start,duration);
+        this.play(source,pan(c,envelope,[-.19,.24,-.4,.43][voice]+(singer ? .13 : -.13)),
+          start,duration+.02);
+      }
+    }
+  }
 
 
 }
