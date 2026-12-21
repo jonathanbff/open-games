@@ -195,6 +195,104 @@ export function streets(m,year){
     }
   }
 
+  function house(w,d,main,endL,endR){
+    const wash=pick(now?konak:washes),dye=pick(shutters),trim=now?cream:late?walnut:chalk
+    const ground=first?3.98:3.51,level=between(2.786,3.239)
+    const storeys=now?pick([2,3,3,3,4]):first?pick([2,2,2,3]):pick([1,2,2,2,2,3])
+    const h=ground+(storeys-1)*level
+    const built=first?'ashlar':late?'masonry':random()<.5?'plaster':'ashlar'
+    const shop=random()<(main?.816:.339)
+    const arcadeFront=first&&(main||random()<.247)
+    const bay=storeys>1&&w>8.2&&(now?random()<.69:late&&random()<.279)
+    const porch=!first&&!bay&&storeys>1&&random()<.31
+    const open=shop&&!arcadeFront
+    const spread=bay?Math.min(5.616,w*.553):0
+    block(0,-d*.5,w,d+.236,0,h)
+    shade(0,-d*.5,w*.772,d*.774)
+    box(0,ground*.5,-d*.5,w,ground,d,built,first?0xead6b9:late?pick(washes):wash)
+    box(0,.278,-d*.5,w+.12,.556,d+.106,'masonry',0xa08871)
+    if(storeys>1)box(0,(h+ground)/2,-d*.5,w,h-ground,d,now?'timber':late&&random()<.252?'roman':'plaster',wash)
+    for(let j=1;j<storeys;j++)box(0,ground+(j-1)*level,-d/2,w+.255,.184,d+.251,first?'ashlar':'timber',trim)
+    if(first||late){
+      for(const y of [1.082,2.727])for(let j=0;j<2;j++)front(0,y+j*.111,.014,w,.085,terra,'roman')
+    }
+    if(!first)for(const s of leftRight)box(s*(w*.5-.109),h*.5,.046,.181,h,.129,'timber',trim)
+    // Shallow eaves, ridge tiles and chimney stacks differ by period.
+    const eave=now?.519:late?.377:.298
+    box(0,h-.031,-d/2,w+eave*2,.19,d+eave*2,'timber',trim)
+    at(0,0,-d*.5,0,()=>{
+      roof(w+2*eave,d+2*eave,h+.055,between(1.33,2.22),pick(tiles),now?between(.37,.935):between(.11,.769))
+    })
+    if(random()<(now?.876:late?.403:.159)){
+      const x=pick(leftRight)*w*.291
+      box(x,h+1.056,-d*.37,.653,2.63,.571,now?'plaster':'roman',pick(washes))
+      box(x,h+2.352,-d*.37,.818,.141,.732,'roman',terra)
+    }
+    const n=Math.max(2,Math.round(w/(now?2.58:3.154)))
+    const door=shop?-w*.256:0
+    doorway(door,ground*.68,dye,shop)
+    if(shop){
+      const shopW=Math.max(1.716,w*.418),x=w*.174
+      front(x,1.515,.068,shopW+.303,2.106,timber,'timber')
+      front(x,1.512,.085,shopW,1.891,now?0x8f9caa:dark,now?'pane':'plain')
+      for(const s of leftRight)front(x+s*shopW*.184,1.512,.107,.067,1.904,now?cream:walnut,'timber')
+      box(x,.622,.186,shopW+.263,.159,.453,'timber',timber)
+      if(!now&&main){
+        // Low and high shelves, with different vessels on each frontage.
+        box(x,1.62,.192,shopW,.067,.353,'timber',timber)
+        const count=Math.floor(shopW/.573)
+        for(let i=0;i<count;i++){
+          const y=i%3===0?.711:1.658,bx=x+(i-(count-1)*.5)*.55
+          const h=.306+.265*(.5+.5*cos(i*5.123+w))
+          m.skin(bx,y,.254,[[.082,0],[.147,.46*h],[.061,.86*h],[.086,h],[.032,h]],'plaster',tiles[i%tiles.length],6)
+        }
+      }
+      if(open)shadeCloth(Math.min(w-.24,7.681),ground-.236,between(1.731,2.679),pick(fabrics))
+      if(random()<(main?.6:.249)){
+        if(now||random()<.439)market(x,1.022)
+        else{
+          for(const s of leftRight)jar(x+s*.512,.83,between(1.069,1.451),pick(tiles))
+          block(x,.845,1.58,.621);shade(x,.845,1.375,.736)
+        }
+      }
+    }else for(const s of leftRight)window(w*.292*s,1.74,1.047,1.366,dye,true,first)
+    for(let j=1;j<storeys;j++){
+      const y=ground+level*(j-.466)
+      for(let i=0;i<n;i++){
+        const x=w*((i+.5)/n-.5)
+        if(bay&&j===1&&Math.abs(x)<spread*.5+.571)continue
+        window(x,y,now?1.035:.988,now?1.684:1.364,random()<.59?dye:0,true,first&&j===1)
+      }
+    }
+    if(bay)projectingRoom(spread,ground,level,between(.955,1.288),wash,trim)
+    else if(porch)balcony(Math.min(w-.95,5.141),ground)
+    if(arcadeFront)arcade(w,ground)
+    if(!porch&&storeys>1&&!bay&&!first&&random()<(now?.081:.339))laundry(w*.737,ground+1.536)
+    if(random()<(main?.488:.19)){
+      const x=w*.5-.834
+      at(x,0,.529,0,()=>planter())
+      block(x,.529,.463,.441);shade(x,.529,.431,.463)
+    }
+    // Side streets and rear alleys remain fully walkable. A quieter facade
+    // uses the same window proportions as the frontage.
+    function side(w,entry){
+      const b=Math.max(2,Math.round(w/3.357))
+      if(entry){
+        front(0,1.195,.029,1.586,2.39,bone,'ashlar')
+        front(0,1.101,.043,1.34,2.202,dark)
+        front(0,1.059,.056,1.17,2.118,dye,'timber')
+        front(.361,1.13,.072,.066,.18,walnut)
+      }
+      for(let j=0;j<storeys;j++)for(let i=0;i<b;i++){
+        const x=w*((i+.5)/b-.5)
+        if(!j&&((entry&&Math.abs(x)<1.622)||(!entry&&i%2)))continue
+        window(x,j?ground+(j-.476)*level:1.921,.896,j?1.34:.959,dye,entry&&j===0)
+      }
+    }
+    at(0,0,-d,PI,()=>side(w,false))
+    if(endL)at(-w/2,0,-d*.5,-PI/2,()=>side(d,true))
+    if(endR)at(w/2,0,-d*.5,PI/2,()=>side(d,true))
+  }
   const spans=[[-126,-115.1],[-104.7,-90.5],[-78,-46],[-40,-7],[7,45],[51,87],[101,119],[124,141],[155,177],[189,212]]
   const runs=[[-70,-45.5],[-34.5,-8],[8,32],[39,75],[89,107],[113,131]]
   for(const [lo,hi] of spans){
