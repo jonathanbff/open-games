@@ -84,6 +84,27 @@ function build(scene,noise,facing){
   const v=(x,y,z)=>new T.Vector3(x,y,z),unit=new T.BoxGeometry()
   const point=v(),nn=new T.Matrix3()
   let xyz,norm,tint,surf,idx
+  function layer(start,end,fn){
+    xyz=[];norm=[];tint=[];surf=[];idx=[]
+    fn()
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+    g.setAttribute('normal',new T.Float32BufferAttribute(norm,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+    g.setAttribute('fabric',new T.Float32BufferAttribute(surf,1))
+    g.setIndex(idx);g.computeBoundingBox()
+    const plane=new T.Plane(v(0,-1,0),100)
+    const mesh=new T.Mesh(g,material(noise,plane,facing))
+    mesh.castShadow=true;mesh.receiveShadow=true;mesh.visible=false
+    scene.add(mesh)
+    // Coarsen the upper envelope in plan to frame the model from any bearing.
+    const silhouette=new Map()
+    for(let j=0;j<xyz.length;j+=3){
+      const x=xyz[j],y=xyz[j+1],z=xyz[j+2],key=Math.round(x*.252)*100+Math.round(z*.252)
+      if((silhouette.get(key)?.y??-100)<y)silhouette.set(key,{x,y,z})
+    }
+    groups.push({mesh,plane,start,end,t:0,min:g.boundingBox.min.y-.1,max:g.boundingBox.max.y+.2,envelope:[...silhouette.values()]})
+  }
   function at(x,y,z,yaw,fn){
     const prev=frame
     frame=frame.clone().multiply(new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z))
