@@ -202,3 +202,15 @@ Many scholars associate this mosaic with the Byzantine recovery of Constantinopl
 
 [Smarthistory · The Deësis mosaic in the south gallery](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305)
 
+### The imperial gifts
+
+11th–12th centuries · View 9 · Imperial donors
+
+Two imperial couples appear at the eastern end of the south gallery. In one panel, Constantine IX and Zoe offer a purse and a document to Christ. Look at the place occupied by the emperor. Scholars think an earlier version showed Romanos III, Zoe’s first husband. Mosaicists changed the portrait and inscription after her marriage to Constantine.
+
+In the second panel, John II Komnenos and Irene stand beside the Virgin and Child. The repeated gifts show how rulers wished their support of the church to be remembered.
+
+The digital panels follow the surviving compositions. Their faces, inscriptions and individual tesserae have been recreated. Consult the photographic references for the original lettering and details of the alterations.
+
+[Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305)
+
