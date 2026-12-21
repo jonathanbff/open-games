@@ -54,6 +54,13 @@ export function justinian(m,rich=true){
       box(0,h-.186*r,0,3.18*r,.39*r,3.18*r,silverwork,silver)
     })
   }
+  // Small warm glass cups for the oil. The "glass" id is reserved for windows.
+  function cup(x,y,z,size=1){
+    m.skin(x,y,z,[[.014,-.122],[.048,-.077],[.068,.025],[.095,.103]],'skin',0xf5aa56,8)
+    m.cyl(x,y+.025,z,.078,.052,silverwork,silver,.088,8,true)
+    m.cyl(x,y+.108,z,.073,.009,'fire',undefined,.073,8)
+    m.flare(x,y+.163,z,size)
+  }
 
   bema()
   screen()
