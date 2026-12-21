@@ -88,6 +88,25 @@ function openBook(showMap){
   guidebook.showModal()
   changePage(showMap)
 }
+function changePage(showMap){
+  mapPage=showMap
+  guidebook.classList.toggle('wide',!!showMap)
+  $('bookTitle').textContent=showMap===2?'Section':showMap?'Floor plan':'Commands'
+  $('charts').hidden=!showMap
+  $('charts').textContent=showMap===2?'Floor plan':'Section'
+  $('plan').hidden=$('location').hidden=showMap===2
+  $('sectionDrawing').hidden=showMap!==2
+  $('switchPage').textContent=showMap?'Commands':'Floor plan'
+  $('pages').hidden=!showMap;$('commands').hidden=showMap
+  query.value=''
+  if(showMap){
+    const p=player?.p||{x:0,y:0,z:39.27,yaw:0}
+    const level=p.y>6
+    point.setAttribute('transform','translate('+((level?1022:377)+p.x*7.22)+' '+(524+p.z*7.22)+') rotate('+(-p.yaw*180/Math.PI)+')')
+    $('location').textContent='Your position  ·  '+(p.angle!=null?'Ramp':level?'Gallery':'Ground floor')
+    $('dismiss').focus()
+  }else{filter();query.focus()}
+}
 const actions=[
   ...places.map(([name,,,,,,aliases],i)=>['Visit',name,aliases,()=>place(player,i),String(i+1)]),
   ...canticles.map(({name},i)=>['Listen',name,'chant '+(i+1)+' '+name,()=>sound.chant(i)]),
