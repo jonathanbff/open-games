@@ -85,6 +85,16 @@ function solve(a,b,relative,facing,L,M,tw=0) {
   b.quaternion.copy(a.quaternion).invert().multiply(q1)
 }
 
+function aimArm(arm,body,side,hand,fallen) {
+  // Grip requests are in actor coordinates, independent of chest twist.
+  const inv=q2.copy(body.quaternion).invert()
+  origin.copy(arm.upper.position)
+  end.copy(hand).applyQuaternion(inv).sub(origin)
+  bind.set(side*.71,-.842+1.06*fallen,.593).applyQuaternion(inv)
+  solve(arm.upper,arm.arm,end,bind,.32,.353,side*.04)
+  hand.copy(origin).add(first).add(last).applyQuaternion(body.quaternion).add(body.position)
+  arm.lift=max(0,first.z/.32)
+}
 
 
 
