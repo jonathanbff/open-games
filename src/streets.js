@@ -92,6 +92,32 @@ export function streets(m,year){
     for(const s of leftRight)rod([w*.492*s,y-.062,.012],[w*.492*s,y-.574,d+.088],.037,now?'iron':'timber',walnut,5)
   }
 
+  // A shallow recess is modeled in layers. The sill and open shutters break
+  // the facade silhouette while the far elevations use fewer, flat reveals.
+  function window(x,y,w,h,dye,detail,arched=false){
+    const trim=now?cream:first?bone:walnut,frame=now?'timber':first?'ashlar':'timber'
+    if(detail)front(x,y,.023,w+.29,h+.261,dark)
+    front(x,y,.043,w+.222,h+.19,trim,frame)
+    front(x,y,.061,w,h,now?0xa3c6d2:0x54605c,'pane')
+    if(!detail)return
+    front(x,y,.076,.059,h,trim,frame)
+    front(x,y+h*.154,.078,w,.05,trim,frame)
+    if(now)front(x,y-h*.19,.079,w,.042,trim,frame)
+    const sill=y-h*.5-.092
+    face(1,3,(u,v,i,j)=>[x+(w+.387)*(u-.5),sill+(j<2?-.065:.065),j===1||j===2?.263:0],'ashlar',chalk)
+    if(arched){
+      const a=y+h*.5
+      for(const [b,c] of [[.136,bone],[0,0x32312c]]){
+        face(6,1,(u,v)=>[x+(w/2+b)*cos(u*PI),a+(w*.391+b)*sin(u*PI)*v,.11-b*.31],b?'ashlar':'plain',c)
+      }
+      front(x,a,.121,w,.089,bone)
+    }else if(dye){
+      for(const s of leftRight)at(x+s*(w/2+.102),y,.099,-s*.29,()=>{
+        front(w*.224*s,0,.008,w*.448,h,dye,'timber')
+        for(const t of leftRight)front(w*.224*s,h*.342*t,.039,w*.403,.079,walnut,'timber')
+      })
+    }else front(x,y+h*.5+.12,.096,w+.41,.129,trim,frame)
+  }
 
 
 
