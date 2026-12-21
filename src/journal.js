@@ -80,4 +80,174 @@ function caption(stop) {
   return 'View from the reconstruction'
 }
 
+export function createJournal({ visit, close, notify, compare: openLens }) {
+  let storage
+  try { storage = window.localStorage } catch { /* session only */ }
+  const record = createRecord(storage)
+  window.addEventListener('blur', record.pause)
+  let walk = walks[1], index = 0, lastVisit = null
+  const selected = new Map()
+  const dialog = document.createElement('dialog')
+  dialog.id = 'fieldJournal'
+  dialog.setAttribute('aria-labelledby', 'journalTitle')
+  dialog.innerHTML = `
+    <div class="fj-head">
+      <h2 id="journalTitle">${icon('M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20')}Field journal</h2>
+      <div class="fj-walks" role="group" aria-label="Choose a walk">
+        ${walks.map(w=>`<button data-walk="${w.id}" aria-label="${w.label} · ${w.title}">${w.label}</button>`).join('')}
+      </div>
+      <button id="journalClose" aria-label="Close field journal" title="Close · Esc">${icon('M5 5L19 19M5 19L19 5')}</button>
+    </div>
+    <div class="fj-index">
+      <div class="fj-intro"><span class="fj-label" id="journalCount"></span><h3 id="journalWalk"></h3></div>
+      <div id="journalStops" role="group" aria-label="Walk stops"></div>
+      <div class="fj-key">Pause at a view to mark it here.</div>
+    </div>
+    <div class="fj-sheet" tabindex="0" role="region" aria-labelledby="journalHeading">
+      <div class="fj-illustration"></div>
+      <div class="fj-body">
+        <div class="fj-line"><span class="fj-label" id="journalLocation"></span><button id="journalCompare"></button></div>
+        <h3 id="journalHeading" aria-live="polite"></h3>
+        <p id="journalPrompt"></p>
+        <p id="journalEvidence"></p>
+        <button id="journalLens" disabled>Compare this view across eras ${arrow}</button>
+        <details id="journalReferences">
+          <summary>Sources &amp; further reading</summary>
+          <div></div>
+        </details>
+      </div>
+    </div>
+    <div class="fj-save">
+      <button id="journalAlerts" aria-pressed="false" title="Show a brief message when you discover a view"><span aria-hidden="true"></span>Discovery alerts</button>
+      <span id="journalSave"></span>
+    </div>
+    <div class="fj-nav">
+      <button id="journalPrev" aria-label="Previous stop" title="Previous stop · ←">${arrow}</button>
+      <span id="journalPage"></span>
+      <button id="journalNext" aria-label="Next stop" title="Next stop · →">${arrow}</button>
+      <button id="journalVisit">Visit this stop ${arrow}</button>
+    </div>`
+  document.body.append(dialog)
+  const find = selector => dialog.querySelector(selector)
+  const tabs = [...dialog.querySelectorAll('[data-walk]')]
+  const sheet = find('.fj-sheet'), list = find('#journalStops')
+  function updateAlerts() {
+    find('#journalAlerts').setAttribute('aria-pressed', record.alerts)
+    find('#journalSave').textContent = record.local ? 'Visits saved on this device' : 'Visits kept for this session'
+  }
+  function show(nextIndex, focusStop = false) {
+    index = (nextIndex + walk.stops.length) % walk.stops.length
+    selected.set(walk.id, index)
+    const stop = walk.stops[index]
+    const known = record.visited.has(stop.id)
+    tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.walk === walk.id))
+    find('#journalWalk').textContent = walk.title
+    const visited = walk.stops.filter(s => record.visited.has(s.id)).length
+    find('#journalCount').textContent = `Walk ${count(walks.indexOf(walk) + 1)}  ·  ${visited} of ${walk.stops.length} visited`
+    list.innerHTML = walk.stops.map((s,i) => `
+      <button data-stop="${s.id}" aria-current="${i === index ? 'step' : 'false'}"
+        data-visited="${record.visited.has(s.id)}" aria-label="${i+1}. ${s.title}${record.visited.has(s.id)?', visited':''}">
+        <span>${count(i+1)}</span>${s.title}
+      </button>`).join('')
+    const active = list.children[index]
+    if (focusStop) active.focus({preventScroll:true})
+    active.scrollIntoView({block:'nearest',inline:'center'})
+    const plate = find('.fj-illustration')
+    plate.dataset.plate = stop.plate
+    plate.innerHTML = artwork(stop) + `<span>${caption(stop)}</span>`
+    const image = plate.querySelector('img')
+    if (image) image.src = plateSource(stop)
+    const place = stop.place[7]?.location ?? stop.place[0]
+    const mode = stop.style ? (walk.year === 537 ? ' · Furnished' : ' · Imagined liturgy') : ''
+    find('#journalLocation').textContent = (walk.year === 2026 ? 'Today' : walk.year) + ' · ' + place + mode
+    find('#journalLens').hidden = stop.city || !openLens
+    find('#journalLens').onclick = () => openLens(stop)
+    find('#journalHeading').textContent = stop.title
+    find('#journalPrompt').textContent = stop.prompt
+    find('#journalEvidence').textContent = stop.evidence
+    const pair = stops.find(s => s !== stop && s.note === stop.note)
+    const compare = find('#journalCompare')
+    compare.hidden = !pair
+    if (pair) {
+      compare.textContent = 'Compare ' + (pair.year === 2026 ? 'today' : pair.year)
+      compare.onclick = () => selectWalk(pair.walk, pair)
+    }
+    const refs = find('#journalReferences')
+    refs.open = false
+    const keys = stop.extraSource ? [stop.extraSource,...stop.note.sources] : stop.note.sources
+    refs.querySelector('div').replaceChildren(...keys.map(key => {
+      const {title, url} = sources[key]
+      const link = document.createElement('a')
+      link.href = url
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.textContent = title + ' ↗'
+      return link
+    }))
+    find('#journalPage').textContent = count(index + 1) + ' / ' + count(walk.stops.length)
+    find('#journalVisit').innerHTML = (known ? 'Revisit' : 'Visit this stop') + arrow
+    sheet.scrollTop = 0
+  }
+  function selectWalk(id, stop) {
+    walk = walks.find(w => w.id === id)
+    show(stop ? walk.stops.indexOf(stop) : selected.get(id) ?? 0)
+  }
+  function dismiss() {
+    if (dialog.open) dialog.close()
+  }
+  function leave() { dismiss(); close() }
+  tabs.forEach(b => b.onclick = () => selectWalk(b.dataset.walk))
+  list.onclick = e => {
+    const button = e.target.closest('[data-stop]')
+    if (button) show(walk.stops.findIndex(s => s.id === button.dataset.stop), true)
+  }
+  find('#journalAlerts').onclick = () => { record.toggleAlerts(); updateAlerts() }
+  find('#journalClose').onclick = leave
+  find('#journalPrev').onclick = () => show(index - 1)
+  find('#journalNext').onclick = () => show(index + 1)
+  find('#journalVisit').onclick = () => {
+    lastVisit = walk.stops[index]
+    dismiss()
+    visit(lastVisit.year, lastVisit.place, lastVisit.style)
+  }
+  find('#journalReferences').ontoggle = e => {
+    if (e.target.open) e.target.scrollIntoView({block:'nearest'})
+  }
+  dialog.oncancel = e => { e.preventDefault(); leave() }
+  dialog.onkeydown = e => {
+    e.stopPropagation()
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Escape' || e.shiftKey && e.code === 'KeyJ') {
+      e.preventDefault()
+      if (!e.repeat) leave()
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      show(index + (e.key === 'ArrowLeft' ? -1 : 1), list.contains(e.target))
+    }
+  }
+
+  return {
+    ready() { find('#journalLens').disabled = false },
+    open(year, player) {
+      record.pause()
+      if (!dialog.open) dialog.showModal()
+      const p = player?.p
+      const nearby = nearStop(year, p) ?? (!p && lastVisit?.year === year ? lastVisit : null)
+      const id = nearby?.walk ?? (year === 2026 ? 'today' : year === 537 ? '537' : p && outdoor(p) ? 'city' : '1453')
+      selectWalk(id, nearby)
+      updateAlerts()
+      find('#journalVisit').focus({preventScroll:true})
+    },
+    sample(year, player, furnished = true) {
+      if (!player || dialog.open) return
+      const stop = record.sample(year, player.p, furnished, performance.now())
+      if (stop && record.alerts) {
+        const shortcut = matchMedia('(pointer:coarse)').matches ? '' : ' · Shift + J'
+        notify?.('Field journal · ' + stop.title + shortcut, 3)
+      }
+    },
+    isOpen: () => dialog.open,
+    dismiss
+  }
+}
 
