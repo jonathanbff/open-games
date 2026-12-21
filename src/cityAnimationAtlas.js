@@ -253,5 +253,22 @@ function rampart(b,path,full){
     }
   })
 }
+function conduit(b){
+  // A continuous watercourse above a stepped valley. The piers descend to
+  // the hillside and the upper channel follows a shallow grade.
+  const y=83
+  trace(valens,18,(x,z,a,d,f,i)=>{
+    b.origin(x,z,y-f*2,a,f*.58)
+    b.box(cream,0,-3,0,d+.25,3,8)
+    b.box(water,0,-.1,0,d+.25,.4,3)
+    b.box(stone,0,-74,0,d*.29,74,6)
+    for(let j=0;j<2;j++){
+      b.box(stone,0,-3-j*15,0,d+.3,1.8,7.6)
+      for(const side of both)for(let k=0;k<3;k++){
+        b.box(cream,side*(.18*d+k*1.75),-7-j*15+k*1.52,0,2.6,4-k*1.4,6)
+      }
+    }
+  })
+}
 const seen=new Set()
 
