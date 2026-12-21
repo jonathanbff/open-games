@@ -36,6 +36,41 @@ export const walks = [
         { style: true })
     ]
   },
+  {
+    id: '1453', year: 1453, label: '1453', title: 'The last morning',
+    stops: [
+      stop('door', 'The bow at the door', 'lunette',
+        'Above the tallest door, a crowned man bows before Christ. Imagine an emperor pausing under this image and making the same gesture.',
+        'The Book of Ceremonies records the act of reverence. No inscription names the kneeling emperor. Leo VI is one possible identification.',
+        { place: special.door, caption: 'Reconstructed mosaic', radius: 4.6 }),
+      stop('refuge', 'A place of shelter', 'plan',
+        'Look back at the door you came through. How would this room sound if the galleries and the space between the columns filled with people?',
+        'Doukas describes families seeking shelter here. He wrote later and was outside the city during the siege. Individual faces and movements are imagined.'),
+      stop('icons', 'A quiet prayer', 'portable',
+        'Follow the Virgin’s hand toward her child. Here you can light a candle and pray. Listen for the last syllable to fade beneath the dome.',
+        'The gesture belongs to a Byzantine image type called the Hodegetria. The panels and their positions are invented. The prayer uses modern Greek pronunciation.',
+        { place: special.icons, style: true, caption: 'Imagined icon panels' }),
+      stop('stone', 'The interrupted line', 'inlay',
+        'At the edge of the colored square, follow a green band of marble across the floor. What would the line do if the square disappeared?',
+        'The Omphalion cuts across one band on the real pavement. The interruption suggests that craftspeople added the inlay later. Its date remains open.',
+        { caption: 'Reconstructed stone patterns' }),
+      stop('apse', 'A face in the gold', 'icons',
+        'Above the eastern windows, find the child on the Virgin’s lap. Step backward to see how the curve of the apse holds both figures in view.',
+        'Scholars connect the mosaic with a sermon preached in 867. Whether a similar image had occupied this surface before Iconoclasm remains uncertain.',
+        { place: special.apse, caption: 'Reconstructed mosaic detail' }),
+      stop('gallery', 'The winding ascent', 'plan',
+        'Follow the ramp upward from the entrance hall. When the climb ends, turn toward the sanctuary and see which arches the balustrade hides.',
+        'The church originally had four corner ramps. This route condenses the ascent into a single winding climb with an estimated slope.'),
+      stop('deesis', 'A plea for mercy', 'deesis',
+        'The Virgin and John turn inward. Christ looks straight at you. Move close enough to see how a few pieces of glass shape the shadows under the eyes.',
+        'The Deësis is often linked to 1261. Its date is debated and much of the lower image has vanished. Compare this reconstruction with the surviving mosaic.',
+        { caption: 'Reconstruction of the Deësis' }),
+      stop('donors', 'Two imperial gifts', 'donors',
+        'Find the purse and the document in the panel of Constantine IX and Zoe. Compare their gifts with those of John II and Irene nearby.',
+        'Scholars think an earlier husband of Zoe once occupied Constantine’s place. Mosaicists could change both a ruler’s face and the name beside it.',
+        { caption: 'Reconstructed donor portraits' })
+    ]
+  },
 ]
 
 export const stops = walks.flatMap(walk => walk.stops.map(item => {
