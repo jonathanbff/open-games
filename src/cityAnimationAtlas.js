@@ -320,5 +320,23 @@ function basilica(b,second){
     b.box(gold,-59,31,0,1.23,1.23,6)
   }
 }
+function cistern(b){
+  // The reservoir is exposed only for the cutaway chapter. Its twelve
+  // rows of twenty-eight columns are visible through the open ceiling.
+  b.origin(-193,-4,34,-.54)
+  b.box(stone,0,-4,0,157,5,83)
+  b.box(water,0,1,0,151,1,77)
+  for(const s of both){
+    b.box(stone,0,0,s*39,156,12,3)
+    b.box(stone,s*76,0,0,4,12,78)
+  }
+  for(let i=0;i<28;i++){
+    b.delay=i*.019
+    for(let j=0;j<12;j++){
+      b.round(cream,(i-13.5)*5.3,1,(j-5.5)*6,1,11)
+      b.box(chalk,(i-13.5)*5.3,12,(j-5.5)*6,2.7,1.1,2.7)
+    }
+  }
+}
 const seen=new Set()
 
