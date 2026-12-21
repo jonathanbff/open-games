@@ -114,6 +114,44 @@ function fail(error){
   $('loading').hidden=false
   $('loadText').textContent='Unable to enter. Open the full game with WebGL 2 enabled.'
 }
+function enter(index,guided=false){
+  ready=false
+  clearTimeout(curtain)
+  $('loadText').textContent=lands[index].name
+  $('loading').hidden=false
+  $('loading').classList.remove('ready')
+  overlay()
+  audio.reset()
+  soundscape=null
+  scale=1
+  hideUI(false)
+  $('bottom').className=''
+  $('announcement').classList.remove('show')
+  lastLook=-5
+  started=auto=capture=false
+  dragX=dragY=noticeUntil=0
+  // Let the previous image fade before allocating the next region.
+  setTimeout(()=>{
+    try{
+      world.enter(index)
+      resize()
+      $('location').textContent=$('endPlace').textContent=land().name
+      $('result').textContent=land().result
+      $('action').textContent=land().action
+      $('objective').textContent=land().goal+'.'
+      $('next').textContent=lands[(index+1)%3].name
+      for(let i=0;i<3;i++)$('place'+i).setAttribute('aria-current',String(index===i))
+      $('follow').textContent='Guided walk'
+      $('follow').setAttribute('aria-label','Guided walk')
+      $('follow').setAttribute('aria-pressed','false')
+      world.step(1/60)
+      world.draw()
+      if(guided)setGuide(true)
+      if(audio.ctx)soundscape=atmosphere(audio,index)
+      present()
+    }catch(e){fail(e)}
+  },world.route?510:0)
+}
 function light(){
   if(world.light())audio.chime(world.index+1)
 }
