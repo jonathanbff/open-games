@@ -110,6 +110,20 @@ function build(scene,noise,facing){
     frame=frame.clone().multiply(new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z))
     fn();frame=prev
   }
+  function put(g,c,k,x=0,y=0,z=0,w=1,h=1,d=1,q=null){
+    const m=frame.clone().multiply(new T.Matrix4().compose(v(x,y,z),q||new T.Quaternion(),v(w,h,d)))
+    nn.getNormalMatrix(m)
+    const offset=xyz.length/3,p=g.attributes.position,n=g.attributes.normal
+    if(!colors.has(c))colors.set(c,new T.Color(c))
+    const col=colors.get(c),value=1+(rand()-.5)*(k===BRICK?.142:.061)
+    for(let i=0;i<p.count;i++){
+      point.fromBufferAttribute(p,i).applyMatrix4(m);xyz.push(point.x,point.y,point.z)
+      point.fromBufferAttribute(n,i).applyMatrix3(nn).normalize();norm.push(point.x,point.y,point.z)
+      tint.push(col.r*value,col.g*value,col.b*value);surf.push(k)
+    }
+    if(g.index)for(const i of g.index.array)idx.push(offset+i)
+    else for(let i=0;i<p.count;i++)idx.push(i+offset)
+  }
   function box(x,y,z,w,h,d,c=cream,k=STONE,q=null){put(unit,c,k,x,y,z,w,h,d,q)}
   function cornice(w,d,y,c=cream){
     box(0,y-.31,0,w+.28,.26,d+.28,c)
