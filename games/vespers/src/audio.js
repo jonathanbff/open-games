@@ -232,7 +232,8 @@ export class AbbeyAudio {
     this.playerBus=route(.94,.39);
     this.guideBus=filter(c,route(.62,.83),'lowpass',3170);
     this.bellBus=route(.64,.83);
-    this.voices=filter(c,route(.32,.84),'lowpass',2920);
+    this.choirBus=route(.32,.84);
+    this.voices=filter(c,this.choirBus,'lowpass',2920);
     this.boots=Array.from({length:7},()=>boot(c));
     this.rings=Array.from({length:5},()=>mail(c));
     air(c,lowCut);
