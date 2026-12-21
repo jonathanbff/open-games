@@ -395,6 +395,42 @@ export function hippodrome(m,year){
       for(const h of [.325,.995,1.148])box(0,h,w/2,w+.08,.052,.066,'iron',iron)
     }))
   }
+  function spina(){
+    const members=[[-27,6.14,theodosius],[9.25,2.26,spindle],[45.5,5.1,masonry]]
+    for(const [x,w,build] of members){
+      at(x,0,0,0,build)
+      stop(x,0,present?w+2:w,present?w+2:w)
+      if(present)fence(x,w+2)
+    }
+    if(present)return
+    if(early){
+      for(const s of both){
+        const x=s*43
+        box(x,.31,0,77,.62,3.62,cut,cream)
+        box(x,.692,0,77.45,.16,3.78,stone,iv)
+        stop(x,0,77.45,3.78)
+        for(const z of both){
+          box(x,.397,z*1.836,77,.31,.069,'purple',white)
+          for(let j=-9;j<=9;j++)box(x+j*4,.406,z*1.888,.253,.247,.049,'brass',gilt,[0,0,.785])
+        }
+        const X=83*s
+        stop(X,0,5.66,5.66)
+        cyl(X,.644,0,2.82,1.288,cut,cream,2.61,24)
+        cyl(X,1.397,0,2.77,.225,stone,iv,2.78,24)
+        at(X,1.51,0,0,()=>around(3,()=>{
+          cyl(0,2.265,1.341,.61,4.53,'metal',bronze,.144,10)
+          cyl(0,.143,1.341,.77,.286,stone,iv,.74,10)
+          orb(0,4.776,1.341,.297,.297,.297,'brass',gilt,8)
+        }))
+      }
+    }else{
+      for(const [x,d] of [[-56,23],[-14,9],[28,15],[67,14]]){
+        box(x,.247,0,d,.494,2.78,rock,grey)
+        stop(x,0,d,2.78)
+        for(let j=0;j<d*.49;j++)box(x-d*.5+1+j*2,.63,0,1.94,.24+.16*r(),2.77,cut,pale)
+      }
+    }
+  }
 
 
 
