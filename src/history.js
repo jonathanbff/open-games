@@ -122,6 +122,11 @@ export const eras = [
     body: 'Two churches had already stood on this site. The first opened in 360 and burned in 404. Its successor, dedicated in 415, fell to fire during the Nika revolt of 532. Justinian commissioned a new cathedral almost immediately. The model begins with its footprint. Remains of the earlier entrance still lie west of the building.',
     sources: ['met','fabric']
   },
+  {
+    year: '532–537', title: 'Four great piers',
+    body: 'Anthemios of Tralles and Isidore of Miletus set out four massive piers around a central square. Trace their positions against the slender columns that divide the nave from the side aisles. Those columns carry arcades and galleries. The main dome relies on the much heavier piers. This stage isolates their arrangement during construction.',
+    sources: ['fabric','paul']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
