@@ -339,6 +339,18 @@ function loop(now){
   measure?.after()
   frameHandle=requestAnimationFrame(loop)
 }
+async function prepare(){
+  game=await create()
+  player=walker(game.m,game.camera,sound)
+  if(quality!=='auto')game.light.resize(quality)
+  player.step(0)
+  game.light.draw(0,.01)
+  if(import.meta.env.DEV&&new URLSearchParams(location.search).has('survey')){
+    const {survey}=await import('../checks/survey.js')
+    measure=survey(game,player,sound)
+  }
+  ready=true;if(wanted)launch()
+}
 prepare().catch(err=>{
   console.error(err);failed=true;wanted=false;sound.pause()
   if(document.pointerLockElement)document.exitPointerLock()
