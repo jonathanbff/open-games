@@ -57,6 +57,10 @@ function vessel(m,x,y,z,h,c,style=0){
   }
 }
 
+function loaf(m,x,y,z,r){
+  m.skin(x,y,z,[[0,0],[r,.014],[.934*r,.054],[r*.665,.08],[0,.092]],'plaster',0xcd8f4b,8)
+  for(const s of sides)m.surface(1,3,(u,v)=>[x+s*.046+.013*(u-.5),y+.091-.017*Math.abs(v-.5),z+r*(v-.5)],'plain',0x96572c)
+}
 
 
 
