@@ -1,0 +1,72 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {shrines} from './devotion.js'
+import {taperPose,PRAYER,WAX} from './offering.js'
+
+const beeswax=`
+varying vec3 xyz,norm,toEye;
+uniform float time,daylight,oilLevel,burning,height;
+void main(){
+ vec3 n=normalize(norm),v=normalize(toEye);
+ float h=height-xyz.y,base=xyz.y;
+ float a=atan(xyz.x,xyz.z);
+ float layers=sin(h*1543.+.86*sin(h*293.+a*3.)+.43*sin(a*6.));
+ float grain=fract(sin(dot(floor(2300.*xyz),vec3(.347,4.75,7.351)))*23457.);
+ float f=.96+.043*sin(time*9.5)+.036*sin(time*14.);
+ vec3 gold=mix(vec3(.477,.214,.048),vec3(.99,.625,.21),.62+.05*layers+.09*grain);
+ vec3 l=normalize(vec3(-.67,.55,-.47));
+ float side=.61+.39*dot(n,l),spec=pow(max(0.,dot(n,normalize(l+v))),18.);
+ float rim=pow(1.-max(0.,dot(n,v)),3.);
+ vec3 color=gold*(vec3(.122,.164,.232)*daylight+vec3(.72,.452,.213)*oilLevel*side);
+ color+=vec3(.92,.39,.101)*oilLevel*(spec*.28+rim*.12);
+ // A small pool of softened wax around the wick and longer red scatter below.
+ float heat=burning*f*oilLevel;
+ color+=vec3(2.5,.65,.051)*heat*exp(-max(0.,h)*49.);
+ color+=vec3(2.6,1.43,.37)*heat*exp(-abs(h)*260.);
+ color*=.58+.42*smoothstep(.002,.034,base);
+ gl_FragColor=vec4(color,1.);
+}`
+const waxVertex=`
+varying vec3 xyz,norm,toEye;
+void main(){
+ xyz=position;norm=mat3(modelMatrix)*normal;vec4 wp=modelMatrix*vec4(position,1.);
+ toEye=cameraPosition-wp.xyz;
+ gl_Position=projectionMatrix*viewMatrix*wp;
+}`
+const flameVertex=`
+uniform float time,seed,burning,drift;
+varying vec2 v;
+void main(){
+  float t=time+seed;
+  float beat=1.+.079*sin(t*10.7)+.07*sin(t*19.2)+.04*sin(t*35.);
+  v=position.xy;
+  vec4 eye=modelViewMatrix*vec4(0.,0.,0.,1.);
+  float s=.6+.4*burning;
+  eye.xy+=vec2(v.x*.2,v.y*.2+.021*beat)*s;
+  gl_Position=projectionMatrix*eye;
+}`
+const flameFrag=`
+uniform float time,seed,burning,oilLevel,drift;
+varying vec2 v;
+void main(){
+ float t=time+seed;
+ float beat=.98+.066*sin(t*10.7)+.064*sin(t*19.2)+.035*sin(t*35.);
+ vec2 p=v;
+ p.y=p.y/beat+.108;
+ float r=length(v);
+ float bend=.016*sin(t*7.1)+.012*sin(t*13.5)+drift*.043;
+ p.x-=bend*smoothstep(.008,.226,p.y);
+ float height=clamp(p.y/.245,0.,1.);
+ float width=.043*pow(1.-height,.72)*smoothstep(-.019,.049,p.y);
+ float aa=max(.002,fwidth(p.x));
+ float body=(1.-smoothstep(width-aa,width+aa,abs(p.x)))*smoothstep(-.012,.017,p.y)*(1.-smoothstep(.202,.253,p.y));
+ float inner=1.-smoothstep(.001,.024,length(vec2(p.x,(p.y-.078)*.39)));
+ float halo=max(0.,.0053/(.0034+r*r)-.02095);
+ vec3 color=vec3(1.,.26,.025)*halo*.48+body*(vec3(6.9,2.03,.17)+vec3(13.,8.,2.16)*inner);
+ color+=vec3(.084,.21,.84)*body*(1.-smoothstep(.015,.052,p.y));
+ gl_FragColor=vec4(color*burning*oilLevel*beat,1.);
+}`
+const v=(...p)=>new T.Vector3(...p)
+const glowGeometry=new T.PlaneGeometry(1,1)
+
+
