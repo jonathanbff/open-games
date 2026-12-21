@@ -17,6 +17,34 @@ function brow(m,x,y,r,rise,z,c,thick=.13){
   for(const s of sides)m.panel(x+s*(r+.047),y,z+.017,.237,.116,'ashlar',bone)
 }
 
+function entrance(m,x,h,w,tone,rich){
+  const z=-.233
+  // Split planks sit behind the front plane and the stone threshold.
+  m.panel(x,h*.5,z-.012,w,h,'plain',soot)
+  for(const s of sides){
+    const post=x+s*(w/2+.085)
+    m.box(post,h/2,.017,.163,h,.143,'ashlar',bone)
+    const mid=x+s*w/4
+    m.panel(mid,h*.5,z,w*.49,h,'timber',tone)
+    for(const y of [.41,h-.327]){
+      m.panel(mid,y,z+.021,w*.476,.083,'iron',iron)
+      if(rich)for(const t of sides)m.panel(mid+t*w*.17,y,z+.025,.031,.033,'brass',bronze)
+    }
+    if(rich){
+      m.panel(mid,1.18,z+.008,.009,h*.84,'plain',soot)
+      m.panel(post,.247,.095,.204,.424,'masonry',0xbba48c)
+    }
+  }
+  m.box(x,h+.08,.032,w+.57,.154,.273,'ashlar',chalk)
+  m.box(x,.082,-.037,w+.308,.164,.57,'ashlar',bone)
+  m.panel(x+.131,1.197,z+.026,.119,.181,'iron',iron)
+  m.surface(10,1,(u,v)=>[x+.131+(.063+.022*v)*cos(TAU*u),1.144+(.076+.022*v)*sin(TAU*u),z+.056+.02*cos(u*TAU)],'brass',bronze)
+  if(rich){
+    brow(m,x,h+.154,w*.55,.442,.061,brick)
+    m.panel(x,h+.318,.055,.045,.245,'iron',0xb4a387)
+    m.panel(x,h+.353,.06,.201,.041,'iron',0xb4a387)
+  }
+}
 
 
 
