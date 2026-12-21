@@ -151,6 +151,31 @@ test('the thrust bypasses a nearer off-axis opponent while a lateral cut stops o
   }
 })
 
+test('preparation holds until release, adds force and can be cancelled by guarding', () => {
+  const quick = duel()
+  quick.game.step(dt, { line: 'right', attack: true })
+  until(quick.game, () => quick.foe.hp < quick.foe.maxHp)
+  const { game, p, foe, events } = duel()
+  run(game, .8, { line: 'right', charge: true })
+  assert.equal(p.action, 'prepare')
+  assert.equal(p.charge, 1)
+  assert.equal(foe.hp, foe.maxHp)
+  assert.ok(!events.includes('swing'))
+  game.step(dt)
+  assert.equal(p.action, 'attack')
+  assert.equal(p.line, 'right')
+  until(game, () => p.action === 'idle')
+  assert.ok(foe.hp < quick.foe.hp)
+  assert.equal(events.filter(e => e === 'swing').length, 1)
+
+  const cancel = duel()
+  run(cancel.game, .32, { charge: true, line: 'high' })
+  cancel.game.step(dt, { block: true })
+  assert.equal(cancel.p.action, 'block')
+  run(cancel.game, 1)
+  assert.equal(cancel.foe.hp, cancel.foe.maxHp)
+  assert.ok(!cancel.events.includes('swing'))
+})
 
 
 
