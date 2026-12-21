@@ -4,7 +4,7 @@ The game blends retargeted poses from 14 [CMU body recordings](REFERENCES.md#bod
 
 ## What comes from capture
 
-The recordings supply body movement for walking, running, stepping, swordplay, defense, reactions, reaching, drinking and falling. The three strikes use separate swordplay takes. The overhead finish adapts a two-handed motion to the knight’s weapon arm, leaving the other arm available for the shield.
+The recordings supply body movement for walking, running, stepping, swordplay, defense, reactions, reaching, drinking and falling. The three cuts use separate swordplay takes. The overhead finish adapts a two-handed motion to the knight’s weapon arm, leaving the other arm available for the shield. The low thrust uses a mirrored reaching motion from take 144_22, frames 1244–1396.
 
 The game infers the sword and shield poses from the body. Their exact paths were not recorded. Foot placement uses inverse kinematics to adapt the legs to the ground and the distance traveled. The simulation determines movement through the courtyard, collisions, attack timing and damage. Cloth motion and spell effects are procedural.
 
@@ -17,9 +17,14 @@ Each successful shield block interrupts the attacker’s follow-through. The fig
 | Forward walk and run | 1.65 m/s and 3.75 m/s at full speed |
 | Turning | Up to 3.45 radians per second |
 | Quickstep | 1.65 m over 0.68 seconds on clear ground |
-| Forehand, return and overhead | 0.78, 0.84 and 1.06 seconds respectively |
+| Forehand, return and overhead | 0.54, 0.57 and 0.73 seconds respectively |
+| Thrust and full draw | 0.48 seconds for the thrust, up to 0.40 seconds to draw |
+| Contact | 44% of the player's action, 64% for enemies |
+| Guard during recovery | Available from 57% of a cut. A new strike waits until at least 86% |
+| Parry and riposte | 0.24 seconds to parry, 0.82 seconds for the return |
+| Opposite-line counter | Final 0.19 seconds before contact with at least 18 stamina |
 
-These values come from `src/crown/simulation.js`. The simulation advances in 60 steps per second. The renderer interpolates between updates. The camera uses a fixed field of view during gameplay.
+These values come from `src/crown/simulation.js`. The simulation advances in 60 steps per second. The renderer interpolates between updates. Press X for an eye-level view. The camera stays level during cuts.
 
 ## Rebuild the pose data
 
@@ -33,3 +38,7 @@ The release archive includes the derived poses. Playing the game requires no dow
 ## Visual review
 
 Check the knight at normal speed. Follow one boot and the belt buckle through a stop and a sidestep. Then hold the attack button for three strikes and watch the weapon hand through each recovery. Try guarding during an exchange and check the shield rim against the vest. The [visual references](REFERENCES.md#visual-references) give additional comparisons.
+
+## Record the sparring sequence
+
+Run `node tools/build-crown-film.mjs --duel` and open `dist/crown-film.html` in a browser that supports WebCodecs H.264. Save the resulting recording and pass its path to `sh tools/crown-mp4.sh /path/to/Ashen-Crown-Duel.vrec`. FFmpeg and FFprobe must be on the path. The recorder runs four fixed input sequences in `tools/duel-film.js` through the actual practice simulation at 60 Hz with the game sound mix. The film hides the controls and adds chapter captions.
