@@ -85,5 +85,101 @@ function heavens(scene,uniforms) {
   return mesh
 }
 
+function mountains(scene,uniforms,noise,random) {
+  const crags = new T.ShaderMaterial({
+    uniforms, side:T.DoubleSide,
+    vertexShader:`
+      varying vec3 pos,up;
+      varying vec2 zone;
+      void main(){
+        pos=position;up=normal;zone=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+      }`,
+    fragmentShader:`
+      ${common}
+      varying vec3 pos,up;
+      varying vec2 zone;
+      void main(){
+        vec3 n=normalize(up),eye=normalize(pos-cameraPosition);
+        float sunward=max(0.,dot(eye,daystar));
+        float d=length(pos-cameraPosition);
+        vec2 q=vec2(pos.x+.61*pos.z,pos.y+.13*pos.x-.25*pos.z);
+        float rock=fbm(q*vec2(.68,1.46));
+        float seam=fbm(q*vec2(.112,.26)+rock*.38);
+        vec3 detail=normalize(n+vec3(rock-.5,.19*(seam-.5),.3*(rock-.5)));
+        float ice=smoothstep(.31,.68,detail.y + .76*(seam-.52)+.56*(rock-.49)+.0014*pos.y);
+        float edge=clamp(zone.y*.72+.35,0.,1.);
+        float angle=max(dot(detail,normalize(vec3(.97,.28,-.16))),0.);
+        float light=smoothstep(.025,.52,angle)*edge;
+        vec3 slate=mix(vec3(.031,.044,.078),vec3(.19,.21,.27),seam)*(.37+.83*rock);
+        vec3 snow=vec3(.28,.40,.64)*(.54+.57*rock+.18*detail.y);
+        vec3 litSnow=vec3(1.94,.83,.53)*(.74+.38*rock);
+        vec3 color=mix(slate*(1.+light*vec3(2.8,1.47,.81)),mix(snow,litSnow,light),ice);
+        float haze=1.-exp(-.00265*d);
+        float valley=(1.-smoothstep(-20.,17.+zone.x*.14,pos.y+10.*(seam-.5)));
+        haze=clamp(haze*.81+valley*.66,0.,.94);
+        vec3 fog=mix(vec3(.31,.375,.56),vec3(.91,.52,.49),sunward*sunward*sunward);
+        color=mix(color,fog,haze);
+        color+=vec3(1.62,.66,.21)*exp(-8.5*distance(daystar,eye))*min(1.,d*.009);
+        gl_FragColor=vec4(color,1.);
+        ${output}
+      }`
+  })
+  // Profiles in azimuth, with lateral erosion down from each watershed.
+  const profiles=[
+    [[-2,62],[-1.23,100],[-.95,56],[-.8,93],[-.68,73],[-.53,124],[-.46,84],[-.39,109],[-.29,66],[-.2,87],[-.04,46],[.094,42],[.164,24],[.27,57],[.378,80],[.45,68],[.575,110],[.624,101],[.673,120],[.8,69],[.96,93],[1.2,75],[1.48,130],[2,94]],
+    [[-2,52],[-1.3,32],[-.81,51],[-.6,33],[-.39,50],[-.17,24],[-.1,17],[.12,11],[.29,19],[.4,39],[.57,28],[.785,57],[1.01,34],[1.46,51],[2,44]],
+    [[-2,4],[-1.5,13],[-.78,5],[-.6,14],[-.46,7],[-.15,-3],[.14,-7],[.38,4],[.53,9],[.73,1],[.95,8],[1.3,4],[2,9]]
+  ]
+  const forest=[]
+  for(let layer=0;layer<3;layer++){
+    const pos=[],uv=[],faces=[],profile=profiles[layer]
+    const radius=[254,145,79][layer], cols=[458,373,291][layer],rows=[64,52,44][layer]
+    const offset=layer*29
+    function sample(i,j) {
+      const a=(i/cols-.5)*3.95,k=j/rows
+      const theta=a+.023*(noise(a*13,offset+k*5)-.5)+.057*(k-1)*sin(a*12)
+      let m=1
+      while(m<profile.length-1 && theta>profile[m][0])m++
+      const [a1,y1]=profile[m-1],[a2,y2]=profile[m]
+      const u=a*radius,v=k*radius*.51
+      const f=(noise(.19*u+offset,.046*v)-.5)*.046
+        +(noise(.39*u,.133*v+offset)-.5)*.021
+        +(noise(.838*u,.575*v)-.5)*.011
+      const crease=(noise(.087*u,.059*v+offset)-.5)*.073
+      const ridge=mix(y1,y2,clamp((theta-a1)/(a2-a1)))
+      const r=radius*(.48+.56*k+.083*(noise(a*13,offset+2)-.5))
+      const drop=(1-k)*radius*(layer===2?.67:.63)
+      const h=ridge-drop+radius*(crease+f)-Math.max(0,k-.974)*radius*1.4
+      return [sin(a)*r,h,-19-cos(a)*r, k]
+    }
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      const [x,y,z,k]=sample(i,j)
+      pos.push(x,y,z)
+      uv.push(radius,k)
+      if(i<cols && j<rows){
+        const a=j*(cols+1)+i,b=a+cols+1
+        faces.push(a,a+1,b,b,a+1,b+1)
+      }
+    }
+    const geo=new T.BufferGeometry()
+    geo.setIndex(faces)
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    geo.computeVertexNormals()
+    const mesh=new T.Mesh(geo,crags)
+    mesh.name='Glacial watershed '+layer
+    scene.add(mesh)
+    if(layer>0){
+      const n=layer===2?2400:1650
+      for(let j=0;j<n;j++){
+        const [x,y,z]=sample(random()*cols,rows*(.52+.47*random()))
+        if(y>15 && layer===1)continue
+        forest.push([x,y-.7,z,2.4+random()*(layer===2?5.6:3.7)])
+      }
+    }
+  }
+  return forest
+}
 
 
