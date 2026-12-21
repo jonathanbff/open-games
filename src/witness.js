@@ -65,6 +65,11 @@ export function witness(api){
    $('menuWitness').querySelector('kbd').hidden=!active
    badge.textContent='Diary · '+book.count+'/'+size
  }
+ function status(){
+   $('wsCount').textContent=book.saved?book.drawn+(book.drawn===1?' sketch · ':' sketches · ')+book.count+(book.count===1?' document':' documents'):'Session only · Save a copy'
+   $('wsDownload').disabled=!book.drawn
+   setLabel()
+ }
  function sound(effect){api.sound(effect)}
  function close(){
    ink?.destroy();ink=null
