@@ -96,6 +96,15 @@ function aimArm(arm,body,side,hand,fallen) {
   arm.lift=max(0,first.z/.32)
 }
 
+function pointBlade(weapon,pos,yaw,elevation,roll){
+  const [x,y,z]=axes
+  x.set(cos(yaw),0,sin(yaw))
+  y.set(sin(yaw)*cos(elevation),sin(elevation),-cos(yaw)*cos(elevation))
+  z.crossVectors(x,y)
+  weapon.joint.position.copy(pos)
+  weapon.joint.quaternion.setFromRotationMatrix(mat.makeBasis(x,y,z))
+  weapon.joint.rotateY(roll)
+}
 
 
 
