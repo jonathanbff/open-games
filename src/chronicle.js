@@ -110,6 +110,18 @@ export function chronicle(dialog,{showBuilding,walk}){
     caption.hidden=false
     caption.textContent='Before · '+cityEvents[index-1].date
   }
+  function after(resume=true){
+    if(!comparing)return
+    comparing=false
+    scene.compare(null)
+    compare.setAttribute('aria-pressed','false')
+    if(resume&&resumeAfterCompare)play()
+    else{
+      scene.pause(elapsed>0)
+      status()
+    }
+    resumeAfterCompare=false
+  }
   function pause(){
     after(false)
     request++;voice.pause()
