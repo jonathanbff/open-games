@@ -106,3 +106,25 @@ for(let i=0;i<8;i++){
 }
 }
 console.log('All eras. Six sun positions, interpolated directions, sky and lamp probes verified.')
+
+import {shrines, facingIcon, devotionalPose, cues} from '../src/devotion.js'
+const pilgrim=spawn()
+place({p:pilgrim,stop(){}},special.icons)
+assert.equal(facingIcon(pilgrim,true),0)
+assert.equal(facingIcon(pilgrim,false),-1)
+assert.equal(shrines.length,4)
+for(const [i,[x,z,a,name]] of shrines.entries()){
+ const approach={x:x+1.38*Math.sin(a),y:0,z:z+1.38*Math.cos(a),pitch:-.18,yaw:a}
+ assert(clearAt(approach,rooms[1]),name+' has no clear approach')
+ assert.equal(facingIcon(approach,true),i,name)
+ assert.equal(facingIcon({...approach,pitch:1.3},true),-1)
+ assert.equal(facingIcon({...approach,y:12},true),-1)
+ assert.equal(facingIcon({...approach,yaw:a+Math.PI},true),-1)
+ assert.equal(facingIcon({...approach,x:2*x-approach.x,z:2*z-approach.z,yaw:a+Math.PI},true),-1)
+}
+assert.deepEqual(cues.slice(1,5).map(a=>a[1]),['Forehead','Chest','Right shoulder','Left shoulder'])
+assert(devotionalPose(9.3,false).bow>.999)
+assert.equal(devotionalPose(9.3,true).bow,0)
+assert.equal(devotionalPose(12,false).bow,0)
+assert(today.flames.length>320)
+console.log('Four clear icon approaches, ritual order, reduced motion and electric lamps checked.')
