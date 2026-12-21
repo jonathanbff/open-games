@@ -1,0 +1,136 @@
+// Fixed-step simulation in metres, independent of camera and drawing rate.
+// Heading 0 faces -Z. A positive rotation about Y turns towards the left.
+const {min,max,sin,cos,hypot,atan2,exp,abs,PI}=Math
+export const clamp=(n,a,b)=>max(a,min(b,n))
+export const arc=a=>atan2(sin(a),cos(a))
+export const bearing=(a,b)=>atan2(a.x-b.x,a.z-b.z)
+export const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z)
+export const names=['Ember Court','The Silent Cloister','The Crown Keep']
+export const stories=[
+ ['The bellfounder','“The king took our bells for his crown. I kept the last clapper. My daughter will know its sound.”'],
+ ['The gardener','“If you pass the cloister, look for white roses. The roots survived the fire.”'],
+ ['The heir','“Father, the city never needed another king. Bring back the bells and let us go home.”']
+]
+export const gifts=[
+ ['The Smith','Your sword deals 30% more damage.'],
+ ['The Warden','Gain 35 maximum health and take 15% less damage.'],
+ ['The Alchemist','Carry an extra flask. Each dose restores 75 health.']
+]
+export const endings=[
+ ['The last embers','You break the crown against the steps. The flames sink into the stone. In the quiet, the first gate opens from the outside.'],
+ ['A throne of ash','The crown is warm. A thousand voices speak your name, then fall silent. The guards rise and kneel.'],
+ ['The bells of morning','With the three keepsakes laid beside the crown, you strike the bronze. Across the valley the lost bells answer. The city wakes without a king.']
+]
+export const goals=[
+ [-9,-6,'West brazier'],[9,-6,'East brazier'],[-9,-38,'West brazier'],[9,-38,'East brazier']
+].map(([x,z,name],i)=>({x,z,name,zone:i>>1,type:'altar',id:i}))
+export const coffers=[[-7,6],[7,-26],[-7,-58]].map(([x,z],i)=>({x,z,zone:i,type:'relic',id:i,name:'Reliquary'}))
+export const thresholds=[0,1].map(i=>({x:0,z:-12-i*32,zone:i,type:'gate',id:i,name:i?'Royal gate':'Cloister gate'}))
+export const throne={x:0,z:-74,name:'The fallen crown',type:'crown',zone:2}
+const patrols=[
+ [['guard',.8,-2],['hound',-6,-5],['guard',6.1,-7]],
+ [['hound',2,-27],['guard',-5.7,-34],['guard',5.3,-36],['hound',.4,-40]],
+ [['king',0,-68],['hound',-4,-69],['hound',4,-69]]
+]
+const config={
+ hero:[110,.39,0,0,0],guard:[83,.43,17,2.16,1.39],hound:[56,.35,12,1.86,.98],king:[428,.61,29,2.87,1.57]
+}
+export const labels={king:'Aldren, the Hollow King',guard:'Cinder Knight',hound:'Ashblade'}
+export const difficulties=['Story','Knight','Dread']
+const walls=[]
+// Convex boundaries leave a 5 m portal in each curtain wall.
+for(let j=0;j<2;j++){
+ for(const s of [-1,1])walls.push({x:s*9.25,z:-16-j*32,w:13.5,d:8})
+}
+export function pushOut(a,b,r){
+ const dx=a.x-b.x,dz=a.z-b.z
+ if(b.r!==undefined){
+   const limit=r+b.r
+   if(abs(dx)>=limit||abs(dz)>=limit)return
+   const d=hypot(dx,dz)
+   if(d>=limit)return
+   if(d<.000001){a.z+=limit;return}
+   a.x+=dx*(limit/d-1);a.z+=dz*(limit/d-1)
+ }else{
+   const x=b.w*.5+r-abs(dx),z=b.d*.5+r-abs(dz)
+   if(x<=0||z<=0)return
+   if(x<z)a.x+=dx<0?-x:x
+   else a.z+=dz<0?-z:z
+ }
+}
+export function inObstacle(x,z,r,b){
+ return b.r!==undefined?(x-b.x)**2+(z-b.z)**2<(b.r+r)**2:
+    abs(x-b.x)<b.w*.5+r&&abs(z-b.z)<b.d*.5+r
+}
+function act(a,action,period=1){
+ a.action=action;a.phase=a.elapsed=0;a.period=period;a.pending=true
+}
+function advance(a,dt){
+ a.elapsed+=dt
+ a.phase=min(1,a.elapsed/a.period)
+ a.cooldown-=dt;a.invuln-=dt;a.flash=max(0,a.flash-dt)
+ if(a.phase>=1&&!['dead','idle','block'].includes(a.action))act(a,'idle')
+}
+function turn(a,target,dt,rate=11){
+ const d=arc(target-a.yaw)
+ const v=clamp(d*(1-exp(-dt*rate)),-9*dt,9*dt)
+ a.yaw=arc(a.yaw+v);a.turnRate=v/dt
+}
+function shove(a,yaw,power){
+ a.impulseX=-sin(yaw)*power;a.impulseZ=-cos(yaw)*power
+}
+function createRun(difficulty=1,cycle=0){
+ return {version:2,zone:0,difficulty,cycle,kills:[],lit:[],relics:[],gifts:[],time:0,parries:0,downs:0}
+}
+
+export class Campaign{
+ constructor(obstacles=[],run=null,emit=()=>{}){
+  this.emit=emit
+  this.scenery=obstacles
+  this.time=0
+  this.restore(run)
+ }
+ updateWalls(){
+  this.static=[...walls,...this.scenery,...goals.map(g=>({...g,r:.75})),...coffers.map(g=>({...g,w:1.26,d:.83})),{...throne,r:.79}]
+  this.colliders=[...this.static,...thresholds.filter(g=>!(this.open[g.id]>.66)).map(g=>({...g,w:5.08,d:.32}))]
+ }
+ newGame(difficulty,cycle=0){this.restore(createRun(difficulty,cycle));this.checkpoint()}
+ checkpoint(){if(!this.siege)this.emit('save',this.run)}
+ startSiege(difficulty=1){
+  this.restore(createRun(difficulty));this.siege=true
+  this.run.lit=[0,1]
+  this.wave=0;this.nextWave()
+ }
+ get stage(){return this.regions[this.zone]}
+ get location(){return Math.min(this.zone,Math.max(0,Math.round(-this.p.z/32)))}
+ get boss(){return this.siege&&this.stage[0]?.kind==='king'?this.stage[0]:this.regions[2][0]}
+ living(a){return !a.hidden&&a.hp>0}
+ enemiesNear(range,x=this.p){return this.stage.filter(a=>this.living(a)&&distance(a,x)<range).sort((a,b)=>distance(a,x)-distance(b,x))}
+ nearest(range=12){return this.enemiesNear(range)[0]}
+ perk(n){
+  const p=this.p
+  if(!n)p.power+=.3
+  if(n===1){p.maxHp+=35;p.armor*=.85}
+  if(n===2){p.maxFlasks++;p.potion=75}
+ }
+ confine(a){
+  const r=a.r
+  for(let j=0;j<2;j++){
+   for(const b of this.colliders)pushOut(a,b,r)
+   a.x=clamp(a.x,-13+r,13-r)
+   a.z=clamp(a.z,-76+r,12-r)
+  }
+ }
+ clearLine(a,b,r=.1){
+  const d=distance(a,b)
+  for(let i=.42;i<d-.23;i+=.32){
+   const k=i/d,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k
+   if(this.colliders.some(o=>inObstacle(x,z,r,o)))return false
+  }
+  return true
+ }
+ cycleLock(){
+  if(this.lock){this.lock=null;return}
+  this.lock=this.nearest(15)||null
+ }
+}
