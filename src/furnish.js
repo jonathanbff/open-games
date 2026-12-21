@@ -47,6 +47,19 @@ export function dress(m){
       m.light(0,.24,0,.81*n)
     })
   }
+  function taper(x,y,z,r,h,lit=true){
+    const wax=rnd()>.43?0xf1cb80:0xffe2a9
+    m.cyl(x,y+h/2,z,r,h,'skin',wax,r*.9,11)
+    m.cyl(x,y+h+.013,z,.004,.034,'metal',undefined,.004,5)
+    for(let j=0;j<3;j++){
+      const a=rnd()*TAU,l=(.1+rnd())*.28*h
+      const bx=x+r*.9*cos(a),bz=z+r*.9*sin(a)
+      rod([bx,y+h,bz],[bx,y+h-l,bz],r*.16,'skin',wax,5,r*.08)
+      m.sphere(bx,y+h-l,bz,r*.137,r*.24,r*.137,'skin',wax,5)
+    }
+    if(lit)m.flare(x,y+h+.056,z,.68+rnd()*.39)
+    else m.wicks.push(m.point(x,y+h+.054,z))
+  }
   for(const s of signs){
     candles(s*1.54,37.14,1.01,.353,s<0?10:15)
     candles(s*2.32,37.87,s<0?.8:1.16,.314,9)
