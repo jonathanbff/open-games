@@ -125,4 +125,15 @@ export const leaves = [
     url: sources.obeliskStudy.url,
     stage: 0, event: 'nika'
   },
+  {
+    id: 'city-forum-walk',
+    title: 'A column in the fold',
+    clue: 'Follow the Mese to Constantine’s forum. Look up the purple column.',
+    entry: 'I remember the purple stone turning black in the rain. The column is too tall for one page. I open the book flat and carry it across the fold.',
+    document: 'Manuel’s inscription',
+    extract: 'A storm brought down the statue of Constantine. Manuel I replaced it with a cross. An inscription on the marble capital credits Manuel with renewing the weathered monument.',
+    source: 'Columbia University · Column of Constantine',
+    url: sources.columnSurvey.url,
+    stage: null, event: 'constantine'
+  },
 ]
