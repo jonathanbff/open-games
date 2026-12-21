@@ -145,3 +145,62 @@ export function cloister(g,m) {
   frame()
 }
 
+// A ribbed campanile and a Tuscan dome rise above the far loggia. The
+// windows sit proud of the drum just enough to throw a shadow on the plaster.
+export function skyline(g,m){
+  const {frame,box,lathe,quad,grid,oval,tube}=g
+  const ivory=0xfff1d7, stucco=0xf6c582
+  const z=-45.8
+  function archWindow(x,y,z,r,h) {
+    box(m.green,x,y+h*.5,z,2*r,h,.082,0x202521)
+    grid(m.green,10,1,(u,v)=>[x+r*v*cos(PI*u),y+h+r*v*sin(PI*u),z+.043],0x222729)
+    for(const s of [-1,1])box(m.trim,x+s*(r+.061),y+h*.5,z+.046,.115,h,.189,ivory)
+    const pts=Array.from({length:13},(_,j)=>[x+(r+.059)*cos(j*PI/12),y+h+(r+.059)*sin(j*PI/12),z+.043,.08])
+    tube(m.trim,pts,6,ivory)
+    box(m.trim,x,y-.072,z+.068,2*r+.395,.187,.233,ivory)
+  }
+  lathe(m.plaster,0,0,z,[[6.54,.1],[6.54,6.899],[5.75,7.11],[5.75,10.714]],16,stucco)
+  lathe(m.trim,0,0,z,[[5.98,7.108],[5.98,7.343],[5.79,7.433],[5.79,10.159],[5.931,10.328],[6.107,10.454],[6.107,10.694]],16,ivory)
+  const dome=(a,f)=>[5.94*cos(f*1.43)*sin(a),10.68+6.05*sin(f*1.44),z+5.94*cos(f*1.43)*cos(a)]
+  grid(m.clay,104,24,(u,v)=>[
+    ...dome(u*tau,v),u*16,v*4.5,.72+.241*sin(PI*v)+.064*cos(u*104*PI)
+  ],0xffc5a1,1.18)
+  for(let i=0;i<16;i++){
+    const a=i*tau/16
+    tube(m.trim,Array.from({length:22},(_,j)=>[...dome(a,j/21),.131-j*.002]),7,ivory)
+    frame(0,0,z,a)
+    box(m.trim,0,8.896,5.74,.401,3.088,.413,ivory)
+    frame(0,0,z,a+PI/16)
+    archWindow(0,7.893,5.728,.516,1.292)
+  }
+  frame()
+  lathe(m.trim,0,0,z,[[1.23,16.502],[1.421,16.705],[1.421,16.982],[1.11,17.039],[1.11,18.876],[1.348,18.99],[1.354,19.241]],12,ivory)
+  for(let j=0;j<10;j++){
+    frame(0,0,z,(j+.5)*tau/10)
+    archWindow(0,17.168,1.126,.166,1.247)
+  }
+  frame()
+  lathe(m.green,0,0,z,[[1.377,19.236],[1.048,19.64],[.42,20.066],[.24,20.773],[.021,20.836]],16,0x49847b)
+  function finial(x,y,z){
+    oval(m.gold,x,y+.116,z,.215,.255,.215)
+    box(m.gold,x,y+.819,z,.123,1.31,.119)
+    box(m.gold,x,y+1.001,z,.769,.118,.12)
+  }
+  finial(0,20.714,z)
+  for(const [x,z,h,w] of [[-9.57,-40.79,15.88,3.92],[10.5,-42.32,12.28,3.66],[6.386,10.28,13.88,4.09]]) {
+    box(m.stone,x,h*.5,z,w,h,w,0xffd19f,1.23)
+    for(let i=0;i<4;i++){
+      frame(x,0,z,i*PI/2)
+      for(const d of [-1,1]){
+        box(m.trim,d*(w/2-.089),h*.51,w/2,.261,h*.98,.171,ivory)
+        archWindow(.741*d,h-3.41,w/2+.061,.45,2.13)
+        archWindow(.687*d,h-6.893,w/2+.061,.31,1.782)
+      }
+    }
+    frame()
+    for(const y of [h-7.372,h-3.963,h-.479,h-.148])
+      box(m.trim,x,y,z,w+.58,.23,w+.58,ivory)
+    lathe(m.green,x,h,z,[[w*.836,0],[w*.715,.489],[.362,3.21],[.076,3.754]],8,0x4b7567)
+    finial(x,h+3.705,z)
+  }
+}
