@@ -1,5 +1,7 @@
 import {PI,TAU,cos,sin} from './model.js'
-import {limits,occupied,outdoor} from './district.js'
+import {occupied,outdoor} from './district.js'
+import {ws,world,portW,portS} from './peninsula.js'
+import {portEdge} from './port.js'
 export const years=[537,1453,2026]
 export const eraName=year=>year===537?'537 · Justinian’s church':year===1453?'1453 · Constantinople':'Today · Ayasofya'
 export const yearLabel=year=>year===2026?'Today':String(year)
@@ -18,7 +20,7 @@ export function clearAt(p,bounds){
  if(p.angle!=null)return true
  if(bounds.city&&outdoor(p)){
    const {x,z}=p
-   return x>=limits[0]&&x<=limits[1]&&z>=limits[2]&&z<=limits[3]&&!bounds.city(x,z).some(b=>occupied(p,b))
+   return (!bounds.city.dry||bounds.city.dry(x,z))&&!bounds.city(x,z).some(b=>occupied(p,b))
  }
  if(bounds.city&&p.y<1&&p.z>43.43&&p.z<=44.73&&Math.abs(p.x)<=1.75)return true
  if(p.x>32.42||p.z>43.43||p.z< -34.22)return false
@@ -38,15 +40,23 @@ export function settle(player,bounds){
  if(clearAt(p,bounds))return 0
  // A 4 cm search step is comfortably below the radius of a visitor.
  const field=bounds.city&&outdoor(p)
- for(let r=.04;r<=(field?39:13);r+=r<2?.04:.1){
+ const origin={x:p.x,y:p.y,z:p.z}
+ // The historical shore lies inland of the reclaimed park. Begin the
+ // clearance search at the matching quay when the old point is now sea.
+ if(field&&bounds.city.dry&&!bounds.city.dry(p.x,p.z)){
+   const [w,h]=ws(p.x,p.z)
+   const [x,z]=world(w,Math.min(h,portS+portEdge(portW-w,bounds.city.year)-1.2))
+   p.x=x;p.z=z
+ }
+ for(let r=.04;r<=(field?80:13);r+=r<2?.04:r<15?.1:.24){
    const count=Math.ceil(34+r*23)
    for(let j=0;j<count;j++){
      const angle=j*TAU/count
      const x=p.x+r*sin(angle),z=p.z+r*cos(angle)
      if((!field&&x< -32.42)||!clearAt({x,z,y:p.y},bounds))continue
-     player.anchor={x:p.x,y:p.y,z:p.z,lastX:x,lastZ:z}
+     player.anchor={...origin,lastX:x,lastZ:z}
      p.x=x;p.z=z
-     return r
+     return Math.hypot(origin.x-x,origin.z-z)
    }
  }
  throw Error('Could not find a clear point near the visitor')
