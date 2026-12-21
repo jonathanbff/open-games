@@ -77,6 +77,20 @@ export function streets(m,year){
     })
   }
 
+  function shadeCloth(w,y,d,paint){
+    const stripes=now?Math.ceil(w*1.7):1
+    for(let j=0;j<stripes;j++){
+      const c=j%2?cream:paint
+      const patch=(u,v,hem)=>{
+        const t=(j+u)/stripes
+        return [(t-.5)*w,y-.56*v-.146*sin(PI*v)-.092*sin(t*PI)-hem,d*v+.078]
+      }
+      face(now?1:8,now?2:4,(u,v)=>patch(u,v,0),'linen',c)
+      face(now?2:9,1,(u,v)=>patch(u,1,v*(now?.091+.074*sin(PI*u):.174)),'linen',c)
+    }
+    rod([-w/2,y-.635,d],[w/2,y-.635,d],.043,'timber',walnut)
+    for(const s of leftRight)rod([w*.492*s,y-.062,.012],[w*.492*s,y-.574,d+.088],.037,now?'iron':'timber',walnut,5)
+  }
 
 
 
