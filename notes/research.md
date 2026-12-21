@@ -250,3 +250,14 @@ The exterior study follows these changes up to the present. The walkable interio
 
 [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117) · [Dumbarton Oaks · Ernest Hawkins and the mosaic restorations](https://museum.doaks.org/artist-maker/info/1305) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [UNESCO · Change of status in 2020](https://whc.unesco.org/en/news/2197)
 
+### Four painted icons
+
+An imagined arrangement · View 2 · Nave
+
+The first pair of small shrines faces people entering the nave. On the left, the Virgin gestures toward her child. This image type, the Hodegetria, takes its name from an icon once kept at the Hodegon Monastery in Constantinople. Opposite her, Christ blesses the viewer and holds a closed Gospel book.
+
+For a Byzantine worshipper, an icon could address a deeply personal need. Someone seeking healing could direct a prayer to the figure represented.
+
+Closer to the sanctuary, Nicholas appears in the vestments of a bishop, and Gabriel carries a staff and an orb. The four panels are new images in the manner of late Byzantine painting. Their selection and the carved stands are proposals for this imagined service. No surviving inventory places these four objects at these spots that morning.
+
+[The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium](https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium) · [Templon · Sanctuary screens in the Orthodox Church, p. 56](https://velimezisicons.gr/wp-content/uploads/2021/01/TEMPLON_book_low.pdf#page=56)
