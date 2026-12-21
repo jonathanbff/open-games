@@ -93,6 +93,18 @@ function building(n,small){
  prevBuilding=n
  ink.drawImage(model,0,0)
 }
+function mapClip(t){
+ const [id,start,len,sun,z]=t<18.25?[330,16.25,2,0,1.34]:t<20.25?[373,18.25,2,1,1.32]:[1453,20.25,1.5,2,1.16]
+ const u=(t-start)/len
+ if(id!==eventId){
+    city.sky(sun);city.show(cityEvents.find(e=>e.year===id))
+    city.zoom(z);eventId=id
+    city.seek(0);city.render(t*1000-30)
+ }
+ city.seek(.54+4.52*u)
+ city.render(t*1000+1)
+ ink.drawImage(atlas,0,0,width,height)
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
