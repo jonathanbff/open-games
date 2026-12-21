@@ -59,4 +59,17 @@ const fireBase=`
   float atten(vec3 at){return 1.-smoothstep(31.,89.,distance(cameraPosition,at));}
 `
 
+// A site is one instance. Each primitive stores its slice or particle index
+// in position.z. The activation attribute is shared by all four passes.
+function batch(count,rows=1) {
+  const geo=new T.InstancedBufferGeometry(),v=[],idx=[]
+  for(let i=0;i<count;i++)for(let j=0;j<=rows;j++){
+    const a=v.length/3
+    v.push(-1,j/rows,i,1,j/rows,i)
+    if(j<rows)idx.push(a,a+1,a+2,a+2,a+1,a+3)
+  }
+  geo.setAttribute('position',new T.Float32BufferAttribute(v,3))
+  geo.setIndex(idx)
+  return geo
+}
 
