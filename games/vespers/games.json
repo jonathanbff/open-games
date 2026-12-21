@@ -1,0 +1,121 @@
+[
+  {
+    "id": "the-ashen-crown",
+    "title": "The Ashen Crown",
+    "genre": "Action RPG",
+    "description": "Cross the Ember Court, challenge the Hollow King and decide the fate of the crown. Practice a perfect parry or test your resolve in Last Stand.",
+    "entry": "crown.html",
+    "build": "crown",
+    "output": "The-Ashen-Crown.html",
+    "cover": "stills/Captured-Parry.jpg",
+    "guide": "PLAY.md",
+    "controls": [
+      [
+        "Move and look",
+        "W A S D · Drag"
+      ],
+      [
+        "Strike",
+        "J"
+      ],
+      [
+        "Guard or parry",
+        "K"
+      ],
+      [
+        "Lock on",
+        "Tab"
+      ],
+      [
+        "Quickstep",
+        "Space"
+      ],
+      [
+        "Interact",
+        "E"
+      ],
+      [
+        "Heal",
+        "F"
+      ],
+      [
+        "Map and journal",
+        "M"
+      ]
+    ]
+  },
+  {
+    "id": "three-journeys",
+    "title": "Three Journeys",
+    "genre": "Guided adventure",
+    "description": "Wake a fountain in the Sun Court, pass through the flooded crypt and light the beacon above the valley at Winterwatch.",
+    "entry": "journeys.html",
+    "build": "journeys",
+    "output": "Vespers-Journeys.html",
+    "cover": "assets/Court.jpg",
+    "guide": "JOURNEYS.md",
+    "controls": [
+      [
+        "Move and look",
+        "W A S D · Drag"
+      ],
+      [
+        "Choose a destination",
+        "1 · 2 · 3"
+      ],
+      [
+        "Journey picker",
+        "J"
+      ],
+      [
+        "Guided walk",
+        "Space"
+      ],
+      [
+        "Interact",
+        "E · Enter"
+      ],
+      [
+        "Save a still",
+        "C"
+      ]
+    ]
+  },
+  {
+    "id": "the-three-vigils",
+    "title": "The Three Vigils",
+    "genre": "Atmospheric walk",
+    "description": "Follow a cantor through a Gothic abbey. Light three vigils as the last stained-glass windows fill the High Chapel with gold.",
+    "entry": "index.html",
+    "build": "vigils",
+    "output": "Vespers.html",
+    "cover": "stills/High-Chapel.png",
+    "guide": "README.md",
+    "controls": [
+      [
+        "Move and look",
+        "W A S D · Drag"
+      ],
+      [
+        "Follow the cantor",
+        "Space"
+      ],
+      [
+        "Light a vigil",
+        "E · Enter"
+      ],
+      [
+        "Mute",
+        "M"
+      ],
+      [
+        "Hide the interface",
+        "H"
+      ],
+      [
+        "Pause or restart",
+        "P · Esc"
+      ]
+    ]
+  }
+]
