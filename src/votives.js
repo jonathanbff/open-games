@@ -114,4 +114,40 @@ function taper(parent,U,h,r,seed){
  return {set,glow}
 }
 
+export function votives(particles,U){
+ const still=new T.Quaternion()
+ const rows=shrines.map(([x,z,a],i)=>{
+   const group=new T.Group()
+   group.position.set(x,0,z);group.rotation.y=a;particles.add(group)
+   for(const s of [-1,1]){
+     const height=s<0?.153:.221
+     taper(group,U,height,.015,9*i+s).set(v(s*.341,1.014,.208),still,1)
+   }
+   const wax=taper(group,U,WAX,.0109,8.5+i)
+   return {group,wax}
+ })
+ const waiting=taperPose(0),seated=taperPose(PRAYER)
+ let flags=0
+ return (state,eye)=>{
+   U.offering.value.set(0,0,0,0)
+   if(!particles.visible)return
+   if(state)flags=state.lit
+   let best=25,reach
+   for(const [i,{group,wax}] of rows.entries()){
+     const held=state?.index===i
+     const pose=held?taperPose(state.age):flags&(1<<i)?seated:waiting
+     const {foot,q,power}=pose
+     wax.set(foot,q,power,held?Math.sin((state.age-4.8)*4)*Math.max(0,1-Math.abs(state.age-5.51)):0)
+     if(held)reach={group,pose}
+     if(power<=0)continue
+     const p=group.localToWorld(wax.glow.position.clone())
+     const d=eye.distanceToSquared(p)
+     if(d<best){
+       best=d
+       U.offering.value.set(p.x,p.y+.024,p.z,.091*power)
+     }
+   }
+   return reach
+ }
+}
 
