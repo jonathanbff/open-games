@@ -14,6 +14,19 @@ const terra=[0xa14730,0xb45e41,0xc0613d,0x914632,0x934337,0xbd6747]
 const grove=[0xa4b670,0x788d58,0x96a866,0xafb980,0xc6c979]
 const red=0x973b28,stone=0xcebf9e,ivory=0xf7e7c6,oak=0x704a2d,metal=0x3a3836
 const signs=[-1,1]
+function reserved(x,z,r,w,h,year){
+  if(w<-428||w>westEdge-r-31)return true
+  let [north,south]=banks(w)
+  if(h<north+20+r||h>south-20-r)return true
+  if(x>-169-r&&x<205+r&&z>-133-r&&z<214+r)return true
+  if(abs(x-447)<225+r&&abs(z-205)<74+r||hypot(x-493,z-576)<110+r)return true
+  if(abs(w-portW)<274+r&&h>portS-145-r)return true
+  if(abs(w-2240)<398+r&&abs(h+610)<43+r)return true
+  if(year===2026&&x>184-r&&x<340+r&&z>-4-r&&z<152+r)return true
+  if(abs(x-82)<3+r&&z<230+r&&z>209-r)return true
+  if(abs(x-211)<4+r&&z<225+r&&z>196-r)return true
+  return false
+}
 
 export function tile(lots,year,rich,emit){
  const m=new Model();m.patch=220
