@@ -315,6 +315,13 @@ export async function createCityAnimation(canvas,onSelect,filmScale=0){
   })
   listen('lostpointercapture',e=>pointers.delete(e.pointerId))
   listen('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*.0016,-.26,.26)))},{passive:false})
+  function dispose(){
+    abort.abort();labels.dispose()
+    const resources=new Set()
+    scene.traverse(o=>{for(const key of ['geometry','material','customDepthMaterial'])if(o[key])resources.add(o[key])})
+    for(const r of resources)r.dispose()
+    sun.shadow.dispose();renderer.dispose()
+  }
   resize()
   return {show,render,resize,dispose,reset,rotate,zoom,pause,seek,compare}
 }
