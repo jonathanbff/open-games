@@ -2,7 +2,7 @@
  "name": "vespers",
  "description": "An original interactive knight's procession through a Gothic abbey.",
  "private": true, "version": "1.0.0", "type": "module",
- "scripts":{"dev":"vite --host 127.0.0.1", "build":"node tools/build.mjs", "journeys":"node tools/build-journeys.mjs && node tools/verify.mjs Vespers-Journeys.html", "test":"node --test tests/*.test.js"},
+ "scripts":{"dev":"vite --host 127.0.0.1", "build":"node tools/build.mjs", "journeys":"node tools/build-journeys.mjs && node tools/verify.mjs Vespers-Journeys.html", "crown":"node tools/build-crown.mjs && node tools/verify.mjs The-Ashen-Crown.html", "test":"node --test tests/*.test.js"},
  "dependencies":{"three":"0.180.0"},
  "devDependencies":{"esbuild":"0.28.1","vite":"8.4.2"}
 }
