@@ -59,6 +59,40 @@ function makeBrocade(random) {
   return new THREE.MeshStandardMaterial({map, side:THREE.DoubleSide, roughness:.88});
 }
 
+// A shared indexed mesh per finish per gallery. Vertices are transformed once,
+// avoiding scene-graph traversal for every chain link, rivet and wax drip.
+function mergeParts(parts) {
+  let nv = 0, ni = 0;
+  for (const [g] of parts) {
+    nv += g.attributes.position.count;
+    ni += g.index ? g.index.count : g.attributes.position.count;
+  }
+  const p = new Float32Array(3*nv), n = new Float32Array(3*nv);
+  const uv = new Float32Array(2*nv);
+  const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  let base = 0, ii = 0;
+  for (const [g, m] of parts) {
+    const a = g.attributes, size = a.position.count;
+    nm.getNormalMatrix(m);
+    for (let i = 0; i < size; ++i) {
+      v.fromBufferAttribute(a.position, i).applyMatrix4(m).toArray(p, 3*(base+i));
+      v.fromBufferAttribute(a.normal, i).applyNormalMatrix(nm).toArray(n, 3*(base+i));
+    }
+    uv.set(a.uv.array, 2*base);
+    const inds = g.index?.array;
+    if (inds) for (let i = 0; i < inds.length; ++i) idx[ii++] = base + inds[i];
+    else for (let i = 0; i < size; ++i) idx[ii++] = base + i;
+    base += size;
+  }
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  mesh.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+  mesh.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  mesh.setIndex(new THREE.BufferAttribute(idx, 1));
+  mesh.computeBoundingSphere();
+  return mesh;
+}
 
 
 
