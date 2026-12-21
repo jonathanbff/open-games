@@ -5,7 +5,8 @@ export const G=12, R=15.935, H=24.1, WALL=35, END=44, HALF=33
 export const sun=morning(58)
 export const id={stone:0,green:1,purple:2,brass:3,gold:4,lace:5,band:6,door:7,
   virgin:8,christ:9,angel:10,leo:11,deesis:12,floor:13,glass:14,fire:15,cloth:16,
-  face:17,skin:18,wood:19,brick:20,top:21,metal:22,saint:23,zoe:24,komnenos:25,roundel:26,honey:27,fret:28,cipollino:29,infant:30,brocade:31,panelIcon:32,flesh:33,ivory:34,ottoman:35,electric:36,rug:37,tablet:38,seal:39,canopy:40,vault:41,veil:42,earlyGold:43,earlyFloor:44,modernWing:45}
+  face:17,skin:18,wood:19,brick:20,top:21,metal:22,saint:23,zoe:24,komnenos:25,roundel:26,honey:27,fret:28,cipollino:29,infant:30,brocade:31,panelIcon:32,flesh:33,ivory:34,ottoman:35,electric:36,rug:37,tablet:38,seal:39,canopy:40,vault:41,veil:42,earlyGold:43,earlyFloor:44,modernWing:45,
+  ashlar:50,masonry:51,roman:52,plaster:53,shingles:54,lead:55,timber:56,pane:57,iron:58,linen:59,turf:60,pool:61,hedge:62,flags:63,asphalt:64,plain:65,canopyLeaf:66,street:67}
 export function rng(seed){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 }
@@ -50,7 +51,7 @@ export class Model {
   put(g,k,c=defaultColor,x=0,y=0,z=0,q=null,scale=null){
     const transform=this.frame.clone().multiply(new T.Matrix4().compose(v(x,y,z),q||new T.Quaternion(),scale||v(1,1,1)))
     const norm=new T.Matrix3().getNormalMatrix(transform),e=transform.elements
-    const key=[this.hypothesis?'hypothesis':k==='glass'?'window':k==='floor'?'paving':k==='top'?'gallery':'solid',Math.floor(e[12]/14),Math.floor(e[13]/14),Math.floor(e[14]/14),this.period||"shared"].join('/')
+    const key=[this.hypothesis?'hypothesis':k==='glass'?'window':k==='floor'?'paving':k==='top'?'gallery':'solid',Math.floor(e[12]/(this.patch||14)),Math.floor(e[13]/(this.patch||14)),Math.floor(e[14]/(this.patch||14)),this.period||"shared"].join('/')
     if(!this.parts.has(key))this.parts.set(key,{positions:[],normal:[],uv:[],col:[],index:[]})
     const a=this.parts.get(key),offset=a.positions.length/3,att=g.attributes
     const p=v(),color=new T.Color(c).convertLinearToSRGB()
