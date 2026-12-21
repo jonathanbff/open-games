@@ -33,8 +33,19 @@ const patrols=[
  [['king',0,-68],['hound',-4,-69],['hound',4,-69]]
 ]
 const config={
- hero:[110,.39,0,0,0],guard:[83,.43,17,2.16,1.39],hound:[56,.35,12,1.86,.98],king:[428,.61,29,2.87,1.57]
+ hero:[110,.39,0,0,0],guard:[83,.43,17,2.16,1.15],hound:[56,.35,12,1.86,.82],king:[428,.61,29,2.87,1.31]
 }
+// A line names the origin of the cut in the attacker's frame. A thrust
+// advances from low guard. Its point has more reach and much less sweep.
+export const combatLines=['right','left','high','thrust']
+export const oppositeLine={right:'left',left:'right',high:'thrust',thrust:'high'}
+const strokes=[
+ {period:.54,reach:2.2,arc:1.02,power:23,cost:12},
+ {period:.57,reach:2.2,arc:1.02,power:26,cost:13},
+ {period:.73,reach:2.34,arc:.63,power:38,cost:19},
+ {period:.48,reach:2.42,arc:.342,power:19,cost:10}
+]
+const chargeTime=.40,readTime=2.8,impact=.44
 export const labels={king:'Aldren, the Hollow King',guard:'Cinder Knight',hound:'Ashblade'}
 export const difficulties=['Story','Knight','Dread']
 const walls=[]
@@ -73,12 +84,17 @@ function fighter(kind,x,z,index){
 }
 function act(a,action,period=1){
  a.action=action;a.blocked=false;a.phase=a.elapsed=0;a.period=period;a.pending=true
+ if(action!=='attack'){
+   a.charge=0;a.feint=a.counter=a.riposte=a.directed=false
+ }
 }
 function advance(a,dt){
  a.elapsed+=dt
  a.phase=min(1,a.elapsed/a.period)
  a.cooldown-=dt;a.invuln-=dt;a.flash=max(0,a.flash-dt)
- if(a.phase>=1&&!['dead','idle','block'].includes(a.action))act(a,'idle')
+ if(a.guardTime>0&&(a.guardTime-=dt)<=0&&a.kind!=='hero')a.guardLine='auto'
+ if(a.phase>=1&&a.action!=='dead'&&a.action!=='idle'&&a.action!=='prepare'&&
+    !(a.action==='block'&&a.kind==='hero'))act(a,'idle')
 }
 // Limit angular speed and acceleration. Keep yaw continuous through ±pi,
 // and finish an ongoing turn if a moving target crosses directly behind.
@@ -218,6 +234,26 @@ export class Campaign{
  living(a){return !a.hidden&&a.hp>0}
  enemiesNear(range,x=this.p){return this.stage.filter(a=>this.living(a)&&distance(a,x)<range).sort((a,b)=>distance(a,x)-distance(b,x))}
  nearest(range=12){return this.enemiesNear(range)[0]}
+ // Select a real, committed blow. Read both facings and reject threats
+ // behind cover, including in the interval between two simulation ticks.
+ get counterTarget(){
+  const p=this.p
+  if(p.hp<=0||p.stamina<18||this.recovery>0||!['idle','block','prepare'].includes(p.action))return null
+  let target=null,soonest=Infinity
+  for(const a of this.stage){
+   if(!this.living(a)||!a.pending||a.action!=='attack')continue
+   const left=(.64-a.phase)*a.period
+   if(left<-.00001||left>.190001||left>=soonest)continue
+   if(distance(a,p)>min(a.reach+.12,2.51)||abs(arc(bearing(p,a)-p.yaw))>.93||
+      abs(arc(bearing(a,p)-a.yaw))>.99||!this.clearLine(p,a))continue
+   target=a;soonest=left
+  }
+  return target
+ }
+ get counterLine(){
+  const target=this.counterTarget
+  return target?oppositeLine[target.line]:null
+ }
  get targets(){
   if(this.siege)return this.stage.filter(a=>this.living(a))
   if(this.location<this.zone)return [{x:0,z:thresholds[this.location].z-8.7,type:'path',name:'Return to battle'}]
@@ -362,6 +398,63 @@ export class Campaign{
    const lost=min(0,(a.vx*nx+a.vz*nz)/n2)
    a.vx-=nx*lost;a.vz-=nz*lost
   }
+ }
+ // A prepared cut can draw the enemy's guard onto its original line.
+ // The blade is committed at release. Only a later attack can change it.
+ startCut(line,charge,target,heading,counter,riposte){
+  const p=this.p
+  const directed=line!=='auto'
+  const index=directed?combatLines.indexOf(line):this.comboTime>0?(this.chain+1)%3:0
+  const stroke=strokes[index]
+  const cost=counter?18:riposte?9:directed?stroke.cost:12
+  if(p.stamina<cost)return false
+  this.queued=0;this.queuedLine=null
+  this.chain=index;this.comboTime=1.07
+  p.directed=directed
+  p.combo=index;p.line=combatLines[index]
+  p.counter=counter;p.riposte=riposte
+  p.charge=charge
+  this.interceptTarget=counter?target:null
+  this.riposteTime=0;this.parryTime=0
+  act(p,'attack',stroke.period*(counter?.96:riposte?.9:1-.08*charge))
+  p.stamina-=cost;this.staminaDelay=.32
+  p.aim=target?bearing(p,target):heading
+  plant(p,target?distance(p,target):Infinity)
+  if(riposte)this.emit('riposte',p)
+  this.emit('swing',p)
+  return true
+ }
+ landCut(){
+  const p=this.p,stroke=strokes[p.combo]
+  p.pending=false
+  const sweep=p.directed?stroke.arc:p.combo===2?1.18:1.02
+  for(const a of this.enemiesNear(stroke.reach)){
+   if(abs(arc(bearing(p,a)-p.yaw))>sweep||!this.clearLine(p,a))continue
+   const overhead=p.combo===2
+   if(!p.directed){
+    this.wound(a,stroke.power,p,overhead?5.2:1.6,overhead)
+    continue
+   }
+   // Directed strikes stop on the first body or guard in their path.
+   if(a.action==='block'&&a.guardLine===p.line&&!p.feint&&!p.riposte&&!p.counter&&
+      abs(arc(bearing(a,p)-a.yaw))<1.28){
+    p.blocked=true;p.sequence=0;this.comboTime=0
+    a.guardTime=readTime
+    this.hitStop=.022
+    shove(p,bearing(a,p),1.3)
+    this.emit('guard',a)
+    return
+   }
+   const changed=this.sequenceTarget===a&&p.sequenceTime>0&&p.lastLine!==p.line
+   p.sequence=changed&&p.sequence<3?p.sequence+1:1
+   p.sequenceTime=readTime;p.lastLine=p.line;this.sequenceTarget=a
+   if(a.kind==='guard'){a.guardLine=p.line;a.guardTime=readTime}
+   const finish=p.sequence===3
+   const bonus=(finish?.28:changed?.09:0)+(p.riposte?.16:0)+.29*p.charge
+   this.wound(a,stroke.power*(1+bonus),p,overhead||finish?5.2:1.6,overhead||finish)
+   return
+  }
+  p.sequence=0
  }
  wound(a,power,from,force=2,stagger=false){
   if(a.hp<=0||a.invuln>0)return
