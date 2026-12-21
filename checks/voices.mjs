@@ -9,6 +9,51 @@ const vowels={
  o:[430,843,2640],u:[302,731,2160],m:[244,1030,2180],n:[250,1580,2600],l:[360,1320,2650]
 }
 const clip=n=>Math.max(0,Math.min(1,n))
+function sing(track,start,line,base,gain,seed,breath=.04){
+ let phase=0,t=0,drift=0,prevF=0,last,trill=0
+ const duration=line.reduce((a,b)=>a+b[0],0)
+ for(const [seconds,note,v,accent=1] of line){
+   const consonant=!vowels[v],vowel=vowels[v]||last||vowels.i,next=base*Math.pow(2,note/12)
+   let prev=last||vowel
+   const begin=Math.round(t*sr),end=Math.round((t+seconds)*sr)
+   const coeffs=new Float32Array(28),phases=coeffs.map((_,h)=>Math.cos(h*1.8+seed)*.62)
+   let air=0,low=0
+   for(let i=begin;i<end;i++){
+     const now=i/sr,dt=(i-begin)/sr,blend=clip(dt/.088)
+     if(i%1531===0)drift=drift*.6+(rnd()-.5)*.0067
+     const hz=(prevF?prevF+(next-prevF)*clip(dt/.083):next*(.954+.046*clip(now/.18)))*
+       (1+drift+Math.sin(now*3.1+seed)*.0039+Math.sin(now*31.6+Math.sin(now*8.1)+seed)*.0054)
+     phase+=hz*2*pi/sr
+     if((i-begin)%80===0)for(let h=1;h<=28;h++){
+       const freq=hz*h
+       let a=.072+.23*(h===1)
+       for(let f=0;f<3;f++){
+         const freqCenter=(prev[f]*(1-blend)+vowel[f]*blend)*(1+.067*Math.sin(seed))
+         a+=[1.44,.88,.49][f]/(1+((freq-freqCenter)/[83,127,176][f])**2)
+       }
+       coeffs[h-1]=a/(h**.96)
+     }
+     let sum=0
+     for(let h=1;h<=28;h++)sum+=coeffs[h-1]*Math.sin(h*phase+phases[h-1])
+     trill=trill*.89+.11*accent
+     const env=clip((duration-now)/.41)*clip(now/.185)*(.91+.08*Math.sin(4*now+seed))*trill
+     const index=i+Math.round(start*sr)
+     const white=rnd()-.5
+     air+=.44*(white-air);low+=.094*(air-low)
+     const attack=clip(dt/.025)*clip((seconds-dt)/.033)
+     let vocal=sum+breath*air*(.57+.44*Math.sin(phase))
+     if(consonant){
+       const amount=v==='k'?.33*Math.exp(-55*dt):v==='s'?.094:.126
+       vocal=vocal*(1-attack)+amount*(v==='s'?white-air:air-low)*attack
+     }else{
+       vocal*=.94+.06*attack
+       if(v==='l')vocal*=.54
+     }
+     if(index<track.length)track[index]+=gain*env*vocal
+   }
+   prevF=next;last=vowel;t+=seconds
+ }
+}
 // Each group sings in unison. The other group answers from across the nave.
 // Not a transcription. Notes give scale degrees with flexible syllable lengths.
 const north=new Float32Array(sr*duration),south=new Float32Array(sr*duration),prayer=new Float32Array(sr*22)
