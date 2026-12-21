@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#100f10">
+<title>Vespers · The Ashen Crown</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./crown.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="sigil" viewBox="0 0 100 100">
+   <g fill="none" stroke="currentColor">
+    <path d="M48 91Q11 80 9 42M52 91Q89 80 91 42M12 46Q22 14 50 10Q78 14 88 46" stroke-width="1.2"/>
+    <path d="M23 42Q30 53 37 49L39 39L45 46L50 24L55 46L61 39L63 49Q70 53 77 42L70 65H30ZM30 61H70M33 69H67M26 80Q50 69 74 80M50 4V20" stroke-width="1.7"/>
+    <path d="M42 16L50 7L58 16M39 28L50 17L61 28M50 75L56 82L50 96L44 82Z"/>
+   </g>
+   <path fill="currentColor" d="M50 38L56 53L50 59L44 53ZM31 49L41 54L38 58L33 56ZM69 49L59 54L62 58L67 56ZM9 44Q-2 46 11 55Q21 47 17 40L11 51ZM12 59Q2 61 17 68L20 53L16 63ZM21 73Q11 77 29 80L24 65L24 76ZM32 83Q28 92 43 89L32 74L36 85ZM91 44Q102 46 89 55Q79 47 83 40L89 51ZM88 59Q98 61 83 68L80 53L84 63ZM79 73Q89 77 71 80L76 65L76 76ZM68 83Q72 92 57 89L68 74L64 85Z"/>
+  </symbol>
+  <symbol id="phial" viewBox="0 0 32 40"><path d="M10 3H22V8H19V14L27 23L24 34L16 38L8 34L5 23L13 14V8H10Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 23L13 22L22 24L24 23L22 32L16 35L10 32Z" fill="#d56a45"/></symbol>
+  <symbol id="mapicon" viewBox="0 0 32 32"><path d="M3 6L12 3L21 7L29 3V26L21 29L12 25L3 29ZM12 3V25M21 7V29" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+ </defs>
+</svg>
+<main>
+ <canvas id="game" aria-label="The Ashen Crown. Explore with WASD. Attack with J and hold K to guard."></canvas>
+ <section id="hud" hidden>
+  <div id="vitals">
+   <svg><use href="#sigil"/></svg>
+   <div class="meters">
+    <div class="meter life"><i id="hp"></i></div>
+    <div class="meter energy"><i id="stamina"></i></div>
+    <div class="meter grace"><i id="focus"></i></div>
+   </div>
+  </div>
+  <div id="bearing"><span id="needle"></span><span id="compass"></span></div>
+  <div id="objective"><div><div class="label" id="area"></div><div id="goal"></div></div>
+   <button id="mapbtn" aria-label="Open map and journal" title="Map and journal (M)"><svg><use href="#mapicon"/></svg></button>
+   <button id="pausebtn" aria-label="Pause" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke="currentColor" stroke-width="3"/></svg></button>
+  </div>
+  <div id="markers"></div>
+  <div id="popups"></div>
+  <div id="banner"><small id="subnote"></small><div id="note"></div></div>
+  <div id="boss" hidden><div>Aldren, the Hollow King</div><div class="meter life"><i id="bosshp"></i></div></div>
+  <div id="flask"><svg><use href="#phial"/></svg><b id="flasks">3</b><kbd>F</kbd><span id="spell"><span>✧</span> Radiance <kbd>Q</kbd></span></div>
+  <div id="use" hidden></div>
+  <div id="hint"><kbd>WASD</kbd> Move <kbd>Drag</kbd> Look <kbd>J</kbd> Strike <kbd>K</kbd> Guard <kbd>Space</kbd> Evade <kbd>Tab</kbd> Lock</div>
+  <div id="stick"><i></i></div>
+  <div id="mobile">
+   <button data-bind="attack">Strike</button><button data-bind="block">Guard</button><button data-bind="dodge">Evade</button><button data-bind="lock">Lock</button>
+  </div>
+  <button id="stop" hidden>End preview</button>
+ </section>
+ <div id="red"></div>
+ <section id="home" hidden>
+  <div class="title">
+   <div class="house"><i></i><svg><use href="#sigil"/></svg><i></i></div>
+   <div class="word">Vespers</div>
+   <h1><span>The Ashen</span>Crown</h1>
+   <div class="rule"></div>
+   <div id="choices">
+    <button id="continue" class="primary" hidden>Continue</button>
+    <button id="begin" class="primary">Begin journey</button>
+    <button id="demo"><span class="triangle"></span>Watch gameplay</button>
+    <button id="survival">Last stand</button>
+    <button id="options">Controls &amp; settings</button>
+   </div>
+  </div>
+  <div class="corner"><span id="status"></span><button id="audio" title="Toggle audio">Sound on</button></div>
+ </section>
+ <section id="veil" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></div>
+ </section>
+ <section id="load">
+   <svg><use href="#sigil"/></svg>
+   <div class="word">Vespers</div>
+   <div class="rule"></div>
+   <div id="loadMsg" class="label">Forging the crown</div>
+ </section>
+ <div id="perf" hidden></div>
+</main>
+<script type="module" src="./src/crown/main.js"></script>
+</body>
+</html>
