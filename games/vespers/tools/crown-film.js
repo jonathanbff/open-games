@@ -121,13 +121,18 @@ async function record(){
   const champion=new Champion()
   const game=new Campaign(stage.keep.obstacles,null,(type,a,size)=>{
     if(type==='save')return
-    stage.effect(type,a,size)
     if(!show)return
+    stage.effect(type,a,size)
     mix?.sound.sound(type,a,game.p,game.zone,stage.camera.rotation.y)
     if(['death','parry','ignite','nova','zone'].includes(type))
       events.push({frame,type,subject:a.kind||a.type})
   })
   game.newGame(1)
+  const drill=new Campaign(stage.keep.obstacles,null,(type,a,size)=>{
+    stage.effect(type,a,size)
+    mix?.sound.sound(type,a,drill.p,drill.zone,stage.camera.rotation.y)
+  })
+  drill.startPractice(true)
   const playback=makePresentation(game)
   if(!preview){
     encoder=new VideoEncoder({
@@ -169,20 +174,28 @@ async function record(){
     const shot=opening?[-intro,0,'The Ashen Crown']:shots.find(([a,b])=>i>=a&&i<b)
     show=!!shot
     const draw=show&&(!preview||selected.has(i))
-    if(i===0)stage.reset()
+    const solo=i>=840&&i<1155
+    if(i===0||i===120||i===422||i===840||i===1155)stage.reset()
     if(!opening){
       if(show)mix?.at(frame)
+      if(solo)show=false
       if(game.mode==='gifts')game.choose(game.zone)
       const slain=game.zone===2&&game.boss.hp<=0
       playback.beforeStep()
       game.step(substep,slain?{}:champion.input(game,substep))
     }
-    const view=opening?game:playback.sample(1)
-    stage.draw(view,dt,opening?'title':'play',opening?null:champion,draw)
+    if(solo){
+      show=true
+      const n=i-840
+      drill.step(substep,{attack:n>=27&&n<151,block:n>=220&&n<281})
+    }
+    champion.profile=i>=120&&i<422
+    const view=solo?drill:opening?game:playback.sample(1)
+    stage.draw(view,dt,opening?'title':'play',opening||solo?null:champion,draw)
     if(!show)continue
     if(mix){
       mix.at(frame+.5)
-      mix.sound.mix(dt,game)
+      mix.sound.mix(dt,solo?drill:game)
       if(!opening)mix.sound.footfalls(stage.contacts,view.p,stage.camera.rotation.y)
     }
     if(draw)await take(i,shot[2],i===shot[0])
@@ -202,9 +215,9 @@ async function record(){
   const meta={width,height,fps,codec:config.codec,frames:frameCount,bytes:chunks.map(c=>c.length),pcm:pcm.byteLength,events}
   const file=new Blob([JSON.stringify(meta)+'\n',...chunks,pcm],{type:'application/octet-stream'})
   const link=document.createElement('a')
-  link.download='Ashen-Crown-60.vrec'
+  link.download='Ashen-Crown-Capture.vrec'
   link.href=URL.createObjectURL(file)
-  link.textContent='Save Ashen-Crown-60.vrec'
+  link.textContent='Save Ashen-Crown-Capture.vrec'
   $('saves').append(link)
   status('Rendered '+frameCount+' frames · '+duration+' s · '+(file.size/1e6).toFixed(1)+' MB · '+(game.boss.hp<=0?'King defeated':'Check the final encounter'))
 }
