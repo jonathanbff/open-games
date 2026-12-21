@@ -16,3 +16,7 @@ Sediment from the Lykos and coastal processes steadily filled the harbour. A chu
 
 [Coastal sediment study in *Quaternary Research*](https://www.sciencedirect.com/science/article/pii/S0033589411000457) · [The archaeological sequence of silting and abandonment](https://www.tandfonline.com/doi/full/10.1111/1095-9270.12084)
 
+## The present waterfront
+
+Modern engineering has pushed the waterfront farther out. A [UNESCO and ICOMOS monitoring report](https://whc.unesco.org/document/157965#page=21) describes the completion of a major reclamation project in 2014. [Earlier plans](https://whc.unesco.org/document/123045#page=36) place it between the Yenikapı ferry terminal and Samatya. The contemporary view combines elements of the promenade, reclaimed open space and ferry terminal. The boats, buildings, plants and street furniture are representative.
+
