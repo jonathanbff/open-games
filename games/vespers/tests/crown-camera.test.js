@@ -33,6 +33,28 @@ test('Changing speed, striking and evading leave the lens and horizon steady',()
   near(camera.rotation.x,-.25)
 })
 
+test('Lock and unlock preserve the view and keep the duel framed',()=>{
+  for(const aspect of [16/9,9/16]){
+    const {game,camera,move,focus}=setup(false,aspect)
+    const target={x:1.7,z:-.4,hp:30,kind:'guard'}
+    move(game,1/60,'play')
+    game.lock=target
+    for(let j=0;j<145;j++){
+      const before=camera.rotation.y
+      move(game,1/60,'play')
+      assert.ok(Math.abs(arc(camera.rotation.y-before))<=2.421/60)
+    }
+    near(arc(focus.yaw-bearing(game.p,target)),0,.002)
+    const pos=new Vector3(target.x,1,target.z).project(camera)
+    const hero=new Vector3(0,1,0).project(camera)
+    assert.ok(Math.abs(hero.x)<.85&&Math.abs(pos.x)<.85&&pos.x-hero.x>.13)
+    const last=camera.rotation.y
+    game.lock=null
+    move(game,1/60,'play')
+    near(arc(camera.rotation.y-last),0,.001)
+    near(focus.aim,0)
+  }
+})
 
 
 
