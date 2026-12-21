@@ -3,6 +3,9 @@ import { sources as shared } from './history.js'
 // The label dates the evidence. Year is an ordering key for the model, including
 // broad periods. A cue in seconds links to a matching passage in the building tour.
 const sequence = [
+  ['byzantion', -650, '7th century BCE', 'acropolis', 'settlement', -1, null,
+    'The headland of Byzantion',
+    'Before Constantinople, Greek settlers founded Byzantion on this headland, where the Golden Horn meets the Bosporus.'],
 ]
 
 const bibliography = {
