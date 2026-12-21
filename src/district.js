@@ -2,7 +2,14 @@ import {Model,PI,TAU,rng,sin,cos} from './model.js'
 import {shell} from './shell.js'
 import {streets} from './streets.js'
 import {square} from './square.js'
-export const limits=[-164,205,-128,215]
+import {hippodrome} from './hippodrome.js'
+import {forum} from './forum.js'
+import {port,portEdge} from './port.js'
+import {horn} from './horizon.js'
+import {infrastructure} from './boulevard.js'
+import {neighborhoods} from './neighborhoods.js'
+import {hipCenter,forumCenter,portCenter,portAngle,monuments,westEdge,banks,ws,world,portW} from './peninsula.js'
+export const limits=[-1800,4800,-1650,5600]
 export const outdoor=p=>p.angle==null&&(p.z>44.73||p.z< -34.3||p.x>32.5||p.x< -44.39||(p.x< -32.46&&(p.z<30.24||p.z>40.86)))
 export const cityPlaces=[
  ['West approach',0,0,112,.306,0,'west entrance church exterior'],
@@ -10,7 +17,7 @@ export const cityPlaces=[
  ['Southern square',82,0,73,.239, .84,'Augustaion Augustaeum Sultanahmet palace'],
  ['East apse',-65,0,-70,.27,-2.395,'east end'],
  ['Market',37,0,148,.09,1.72,'shopping street market shops'],
- ['North lane',-74,0,-13,.31,-1.74,'north flank']
+ ['North lane',-74,0,-13,.31,-1.74,'north flank'],...monuments
 ]
 export function precinct(m,year){
   // Solid core, ramp and western passage. Interior collisions are handled
@@ -26,8 +33,7 @@ export function district(year,emit){
  const m=new Model();m.patch=43
  precinct(m,year)
  const today=year===2026,first=year===537
- // Draw the outskirts down to a distant belt of rooftops, below the threshold.
- m.box(0,-.11,0,1090,.22,1090,'street',0xebe0cc)
+ // The terrain is shared by all three reconstructions.
  if(emit)m.finish(emit)
  const rnd=rng(year*193)
  function leaf(x,y,z,w,h,a,type,slope=0,tint=0xffffff){
@@ -81,14 +87,30 @@ export function district(year,emit){
    }
    for(let j=0;j<13;j++)tree(s*(11+rnd()*53),115+rnd()*23,5+rnd()*7,rnd()>.59)
  }
- if(today)for(let j=0;j<54;j++)tree(145+rnd()*65,j%2?1+rnd()*22:77+rnd()*43,7+rnd()*12,rnd()>.6)
- // Vary the silhouettes on the distant ridge above the market.
- for(let j=0;j<97;j++){
-   const a=j*TAU/97
-   tree(25+211*sin(a),43+216*cos(a),10+rnd()*12,rnd()<.47)
- }
+ if(today)for(let j=0;j<54;j++)tree(145+rnd()*56,j%2?1+rnd()*22:77+rnd()*43,7+rnd()*12,rnd()>.6)
  if(emit)m.finish(emit)
+ else m.parts.clear()
+ function place(x,z,a,make,kind='flat'){
+   const layer=new Model()
+   layer.patch=68
+   layer.at(x,0,z,a,()=>make(layer,year))
+   m.bounds.push(...layer.bounds)
+   if(emit)layer.finish((g,name)=>emit(g,kind))
+ }
+ place(...hipCenter,0,hippodrome)
+ place(...forumCenter,-PI/4,forum)
+ place(...portCenter,portAngle,port,'port')
+ if(emit)place(...world(682,banks(682)[0]),portAngle-PI,horn,'port')
+ place(0,0,0,infrastructure,'relief')
+ m.bounds.lots=neighborhoods(year,m.bounds)
+ m.bounds.year=year
  return m.bounds
+}
+export function dry(x,z,year){
+ const [w,h]=ws(x,z)
+ if(w>westEdge-1||w< -464)return false
+ const [n,s]=banks(w)
+ return h>=n+.73&&h<=s+portEdge(portW-w,year)-.73
 }
 export function occupied(p,b){
   const x=p.x-b.x,z=p.z-b.z
@@ -100,10 +122,10 @@ export function cityIndex(bounds){
  const index=new Map()
  for(const b of bounds){
   const r=Math.abs(b.w*b.c)+Math.abs(b.d*b.s)+.45,q=Math.abs(b.d*b.c)+Math.abs(b.w*b.s)+.45
-  for(let i=Math.floor((b.x-r)/8);i<=Math.floor((b.x+r)/8);i++)
-   for(let j=Math.floor((b.z-q)/8);j<=Math.floor((b.z+q)/8);j++){
+  for(let i=Math.floor((b.x-r)/16);i<=Math.floor((b.x+r)/16);i++)
+   for(let j=Math.floor((b.z-q)/16);j<=Math.floor((b.z+q)/16);j++){
      const key=i*1024+j;if(!index.has(key))index.set(key,[]);index.get(key).push(b)
    }
  }
- return Object.assign((x,z)=>index.get(Math.floor(x/8)*1024+Math.floor(z/8))||[],{bounds})
+ return Object.assign((x,z)=>index.get(Math.floor(x/16)*1024+Math.floor(z/16))||[],{bounds,year:bounds.year,dry:(x,z)=>dry(x,z,bounds.year)})
 }
