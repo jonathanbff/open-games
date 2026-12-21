@@ -105,6 +105,17 @@ export class Procession {
     this.reset()
   }
 
+  reset() {
+    this.progress = this.heading = this.litCount = 0
+    this._forward = this._strafe = this._guideSpeed = 0
+    this._offset = -.36
+    this._lead = 3.2
+    for (const actor of [this.player, this.guide]) {
+      actor.yaw = actor.speed = actor.distance = actor.turnRate = 0
+    }
+    place(this.player, 0, this._offset)
+    place(this.guide, this._lead, guideLane(this._lead))
+  }
 
   get remaining() {
     const altar = stations[this.litCount]
