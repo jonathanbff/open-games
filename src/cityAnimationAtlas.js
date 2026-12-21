@@ -1,0 +1,45 @@
+// A relief map, with an approximate early shoreline, exaggerated heights and
+// enlarged monuments. Coordinates in metres east and south of the Great Church.
+// Street blocks are illustrative. They do not reconstruct individual plots.
+import * as T from 'three'
+import {elevationSkin} from './evolution.js'
+
+const {abs, max, min, PI, sin, cos, atan2, hypot, sqrt} = Math
+const TAU = 2*PI
+const both=[-1,1]
+const v=(x,y,z)=>new T.Vector3(x,y,z)
+export const ease=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
+const shore=[[-9300,-7500],[-4900,-3900],[-3830,-2950],[-3010,-1910],[-2590,-1610],[-2210,-1310],[-1720,-1140],[-1300,-1100],[-1000,-1030],[-800,-970],[-700,-800],[-600,-760],[-510,-810],[-325,-737],[-125,-785],[0,-876],[210,-900],[330,-669],[420,-435],[400,-152],[387,110],[319,367],[182,534],[-132,725],[-397,795],[-730,834],[-1050,730],[-1250,804],[-1420,905],[-1840,970],[-2030,850],[-2130,771],[-2490,774],[-2640,880],[-2860,1153],[-3670,1530],[-4550,2210],[-5400,2460],[-9330,4400]]
+const pera=[[-9900,-10100],[-5700,-6080],[-3620,-3740],[-2740,-2760],[-1960,-2140],[-1310,-1830],[-1110,-1600],[-895,-1550],[-608,-1480],[-420,-1390],[40,-1470],[303,-1590],[680,-1680],[1070,-1960],[1500,-2430],[1760,-2890],[1870,-3400],[1660,-4100],[1580,-4420],[1810,-5270],[2640,-6220],[2440,-10800]]
+const asia=[[4840,-10900],[3970,-6980],[3800,-5800],[3230,-4200],[2820,-3700],[3020,-2890],[3110,-2250],[2800,-1540],[3010,-1000],[3300,390],[3130,1490],[3190,1830],[3350,2050],[3000,2530],[2780,3410],[3140,4300],[11500,9400],[11800,-12000]]
+const theodosian=[[-3850,-2920],[-3884,-2620],[-4170,-2330],[-4490,-1810],[-4710,-1120],[-4790,-477],[-4700,100],[-4600,639],[-4600,1210],[-4510,1740],[-4440,2135]]
+const constantine=[[-2730,-1700],[-2960,-1020],[-3070,-204],[-2920,450],[-2670,890]]
+const mese=[[-122,77],[-442,108],[-635,74],[-1120,60],[-1430,4],[-1920,52],[-2500,405],[-3210,761],[-3890,1220],[-4510,1740]]
+const northern=[mese[5],[-2570,-348],[-2900,-670],[-3720,-1320],theodosian[3]]
+const valens=[[-2738,-561],[-2340,-576],[-2060,-623],[-1755,-650]]
+const docks=[[-1840,960],[-1986,1123],[-2213,1113],[-2453,1100]]
+function segment(x,z,a,b){
+  const dx=b[0]-a[0],dz=b[1]-a[1],t=min(1,max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)))
+  return (x-a[0]-dx*t)**2+(z-a[1]-dz*t)**2
+}
+function coast(x,z){
+  const d=max(near(x,z,shore,true),near(x,z,pera,true),near(x,z,asia,true))
+  return d+sin(x*.013+z*.027)*6+cos(x*.05-z*.04)*2.4
+}
+function pathLength(path){
+  return path.slice(1).reduce((total,[x,z],i)=>total+hypot(x-path[i][0],z-path[i][1]),0)
+}
+const cream=0xecd6a9,sand=0xd3ad78,ivory=0xffebbc,chalk=0xf0e0c4,stone=0xbca486,
+      shadow=0x423a34,oak=0x814122,red=0xad492e,tile=0xbd6041,lead=0x607982,
+      bronze=0x574337,gold=0xfcbb3d,water=0x368e96,green=0x284535
+const forms={
+  box:new T.BoxGeometry().translate(0,.5,0),
+  roof:roofForm(),
+  column:new T.CylinderGeometry(1,1,1,14).translate(0,.5,0),
+  dome:new T.SphereGeometry(1,20,9,0,TAU,0,PI/2),
+  cone:new T.CylinderGeometry(0,1,1,9).translate(0,.5,0),
+  shrub:new T.IcosahedronGeometry(1,0)
+}
+
+const seen=new Set()
+
