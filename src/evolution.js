@@ -21,15 +21,27 @@ function noiseTexture(){
   map.needsUpdate=true
   return map
 }
+import {earlierChurch} from './memory.js'
 function material(noise,plane,facing){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide,clipShadows:true,clippingPlanes:[plane]})
   mat.onBeforeCompile=shader=>{
     shader.uniforms.grainAtlas={value:noise}
     shader.uniforms.facing=facing
+    shader.uniforms.collapse=facing.collapse
     shader.vertexShader='attribute float fabric;varying float surface;varying vec3 at,axis;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\n at=position;axis=normal;surface=fabric;')
-    shader.fragmentShader='varying vec3 at,axis;varying float surface; uniform sampler2D grainAtlas; uniform float facing;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec3 at,axis;varying float surface; uniform sampler2D grainAtlas; uniform float facing,collapse;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>',`#include <color_fragment>
+      // A cutaway locates the damaged sector. The exact fracture is unknown.
+      float edgeLoss=0.;
+      if(abs(collapse)>.001 && at.y>22.){
+        float reach=sign(collapse)*at.x;
+        float jag=.52*sin(3.8*at.z+at.y)+.21*sin(at.x+5.8*at.y);
+        float span=min(reach-4.,22.-reach);
+        float sector=min(span,min(at.y-27.,.68*reach+1.-abs(at.z)))+jag-13.*(1.-abs(collapse));
+        if(sector>0.)discard;
+        edgeLoss=smoothstep(-1.47,0.,sector);
+      }
       vec3 nA=abs(axis);
       vec2 xy=nA.y>.62?at.xz:vec2((nA.x>nA.z?at.z:at.x),at.y);
       float grain=texture2D(grainAtlas,xy*.078).r;
@@ -68,7 +80,7 @@ function material(noise,plane,facing){
       }else if(surface>4.5)age*=.8+.24*stain+.14*w;
       float base=smoothstep(-.2,2.95,at.y);
       if(at.y>-.2&&abs(axis.y)<.55)age*=.67+.33*base;
-      diffuseColor.rgb*=age;`)
+      diffuseColor.rgb=mix(diffuseColor.rgb*age,vec3(.99,.34,.035),edgeLoss);`)
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
       '#include <roughnessmap_fragment>\n if(surface>1.5&&surface<2.5)roughnessFactor=.61;')
   }
@@ -740,7 +752,8 @@ export function evolution(canvas,manual=false){
   const base=new T.Mesh(new T.PlaneGeometry(640,640),new T.ShadowMaterial({opacity:.19}))
   base.position.y=-3.41;base.rotation.x=-PI/2;base.receiveShadow=true
   scene.add(base)
-  const grain=noiseTexture(),facing={value:0},groups=build(scene,grain,facing)
+  const grain=noiseTexture(),facing={value:0,collapse:{value:0}},groups=build(scene,grain,facing)
+  const ghost=earlierChurch(scene)
   const state={a:.79,b:.445,k:1,x:0,y:0,z:0},to={...state}
   let autoCenter=0,fitHeight=0
   let stage=-1,moved=false,id=0,w=1,h=1,dead=false,prev=performance.now(),dirty=true
@@ -769,6 +782,16 @@ export function evolution(canvas,manual=false){
       g.plane.constant=g.on?g.max:g.min
     }
     renderer.shadowMap.needsUpdate=true;dirty=true
+  }
+  function illustrate({bearing,elevation,scale,cut=0,outline=false,burn=0,follow=false}={}){
+    facing.collapse.value=cut
+    ghost(outline,burn)
+    if(follow&&!moved){
+      const turn=Math.PI*2
+      const a=bearing+turn*Math.round((state.a-bearing)/turn)
+      Object.assign(to,{a,b:elevation,k:scale,x:0,y:0,z:0})
+    }
+    dirty=true
   }
   function zoom(factor){to.k=max(.6,min(4.8,to.k*factor));moved=true;dirty=true}
   function pair(){
@@ -869,5 +892,5 @@ export function evolution(canvas,manual=false){
     renderer.render(scene,camera)
     canvas.toBlob(callback,'image/jpeg',.97)
   }
-  return {show,resize,dispose,reset,zoom,capture,shot}
+  return {show,resize,dispose,reset,zoom,capture,shot,illustrate}
 }
