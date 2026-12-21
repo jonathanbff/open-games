@@ -140,4 +140,42 @@ function sculpture(g,m) {
   }
 }
 
+function waterMaterial(clock,fire) {
+  return new T.ShaderMaterial({
+    name:'Rills and reflected sky',side:T.DoubleSide,
+    uniforms:{time:clock,fire},
+    vertexShader:`
+      varying vec3 worldPos, norm;
+      varying vec2 tex;
+      void main(){
+        vec4 p=modelMatrix*vec4(position,1.);
+        norm=normalize(mat3(modelMatrix)*normal);
+        tex=uv;
+        worldPos=p.xyz;
+        gl_Position=projectionMatrix*viewMatrix*p;
+      }`,
+    fragmentShader:`
+      uniform float time,fire;
+      varying vec3 worldPos,norm;
+      varying vec2 tex;
+      void main(){
+        vec2 p=worldPos.xz;
+        float phase=time*2.7+worldPos.y*14.;
+        float a=sin(p.x*22.+sin(p.y*11.-phase)+phase*.53);
+        float b=cos(p.y*24.+a*.89-phase*.71);
+        float ripple=sin(16.*length(p+vec2(0.,35.))-1.2*phase+b);
+        vec3 distortion=vec3(a+.73*ripple,.38*a,b+.45*ripple);
+        vec3 n=normalize(norm+.192*distortion);
+        vec3 eye=normalize(cameraPosition-worldPos);
+        float fres=pow(1.-abs(dot(n,eye)),3.);
+        float shine=pow(max(0.,dot(n,normalize(eye+vec3(-.58,.74,-.35)))),73.);
+        float foam=smoothstep(1.19,1.98,b+a)*.36;
+        vec3 color=mix(vec3(.021,.178,.158),vec3(.422,.784,1.01),fres+.113*ripple);
+        color+=vec3(.64,.81,.83)*foam+vec3(1.,.81,.48)*(3.7*shine+fire*.144*max(0.,ripple));
+        gl_FragColor=vec4(color,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+}
 
