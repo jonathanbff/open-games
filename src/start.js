@@ -442,13 +442,13 @@ const actions=[
   ['City','District map','outdoor city streets',null,'K'],
   ...cityPlaces.map(([name,,,,,,alias],i)=>['City',name,alias,()=>place(player,cityPlaces[i]),i?'⇧'+(i+1):'O']),
   ['Visit','Imagined service','mass prayer clergy',()=>{chooseMode(true,true);place(player,special.service)},'R'],
-  ['Visit','Icons & prayer · 1453','painted icons Virgin Christ panel Hodegetria Jesus prayer pray Orthodox',()=>{chooseMode(true);place(player,special.icons)},'J'],
+  ['Visit','Icons & prayer · 1453','light candle beeswax painted icons Virgin Christ panel Hodegetria Jesus prayer pray Orthodox',()=>{chooseMode(true);place(player,special.icons)},'J'],
   ['Visit','Lunette','emperor portal',()=>place(player,special.door),'B'],
   ...places.map(([name,,,,,,aliases],i)=>['Visit',name,aliases,()=>place(player,i),String(i+1)]),
   ...canticles.map(({name},i)=>['Listen',name,'chant '+(i+1)+' '+name,()=>{chooseMode(true);sound.chant(i)}]),
   ['Options','Next chant','voices',nextChant,'C'],
   ['Options','Floor plan','map chart',null,'M'],
-  ['Options','Construction history','timeline exterior model today',null,'T'],
+  ['Options','Construction history','timeline city foundation Constantinople architecture history tour exterior model today',null,'T'],
   ['Options','Historical notes','sources references',null,'N'],
   ['Options','Section','height diagram chart',null,'H'],
   ['Options','Toggle sound','mute unmute audio',toggleSound,'U'],
@@ -565,14 +565,14 @@ enter.onclick=begin
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',()=>{player?.stop();pressed=false;if(running&&!measure)pause()})
 window.addEventListener('resize',()=>{if(ready)game.light.resize(quality);if(sunStudy.open)game.light.draw(t,.01)})
-function interact(){
+function interact(skip=false){
   if(!running)return
   if(prayer.active){clearInteraction();return}
   const icon=facingIcon(player.p,service)
   if(icon>=0){
     clearInteraction()
     $('notice').classList.remove('show')
-    prayer.start(icon,player.p,t,touchInput())
+    prayer.start(icon,player.p,t,touchInput(),skip)
     return
   }
   if(!game.m.wicks.length||nearest<0||lit.has(nearest))return
@@ -597,7 +597,7 @@ function interaction(){
  }
  if(!prayer.active&&(best!==nearest||icon!==nearestIcon)){
    nearest=best;nearestIcon=icon
-   const action=icon>=0?'Pray before the icon':best>=0?'Light a candle':''
+   const action=icon>=0?(prayer.hasCandle(icon)?'Pray before the icon':'Light a candle and pray'):best>=0?'Light a candle':''
    hint.textContent=!action?'':touchInput()?'Tap to '+action.toLowerCase():'E  ·  '+action
    hint.style.opacity=action?1:0
    hintUntil=t+6
@@ -643,7 +643,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyY'){openSun();return}
   if(lightKey(e.code))return
   if(e.code==='KeyI')inspect(true)
-  if(e.code==='KeyE'&&!e.repeat)interact()
+  if(e.code==='KeyE'&&!e.repeat)interact(e.shiftKey)
   if(e.code.startsWith('Arrow'))e.preventDefault()
   player.keys.add(e.code)
 })
@@ -716,7 +716,7 @@ function loop(now){
   if(prayer.active&&entered>=0&&boom<0)entered=Math.max(entered+dt,t-5.85)
   if(service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
   game.animate(t,boom>=0?t-boom:-1,sound.phase);sound.update(p)
-  game.light.draw(t,dt,prayer.handTime)
+  game.light.draw(t,dt,prayer.handTime,prayer.offering)
   frames++;seconds+=elapsed
   if(seconds>2.45){
     const fps=frames/seconds,{scale}=game.light
@@ -746,6 +746,13 @@ async function prepare(){
   }
   ready=true;$('previewSun').disabled=false;if(guidebook.open&&!mapPage)filter();if(wanted)launch()
 }
+// A direct link opens the city room, with no autoplay or forced pointer lock.
+function openHistoryLink(){
+  const link=location.hash.match(/^#history(?:\/([a-z-]+))?$/)
+  if(link&&!document.querySelector('dialog[open]'))read(true,link[1])
+}
+window.addEventListener('hashchange',openHistoryLink)
+openHistoryLink()
 prepare().catch(err=>{
   console.error(err);failed=true;wanted=false;sound.pause()
   if(document.pointerLockElement)document.exitPointerLock()
