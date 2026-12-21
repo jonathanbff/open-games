@@ -19,6 +19,7 @@ let win=store.get('victories',[]),best=store.get('wave',0)
 let settings=store.get('settings',{graphics:0,audio:true})
 audio.setMuted(!settings.audio)
 let stage,game,poses,input,hud,director,layer='load',page,oldLayer,hidden=false,record=false
+let practiceRate=1
 let accum=0,last=0,num=0,sample=0,slow=0,fast=0,scale=1,changed=0,ready=false
 const coarse=matchMedia('(pointer:coarse)').matches
 const show=(id,v)=>$(id).hidden=!v
@@ -99,6 +100,22 @@ function home(){
  $('hud').classList.remove('preview','practice')
  show('drill',false)
  layers('title')
+}
+function speed(rate){
+ practiceRate=rate
+ $('slower').textContent=rate===1?'Half speed':'Full speed'
+ $('slower').setAttribute('aria-pressed',String(rate!==1))
+}
+function practice(solo=false,rate=1){
+ director=null;hidden=false
+ hud.note('','',0);audio.reset();stage.reset()
+ game.startPractice(solo)
+ speed(rate)
+ $('partner').textContent=solo?'Spar':'Train solo'
+ $('hud').classList.remove('preview')
+ $('hud').classList.add('practice')
+ show('stop',false);show('drill',true)
+ layers('play')
 }
 function start(kind,difficulty=1,cycle=0){
  hidden=false
