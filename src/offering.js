@@ -62,4 +62,22 @@ export function taperPose(t){
  return {foot,q,wick,power,curl,grip,rotation,t}
 }
 
+// The player initiates the reach and remains free to turn or leave. The
+// visitor's walk position, pitch, yaw and era transfer are never overwritten.
+export function leanToStand(camera,stand,start,t){
+ const [x,z,a]=stand
+ const u=smooth(0,1.62,t)*(1-smooth(8.01,PRAYER,t))
+ const narrow=Math.max(0,Math.min(1,(1-camera.aspect)*2.04))
+ const d=.812+.217*narrow+.115*Math.max(0,Math.min(1,(.565-camera.aspect)*6))
+ // A small glance follows the wick in tall windows. A fixed centre
+ // would hide the source flame behind the left edge on narrow phones.
+ const glance=narrow*(.134*smooth(3,4.38,t)*(1-smooth(4.92,6.02,t))
+                    -.049*smooth(1,2.76,t)*(1-smooth(3.01,3.87,t)))
+ const head=-.037-.02*Math.sin(t*.97)
+ const target=new Vector3(x+Math.sin(a)*d+head*Math.cos(a),1.394+.007*Math.cos(t*2.34),z+Math.cos(a)*d-head*Math.sin(a))
+ camera.position.lerp(target,u)
+ const delta=a+glance-start.yaw
+ camera.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*u
+ camera.rotation.x+=(-.412+.074*narrow+.034*Math.sin((t-2.77)*1.24)-start.pitch)*u
+}
 
