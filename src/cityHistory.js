@@ -63,6 +63,9 @@ const sequence = [
   ['second-east-fall', 1346, '1346', 'sophia', 'collapse', 5, 109.38,
     'The eastern arch breaks',
     'In 1346, the eastern arch failed again, taking part of the dome with it. The struggling empire sought help abroad for repairs.'],
+  ['conquest', 1453, '29 May 1453', 'walls', 'conquest', 6, 119.93,
+    'The Ottoman conquest',
+    'On the twenty-ninth of May, 1453, Ottoman troops entered Constantinople. Sultan Mehmed the Second made Hagia Sophia a mosque.'],
 ]
 
 const bibliography = {
