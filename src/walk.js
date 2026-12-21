@@ -55,3 +55,28 @@ function advance(p,dx,dz,bounds){
  p.x=x;p.z=z
 }
 export const spawn=()=>({x:0,y:0,z:39.27,angle:null,yaw:0,pitch:.115})
+export function walker(m,camera,audio){
+ let p=spawn(),stride=0,walked=0,dx=0,dz=0
+ const keys=new Set()
+ const touch={x:0,z:0}
+ const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1
+ function look(x,y){p.yaw-=x;p.pitch=clip(p.pitch-y,-1.52,1.566)}
+ function step(dt){
+   look(((+keys.has('ArrowRight'))-keys.has('ArrowLeft'))*dt*1.61,(+keys.has('ArrowDown')-keys.has('ArrowUp'))*dt*1.28)
+   let right=+keys.has('KeyD')-keys.has('KeyA')+touch.x
+   let front=+keys.has('KeyW')-keys.has('KeyS')-touch.z
+   const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?3.56:1.87)/max(1,hypot(right,front))*(p.angle==null?1:.84)
+   const blend=1-Math.exp(-dt*14)
+   dx+=((right*cos(p.yaw)-front*sin(p.yaw))*speed-dx)*blend
+   dz+=((-front*cos(p.yaw)-right*sin(p.yaw))*speed-dz)*blend
+   const x=p.x,z=p.z
+   move(p,dx*dt,dz*dt,m.bounds)
+   const dist=hypot(p.x-x,p.z-z)
+   stride+=dist*PI/.79;walked+=dist
+   if(walked>.79){walked-=.79;audio.step(p.angle!=null)}
+   const bob=min(1,dist/max(.00001,dt*1.8))*motion
+   camera.position.set(p.x,p.y+1.65+.021*bob*sin(2*stride),p.z)
+   camera.rotation.set(p.pitch,p.yaw,.0047*bob*sin(stride),'YXZ')
+ }
+ return {keys,look,touch,step,p,stop(){keys.clear();dx=dz=touch.x=touch.z=0}}
+}
