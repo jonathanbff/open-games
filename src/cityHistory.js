@@ -27,6 +27,9 @@ const sequence = [
   ['land-walls', 413, 'By 413', 'walls', 'walls', -1, null,
     'A new western edge',
     'Follow the line of towers from the Sea of Marmara to the Golden Horn. The new land walls enclosed whole hillsides beyond the old city.'],
+  ['second-church', 415, '415', 'sophia', 'church', -1, 9.73,
+    'Lambs in marble',
+    'In 415, the Great Church opened again. Fragments of its entrance still survive, carved with a procession of lambs.'],
 ]
 
 const bibliography = {
