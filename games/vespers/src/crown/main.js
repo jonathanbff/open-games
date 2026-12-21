@@ -249,11 +249,11 @@ function savePhoto(){
  })
 }
 function cycle(stamp){
- const real=(stamp-last)/1000,dt=clamp(real,.001,.09)
+ const real=(stamp-last)/1000,dt=clamp(real,.001,.09)*(game.practice?practiceRate:1)
  if(!document.hidden&&layer!=='modal'&&(layer!=='title'||real>.032)){
   last=stamp
   if(layer==='play'){
-   if(!director)input.aim(dt,!!game.lock)
+   if(!director&&!game.practice)input.aim(dt,!!game.lock)
    accum+=dt
    const step=1/60
    while(accum>=step){
@@ -269,7 +269,10 @@ function cycle(stamp){
   if(layer==='play')audio.footfalls(stage.contacts,frame.p,stage.camera.rotation.y)
   if(record){record=false;savePhoto()}
   if(layer==='play'){
-   hud.update(frame,dt)
+   if(game.practice){
+    const score=game.solo?'Solo':game.run.parries+' '+(game.run.parries===1?'parry':'parries')
+    if($('drillScore').textContent!==score)$('drillScore').textContent=score
+   }else hud.update(frame,dt)
    checkMode()
   }
   measure(real)
