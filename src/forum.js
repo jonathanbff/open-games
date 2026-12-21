@@ -23,6 +23,16 @@ export function forum(m,year){
      at(r*sin(a),0,r*cos(a),a,()=>fn(i,a))
    }
  }
+ // Elliptical archivolt. The spandrel rises to the roofline, the soffit
+ // returns through the wall, and a raised narrow moulding follows its edge.
+ function arch(x,y,z,w,h,d,top,k,color,n=12){
+   const r=w/2
+   for(const s of sides){
+     f(n,1,(u,v)=>[x-r*cos(PI*u),y+h*sin(PI*u)*(1-v)+top*v,z+s*d*.5],k,color)
+     f(n,1,(u,v)=>[x-(r+.17*v)*cos(PI*u),y+(h+.17*v)*sin(PI*u),z+s*(d*.5+.048)],'stone',cream)
+   }
+   f(n,1,(u,v)=>[x-r*cos(PI*u),y+h*sin(PI*u),z+d*(v-.5)],'masonry',limestone)
+ }
 
 
 
