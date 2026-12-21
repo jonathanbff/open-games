@@ -138,6 +138,36 @@ function write(n,pt,cover=false){
  graphics(ink,s,false,{pt,cta:callToPlay})
  titles(ink,s.t,pt,cover)
 }
+async function capture(task,numbers,offset=0){
+ const small=task==='Proofs',cover=task==='Covers'
+ const controls=bar.querySelectorAll('button')
+ controls.forEach(b=>b.disabled=b.textContent!=='Stop')
+ const start=performance.now()
+ const queue=[]
+ let total=0
+ eventId=0;prevBuilding=-1;abort=false
+ try{
+    size(small);flat.width=width;flat.height=height
+    for(const [k,n] of numbers.entries()){
+      if(abort)break
+      render(n,small)
+      plate.drawImage(film,0,0)
+      for(const id of [0,1]){
+        write(n,id===1,cover)
+        const key=offset?offset+id*numbers.length+k:id*3000+n
+        const name='reel-'+String(key).padStart(4,'0')
+        const data=await new Promise(resolve=>film.toBlob(resolve,'image/jpeg',small?.955:.975))
+        queue.push(fetch('/__frame',{method:'POST',headers:{'X-Frame':name},body:data}).then(async r=>{if(!r.ok)throw Error(name);spool=await r.text()}))
+        if(queue.length>=4)await queue.shift()
+        total++
+        if(total%12===0||total===4)status.value=task+' • '+name+' • '+spool+' • '+(total*1000/(performance.now()-start)).toFixed(1)+' fps '
+      }
+    }
+    await Promise.all(queue)
+    status.value=(abort?'Stopped ':'Saved ')+total+' in '+spool+' • '+Math.round((performance.now()-start)/1000)+'s '
+ }catch(e){status.value=String(e);console.error(e)}
+ finally{controls.forEach(b=>b.disabled=false)}
+}
 function button(label,action){const el=document.createElement('button');el.textContent=label;el.onclick=action;bar.appendChild(el)}
 button('Proofs',()=>capture('Proofs',board,9000))
 button('Covers',()=>capture('Covers',[415],8000))
