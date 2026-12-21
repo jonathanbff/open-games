@@ -213,4 +213,13 @@ Look across the nave for four long bands of green marble. Scholars have related 
 The model approximates the spacing, colors and individual cuts of the pavement.`,
     sources: ['floors','pavement','bands']
   },
+  {
+    id: 'sanctuary', place: 3, year: '563–1453', title: 'Beyond the sanctuary screen',
+    body: `The Byzantine Divine Liturgy centers on the Eucharist, the offering of bread and wine and the receiving of communion. The clergy served at an altar in the eastern sanctuary. A barrier marked the boundary between that space and the congregation.
+
+In 563 the poet Paul the Silentiary described a screen with twelve silver-clad columns and three doors. He also described a canopy above the altar and images of Christ, angels, prophets, apostles and the Virgin. His poem lets us picture the church in Justinian’s time.
+
+Nearly nine centuries separate Paul from the siege. The screen, individual icons and vestments in the imagined service offer one possible arrangement. Their exact appearance and placement in May 1453 remain unknown.`,
+    sources: ['paul','screens','rite','herbst']
+  },
 ]
