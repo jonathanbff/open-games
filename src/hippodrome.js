@@ -598,6 +598,23 @@ export function hippodrome(m,year){
       })
     })
   }
+  function planeTree(x,z,tall,h){
+    const L=tall?.31:.74
+    stop(x,z,L,L)
+    cyl(x,h*.223,z,h*.027,h*.454,'timber',0x81705c,h*.017,7)
+    const leaf=(a,u,y,v,w,H,type,shift)=>{
+      const [p,q,b,d]=type?[.392,.574,.606,.39]:[.139,.496,.208,.499]
+      at(u,y,v,a,()=>sheet(1,1,(i,j)=>[(i-.5)*w,j*H,shift*j,p+i*b,q+j*d],'canopyLeaf',0xf8f5ed))
+    }
+    if(!tall)for(let i=0;i<6;i++){
+      const a=TAU*i/6+.15*r(),u=x+.233*h*sin(a),v=z+.233*h*cos(a)
+      const y=(.43+.143*r())*h
+      rod([x,.278*h,z],[u,y,v],.016*h,'timber',0x886f52,6,.006*h)
+      leaf(a,u,y-.11*h,v,.516*h,.419*h,1,-.119*h)
+      leaf(a+.928,u,y-.063*h,v,.52*h,.39*h,1,.096*h)
+    }
+    for(let i=0;i<4;i++)leaf(i*PI/4,x,(tall?.12:.448)*h,z,.874*h,(tall?.932:.586)*h,tall?0:1,0)
+  }
 
   track()
   if(late)wornTrack()
