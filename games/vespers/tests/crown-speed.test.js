@@ -31,6 +31,16 @@ test('Quick strikes from the first down event and a tap between ticks lands once
   }
 })
 
+test('Holding Quick links three distinct cuts and releasing just before recovery stops cleanly',()=>{
+  const {weapon,g,tick,events}=session()
+  weapon.press()
+  for(let i=0;i<107;i++)tick()
+  assert.equal(g.p.action,'attack')
+  assert.ok(g.p.phase>.8)
+  weapon.release()
+  for(let i=0;i<28;i++)tick()
+  assert.deepEqual(events.filter(([e])=>e==='swing').map(([,line])=>line),['right','left','high'])
+})
 
 
 
