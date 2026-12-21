@@ -71,6 +71,39 @@ export const walks = [
         { caption: 'Reconstructed donor portraits' })
     ]
   },
+  {
+    id: 'city', year: 1453, label: 'City', title: 'Constantinople',
+    stops: [
+      stop('rider', 'Above the square', 'detail-rider',
+        'Look at the globe in Justinian’s left hand. Take one step to return from this raised view to the pavement of the Augustaion.',
+        'The globe fell more than once and was restored around 1430–35. The pose follows Procopius. The height and surface of the monument are estimates.'),
+      stop('market', 'Under the awnings', 'detail-stalls',
+        'Start at the loaves and pottery. Turn toward the shutters across the street and follow the timbers that support the rooms overhead.',
+        'Studies of trade and domestic architecture inform these shopfronts. The individual plots, merchants’ goods and arrangement of the stalls are imagined.'),
+      stop('arena-walk', 'The Hippodrome', 'detail-court',
+        'Leave the granite shaft out of view for a moment. On the base, who sits above the spectators? Follow the track to the coils of the Serpent Column.',
+        'Theodosius I had the Egyptian obelisk raised here in 390. The reliefs survive. The condition of the track and the seating in 1453 is uncertain.'),
+      stop('forum-walk', 'A column of purple', 'detail-porphyry',
+        'Follow the joints between the drums of purple stone. Above them a cross has taken the place of the statue that once crowned the column.',
+        'The round Forum of Constantine stood on the ceremonial avenue, the Mese. How much of its colonnade remained in 1453 is uncertain.'),
+      stop('shipwrecks', 'The retreating shore', 'view-harbour',
+        'Walk from the storehouses toward the moored boats. Picture mud slowly filling the basin until the waterfront itself becomes land.',
+        'Excavators at Yenikapı found 37 shipwrecks from several centuries. The hulls preserve construction details. This particular shoreline and rigging are conjectural.',
+        { caption: 'Illustration of the working harbour' }),
+      stop('across-horn', 'Across the Golden Horn', 'view-queen',
+        'Look beyond the masts for the hillside of Galata. Try to pick out its tower above the roofs across the inlet.',
+        'The Genoese tower dates to 1348. Its medieval roof is uncertain. The buildings on the far shore are an impression seen from the peninsula.',
+        { caption: 'Illustration of the peninsula' }),
+      stop('water-road', 'A road for water', 'view-aqueduct',
+        'Walk under the lower arches of the Aqueduct of Valens. Look back at the second tier where the valley opens below the channel.',
+        'Water reached the capital from beyond the walls. This shortened crossing suggests how the channel kept its height. The valley and spans are approximations.',
+        { caption: 'Illustration of the aqueduct' }),
+      stop('outer-gate', 'The land walls', 'view-walls',
+        'At the edge of the orchards, look straight through the first arch. A second line of masonry comes into view. Follow it from one tower to the next.',
+        'The gateway combines features along the surviving walls. The open passage lets you see both lines. The walk makes no claim about which gates stood open that morning.',
+        { caption: 'Illustration of the land walls' })
+    ]
+  },
 ]
 
 export const stops = walks.flatMap(walk => walk.stops.map(item => {
