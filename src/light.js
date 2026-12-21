@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {votives} from './votives.js'
 import {firstPerson} from './gesture.js'
 import {exterior} from './exterior.js'
 import lettering from './lettering.json'
@@ -141,7 +142,7 @@ export async function renderHall(m,scene,camera,canvas){
   const sunCam=new T.OrthographicCamera(-58,58,42,-42,.1,198)
   sunCam.position.copy(sun).multiplyScalar(93).add(v(0,24,0));sunCam.lookAt(0,24,0);sunCam.updateMatrixWorld()
   const U={...maps,inside:u(1),epoch:u(1),solarA:u(new T.Vector2()),solarB:u(new T.Vector4()),study:u(0),daylight:u(1),oilLevel:u(1),omphalosMap:u(pavement()),hallMap:u(null),resolution:u(1),shadowMapSun:u(shade.depthTexture),transport:u(probes),contactMap:u(null),time:u(0),
-    sun:u(sun.clone()),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
+    sun:u(sun.clone()),offering:u(new T.Vector4(0,0,0,0)),wick:u(v()),power:u(0),nearby:u(Array.from({length:6},()=>new T.Vector4(0,0,0,0))),
     sunSpace:u(new T.Matrix4().multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)),
     mirrorSpace:u(new T.Matrix4()),mirror:u(0),deck:u(0),reflectionMap:u(null),picture:u(hdr.texture),zBuffer:u(hdr.depthTexture),
     shafts:u(air.texture),glare:u(glare.texture),halo:u(halo.texture),viewInv:u(new T.Matrix4()),eye:u(camera.position),steps:u(42),
@@ -232,6 +233,7 @@ export async function renderHall(m,scene,camera,canvas){
     U.portableMap.value=year===2026?ottoman:icons
     frame=0
     U.power.value=0
+    U.offering.value.w=0
     U.daylight.value=day
     sparks=particles
     study=!show
@@ -249,8 +251,11 @@ export async function renderHall(m,scene,camera,canvas){
     console.warn('Prayer hand unavailable',err)
     return ()=>{}
   })
-  function draw(t,dt,prayerTime){
+  let updateWax
+  function mountVotives(particles){updateWax=votives(particles,U)}
+  function draw(t,dt,prayerTime,offering){
     const eye=camera.position
+    const reach=updateWax?.(offering,eye)
     const passage=city.prepare(camera)
     const outside=passage===2
     U.time.value=t
@@ -291,7 +296,7 @@ export async function renderHall(m,scene,camera,canvas){
       renderer.render(city.scene,camera)
       renderer.autoClear=true
     }
-    if(prayerTime!=null&&!outside)drawGesture(renderer,camera,prayerTime)
+    if((reach||prayerTime!=null)&&!outside)drawGesture(renderer,camera,prayerTime,reach)
     full(scatterPass,air)
     U.src.value=hdr.texture;U.spread.value=1.72;U.threshold.value=.58
     full(blurPass,glare)
@@ -300,5 +305,5 @@ export async function renderHall(m,scene,camera,canvas){
     full(finishPass,null)
     frame++
   }
-  return {city,renderer,add,U,draw,setLight,resize,shadows,switchRoom,ceremonial,setSun,get scale(){return scale}}
+  return {city,renderer,add,U,draw,mountVotives,setLight,resize,shadows,switchRoom,ceremonial,setSun,get scale(){return scale}}
 }
