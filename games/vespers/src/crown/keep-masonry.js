@@ -233,4 +233,32 @@ export function sconce(r,x,y,z,yaw=0) {
   r.fire(x+sin(yaw)*.421,y,z+cos(yaw)*.421,.726)
 }
 
+// Main gate. All profiles spring at the same 3.5 m elevation as the passage.
+export function portal(r,z,yaw,style=0) {
+  const {g,m}=r
+  g.frame(0,0,z,yaw)
+  const cap=style===0?7.716:8.631
+  for(const s of sides){
+    g.box(m.stone,7.85*s,cap*.5,-.546,10.7,cap,1.092)
+    g.box(m.dark,7.85*s,.223,.054,10.7,.45,.248)
+    g.box(m.trim,7.85*s,.507,.101,10.7,.162,.246)
+    for(const [x,w] of [[2.783,.54],[3.272,.336]]) {
+      g.box(m.dark,s*x,.231,.197,w,.478,.445)
+      g.box(m.trim,s*x,.541,.227,w+.016,.152,.477)
+      g.lathe(m.trim,s*x,0,.201,[[w*.46,.613],[w*.533,.756],[w*.422,.829],[w*.363,3.102],
+        [w*.498,3.237],[w*.457,3.32],[w*.553,3.412]],12)
+      g.box(m.trim,s*x,3.426,.168,w+.05,.148,.549)
+    }
+  }
+  gothic(r,0,3.5,.103,2.5,2.75,.853,cap,style===2)
+  g.box(m.dark,0,cap+.05,0,26.36,.208,.669)
+  g.box(m.trim,0,cap+.235,-.043,26.39,.196,.827)
+  for(let i=-9;i<=9;i++) {
+    g.box(m.stone,i*1.389,cap+.719,-.207,.765,.77,.716)
+    g.box(m.trim,i*1.389,cap+1.105,-.207,.821,.124,.769)
+    g.box(m.dark,i*1.389,cap-.193,.175,.33,.38,.37)
+  }
+  rose(r,0,cap-.34,.485,.454)
+  for(const s of sides)sconce(r,s*3.248,2.693,z+.394*cos(yaw),yaw)
+}
 
