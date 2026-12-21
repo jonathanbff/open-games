@@ -267,4 +267,13 @@ Stanford researchers studied the long decay of sound inside Hagia Sophia. Under 
 The voices here are synthesized. The phrases suggest the sounds of prayer and their reverberation. They do not reproduce a complete Greek text, a surviving musical manuscript or a known performance in 1453.`,
     sources: ['voice','chant','acoustics']
   },
+  {
+    id: 'legacy', place: 6, year: '1453–today', title: 'A second direction of prayer',
+    body: `After Mehmed II converted the church into a mosque, a mihrab marked the direction of prayer toward Mecca. Ottoman builders added minarets, buttresses, tombs and other buildings over centuries. Some Christian images remained visible for generations. The great calligraphic roundels familiar from modern photographs belong to the nineteenth-century restoration by the Fossati brothers.
+
+In the twentieth century, conservators uncovered and studied Byzantine mosaics, including those in the south gallery. The museum opened in 1935. Since 2020 Hagia Sophia has again served as a mosque.
+
+The exterior study follows these changes up to the present. The walkable interior keeps its Byzantine setting so that objects from distant centuries do not appear together by accident.`,
+    sources: ['arch','herbst','hawkins','museum','status']
+  },
 ]
