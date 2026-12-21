@@ -127,9 +127,11 @@ function start(kind,difficulty=1,cycle=0){
  hud.note('','',0)
  audio.reset();stage.reset()
  director=kind==='demo'?new Champion():null
+ setStyle(directed)
  if(kind==='siege')game.startSiege(difficulty)
  else if(kind==='continue')game.restore(session)
  else game.newGame(difficulty,cycle)
+ setView(!director&&!!settings.visor)
  $('hud').classList.toggle('preview',!!director)
  show('stop',!!director)
  if(!game.siege)hud.note(names[game.zone],director?'Live gameplay · Knight':game.run.cycle?'Return '+game.run.cycle:'Chapter '+['I','II','III'][game.zone])
