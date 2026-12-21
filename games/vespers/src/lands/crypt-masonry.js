@@ -67,6 +67,16 @@ export class Mason {
     const start=ring(p),end=ring(q)
     for(let j=0;j<n;j++)this.face(mat,[start[j],start[(j+1)%n],end[(j+1)%n],end[j]],k)
   }
+  orb(mat,x,y,z,rx,ry=rx,rz=rx,n=8,k=1) {
+    const steps=Math.ceil(n*.5)
+    let prev
+    for(let i=0;i<=steps;i++){
+      const phi=PI*(i/steps-.5),rad=Math.max(.04,cos(phi))
+      const ring=Array.from({length:n},(_,j)=>[x+rx*rad*cos(tau*j/n),y+ry*sin(phi),z-rz*rad*sin(tau*j/n)])
+      if(prev)for(let j=0;j<n;j++)this.face(mat,[prev[j],prev[(j+1)%n],ring[(j+1)%n],ring[j]],k)
+      prev=ring
+    }
+  }
   hoop(mat,x,y,z,r,w,n=48) {
     this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
   }
