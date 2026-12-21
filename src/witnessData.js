@@ -26,4 +26,15 @@ export const leaves = [
     url: sources.fall.url,
     stage: 1, event: 'conquest'
   },
+  {
+    id: '1453-stone',
+    title: 'A circle of thread',
+    clue: 'Cross to the right of the nave. Look down at the coloured disks.',
+    entry: 'I pull a thread from my cuff and wind one end around the pen. With the other pinned beneath my nail, I can draw the great circle true.',
+    document: 'A study of the pavement',
+    extract: 'Silvia Pedone measures this square of inlaid stone at about 5.65 metres across. The smaller disks fit around a large central one. The inlay differs from the broad slabs of Justinian’s floor.',
+    source: 'Silvia Pedone · The Marble Omphalos',
+    url: sources.floors.url,
+    stage: 0, event: null
+  },
 ]
