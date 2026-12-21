@@ -241,6 +241,45 @@ function waterfront(m,year,horn){
       })
     })
   }
+  function curtain(){
+    const z=-97.3
+    for(const s of signs){
+      for(let j=0;j<3;j++){
+        const h=late?5.72:8.22
+        const x=s*(46+j*90)
+        if(today&&j!==1)continue
+        const span=today?59:82
+        at(x,0,z,0,()=>{
+          solid(0,0,span,3.2)
+          box(0,h*.5,0,span,h,3.2,'masonry',today?sand:ash)
+          for(let k=0;k<3;k++){
+            const y=.84+k*1.97
+            box(0,y,0,span,.44,3.24,'roman',clay)
+            box(0,y+.259,0,span,.079,3.29,'ashlar',bone)
+          }
+          if(!today){
+            box(0,h,0,span,.37,3.49,'ashlar',bone)
+            for(let i=0;i<35;i++){
+              const H=late?rnd()*1.43:1.32
+              box((i-17)*2.34,h+.143+H*.5,1,1.36,H,1,'masonry',ash)
+            }
+          }
+        })
+        if(!today)tower(s*(14+j*90),z+1,late)
+      }
+      if(!today){
+        box(5.5*s,2.25,z,1,4.5,3.4,'ashlar',ash)
+        box(5.47*s,4.39,z,1.17,.35,3.61,'ashlar',bone)
+        box(7.06*s,5.27,z,4.12,10.54,3.4,'masonry',bone)
+        solid(7.06*s,z,4.12,3.4)
+      }
+    }
+    if(!today){
+      arch(0,4.5,z,5,3.4,bone,29)
+      box(0,11.27,z,18.31,.83,3.82,'ashlar',bone)
+      box(0,11.94,z,17.97,.51,3.57,'roman',clay)
+    }
+  }
 
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
