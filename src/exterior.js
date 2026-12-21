@@ -15,6 +15,60 @@ void main(){
    P+=vec3(.064*sin(time*4.+P.z),.085*sin(time*7.+P.x+P.y),.04*cos(time*6.+P.y));
   gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`
+function sky(U){
+ const mesh=new T.Mesh(new T.SphereGeometry(516,48,24),new T.ShaderMaterial({
+  uniforms:U,side:T.BackSide,depthWrite:false,
+  vertexShader:`varying vec3 ray;void main(){
+    ray=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+    gl_Position.z=gl_Position.w*.99999994;
+  }`,
+  fragmentShader:`uniform sampler2D skyMap;uniform vec3 sun;
+  uniform float daylight,inside,time;varying vec3 ray;
+  float hash(vec2 x){
+   vec3 a=fract(vec3(x.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);
+  }
+  float wisp(vec2 p){
+   vec2 i=floor(p),v=fract(p);v*=v*(3.-2.*v);
+   return mix(mix(hash(i),hash(i+vec2(1.,0.)),v.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),v.x),v.y);
+  }
+  float billow(vec2 p){
+   float a=0.,w=.52;
+   for(int i=0;i<6;i++){a+=w*wisp(p);p=mat2(1.91,.72,-.72,1.91)*p+vec2(17.,8.);w*=.49;}
+   return a;
+  }
+  void main(){
+    vec3 r=normalize(ray);
+    if(inside>.5){
+     vec3 p=cameraPosition+r*((44.73-cameraPosition.z)/r.z);
+     if(r.z<0.||abs(p.x)>2.054||p.y<0.||p.y>5.38)discard;
+    }
+    float y=atan(r.x,r.z)-atan(sun.x,sun.z);
+    float alt=smoothstep(.01,.68,sun.y);
+    vec3 c=textureLod(skyMap,vec2(.5972+y*.159155,.5+asin(clamp(r.y,-1.,1.))*.31831),.74).rgb;
+    c=c*c*c*3.36;
+    c*=mix(vec3(1.25,.74,.61),vec3(.456,.792,1.25),alt);
+    float d=max(0.,dot(r,sun));
+    vec3 disk=vec3(1.,.656,.33)*(65.*smoothstep(.99992,.999974,d)+2.34*pow(d,195.)+.72*pow(d,29.));
+    vec2 p=r.xz/(.041+max(.0,r.y));
+    p=p*vec2(1.16,3.1)+vec2(.002*time,3.18);
+    float vapor=billow(p);
+    float cloud=smoothstep(.50,.788,vapor)*smoothstep(.012,.19,r.y);
+    vec3 ice=mix(vec3(.88,.524,.294),vec3(1.22,1.19,1.18),alt);
+    c=mix(c,ice*(.62+.64*smoothstep(.56,.63,vapor))+.46*pow(d,7.),.57*cloud);
+    c+=disk*(1.-.39*cloud);
+    // The far hills use azimuth, independent of the camera position.
+    vec2 a=normalize(r.xz+vec2(.0001));
+    float ridge=.062*billow(a*4.)+.004*wisp(a*118.)-.016;
+    c=mix(c,vec3(.488,.458,.508)+pow(d,4.)*vec3(.362,.184,.125),.61*(1.-smoothstep(ridge-.012,ridge,r.y)));
+    float fore=.058*billow(a*10.)+.006*wisp(a*361.)-.044;
+    c=mix(c,vec3(.333,.352,.41)+.049*wisp(a*297.),.52*(1.-smoothstep(fore-.01,fore,r.y)));
+    c=mix(vec3(.482,.494,.537),c,smoothstep(-.124,-.022,r.y));
+    gl_FragColor=vec4(c*max(.48,daylight),1.);
+  }`
+ }))
+ mesh.frustumCulled=false;mesh.renderOrder=6
+ return mesh
+}
 function shadowTarget(n){
  return new T.WebGLRenderTarget(n,n,{depthTexture:new T.DepthTexture(n,n,T.UnsignedIntType),format:T.RedFormat})
 }
