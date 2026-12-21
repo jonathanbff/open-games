@@ -195,5 +195,30 @@ export function cloisterCourt(r) {
   scatter(r,422,4.47)
 }
 
+function throne(r) {
+  const {g,m}=r
+  // Recessed seat under the rose with a narrow carved canopy and twelve pinnacles.
+  g.frame(0,0,-12.926)
+  g.box(m.dark,0,.125,0,4.163,.27,1.788)
+  g.box(m.trim,0,.313,0,3.574,.146,1.612)
+  g.box(m.dark,0,.478,0,2.832,.21,1.524)
+  g.box(m.oak,0,.928,0,2.175,.737,1.431,0x684932)
+  g.box(m.gold,0,1.311,0,2.231,.118,1.524)
+  g.box(m.rich,0,1.446,0,1.849,.241,1.38,0x871026)
+  g.box(m.oak,0,2.44,-.492,2.1,3.611,.342)
+  g.box(m.rich,0,2.81,-.29,1.865,2.69,.201,0x9e1a28)
+  for(let i=-5;i<=5;i++){
+    const x=.211*i,h=5.969-abs(i)*.276+(i%2===0?.239:0)
+    g.lathe(m.gold,x,0,-.347,[[.105,3.614],[.118,h-.606],[.156,h-.442],[.081,h-.329],[.01,h]],7)
+    for(let j=0;j<6;j++)g.oval(m.gold,x*.775,1.84+j*.36,-.174,.033,.038,.04,0xffce85,1,6,4)
+  }
+  for(const s of sides){
+    g.box(m.gold,s*1.001,2.827,-.214,.161,3.141,.18)
+    g.box(m.wood,s*1.033,1.671,0,.201,1.015,1.435,0x805447)
+    g.box(m.gold,s*1.032,2.17,0,.29,.139,1.436)
+    g.oval(m.gold,s*1.034,2.141,.697,.193,.185,.229)
+    g.lathe(m.gold,s*1.028,0,.583,[[.151,.711],[.119,1.27],[.066,1.44],[.096,2.146]],9)
+  }
+}
 
 
