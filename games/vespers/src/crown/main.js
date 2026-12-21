@@ -96,7 +96,8 @@ function home(){
  $('begin').textContent=session?'New journey':'Begin journey'
  $('status').textContent=win.length?win.length+' / 3 endings found':session?'Saved · '+names[session.zone]:''
  $('popups').replaceChildren()
- $('hud').classList.remove('preview')
+ $('hud').classList.remove('preview','practice')
+ show('drill',false)
  layers('title')
 }
 function start(kind,difficulty=1,cycle=0){
