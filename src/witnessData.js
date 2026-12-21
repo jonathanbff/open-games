@@ -92,4 +92,15 @@ export const leaves = [
     url: sources.icons.url,
     stage: 0, event: 'second-church'
   },
+  {
+    id: 'city-rider',
+    title: 'A world in one hand',
+    clue: 'South of the church, look up at the horseman above the Augustaion.',
+    entry: 'As a boy I held my thumb against the sky to hide the little globe in the rider’s hand. I can still fit the whole world beneath that ink stain.',
+    document: 'The bronze horseman',
+    extract: 'Procopius describes Justinian facing east with a cross above the globe in his left hand. His right arm reaches out. The historian reads the statue as a claim to power over land and sea.',
+    source: 'Procopius · Buildings I.2.10–12',
+    url: sources.horse.url,
+    stage: 3, event: 'dedication'
+  },
 ]
