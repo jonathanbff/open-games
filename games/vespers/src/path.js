@@ -1,0 +1,81 @@
+// Centre-line arc length starts at the player's spawn. Negative progress is
+// the metre of clear space behind it. Forward is local -Z, as in Three.js.
+const R = 2.2
+const quarter = Math.PI / 2
+const turn1 = 1.6 + 27 - R
+const east = turn1 + quarter * R
+const turn2 = east + 24 - 2 * R
+const choir = turn2 + quarter * R
+const length = choir + 44 - (27 + R)
+const lane = 1.22
+const stations = [
+  { s: 16.6, x: 2.23, z: -15, lead: 2.05 },
+  { s: east + 9 - R, x: 9, z: -29.23, lead: 2.05 },
+  { s: length, x: 24, z: -46.1, lead: .27 }
+]
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+function ease(a, b, s) {
+  const t = clamp((s - a) / (b - a), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
+// A constant lateral offset follows a concentric arc through each bend.
+function place(actor, s, offset) {
+  if (s < turn1) {
+    actor.x = offset
+    actor.z = 1.6 - s
+    return 0
+  }
+  if (s < east) {
+    const t = (s - turn1) / R
+    actor.x = R - (R - offset) * Math.cos(t)
+    actor.z = R - 27 - (R - offset) * Math.sin(t)
+    return -t
+  }
+  if (s < turn2) {
+    actor.x = R + s - east
+    actor.z = -27 + offset
+    return -quarter
+  }
+  if (s < choir) {
+    const t = (s - turn2) / R
+    actor.x = 24 - R + (R + offset) * Math.sin(t)
+    actor.z = -27 - R + (R + offset) * Math.cos(t)
+    return t - quarter
+  }
+  actor.x = 24 + offset
+  actor.z = -27 - R - (s - choir)
+  return 0
+}
+
+
+
+
+
+export class Procession {
+  constructor() {
+    this.length = length
+    this.player = {}
+    this.guide = {}
+    this.reset()
+  }
+
+
+  get remaining() {
+    const altar = stations[this.litCount]
+    return altar ? Math.max(0, altar.s - this.progress) : 0
+  }
+
+  get canLight() {
+    return this.litCount < stations.length && this.remaining <= 1.65
+  }
+
+  light() {
+    if (!this.canLight) return false
+    this.litCount++
+    this._forward = this._strafe = this._guideSpeed = 0
+    return true
+  }
+
+}
