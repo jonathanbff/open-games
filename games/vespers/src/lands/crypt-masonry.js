@@ -1,0 +1,44 @@
+import * as T from 'three'
+
+const { PI,cos,sin,abs,hypot }=Math
+const tau=PI*2
+
+// Geometry is drafted in metres. Repeated bays share a vertex buffer and
+// each unique furnishing is merged into its finish's draw call.
+export class Mason {
+  parts = new Map()
+  frame(x=0,z=0,yaw=0,y=0) {
+    this.x=x; this.z=z; this.y=y
+    this.c=cos(yaw); this.s=sin(yaw)
+  }
+  constructor(){this.frame()}
+  world(x,y,z) {return [this.x+x*this.c+z*this.s,this.y+y,this.z+z*this.c-x*this.s]}
+  face(mat,points,tone=1,uv) {
+    let b=this.parts.get(mat)
+    if(!b)this.parts.set(mat,b={p:[],i:[],n:[],uv:[],c:[]})
+    const [x,y,z]=points[0],[u,v,w]=points[1],[r,s,t]=points.at(-1)
+    let nx=(v-y)*(t-z)-(w-z)*(s-y),ny=(w-z)*(r-x)-(u-x)*(t-z),nz=(u-x)*(s-y)-(v-y)*(r-x)
+    const d=hypot(nx,ny,nz)
+    if(d<1e-9)return
+    nx/=d;ny/=d;nz/=d
+    const first=b.p.length/3
+    for(let j=0;j<points.length;j++){
+      const [px,py,pz]=points[j]
+      b.p.push(this.x+px*this.c+pz*this.s,py+this.y,this.z+pz*this.c-px*this.s)
+      b.n.push(nx*this.c+nz*this.s,ny,nz*this.c-nx*this.s)
+      const shade=Array.isArray(tone)?tone[j]:tone
+      b.c.push(shade,shade,shade)
+      if(uv)b.uv.push(uv[j][0]*.4,uv[j][1]*.4)
+      else if(abs(ny)>.68)b.uv.push(px*.4,-pz*.4)
+      else b.uv.push((abs(nx)>abs(nz)?pz:px)*.4,py*.4)
+    }
+    for(let j=1;j<points.length-1;j++)b.i.push(first,first+j,first+j+1)
+  }
+  hoop(mat,x,y,z,r,w,n=48) {
+    this.arc(mat,x,y,z,[[r-w,z*0],[r-w*.6,w*.8],[r,w],[r+w*.6,w*.8],[r+w,0],[r,-w],[r-w,0]],0,tau,n)
+  }
+}
+
+const spring=3.36
+
+
