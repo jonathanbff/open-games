@@ -1,0 +1,9 @@
+* -text
+*.jpg binary
+*.png binary
+*.bin binary
+*.mp3 binary
+*.glb binary
+*.svg linguist-generated=true
+public/transport*.bin linguist-generated=true
+
