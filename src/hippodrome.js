@@ -80,6 +80,23 @@ export function hippodrome(m,year){
     skin(x,y,z,[[a*1.29,.42*a],[a*1.24,a*.79],[a,a*.84],[a*.83,h-a*2.4],[a*1.13,h-a*2.29],[a*.92,h-a*2.03],[a*1.33,h-a*.47]],k,white,n)
     box(x,y+h-a*.25,z,a*2.7,a*.5,a*2.7,stone,iv)
   }
+  // Semicircular vault with open intrados. Optional cut-stone ring.
+  function vault(x,y,z,w,h,d,ring=true,k=wall,n=12){
+    const rad=w/2
+    const curve=(u,r)=>[x+r*sin(PI*(u-.5)),y+r*cos(PI*(u-.5))]
+    sheet(n,1,(u,t)=>[...curve(u,rad),z+d*(t-.5)],k,pale)
+    for(const s of both){
+      const v=z+s*d/2
+      sheet(n,1,(u,t)=>{
+        const [X,Y]=curve(u,rad)
+        return [X,Y+t*(y+h-Y),v]
+      },k,cream)
+      if(ring){
+        sheet(n,1,(u,t)=>[...curve(u,rad+t*.31),v+s*.055],cut,warm)
+        for(let j=0;j<n;j++)sheet(1,1,(u,t)=>[...curve((j+.02+.96*u)/n,rad+.016+t*.263),v+s*(.078+.01*(j%3))],stone,paint(j%3))
+      }
+    }
+  }
 
 
 
