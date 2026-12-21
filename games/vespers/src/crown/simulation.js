@@ -562,7 +562,7 @@ export class Campaign{
      this.emit('windup',a)
     }else{
      let forward=clamp((dist-(a.reach*.81))*1.52,-.73,rogue?2.25:king?1.35:1.67)
-     let side=clamp(a.reach+1.2-dist,0,1)*clamp((a.cooldown-.16)*2,0,1)*a.strafe*(rogue?.68:.45)
+     let side=this.practice?0:clamp(a.reach+1.2-dist,0,1)*clamp((a.cooldown-.16)*2,0,1)*a.strafe*(rogue?.68:.45)
      let dir=aim
      if(!see){
       a.delay-=dt
