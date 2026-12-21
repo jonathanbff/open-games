@@ -148,6 +148,45 @@ test('flask healing and the focus burst apply at their own release frames', () =
   assert.equal(p.focus, 12)
 })
 
+test('gate, hero upgrades and relics survive a checkpoint, while the gate collider waits for opening', () => {
+  const game = new Campaign()
+  const { p } = game
+  function approach(item) {
+    p.x = item.x
+    p.z = item.z + 1.6
+  }
+  approach(thresholds[0])
+  assert.equal(game.interact(), false)
+  for (const foe of game.stage) game.wound(foe, 1000, p)
+  approach(coffers[0])
+  assert.ok(game.interact())
+  assert.equal(game.interact(), false)
+  for (const goal of goals.slice(0, 2)) {
+    approach(goal)
+    assert.ok(game.interact())
+    assert.equal(game.interact(), false)
+  }
+  approach(thresholds[0])
+  assert.ok(game.interact())
+  assert.equal(game.mode, 'gifts')
+  game.choose(1)
+  assert.equal(p.maxHp, 145)
+  assert.equal(p.armor, .85)
+  const blocked = () => game.colliders.some(o => inObstacle(0, -12, p.r, o))
+  runFor(game, 1)
+  assert.equal(blocked(), true)
+  runFor(game, .6)
+  assert.equal(blocked(), false)
+  assert.equal(validSave(game.run), true)
+  assert.equal(validSave({ ...game.run, version: -1 }), false)
+  const restored = new Campaign([], game.run)
+  assert.equal(restored.p.maxHp, 145)
+  assert.deepEqual(restored.run.relics, [0])
+  assert.deepEqual(restored.run.lit, [0, 1])
+  assert.ok(restored.stage.every(e => e.absent && e.hp === 0))
+  assert.equal(restored.open[0], 1)
+  assert.notEqual(restored.run.gifts, game.run.gifts)
+})
 
 
 
