@@ -67,6 +67,17 @@ function skull(g,x,y,z,s=1){
   }
   sphere('bone',0,.019,.035,.049,.018,.048)
 }
+function candle(g,flames,x,y,z,h,r){
+  g.lathe('wax',x,z,[[r,y],[r*.94,y+h],[r*.64,y+h+.008],[.002,y+h-.002]],7)
+  g.rod('void',[x,y+h-.004,z],[x,y+h+.018,z],.004,4)
+  if(r>.044){
+    for(let i=0;i<3;i++){
+      const u=x+sin(i*2.14)*r,v=z+cos(i*2.14)*r
+      g.rod('wax',[u,y+h,v],[u,y+h*(.61+.12*i),v],.009,5)
+    }
+  }
+  flames.push([...g.world(x,y+h+.012,z),.064+r*.62,0])
+}
 function cluster(g,flames,x,y,z,n,rand){
   for(let i=0;i<n;i++){
     const d=Math.sqrt(i)*.106
