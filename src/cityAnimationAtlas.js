@@ -159,5 +159,38 @@ function landscape(){
   return g
 }
 
+function racecourse(b,late){
+  b.origin(-324,310,33,-.52)
+  b.box(stone,0,-32,0,144,33,406)
+  b.round(stone,0,-34,201,72,35)
+  b.box(sand,0,1,0,110,1,403)
+  b.round(sand,0,1,201,55,1)
+  for(const side of both){
+    for(let i=0;i<6;i++)b.box(i%2?cream:stone,side*(49+4*i),1,0,4.1,3+i*2.6,406)
+    for(let i=-20;i<=20;i++){
+      b.box(cream,side*70,16,10*i,3,8,2.25)
+      b.box(shadow,side*72,-12,10*i,1,22,5)
+    }
+    b.box(cream,side*69,24,0,10,2,412)
+    b.roof(red,side*69,26,0,413,3,12,PI/2)
+  }
+  for(let i=0;i<24;i++){
+    const a=(i+.5)*PI/24-PI/2
+    for(let row=0;row<3;row++){
+      let r=52+8*row
+      b.box(row===0?cream:stone,r*sin(a),1,201+r*cos(a),r*.136,5+row*5.5,8.5,a)
+    }
+    b.box(shadow,72*sin(a),-14,201+72*cos(a),5,26,1.5,a)
+    b.box(chalk,70*sin(a),16,201+70*cos(a),2,8,2,a)
+    b.box(tile,69*sin(a),24,201+69*cos(a),10,2,11,a)
+  }
+  b.box(cream,0,2,-193,143,15,17);b.roof(tile,0,17,-193,151,8,24)
+  for(let i=-5;i<=5;i++) b.box(shadow,i*11,2,-184,8,10,1)
+  b.box(cream,0,2,27,8,1,303)
+  for(let i=-4;i<=4;i++) b.round(cream,0,3,i*33+30,2.4,5+i%2*3)
+  if(late){
+    b.box(cream,68,14,-97,24,18,48);b.roof(tile,68,32,-97,50,8,28,PI/2)
+  }
+}
 const seen=new Set()
 
