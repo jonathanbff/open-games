@@ -12,6 +12,9 @@ const sequence = [
   ['constantine', 330, '324–330', 'forum', 'foundation', -1, null,
     'Constantine’s new capital',
     'On the eleventh of May, 330, Constantine dedicated his new city. A column of purple stone rose at the heart of his circular forum.'],
+  ['great-church', 360, '360', 'sophia', 'church', -1, 5.8,
+    'The first Great Church',
+    'In 360, the first Great Church opened near the imperial palace. Imagine the site of Hagia Sophia without its great dome.'],
 ]
 
 const bibliography = {
