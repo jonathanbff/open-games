@@ -199,3 +199,30 @@ function lighting(scene,m) {
   return {sun,update}
 }
 
+export function buildKeep(scene,materials,renderer) {
+  const m=palette(materials),{sun,update:updateSky}=lighting(scene,m)
+  const obstacles=[],fires=[],regions=[]
+  for(const [i,build,zone] of [[0,emberCourt,0],[1,passage,3],[2,cloisterCourt,1],[3,passage,3],[4,royalCourt,2]]) {
+    const group=new T.Group(),offset=-16*i
+    group.name=['Ember Court','Gate of salt','Silent cloister','Gate of thorns','Crown Keep'][i]
+    group.position.z=offset
+    scene.add(group)
+    regions.push(group)
+    const g=courtBatch(group)
+    const r={g,m,random:seedRandom(14158+i*151),group,
+      fire(x,y,z,size){fires.push({x,y,z:z+offset,size})},
+      block(x,z,w,d){obstacles.push(d?{x,z:z+offset,w,d}:{x,z:z+offset,r:w})}}
+    if(zone!==3)ground(r,zone)
+    build(r)
+    g.finish()
+  }
+  function update(time,dt,player,camera,chapter) {
+    if(camera.far<285){camera.far=315;camera.updateProjectionMatrix()}
+    updateSky(time,player)
+    for(let i=0;i<regions.length;i++) {
+      const gap=abs(camera.position.z+16*i)
+      regions[i].visible=gap<(i%2?30:36)
+    }
+  }
+  return {sun,update,obstacles,fires}
+}
