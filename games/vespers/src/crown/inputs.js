@@ -1,6 +1,7 @@
 import {clamp,arc} from './simulation.js'
+import {axisLine,keyLine,weaponInput} from './duel-controls.js'
 const $=id=>document.getElementById(id)
-const hold={KeyJ:'attack',KeyK:'block',ShiftLeft:'sprint',ShiftRight:'sprint'}
+const hold={KeyK:'block',ShiftLeft:'sprint',ShiftRight:'sprint'}
 const press={KeyF:'heal',Space:'dodge',KeyE:'use',KeyQ:'nova',Tab:'lock',KeyL:'lock',KeyR:'next'}
 export function controls({view,isPlaying,shortcut,unlock,dueling,opening,closeFight}){
  const weapon=weaponInput()
