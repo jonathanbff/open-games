@@ -166,6 +166,23 @@ export function chronicle(dialog,{showBuilding,walk}){
     $('CC').setAttribute('aria-pressed',cc)
     status()
   }
+  function status(){
+    const position=starts[index]+elapsed,label=clock(position)+' / '+clock(total)
+    if(lastClock!==label){
+      lastClock=label
+      $('Clock').textContent=label
+      seek.setAttribute('aria-valuetext',current().date+' · '+label)
+    }
+    if(!resumeAfterSeek)seek.value=position
+    seek.style.setProperty('--progress',(position/total*100).toFixed(2)+'%')
+    const visible=cc&&(playing||elapsed>0&&!ended())
+    caption.hidden=!visible
+    $('Hint').hidden=visible||playing||!scene
+    if(visible){
+      const line=captions[index].findLast(c=>c.start<=elapsed/voice.duration(index))
+      if(caption.textContent!==line?.text)caption.textContent=line?.text||''
+    }
+  }
   function pause(){
     after(false)
     request++;voice.pause()
