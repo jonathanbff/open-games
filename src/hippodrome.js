@@ -639,6 +639,39 @@ export function hippodrome(m,year){
       cyl(x+.63*s,4.793,z,.304,.176,'iron',iron,.033,6)
     }
   }
+  function palace(){
+    // Street elevation. The long gallery borrows the arcade motif of
+    // the palace on the former western bank of seats.
+    at(-56,0,57.6,PI,()=>{
+      box(0,4.418,0,98.42,8.836,18.56,rock,grey)
+      stop(0,-.19,99,22.1)
+      for(let j=-7;j<=7;j++){
+        const x=6.477*j
+        box(x,2.716,9.351,5.48,5.439,.157,'timber',black)
+        box(x,5.468,9.355,5.4,2.991,.131,'pane',black)
+        for(const s of both)box(x+3*s,3.832,9.711,.99,7.665,.88,rock,cream)
+        vault(x,3.332,9.706,5.39,3.79,.943,false,wall)
+        for(let i=-5;i<=5;i++)box(x+.41*i,2.278,9.497,.044,4.58,.067,'iron',0x534838)
+        const big=Math.abs(j)>=4
+        box(x,11.728,big?0:-6,6.477,6.921,big?17.76:6.21,cut,cream)
+        const z=big?8.89:-2.839
+        for(const s of both){
+          box(x+s*1.473,11.626,z,1.43,2.74,.23,'pane',0x37403e)
+          box(x+s*1.473,11.626,z+.128,.103,2.78,.164,'timber',oak)
+          box(x+s*1.473,11.745,z+.139,1.437,.114,.172,'timber',oak)
+        }
+        if(!big)pillar(x,8.73,7.916,4.231,.247,stone,8)
+      }
+      box(0,7.845,9.53,99,.385,.57,cut,iv)
+      box(0,8.89,9.53,99,.361,.821,cut,white)
+      canopy(0,13.611,3.8,47,11.437,1.344,'lead',0x77848d)
+      canopy(0,15.47,-5.85,48,8.97,2.33,tile,clay)
+      for(const side of both){
+        canopy(side*35.5,15.793,0,28.46,19.987,4.196,tile,clay)
+        box(side*35.5,19.272,0,1.77,4.38,1.35,rock,cream)
+      }
+    })
+  }
 
   track()
   if(late)wornTrack()
