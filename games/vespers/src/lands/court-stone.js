@@ -50,4 +50,98 @@ export function paving(g,m) {
   }
 }
 
+export function cloister(g,m) {
+  const {frame,quad,box,lathe,grid,oval,tube}=g,rand=seedRandom(1087)
+  const cream=0xfff0d7,shadow=0xc2a78b,plaster=0xf0c98a
+  function pier(x) {
+    box(m.stone,x,.219,0,.751,.5,.739,cream)
+    box(m.trim,x,.468,0,.79,.101,.77)
+    lathe(m.trim,x,0,0,[
+      [.324,.51],[.344,.573],[.31,.633],[.27,.649],[.259,.72],
+      [.216,.748],[.194,2.625],[.216,2.639],[.235,2.675],[.219,2.727],[.259,2.833],[.321,2.903]
+    ],14,cream)
+    for(let j=0;j<8;j++){
+      const a=j*tau/8
+      // Acanthus leaves splaying around a slender bell capital.
+      grid(m.paving,4,3,(u,v)=>{
+        const q=(u-.5)*.71+a,r=.212+.118*v*v+.029*sin(PI*u)
+        return [x+sin(q)*r,2.674+.228*v-.059*abs(u-.5),r*cos(q),u,v,.55+.46*v]
+      },cream)
+    }
+    for(const d of [-1,1])
+      oval(m.trim,x+d*.275,2.867,.26,.078,.077,.075,cream,1,7,4)
+    box(m.trim,x,2.935,0,.73,.101,.711)
+    box(m.trim,x,3.017,0,.786,.076,.775,cream)
+  }
+  function bay(x) {
+    const arc=(n,r,z,k=1)=>[x+cos(n)*r,3.05+sin(n)*r,z,n*r*.48,r*.48,k]
+    for(let i=0;i<18;i++){
+      const a=i*PI/18,b=(i+1)*PI/18
+      const p=arc(a,1.686,.209),q=arc(b,1.686,.209)
+      const roof=p=>[p[0],5.316,p[2],p[0]*.38,2.136,.69]
+      // Stucco spandrels around limestone voussoirs.
+      quad(m.plaster,p,q,roof(q),roof(p),plaster,.84)
+      quad(m.trim,arc(a,1.653,-.278),arc(b,1.653,-.278),arc(b,1.653,.327),arc(a,1.653,.327),shadow,.82)
+      const outer=i===8||i===9?2.013:1.923
+      const depth=.268+.026*rand()
+      const profile=[[1.651,.328],[1.711,.328],[1.729,.277],[1.761,depth],[outer,depth],[outer,.207]]
+      grid(m.trim,1,profile.length-1,(u,v,j,l)=>{
+        const [r,z]=profile[l]
+        return arc(u?b-.0018:a+.0018,r,z,l===1?.94:1)
+      },cream,.89+.181*rand())
+    }
+    for(const [r,z,w] of [[1.741,.31,.028],[1.935,.263,.034]]) {
+      const pts=Array.from({length:23},(_,i)=>[...arc(PI*i/22,r,z).slice(0,3),w])
+      tube(m.trim,pts,5,cream)
+    }
+    // Recessed walnut doors and fanlights under the shaded walk.
+    box(m.wood,x,1.164,-3.19,1.73,2.45,.119,0x735239,.6)
+    for(let j=0;j<6;j++)
+      box(m.wood,x-.72+j*.288,1.18,-3.107,.238,2.11,.067,0x906342,.72)
+    for(const d of [-1,1]) {
+      box(m.trim,x+d*.931,1.191,-3.153,.19,2.511,.32,cream,.73)
+      oval(m.gold,x+d*.147,1.12,-3.02,.041,.041,.036,cream,1,6,4)
+    }
+    grid(m.wood,14,1,(u,v)=>[x+.929*v*cos(u*PI),2.377+.929*v*sin(u*PI),-3.116],0x453529)
+    const pts=Array.from({length:16},(_,i)=>[x+.935*cos(i*PI/15),2.36+.935*sin(i*PI/15),-3.084,.11])
+    tube(m.trim,pts,6,cream)
+  }
+  function side(x,z,yaw,count) {
+    frame(x,0,z,yaw)
+    const w=count*4
+    box(m.stone,0,2.46,-3.34,w,5.12,.218,0xe5af76,.7)
+    box(m.wood,0,5.159,-1.53,w,.231,3.47,0x72452c,.7)
+    box(m.plaster,0,5.275,-.074,w,.254,.65,plaster)
+    box(m.trim,0,5.166,.228,w,.091,.18,cream)
+    box(m.trim,0,5.386,.173,w,.173,.424,cream)
+    box(m.wood,0,5.518,.205,w,.127,.863)
+    for(let i=0;i<=count;i++) {
+      const x=-w*.5+i*4
+      if(i<count) {
+        pier(x)
+        bay(x+2)
+      }
+      if(i&&i<count) {
+        oval(m.trim,x,4.428,.227,.306,.306,.084,cream,1,14,7)
+        oval(m.green,x,4.428,.285,.247,.247,.05,0x4d7773,1,14,7)
+        for(let j=0;j<7;j++){
+          const a=j*tau/7
+          oval(m.trim,x+.109*sin(a),4.428+.109*cos(a),.326,.041,.093,.028,cream,1,6,3,-a)
+        }
+      }
+    }
+    for(let j=0;j<w*2;j++)box(m.wood,-w*.5+j*.5,5.124,-1.36,.124,.248,3.679,0x785332)
+    quad(m.clay,[-w/2,5.54,.752],[w/2,5.54,.752],[w/2,6.53,-3.679],[-w/2,6.53,-3.679])
+    for(let i=0;i<w*4;i++){
+      const x=-w/2+i*.25
+      grid(m.clay,5,1,(u,v)=>[x+.113*cos(u*PI),5.558+.11*sin(u*PI)+.976*v,.795-4.47*v,u,v*4,.77+.32*sin(PI*u)],
+        0xffdcbb,.844+rand()*.32)
+    }
+  }
+  side(-8,-16,PI/2,11)
+  side(8,-16,-PI/2,11)
+  side(0,-38,0,4)
+  side(0,6,PI,4)
+  frame()
+}
 
