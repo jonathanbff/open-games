@@ -141,6 +141,12 @@ function build(scene,noise,facing){
     if(!shapes.has(key))shapes.set(key,new T.CylinderGeometry(ratio,1,1,n))
     put(shapes.get(key),c,k,x,y,z,r,h,r)
   }
+  function bar(a,b,w,c,k=PLAIN,depth=w){
+    const dir=v(...b).sub(v(...a)),l=dir.length()
+    if(l<.001)return
+    const mid=v(...a).addScaledVector(dir,.5)
+    box(mid.x,mid.y,mid.z,w,l,depth,c,k,new T.Quaternion().setFromUnitVectors(yAxis,dir.normalize()))
+  }
   function cornice(w,d,y,c=cream){
     box(0,y-.31,0,w+.28,.26,d+.28,c)
     box(0,y-.14,0,w+.36,.105,d+.36,old,BRICK)
