@@ -11,6 +11,42 @@ export function dress(m){
       for(const [i,j] of [[0,.61],[-.4,.19],[.4,.19]])m.sphere(i*s,j*s,0,.07*s,.07*s,.06*s,brass)
     })
   }
+  function polycandelon(x,y,z,r,height,n=11){
+    at(x,y,z,0,()=>{
+      for(const i of [-1,1])ring(0,i*.07,0,r,.028,brass,undefined,38)
+      m.surface(n*4,1,(u,t)=>[r*cos(u*TAU),.125*(t-.5),r*sin(u*TAU),n*u,t],'band',0xe2c789)
+      // Scalloped bronze rim, suspended droplets and pendant.
+      for(let j=0;j<n;j++){
+        const a=(j+.5)*TAU/n,px=r*cos(a),pz=r*sin(a)
+        at(px,-.074,pz,PI/2-a,()=>{
+          m.ring(0,.055,0,.078,.012,brass,undefined,8,true)
+          m.sphere(0,-.062,0,.024,.052,.024,brass,undefined,6)
+        })
+      }
+      rod([0,-.15,0],[0,-.43,0],.018,brass)
+      cross(0,-.58,0,.314)
+      const top=r*1.56+1
+      for(let i=0;i<3;i++){
+        const a=TAU*i/3
+        rod([r*cos(a),.06,r*sin(a)],[0,top,0],.023,'metal')
+        rod([r*cos(a),0,r*sin(a)],[0,-.12,0],.021,brass)
+        for(let j=1;j<=3;j++){
+          const f=j*.25
+          m.sphere(r*(1-f)*cos(a),top*f,r*(1-f)*sin(a),.046,.068,.046,brass,undefined,6)
+        }
+      }
+      rod([0,top,0],[0,height-y,0],.033,'metal')
+      m.sphere(0,top,0,.094,.16,.094,brass)
+      m.sphere(0,-.15,0,.15,.16,.15,brass)
+      for(let i=0;i<n;i++){
+        const a=i*TAU/n,bx=r*cos(a),bz=r*sin(a)
+        m.cyl(bx,.108,bz,.05,.124,brass,undefined,.107,9)
+        m.cyl(bx,.17,bz,.08,.012,'fire',undefined,.08,8)
+        m.flare(bx,.237,bz,1.20)
+      }
+      m.light(0,.24,0,.81*n)
+    })
+  }
   for(const s of signs){
     candles(s*1.54,37.14,1.01,.353,s<0?10:15)
     candles(s*2.32,37.87,s<0?.8:1.16,.314,9)
