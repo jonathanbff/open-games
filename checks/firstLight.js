@@ -37,6 +37,11 @@ function draw(n,i,N,warm){
  ink.drawImage(source,0,0,width,height)
  ink.globalAlpha=1
 }
+function render(n,small,cover=false){
+ const s=shot(n),N=small?1:cover?8:s.samples
+ for(let i=0;i<N;i++)draw(n+(cover?0:(i+.5)*.46/N),i,N,small?6:15)
+ letters(ink,n,s,cover)
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
