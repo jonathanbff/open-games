@@ -391,5 +391,46 @@ export function wares(m,type,paint){
   }
 }
 
+// Only the nearest streamed lots have modelled openings. Wider trading
+// fronts share the downtown joinery. The backs keep the inexpensive wall
+// material used by the far versions of exactly the same plots.
+export function laneFront(m,b){
+  const {w,floors,seed,main,tint,h}=b
+  const rnd=rng(seed+7083),paint=[0x695239,0x83472d,0x6d382d,0x395449,0x48524e][seed%5]
+  const arch=seed%5===0
+  const shop=main&&seed%6!==0
+  const door=shop?-w*.273:(rnd()-.5)*.8,D=shop?1.59:1.318,H=2.28
+  const openings=[{x:door,width:D,top:H,bottom:-.23,depth:.26}]
+  const mat=seed%3===0?'roman':seed%4===0?'plaster':'masonry'
+  if(shop){
+    const X=w*.157,W=Math.min(w*.414,4.9)
+    openings.push({x:X,width:W,top:2.6,bottom:.83,depth:.796})
+    counter(m,X,W,seed%3,paint,false)
+    if(seed%7)shelter(m,X,W+.844,3.141,1.89,fabric[seed%6],false)
+  }else for(const s of sides){
+    const x=w*.308*s
+    openings.push({x,width:1.04,top:2.29,bottom:1.108,depth:.155})
+    m.panel(x,1.699,-.152,1.04,1.182,'timber',paint)
+    m.panel(x,1.699,-.124,.083,1.18,'timber',beam)
+    for(const k of sides)m.panel(x,1.699+k*.396,-.102,1.05,.084,'iron',iron)
+    m.panel(x,2.395,.057,1.47,.185,'timber',oak)
+    m.box(x,1.045,.046,1.316,.127,.291,'ashlar',bone)
+    if(seed%2&&s===1)shutter(m,x,1.699,1.04,1.18,paint,.208)
+  }
+  facade(m,w,-11,(floors===1?h:3.14)+11,openings.sort((a,b)=>a.x-b.x),mat,tint)
+  m.panel(door,0,-.246,D,.47,'masonry',bone)
+  entrance(m,door,H,D,timber[seed%4],arch||main)
+  for(const s of sides){
+    const x=s*(w/2-.107)
+    m.panel(x,h/2,.013,.215,h,'masonry',bone)
+    m.panel(x,h*.5,.034,.128,h,'timber',oak)
+  }
+  for(let j=1;j<floors;j++){
+    const y=j*3.14
+    chamber(m,w,j===floors-1?3.84:3.14,y,tint,paint,false,seed%6,rnd)
+    m.box(0,y,.031,w+.106,.164,.217,'timber',paint)
+  }
+  if(main&&floors>1&&seed%5===0)loggia(m,Math.min(w-.83,5.389),3.14,3.14,false,paint)
+}
 
 
