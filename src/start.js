@@ -221,6 +221,24 @@ function ignite(){
   lit.add(nearest);litAt=t;nearest=-1;hint.style.opacity=0
   sound.catchFlame()
 }
+function interaction(){
+ const {camera,m,light}=game
+ let max=1.97,best=-1
+ camera.getWorldDirection(direction)
+ for(let i=0;i<m.wicks.length;i++){
+   if(lit.has(i))continue
+   fromEye.subVectors(m.wicks[i],camera.position)
+   const dist=fromEye.length()
+   if(dist>max||fromEye.normalize().dot(direction)<.47)continue
+   max=dist;best=i
+ }
+ if(best!==nearest){
+   nearest=best
+   hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to light a candle':'E  ·  Light a candle'
+   hint.style.opacity=best===-1?0:1
+ }
+ if(lit.size)light.U.power.value=Math.min(1,(t-litAt)*5)*(.22+.035*Math.sin(14*t)+.37*Math.exp(-3.7*(t-litAt)))
+}
 window.addEventListener('keydown',e=>{
   if(dialog.open||guidebook.open||e.defaultPrevented)return
   if(!running){
