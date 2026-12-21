@@ -12,3 +12,13 @@ export const cityPlaces=[
  ['Market',37,0,148,.09,1.72,'shopping street market shops'],
  ['North lane',-74,0,-13,.31,-1.74,'north flank']
 ]
+export function precinct(m,year){
+  // Solid core, ramp and western passage. Interior collisions are handled
+  // separately on the other side of the outer threshold.
+  m.obstacle(0,3.6,67.2,79.2)
+  for(const s of [-1,1])m.obstacle(s*17.825,43.95,31.55,1.56)
+  m.obstacle(-39,35.55,10.78,10.63)
+  shell(m,year)
+  square(m,year)
+  streets(m,year)
+}
