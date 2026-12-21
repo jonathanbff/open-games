@@ -6,6 +6,10 @@ Open **The-Ashen-Crown.html** in a desktop browser with WebGL 2 and hardware acc
 
 **Watch gameplay** runs a live demonstration using the simulation and the same combat rules. It leaves your campaign save untouched. **Last Stand** is a separate survival mode. The Hollow King arrives every fourth wave. Between waves you gain health, a flask and sword power. A completed campaign also offers **New journey +** with stronger opponents.
 
+**Sword practice** opens a side view of the Ember Court. Hold J to chain the three cuts and K to guard. Start guarding just before contact to count a parry. Choose **Train solo** to dismiss the opponent and **Spar** to bring him back. **Half speed** slows the simulation, including the window to parry. **Reset** restarts the exercise. Exit with Esc. Practice leaves health and saved progress untouched, and replenishes stamina every step.
+
+To record a new study, see the [movement guide](MOVEMENT.md).
+
 ## Controls
 
 | Action | Keyboard or mouse |
@@ -33,9 +37,11 @@ On touchscreens, move with the left pad, drag the scene to aim, and tap the butt
 
 ## Movement
 
+The game plays retargeted [CMU body recordings](REFERENCES.md#body-recordings) as you move and fight. The knight’s sword and shield follow inferred grips. The game calculates foot placement, collisions, cloth movement and spell effects in real time.
+
 The knight builds speed into a 1.65 m/s walk or a 3.75 m/s run. Release the movement keys early to let the armor settle before an exchange. A quickstep covers up to 1.65 m in 0.68 seconds, including the trailing foot coming back under the body. A locked target keeps the knight facing into the fight. To turn the camera freely again, release the lock.
 
-Hold J to chain a descending cut, an upward return and an overhead finish. The second cut starts on the side where the first one ended. The first two blows take about 0.8 seconds each and the final blow takes just over a second. Allow enough time for recovery before guarding. A parry grants time for a counter.
+Hold J to chain a forehand cut, a return cut and an overhead finish. The first two blows take about 0.8 seconds each and the final blow takes just over a second. Allow enough time for recovery before guarding. A parry grants time for a counter.
 
 ## Saves and performance
 
@@ -54,8 +60,6 @@ npm test
 npm run crown
 ```
 
-Open `/crown.html` on the development server. The build produces The-Ashen-Crown.html and checks the embedded script, maps and fonts. Campaign logic lives in src/crown/simulation.js. Actor rigs and fire effects use the actors and fire modules. The keep modules generate the architecture and scenery. The camera is in src/crown/camera.js and the renderer is in src/crown/stage.js. The simulation uses 60 fixed steps per second. The presentation module interpolates poses for faster displays. See [movement notes](MOVEMENT.md) for test coverage and tuning.
+Open `/crown.html` on the development server. The build produces The-Ashen-Crown.html and checks the embedded script, maps and fonts. Campaign logic lives in src/crown/simulation.js. Actor rigs and fire effects use the actors and fire modules. The keep modules generate the architecture and scenery. The camera is in src/crown/camera.js and the renderer is in src/crown/stage.js. The simulation uses 60 fixed steps per second. The presentation module interpolates poses for faster displays.
 
-To reproduce the separate 39-second 1080p60 gameplay video, run `node tools/build-crown-film.mjs` and open `/dist/crown-film.html` on the local server in an AVC WebCodecs browser. Save the master recording and run `sh tools/crown-mp4.sh video/Ashen-Crown-60.vrec` with FFmpeg installed. The film uses an automated Knight run with editing cuts and hidden HUD. It contains spoilers.
-
-See README.md for material credits and assets for software and font licenses. All environments, characters, action animation and sounds were built for this project. The medieval reel provided the visual starting point.
+See [movement notes](MOVEMENT.md) for tuning and instructions to rebuild the motion data. The archive includes derived poses and omits raw CMU files. See [references](REFERENCES.md) for the capture credit and visual sources, [README.md](README.md) for material credits and `assets` for software and font licenses. The medieval reel provided the visual starting point.
