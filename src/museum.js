@@ -16,7 +16,7 @@ const sourceList=(item,compact)=>{
   box.append(el(compact?'summary':'h3','Sources · '+item.sources.length))
   for(const key of item.sources){
     const {title,url}=sources[key]
-    const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+    const a=el('a',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
     box.appendChild(a)
   }
   if(item.id==='roundels'){
@@ -24,13 +24,13 @@ const sourceList=(item,compact)=>{
     details.append(el('summary','Lettering · photographic references'))
     details.append(el('p','The gilt strokes are simplified vector studies with perspective correction. The photographs below guided their outlines.'))
     for(const {url,title,license} of lettering){
-      const credit=el('a',title+' ↗'),rights=el('a','CC '+license.toUpperCase().replace('/',' ')+' ↗')
+      const credit=el('a',title),rights=el('a','CC '+license.toUpperCase().replace('/',' '))
       credit.href=url;rights.href='https://creativecommons.org/licenses/'+license+'/'
       for(const link of [credit,rights]){
         link.target='_blank';link.rel='noopener noreferrer';details.append(link)
       }
     }
-    const release=el('a','Vector studies · CC BY-SA 4.0 ↗')
+    const release=el('a','Vector studies · CC BY-SA 4.0')
     release.href='https://creativecommons.org/licenses/by-sa/4.0/'
     release.target='_blank';release.rel='noopener noreferrer';details.append(release)
     box.append(details)
@@ -51,12 +51,12 @@ export function museum(onExit,onVisit){
     const data=eras[index],panel=$('era')
     model.show(index)
     const nav=el('div',null,'paging')
-    const prev=button('←',()=>stage(index-1)),next=button('→',()=>stage(index+1))
+    const prev=button('Prev',()=>stage(index-1)),next=button('Next',()=>stage(index+1))
     prev.ariaLabel='Previous stage';next.ariaLabel='Next stage'
     nav.append(prev,el('small','0'+(index+1)+'  /  08'),next)
     panel.replaceChildren(nav,el('h3',data.year+'   ·   Model study'),el('h2',data.title),el('p',data.body))
     const year=index<=3?537:index<=5?1453:2026
-    panel.append(button('Walk inside · '+(year===2026?'Today':year)+'  →',()=>enter(null,true,'',year),'visit'),sourceList(data,true))
+    panel.append(button('Walk inside · '+(year===2026?'Today':year),()=>enter(null,true,'',year),'visit'),sourceList(data,true))
     panel.scrollTop=0
     for(const [j,b] of [...$('stages').children].entries())b.setAttribute('aria-pressed',index===j)
     $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
@@ -66,13 +66,13 @@ export function museum(onExit,onVisit){
     chapter=(i+entries.length)%entries.length
     const data=entries[chapter],page=$('page')
     const n=el('div',null,'paging')
-    const prev=button('←',()=>note(chapter-1)),next=button('→',()=>note(chapter+1))
+    const prev=button('Prev',()=>note(chapter-1)),next=button('Next',()=>note(chapter+1))
     prev.ariaLabel='Previous note';next.ariaLabel='Next note'
     n.append(prev,el('small',String(chapter+1).padStart(2,'0')+' / '+entries.length),next)
     page.replaceChildren(n,el('h3',data.year),el('h2',data.title))
     for(const p of data.body.split('\n\n'))page.appendChild(el('p',p))
     const scene=['service','chant','sanctuary','icons','ambo','clavijo'].includes(data.id)
-    page.append(button('Visit '+(data.era===2026?'today’s mosque':data.era+(scene?' · reconstruction':' · architectural study'))+'  →',()=>enter(data.place,scene,data.id,data.era),'visit'),sourceList(data,false))
+    page.append(button('Visit '+(Array.isArray(data.place)?data.place[0]+' · '+(data.era===2026?'Today':data.era):data.era===2026?'today’s mosque':data.era+(scene?' · reconstruction':' · architectural study')),()=>enter(data.place,scene,data.id,data.era),'visit'),sourceList(data,false))
     page.scrollTop=0
     for(const [j,b] of [...$('library').children].entries())b.setAttribute('aria-pressed',chapter===j)
     $('library').children[chapter].scrollIntoView({block:'nearest',inline:'nearest'})
