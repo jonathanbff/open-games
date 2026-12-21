@@ -14,6 +14,13 @@ varying vec3 P,N;varying vec2 U;varying vec4 shade;
 uniform float epoch,time;
 void main(){
   shade=tint;U=uv;N=normal;P=position;
+  if(tint.a==59.&&U.y>1.99){
+    float flap=clamp(U.y-2.,0.,1.);
+    float phase=1.67*time+.37*P.x+.23*P.z;
+    float wind=(.091*sin(phase)+.032*sin(phase*2.3+6.*U.x-3.*flap))*flap;
+    P.xz+=N.xz*wind;
+    P.y+=.42*wind*wind;
+  }
   if(tint.a==59.&&P.y>-21.6&&length(P.xz-vec2(2078.8,1238.34))<289.)P.x+=.057*sin(P.z*1.91+P.y*1.21+time*2.6);
   if(tint.a==66.)P.x+=.048*sin(.7*P.x+.6*P.z+time*1.32)*sin(.48*P.y);
   if(tint.a==65.&&epoch>1.5&&length(P.xz-vec2(103.,34.))<11.&&P.y>.8)
@@ -203,9 +210,13 @@ export async function exterior(renderer,base){
  atlas[1].wrapS=T.RepeatWrapping
  const broad=shadowTarget(4096),near=shadowTarget(2048)
  const ao=occlusion()
- const U={contactCenter:u(ao.focus),roadMap:u(roadMap()),floorAltitude:u(0),sun:base.sun,stoneMap:base.stoneMap,daylight:base.daylight,epoch:base.epoch,time:base.time,inside:base.inside,
+ const lanterns=Array.from({length:3},()=>new T.Vector3(0,-500,0))
+ const U={lanterns:u(lanterns),contactCenter:u(ao.focus),roadMap:u(roadMap()),floorAltitude:u(0),sun:base.sun,stoneMap:base.stoneMap,daylight:base.daylight,epoch:base.epoch,time:base.time,inside:base.inside,
   streetsMap:u(atlas[0]),skyMap:u(atlas[1]),foliageMap:u(atlas[2]),contact:u(ao.tex),
   citySpace:u(new T.Matrix4()),closeSpace:u(new T.Matrix4()),shadowMapCity:u(broad.depthTexture),shadeNear:u(near.depthTexture)}
+ // The downsampled atmospheric pass shares the street depth maps.
+ base.streetShadow=U.shadeNear
+ base.streetSpace=U.closeSpace
  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,uniforms:U})
  const depth=new T.ShaderMaterial({vertexShader,side:T.DoubleSide,colorWrite:false,uniforms:U,
    fragmentShader:`varying vec2 U;varying vec4 shade;uniform sampler2D foliageMap;
@@ -289,7 +300,9 @@ export async function exterior(renderer,base){
     matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
     renderer.setRenderTarget(target);renderer.render(scene,cam)
  }
+ let closed=false
  function prepare(camera){
+   if(closed){U.inside.value=1;return 0}
    const eye=camera.position
    const out=outdoor(eye)
    U.inside.value=out?0:1
@@ -304,6 +317,16 @@ export async function exterior(renderer,base){
    if(dirty||Math.hypot(eye.x-ao.focus.x,eye.z-ao.focus.y)>53)ao.rebuild(active.index,eye.x,eye.z)
    const next=dirty||prior.distanceToSquared(U.sun.value)>.000003||eye.distanceToSquared(shadowOrigin)>3600
    if(next||focus.distanceToSquared(eye)>81){
+     const lights=active.index.bounds.glows
+     if(lights?.length){
+       for(const l of lights)l.dist=(eye.x-l.x)**2+(eye.z-l.z)**2
+       lights.sort((a,b)=>a.dist-b.dist)
+     }
+     for(let j=0;j<3;j++){
+       const l=lights?.[j]
+       if(l)lanterns[j].set(l.x,l.y,l.z)
+       else lanterns[j].set(0,-500,0)
+     }
      scene.overrideMaterial=depth;vault.visible=gulls.visible=false
      active.shore.visible=landscape.visible=ocean.visible=arrows.visible=false
      if(next){
@@ -320,5 +343,5 @@ export async function exterior(renderer,base){
    return out?2:1
  }
  let guided=false
- return {select,prepare,scene,get guided(){return guided},guide(value){guided=value}}
+ return {select,prepare,scene,shut(value){closed=value},get guided(){return guided},guide(value){guided=value}}
 }

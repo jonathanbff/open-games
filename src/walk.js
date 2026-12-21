@@ -82,13 +82,17 @@ export function walker(m,camera,audio){
  const touch={x:0,z:0}
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1
  let leg=-1,freeLook=0
+ function leaveStudy(){
+   if(player.detail?.[7].lift)p.pitch=.565
+   player.detail=null
+ }
  function look(x,y){
    if(x||y)freeLook=4
    p.yaw-=x;p.pitch=clip(p.pitch-y,-1.52,1.566)
  }
  function follow(active){
    dx=dz=freeLook=0
-   leg=active?trailStart(p):-1
+   leg=active&&!m.bounds.indoors?trailStart(p):-1
    return leg>=0
  }
  function walkingStep(distance,dt){
@@ -115,7 +119,8 @@ export function walker(m,camera,audio){
    }
  }
  function step(dt){
-   look(((+keys.has('ArrowRight'))-keys.has('ArrowLeft'))*dt*1.61,(+keys.has('ArrowDown')-keys.has('ArrowUp'))*dt*1.28)
+   const turn=dt*(camera.fov?Math.min(1,camera.fov/73):1)
+   look(((+keys.has('ArrowRight'))-keys.has('ArrowLeft'))*turn*1.61,(+keys.has('ArrowDown')-keys.has('ArrowUp'))*turn*1.28)
    let right=+keys.has('KeyD')-keys.has('KeyA')+touch.x
    let front=+keys.has('KeyW')-keys.has('KeyS')-touch.z
    const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?(outdoor(p)?6.35:3.56):1.87)/max(1,hypot(right,front))*(p.angle==null?1:.84)
@@ -127,12 +132,14 @@ export function walker(m,camera,audio){
    if(leg>=0)walkingStep(dt*speed,dt)
    else move(p,dx*dt,dz*dt,m.bounds)
    const dist=hypot(p.x-x,p.z-z)
+   if(dist>.00001){player.streetView=player.streetDetail=null;if(player.detail)leaveStudy()}
    const length=outdoor(p)&&speed>4?1.44:.79
    stride+=dist*PI/length;walked+=dist
    if(walked>length){walked-=length;audio.step(p.angle!=null,p)}
    const bob=min(1,dist/max(.00001,dt*1.8))*motion
-   camera.position.set(p.x,p.y+(outdoor(p)?ground(p.x,p.z):0)+1.65+.021*bob*sin(2*stride),p.z)
+   camera.position.set(p.x,p.y+(player.detail?.[7]?.lift||0)+(outdoor(p)?ground(p.x,p.z):0)+1.65+.021*bob*sin(2*stride),p.z)
    camera.rotation.set(p.pitch,p.yaw,.0047*bob*sin(stride),'YXZ')
  }
- return {keys,look,touch,step,p,follow,get following(){return leg>=0},stop(){leg=-1;keys.clear();dx=dz=touch.x=touch.z=0}}
+ const player={keys,look,touch,step,p,follow,leaveStudy,get indoors(){return !!m.bounds.indoors},get following(){return leg>=0},stop(){leg=-1;keys.clear();dx=dz=touch.x=touch.z=0}}
+ return player
 }

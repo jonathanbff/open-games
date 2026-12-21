@@ -1,4 +1,5 @@
 import {PI,TAU,sin,cos,rng} from './model.js'
+import {carve} from './stoneCarving.js'
 
 // The x axis follows the Mese towards the west. Keep the visitor on the
 // same horizontal datum across changing historical pavement levels.
@@ -47,6 +48,57 @@ export function forum(m,year){
    })
    foot(x,z,.042*h,.042*h)
  }
+ // The Lorck attribution is disputed. Here a single relief on the
+ // eastern approach tests the proposed reading. See notes/forum.md.
+ function victoryPanel(y){
+   const paleStone=0xe6cdab
+   b(0,y+.075,.062,2.947,3.227,.104,'stone',0x92806d)
+   for(const s of sides){
+     b(0,y+.085+1.629*s,.097,3.053,.086,.127,'stone',cream)
+     b(s*1.448,y+.075,.106,.083,3.209,.121,'stone',paleStone)
+     // Each Victory has six separately modelled primary feathers.
+     for(let i=0;i<6;i++){
+       f(5,2,(u,v)=>{
+         const angle=.94-.127*i,h=1.093-.06*i
+         const a=(v-.5)*sin(PI*u)*.126
+         return [s*(.569+h*u*cos(angle)+.092*sin(PI*u)-a*sin(angle)),y+.358+h*u*sin(angle)+a*cos(angle),.142+.112*(1-u)+.056*sin(v*PI)]
+       },'stone',i%2?chalk:paleStone)
+     }
+     carve(m,.652*s,y-1.476,.135,.648,2.459,-.26*s,'robe',true)
+     carve(m,1.212*s,y-1.458,.143,.404,1.784,-.21*s,'robe',true)
+     carve(m,.966*s,y-1.474,.245,.372,1.052,-.455*s,'robe',true)
+     rod([1.25*s,y-1.184,.281],[1.127*s,y+.846,.21],.034,'stone',cream,6,.028)
+     b(1.13*s,y+.741,.212,.36,.069,.087,'stone',cream,[0,0,-.162*s])
+     carvedLeaf(1.13*s,y+.846,.222,.084,.263,.136*s,'stone',pale)
+   }
+   carve(m,0,y-1.452,.122,.603,1.621,.006,'robe',true)
+   // Clipped bust against the stone roundel and its beaded edge.
+   ball(0,y+.956,.146,.561,.561,.105,'stone',base,15)
+   ring(0,y+.965,.19,.542,.064,'stone',paleStone,26,true)
+   for(let i=0;i<24;i++){
+     const a=TAU*i/24
+     carvedLeaf(.533*sin(a),y+.965+.533*cos(a),.257,.05,.124,a+1.278,'stone',pale)
+   }
+   carve(m,0,y-.385,.248,.711,1.732,.083,'bust',true)
+   for(let i=-3;i<=3;i++){
+     const X=i*.049
+     ball(X,y+1.18,.451-.04*(i/3)**2,.027,.023,.025,'stone',cream,5)
+   }
+   for(let i=-4;i<=4;i++){
+     const x=i*.307
+     for(let j=0;j<6;j++){
+       const a=TAU*j/6
+       carvedLeaf(x+.069*sin(a),y-1.893+.069*cos(a),.079,.036,.069,a,'stone',limestone)
+     }
+     ball(x,y-1.893,.104,.039,.039,.034,'stone',chalk,5)
+   }
+ }
+ function carvedLeaf(x,y,z,w,h,a,k,col){
+   f(2,3,(u,v)=>{
+     const width=(u-.5)*2*w*(.034+sin(PI*v)),length=(v-.5)*2*h
+     return [x+width*cos(a)+length*sin(a),y+length*cos(a)-width*sin(a),z+.044*sin(PI*u)*sin(PI*v)]
+   },k,col)
+ }
  function column(){
    const low=now?0:late?1.28:2.2
    const start=7.7+low
@@ -62,16 +114,27 @@ export function forum(m,year){
      for(const [level,w,h,col] of [[1.66,4.35,.31,chalk],[1.96,4.18,.29,cream],[2.18,3.99,.16,base],[start-1.66,4.02,.24,base],[start-1.48,4.25,.13,pale],[start-1.23,4.54,.36,chalk],[start-1,4.71,.13,limestone]]){
        b(0,level-(late&&level<3?.64:0),0,w,h,w,'stone',col)
      }
-     circuit(4,1.917,()=>{
+     circuit(4,1.917,index=>{
        const y=late?4.31:4.82
        p(0,y,.002,3.17,4.89,'stone',chalk)
        for(const s of sides){
          b(s*1.53,y,.044,.105,4.98,.082,'stone',cream)
          b(0,y+s*2.412,.051,3.11,.121,.086,'stone',cream)
        }
-       ring(0,y+.69,.088,.865,.072,'brass',gilt,20,true)
-       b(0,y+.68,.106,.131,1.24,.098,'brass',gilt)
-       b(0,y+.83,.106,1.01,.129,.099,'brass',gilt)
+       if(index===3)victoryPanel(y)
+       else{
+         ring(0,y+.69,.088,.865,.072,'brass',gilt,28,true)
+         for(let i=0;i<28;i++){
+           const a=i*TAU/28
+           carvedLeaf(.847*sin(a),y+.69+.847*cos(a),.162,.093,.161,a+.953,'stone',i%2?cream:limestone)
+         }
+         b(0,y+.68,.106,.131,1.24,.098,'brass',gilt)
+         b(0,y+.83,.106,1.01,.129,.099,'brass',gilt)
+         for(const s of sides){
+           b(0,y+.68+.605*s,.117,.24,.093,.114,'brass',gilt)
+           b(s*.482,y+.83,.117,.081,.217,.114,'brass',gilt)
+         }
+       }
      })
      skin(0,start-1,0,[[2.04,0],[2.04,.19],[1.88,.28],[1.6,.33],[1.8,.5],[1.8,.61],[1.54,.75],[1.5,1.08]],'purple',pale,32)
    }else{
@@ -102,7 +165,24 @@ export function forum(m,year){
      for(const side of sides)c(0,y+2.988+.152*side,0,1.558,.063,'iron',now?iron:metal,1.558,32)
      if(!early||j===1)for(let i=0;i<(now?3:1);i++)
        c(0,y+.503+i*.936,0,1.476,.118,'iron',iron,1.476,32)
-     if(!now)circuit(24,1.619,i=>b(0,seam-.169,0,.054,.181,.023,'purple',0xf4d4be,[0,0,i%2?.7:-.7]))
+     if(!now){
+       // Laurel leaves at the drum joins, with a circular boss to the south.
+       circuit(38,1.643,i=>{
+         for(const s of sides)carvedLeaf(0,seam-.164+s*.058,0,.061,.152,s*.995,'purple',i%3?0xf0ccbd:0xd69e84)
+       })
+       at(0,seam-.16,0,PI*.5,()=>{
+         ball(0,0,1.68,.275,.275,.099,'purple',pale,10)
+         ring(0,0,1.721,.244,.037,'purple',cream,16,true)
+         for(let i=0;i<6;i++){
+           const a=TAU*i/6
+           carvedLeaf(.119*sin(a),.119*cos(a),1.753,.062,.106,a,'purple',pale)
+         }
+       })
+       if(late)circuit(5,1.497,i=>{
+         b(0,y+.501,-.006,.231,.163,.041,'iron',metal)
+         for(const s of sides)ball(.07*s,y+.502,.018,.023,.023,.027,'metal',0x948268,5)
+       },j*.247)
+     }
    }
    const neck=start+22.4
    if(early){
@@ -138,6 +218,12 @@ export function forum(m,year){
      if(late){
        b(0,neck+8.71,0,.307,6.21,.38,'brass',gilt)
        b(0,neck+9.56,0,.31,.381,3.79,'brass',gilt)
+       c(0,neck+5.783,0,.71,.32,'metal',metal,.48,14)
+       for(const s of sides){
+         b(0,neck+9.56,1.844*s,.397,.631,.189,'brass',gilt)
+         at(s*.19,neck+9.56,0,PI*.5,()=>ring(0,0,0,.467,.064,'brass',gilt,16,true))
+       }
+       b(0,neck+11.718,0,.391,.239,.638,'brass',gilt)
      }
    }
  }
@@ -553,4 +639,3 @@ export function forum(m,year){
  if(now)today()
  else antiquity()
 }
-

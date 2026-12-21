@@ -1,4 +1,5 @@
-uniform sampler2D zBuffer,shadowMapSun;
+uniform sampler2D zBuffer,shadowMapSun,streetShadow;
+uniform mat4 streetSpace;
 uniform mat4 viewInv,sunSpace;
 uniform vec3 eye,sun;
 uniform float steps,time,inside,epoch;
@@ -33,7 +34,23 @@ void main(){
   vec3 delta=end.xyz/end.w-eye;
   float distanceEye=min(length(delta),98.);
   if(inside<.5){
-    gl_FragColor=vec4(0.,0.,ambient(eye+delta,distanceEye),1.);
+    // A short forward-scattering path through airborne dust. Backlit
+    // canopies, the city gates and the market eaves interrupt the beam.
+    vec3 ray=normalize(delta);
+    float forward=max(0.,dot(ray,sun)),shaft=0.;
+    if(forward>.55&&steps>26.){
+      float d=min(distanceEye,27.),jitter=rnd(gl_FragCoord.xy);
+      vec3 begin=(streetSpace*vec4(eye,1.)).xyz*.5+.5;
+      vec3 along=(streetSpace*vec4(ray*d,0.)).xyz*.5;
+      for(int i=0;i<14;i++){
+        float u=(float(i)+jitter)/14.;
+        vec3 q=begin+along*u;
+        float clear=step(q.z,texture2D(streetShadow,q.xy).r);
+        shaft+=clear*(1.-u*.54);
+      }
+      shaft*=d*.000188*pow(forward,9.);
+    }
+    gl_FragColor=vec4(shaft,0.,ambient(eye+delta,distanceEye),1.);
     return;
   }
   vec3 ray=normalize(delta);

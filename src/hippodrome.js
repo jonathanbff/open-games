@@ -1,6 +1,8 @@
 // A walk at the level of the track. See notes/hippodrome.md for the
 // monument measurements, the changing fabric and interpretive passages.
 import {PI,TAU,cos,sin,rng} from './model.js'
+import {serpent,theodosianRelief} from './hippodromeRelief.js'
+import {lettering,masonryPoem} from './stoneCarving.js'
 
 export function hippodrome(m,year){
   const early=year===537,late=year===1453,present=year===2026
@@ -10,7 +12,7 @@ export function hippodrome(m,year){
   const cream=0xecdcbf,warm=0xe8c495,white=0xfff5da,iv=0xf2e9d9
   const grey=0xada48d,ochre=0xaa7647,brick=0xc18459,clay=0xa74b32
   const oak=0x784024,black=0x292624,iron=0x353c3b,bronze=0x66573b
-  const ver=0x456b59,pale=0xc0a689,coral=0x9d5141,gilt=0xeac479
+  const pale=0xc0a689,coral=0x9d5141,gilt=0xeac479
   const purp=0x6e1932,blue=0x355486,green=0x246044
   const stone='stone',cut='ashlar',rock='masonry',wall='roman',tile='shingles'
   const paint=t=>t===0?cream:t===1?white:warm
@@ -290,38 +292,19 @@ export function hippodrome(m,year){
     box(0,3.02,0,3.52,.24,3.52,stone,iv)
     box(0,4.078,0,3.153,2.037,3.153,stone,0xc9b591)
     box(0,5.17,0,3.45,.34,3.45,stone,white)
-    around(4,()=>{
-      box(0,4.001,1.623,3.28,.089,.101,stone,cream)
-      for(const j of both)box(j*1.529,4.08,1.641,.112,2.14,.175,stone,white)
-      for(const s of both){
-        const a=.526*s
-        box(a,4.52,1.673,.093,.887,.116,stone,iv)
-        rod([a,4.93,1.709],[0,5.14,1.709],.054,stone,white,5)
-      }
-      for(let level=0;level<2;level++)for(let j=-6;j<=6;j++){
-        const x=j*.22
-        const y=3.197+.92*level
-        const h=.37+level*.08+.123*(level&&Math.abs(j)<2?1:0)+.025*cos(j*9)
-        const c=paint(Math.abs(j)%3)
-        orb(x,y+h+.107,1.636,.094,.126,.111,stone,c,5)
-        cyl(x,y+h/2,1.648,.106,h,stone,c,.09,6)
-        rod([x+.12,y+.076,1.692],[x+.082,y+h-.063,1.69],.046,stone,iv,4)
-      }
-      box(0,1.996,2.085,3.788,.832,.046,cut,grey)
-      for(let i=-4;i<=4;i++)for(let j=-10;j<=10;j++){
-        const a=i*.077+2.001
-        box(j*.17,a,2.112,.06+.093*r(),.029,.018,stone,grey)
-      }
+    around(4,side=>{
+      theodosianRelief(m,side)
       const width=v=>1.24-.396*v
-      sheet(1,1,(u,v)=>[(2*u-1)*width(v),5.9+18.16*v,width(v)],'plaster',granite)
-      sheet(1,1,(u,v)=>[(2*u-1)*width(1)*(1-v),24.06+1.49*v,width(1)*(1-v)],cut,granite)
+      sheet(1,1,(u,v)=>[(2*u-1)*(width(v)-.035),5.9+18.16*v,width(v)],'plaster',granite)
+      sheet(1,1,(u,v)=>[width(v)-.035*u,5.9+18.16*v,width(v)-.035*(1-u)],'plaster',0xcd9380)
+      sheet(1,1,(u,v)=>[(2*u-1)*width(1)*(1-v),24.06+1.49*v,width(1)*(1-v)],'plaster',granite)
       for(const s of both)sheet(1,1,(u,v)=>[(s*.39+u*.028)*width(v),5.94+18.04*v,width(v)+.012],cut,0x93594b)
       function incise(i,a,b,c,d,w=.045){
         const dist=Math.hypot(c-a,d-b)||1
-        sheet(1,1,(u,v)=>{
+        sheet(2,1,(u,v)=>{
           const y=b+(d-b)*v+(u-.5)*(c-a)*w/dist+i*.766+.24
           const x=a+(c-a)*v-(u-.5)*(d-b)*w/dist
-          return [x*width(y/18.16),5.9+y,width(y/18.16)+.019]
+          return [x*width(y/18.16),5.9+y,width(y/18.16)+.004+.011*Math.abs(u-.5)*2]
         },'plain',0x79493e)
       }
       const sigils=[
@@ -334,49 +317,52 @@ export function hippodrome(m,year){
       for(let i=0;i<23;i++)for(const row of sigils[(i*i+3*i+Math.floor(i/3))%5])incise(i,...row)
     })
   }
-  function spindle(){
-    const height=present?3.5:5.65
-    cyl(0,.255,0,1.142,.51,stone,iv,1.03,24)
-    cyl(0,.571,0,.865,.158,stone,cream,.906)
-    cyl(0,.71,0,.49,.24,'metal',ver,.433)
-    around(3,j=>{
-      const color=[0x467365,0x537c6b,0x617e68][j]
-      const pitch=TAU*7.9
-      sheet(192,8,(u,v)=>{
-        const a=u*pitch,t=v*TAU
-        const x=.176+.116*cos(t)
-        return [x*sin(a),.776+u*height+.14*sin(t),x*cos(a)]
-      },'metal',color)
-      if(!present){
-        const y=.776+height
-        at(0,y,0,pitch,()=>{
-          sheet(17,9,(u,v)=>{
-            const a=TAU*v,rad=.118+.018*sin(11*u)
-            const slope=.68*u*u
-            return [rad*sin(a),1.2*u+sin(PI*u)*.177-slope*rad*cos(a),.166+.66*u*u+rad*cos(a)]
-          },'metal',color)
-          orb(0,1.23,.98,.189,.135,.317,'metal',color,9)
-          orb(0,1.28,1.17,.183,.082,.244,'metal',color,8)
-          orb(0,1.197,1.15,.144,.052,.245,'metal',ver,7)
-          for(const side of both)orb(side*.138,1.293,1.082,.034,.035,.036,'metal',black,6)
-        })
-      }
-    })
-  }
+  function spindle(){serpent(m,present)}
   function masonry(){
-    for(let j=0;j<4;j++)box(0,.182+j*.36,0,5.08-j*.38,.36,5.08-j*.38,cut,cream)
+    // Three steps, chipped cap and a sheltered face with the tenth-century verse.
+    for(let j=0;j<3;j++){
+      const w=5.08-j*.71
+      box(0,.228+j*.45,0,w,.452,w,cut,j===1?iv:cream)
+      box(0,.427+j*.45,0,w+.031,.071,w+.031,stone,iv)
+    }
+    box(0,1.419,0,3.432,.136,3.432,stone,pale)
     box(0,2.263,0,3.14,1.75,3.14,stone,warm)
     box(0,3.172,0,3.331,.24,3.331,stone,iv)
+    box(0,3.031,0,3.219,.081,3.219,stone,pale)
+    if(!early)at(0,0,0,PI,()=>lettering(m,masonryPoem,2.523,1.1,2.243,1.57))
+    const chip=rng(1021)
     const n=early?23:45,y=3.29,h=27
     const width=t=>1.476-.91*t
     for(let i=0;i<n;i++){
       const w=width((i+.46)/n)
-      box(0,y+(i+.5)*h/n,0,2*w,h/n-.015,2*w,early?'metal':rock,early?0x927347:i%4?0xbf9e75:0xd3b58a)
-      if(early||i%3===2)around(4,()=>{
-        const a=early?0xb99551:0x524639
-        box(0,y+(i+.54)*h/n,w+.016,.038,h/n,.046,early?'metal':rock,a)
-        if(early)for(const s of both)box(w*s*.67,y+(i+.77)*h/n,w+.019,.08,.094,.067,'brass',warm)
-      })
+      if(early){
+        box(0,y+(i+.5)*h/n,0,2*w,h/n-.015,2*w,'metal',0x927347)
+        around(4,()=>{
+          box(0,y+(i+.54)*h/n,w+.016,.038,h/n,.046,'metal',0xb99551)
+          for(const s of both)box(w*s*.67,y+(i+.77)*h/n,w+.019,.08,.094,.067,'brass',warm)
+        })
+      }else{
+        // A darker backing shows through the partly open bed joints.
+        // Bolt holes in alternate courses recall the missing bronze skin.
+        box(0,y+(i+.5)*h/n,0,2*w-.091,h/n,2*w-.091,rock,0x806853)
+        around(4,side=>{
+          const nBlocks=i>26?2:i%2?3:4
+          let left=-w
+          for(let j=0;j<nBlocks;j++){
+            const right=j===nBlocks-1?w:w*(2*(j+1)/nBlocks-1)+chip()*.16
+            const width=right-left-.014,x=(left+right)*.5,z=w-.028+chip()*.039
+            const paint=[0xbd9b74,0xc9af91,0xd8c2a1,0xd7b796][Math.floor(chip()*4)]
+            const t=y+(i+.5)*h/n
+            box(x,t,z-.053,width,h/n-.019,.106,rock,paint,[0,0,(chip()-.5)*.021])
+            if((j+i+side)%3===1){
+              const f=x+.074*chip(),Y=t-.084*chip()
+              sheet(1,1,(u,v)=>[f+u*.074,Y+v*.095,z+.004],'plain',0x574637)
+              sheet(1,1,(u,v)=>[f+u*.074,Y+.016*v,z+.004+.012*v],stone,cream)
+            }
+            left=right
+          }
+        })
+      }
     }
     around(4,()=>{
       sheet(1,1,(u,t)=>[(2*u-1)*width(1)*(1-t),y+h+t*1.68,width(1)*(1-t)],early?'metal':rock,early?ochre:cream)
@@ -723,4 +709,3 @@ export function hippodrome(m,year){
   if(present)square()
   else {grandstand();startingGates();lodge()}
 }
-

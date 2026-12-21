@@ -47,7 +47,7 @@ export function museum(onExit,onVisit){
   const guide=tour(renderStage,()=>model)
   const city=chronicle(dialog,{
     showBuilding:item=>show('building',item),
-    walk:(year,stop=0)=>enter(cityPlaces[stop],true,'',year)
+    walk:(year,stop=0)=>enter(year===1453?cityPlaces[stop]:1,true,'',year)
   })
   const nav=el('nav')
   nav.id='museumNav'
@@ -86,7 +86,7 @@ export function museum(onExit,onVisit){
     }
     panel.insertBefore(events,panel.querySelector('p'))
     const year=index<=3?537:index<=5?1453:2026
-    panel.append(button('Walk inside · '+(year===2026?'Today':year),()=>enter(null,true,'',year),'visit'),sourceList(data,true))
+    panel.append(button('Walk inside · '+(year===2026?'Today':year),()=>enter(1,true,'',year),'visit'),sourceList(data,true))
     panel.scrollTop=0
     for(const [j,b] of [...$('stages').children].entries())b.setAttribute('aria-pressed',index===j)
     $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})

@@ -1,4 +1,5 @@
 // References belong to individual chapters. Keep stable source keys in the notes.
+import {details} from './details.js'
 import {monuments} from './peninsula.js'
 export const sources = {
   hipSurvey: {title:"The Byzantine Legacy · Hippodrome", url:'https://www.thebyzantinelegacy.com/hippodrome'},
@@ -437,77 +438,77 @@ This study shows the apse covered. It leaves out worshippers, visitor barriers a
     sources: ['pavement','mosque','care','status']
   },
   {
-    id:'court', era:537, place:["Forecourt",0,0,70,0.14,0.88], year:'Sixth century', title:'Water before the doors',
+    id:'court', era:1453, place:["Forecourt",0,0,70,0.14,0.88], year:'Sixth century', title:'Water before the doors',
     body:`Step into the open court and listen for falling water. The forecourt of the Byzantine church had a fountain where worshippers could wash. The outline of the lost atrium and the number of openings can be studied from descriptions, plans and the fabric of the west entrance.
 
-The model places the fountain 4.7 metres to the side to keep the central walk open. Its bowls and water jets are an interpretation. The open gates let visitors cross all three periods freely, including the morning when the refugees are reported to have closed the doors.`,
+The model places the fountain 4.7 metres to the side to keep the central walk open. Its bowls and water jets are an interpretation. The gates are open for the 1453 walk. Doukas reports that the people seeking shelter shut the doors.`,
     sources:["atriumStudy","thresholdStudy","fabric","fall"]
   },
   {
-    id:'augustaion', era:537, place:["Augustaion",82,0,73,0.21,-0.21], year:'Justinian’s capital', title:'A square for the emperor',
+    id:'augustaion', era:1453, place:["Augustaion",58,0,64,.522,-.976], year:'Justinian’s capital', title:'A square for the emperor',
     body:`Stand south of Hagia Sophia and look across the Augustaion. Procopius described the white columns of the Senate portico and the domed entrance to the imperial palace, the Chalke. He was looking back on the rebuilding of Constantinople. We cannot establish how much of this work was complete when the church opened.
 
-One detail helps date this view. The famous horseman of Justinian went up around 543. In 537 we show a smaller porphyry column with an imagined statue of Helena. Its appearance and location remain uncertain. Switch to 1453 and look up.`,
+One detail helps date this view. The famous horseman of Justinian went up around 543. The rider therefore belongs to a later phase than the dedication of Hagia Sophia in 537. Look up from the square in 1453 to see how the monument frames the approach to the church.`,
     sources:["senate","horse","bronzeHorse"]
   },
   {
-    id:'rider', era:1453, place:["Bronze rider",53,0,43,0.66,-1.5196], year:'c. 543–1453', title:'The emperor’s globe',
+    id:'rider', era:1453, place:details[0], year:'c. 543–1453', title:'The emperor’s globe',
     body:`The mounted emperor above the square extends his right hand toward the east. Look for the globe in his left. It fell and was restored more than once, most recently around 1430–35. The bronze figure was still standing when the city fell.
 
-The high base and raised foreleg follow the description by Procopius. The column’s height and the extent of surviving metal cladding are estimates. Its placement here lets you compare the two imperial monuments. Their foundations may have differed.`,
+The high base and raised foreleg follow the description by Procopius. The column’s height and the extent of surviving metal cladding are estimates. This raised view shows details normally hidden by the capital. Move to return to the pavement. The horse, costume and surface patina are reconstructions.`,
     sources:["horse","bronzeHorse"]
   },
   {
-    id:'milestone', era:537, place:["Milion",85,0,119,0.38,0], year:'Byzantine roads', title:'Where journeys began',
+    id:'milestone', era:1453, place:["Milion",85,0,119,0.38,0], year:'Byzantine roads', title:'Where journeys began',
     body:`Walk through the four arches of the Milion. This monument marked a point from which road distances were reckoned. Its roof and supports are a reconstruction based on descriptions.
 
-We have kept a weathered form of the monument in 1453. Its survival to that date is uncertain. Today a fragment stands near Hagia Sophia. The model brings it closer to the park so that you can find it on the same walk.`,
+We have kept a weathered form of the monument in 1453. Its survival to that date is uncertain. Today a fragment stands near Hagia Sophia.`,
     sources:["milion","marker"]
   },
   {
-    id:'market', era:1453, place:["Market",37,0,148,0.09,1.72], year:'Across three eras', title:'Behind the shopfronts',
-    body:`Compare the stone arcades in the early scene with the shuttered shopfronts in 1453. The market in this model brings together features of houses and shops from different sources. Look for the projecting rooms above street level. In the modern view, wooden houses draw on the nearby example of Soğukçeşme Street.
+    id:'market', era:1453, place:details[1], year:'Constantinople · 1453', title:'Behind the shopfronts',
+    body:`Look beneath the awnings for pottery, loaves and bundles of cloth. Across the street, open shutters reveal the depth of the walls. Notice where timber supports carry projecting upper rooms beyond the shopfront.
 
-Individual stalls, plots and goods are invented. The common street alignment lets us compare building types. There is no evidence that this particular row stood here unchanged through fifteen centuries.`,
+We have combined evidence about urban trade with surviving examples of Byzantine domestic architecture. The stalls, plots and goods along this particular street are imagined.`,
     sources:["houses","retail","street"]
   },
   {
-    id:'fountain', era:2026, place:["Park",119.7,0,34,0.245,1.628], year:'Istanbul today', title:'Between two mosques',
-    body:`Look past the sprays of the park fountain to Hagia Sophia. Turn around to see the six minarets of Sultanahmet Mosque. Its prayer hall has four minarets with three balconies each. The other two shafts have two balconies each. The view ends before the mosque.
+    id:'fountain', era:2026, place:0, year:'Istanbul today', title:'Between two mosques',
+    body:`Outside Hagia Sophia, the park fountain lies between two mosques. Across the square stand the six minarets of Sultanahmet Mosque. Its prayer hall has four minarets with three balconies each. The other two shafts have two balconies each. The modern walk begins inside Hagia Sophia.
 
-The park pool is separate from the historic ablution fountain in the western court of Hagia Sophia. Plantings, jets and distances between landmarks are approximate. The modern view omits crowd barriers, visitors and temporary works.`,
+The park pool is separate from the historic ablution fountain in the western court of Hagia Sophia. At the Imperial Door, look back toward the outer threshold. In this study the present-day visit stays inside the mosque and its galleries.`,
     sources:["park","sultan","ablution"]
   },
   {
-    id:'arena-walk', era:537, place:monuments[0], year:'537 · The Hippodrome', title:'Where the chariots turned',
+    id:'arena-walk', era:1453, place:details[2], year:'537 · The Hippodrome', title:'Where the chariots turned',
     body:`Face the red granite obelisk. The reliefs at its foot put the emperor and his court above the crowds. The shaft came from Egypt, but its base tells a story about Constantinople. Theodosius I had the obelisk raised here in 390.
 
-Find the coiling bronze monument beyond it. Its three serpent heads are restored in the two Byzantine views. Switch to today and follow the same line through the park. The seating, complexion of the track and pattern of decay in 1453 are conjectural.`,
+Find the coiling bronze monument beyond it. Its three serpent heads have been reconstructed above the surviving coils. The seating, complexion of the track and pattern of decay in 1453 are conjectural.`,
     sources:["hipSurvey","obeliskStudy"]
   },
   {
-    id:'forum-walk', era:537, place:monuments[1], year:'537–today · Çemberlitaş', title:'What survived the Forum?',
-    body:`The round plaza was a landmark on the Mese, the main ceremonial avenue. Look up along the porphyry drums. The crowned figure at the top suggests Constantine’s lost statue. In the 1453 view, a cross takes its place.
+    id:'forum-walk', era:1453, place:details[5], year:'537–today · Çemberlitaş', title:'What survived the Forum?',
+    body:`The round plaza was a landmark on the Mese, the main ceremonial avenue. Look up along the porphyry drums. A cross stands where a statue once crowned the column. Approach the foot of the monument for a conjectural reconstruction of its relief.
 
-Switch to today. The masonry at the foot encloses earlier work, and the level of the street has risen over the centuries. The model holds the walking surface steady and varies the exposed monument. The double arcade follows one proposed reconstruction of the Forum.`,
+Today the masonry at the foot encloses earlier work, and the level of the street has risen over the centuries. The extent of the arcades still standing in 1453 is uncertain.`,
     sources:["circleStudy","columnSurvey"]
   },
   {
-    id:'shipwrecks', era:537, place:monuments[2], year:'537 · Theodosius Harbour', title:'A harbour under the city',
+    id:'shipwrecks', era:1453, place:monuments[2], year:'537 · Theodosius Harbour', title:'A harbour under the city',
     body:`Walk between the cargo and the bollards. Look back towards the storehouses, then out across the ships. Excavators at Yenikapı found 37 wrecks from several centuries. Hull remains tell us about construction, cargo and trade. They leave much of the rigging open to interpretation.
 
-Stand still and change the date. The harbour retreats as sediment fills the basin. The 1453 shoreline and the amount of reclamation shown today are illustrative. The ancient quay and the ferry promenade share a sightline so you can compare land and water.`,
+Sediment gradually filled the basin. The walk imagines the retreating shoreline in 1453. It cannot establish where any particular vessel lay.`,
     sources:["wrecks","hullsStudy"]
   },
   {
     id:'across-horn', era:1453, place:monuments[3], year:'1453 · Golden Horn', title:'Across the inlet',
-    body:`Beyond the masts, look for the hillside of Galata. A Genoese settlement grew across the water. The stone tower dates to 1348. Switch to 537 and watch that landmark disappear. In today’s view its pointed roof breaks the skyline.
+    body:`Beyond the masts, look for the hillside of Galata. A Genoese settlement grew across the water. The stone tower dates to 1348. The medieval roofline is uncertain.
 
 The vessels, quay and buildings on the north bank are impressions. We have left shipping lanes open to keep the long view across the inlet. The walk stays on the historic peninsula.`,
     sources:["galataTower","peninsulaMap"]
   },
   {
-    id:'water-road', era:537, place:monuments[5], year:'4th century onwards · Water supply', title:'An aqueduct over a valley',
+    id:'water-road', era:1453, place:monuments[5], year:'4th century onwards · Water supply', title:'An aqueduct over a valley',
     body:`Water had to reach a growing capital from far outside its walls. The arcade associated with Valens carried a channel across a low part of the city. Look at the two tiers where the ground falls away, then pass through the lower openings.
 
 The aqueduct here is a shortened study of that crossing. Span widths, the profile of the valley and gaps in later centuries are approximations. The long channels through Thrace lie outside this walk.`,
@@ -517,7 +518,7 @@ The aqueduct here is a shortened study of that crossing. Span widths, the profil
     id:'outer-gate', era:1453, place:monuments[4], year:'5th century onwards · Land walls', title:'At the western edge',
     body:`At the far end of the model, the buildings give way to orchards and open ground. Walk up to the arch. Another line of masonry appears through it. Follow the inner wall to see the intervals between towers.
 
-The gate combines architectural features seen along the land walls. Its position and the ground beyond are schematic. The open passage is a comparison point across eras. It says nothing about which gates were open on the morning of 29 May 1453.`,
+The gate combines architectural features seen along the land walls. Its position and the ground beyond are schematic. The open passage lets you study the two lines of walls. It says nothing about which gates were open on the morning of 29 May 1453.`,
     sources:["wallSurvey","istanbulHeritage"]
   }
 ]

@@ -339,6 +339,13 @@ void main(){
     float access=mix(.24,1.,smoothstep(.022,.29,sky+oil));
     radiance+=mix(.26,1.,daylight)*min(bounce,vec3(4.))*fresnel(f0,dot(n,v))*access*(gilded?.86:.68);
   }
+  // Soft return from the inward-facing narthex. The light volume is
+  // sparse against the outside wall and misses the deep door recess.
+  if((early||modern)&&P.z>41.5&&P.y<7.9&&abs(P.x)<5.5){
+    float field=smoothstep(41.5,43.6,P.z)*(1.-smoothstep(2.3,5.5,abs(P.x)))*(1.-smoothstep(4.,7.9,P.y));
+    vec3 fill=vec3(.114,.117,.156)*daylight+vec3(.126,.067,.023)*oilLevel;
+    radiance+=a*fill*field*(.78+.42*max(0.,-n.z))*(.51+.64*metal);
+  }
   if(kind==38.||kind==39.)radiance+=a*(.4+.23*sky);
   if(kind==42.||silver)radiance+=a*(early?.027+.18*sky+.092*oil:.217);
   if(carpet){

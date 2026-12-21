@@ -1,6 +1,7 @@
 import {rng,PI,sin,cos,Model} from './model.js'
 import {banks,ws,world,level,ground,segments,westEdge,portW,portS,portAngle,coast} from './peninsula.js'
 import * as T from 'three'
+import {laneFront,chapel} from './workshops.js'
 const {min,max,sqrt,abs,hypot,floor}=Math
 const tileSize=84
 export const cell=(x,z)=>floor(x/tileSize)*1024+floor(z/tileSize)
@@ -51,7 +52,10 @@ export function neighborhoods(year,bounds){
     const floors=1+floor(r1()*(today?5:early?3:2))+(main&&r1()>.26?1:0)
     const h=type===1?4+r1()*8:type===2?9.4:3.14*floors+.7
     const tint=palette[floor(r1()*palette.length)]
-    const b={x,z,y:ground(x,z),w,d,a,ca,sa,type,seed,main,h,tint,roof:terra[floor(r1()*terra.length)],floors}
+    // Seat hillside houses on the ground at the door. On steep sections
+    // the lower end of the wall continues down as a retaining plinth.
+    const y=year===1453&&type!==1?ground(x+sa*d*.5,z+ca*d*.5):ground(x,z)
+    const b={x,z,y,w,d,a,ca,sa,type,seed,main,h,tint,roof:terra[floor(r1()*terra.length)],floors}
     if(!taken.has(key))taken.set(key,[])
     taken.get(key).push(b)
     const id=cell(x,z)
@@ -168,11 +172,11 @@ function plant(m,b,rich){
    }
  })
 }
-function roof(m,w,d,h,r,tint){
+function roof(m,w,d,h,r,tint,hip=.46){
  const e=w*.5+.37,f=d*.5+.34
  for(const k of signs){
-   m.surface(1,1,(u,t)=>[(2*u-1)*e*(1-t*.46),h+r*t,k*f*(1-t)],'shingles',tint)
-   m.surface(1,1,(u,t)=>[k*e*(1-t*.46),h+r*t,(2*u-1)*f*(1-t)],'shingles',tint)
+   m.surface(1,1,(u,t)=>[(2*u-1)*e*(1-t*hip),h+r*t,k*f*(1-t)],'shingles',tint)
+   m.surface(1,1,(u,t)=>[k*e*(1-t*hip),h+r*t,(2*u-1)*f*(1-t)],'shingles',tint)
  }
 }
 function building(m,b,year,rich){
@@ -182,13 +186,26 @@ function building(m,b,year,rich){
  m.at(b.x,b.y,b.z,b.a,()=>{
    // Windows and lintels at all distances use metres on the local face.
    for(let i=0;i<4;i++){
+     if(!i&&year===1453&&rich&&!b.type)continue
      const sx=i%2?d:w,sz=i%2?w:d
      const count=max(2,Math.round(sx/3.15))
      m.at(0,0,0,i*PI/2,()=>{
-       m.surface(1,1,(s,t)=>[(s-.5)*sx,-4+(h+4)*t,.5*sz,s*count,(t*(h+4)-4)/3.14],main&&i===0?'shop':'house',tint)
+       const drop=year===1453?11:4
+       m.surface(1,1,(s,t)=>[(s-.5)*sx,-drop+(h+drop)*t,.5*sz,s*count,(t*(h+drop)-drop)/3.14],main&&i===0?'shop':'house',tint)
      })
    }
    m.box(0,h-.08,0,w+.59,.22,d+.59,'timber',flat?stone:oak)
+   if(year===1453){
+     const rise=min(d*.242,2.31)*(.74+.29*roll()),hip=.166+.75*roll()
+     roof(m,w,d,h+.03,rise,b.roof,hip)
+     if(rich){
+       const e=(w+.74)*.5*(1-hip),Y=h+.05+rise
+       m.rod([-e,Y,0],[e,Y,0],.09,'shingles',b.roof,5)
+     }
+     if(b.type===2)chapel(m,b,rich)
+     else if(rich)m.at(0,0,d*.5,0,()=>laneFront(m,b))
+     return
+   }
    if(!flat)roof(m,w,d,h+.03,min(d*.31,2.84),b.roof)
    if(b.type===2){
      m.cyl(0,h+1.84,0,2.83,4,'masonry',stone,2.83,16)
@@ -241,18 +258,8 @@ function building(m,b,year,rich){
          m.box(x,y-.805,z,1.61,.12,.39,'ashlar',stone)
          if(main&&!today&&j>0){
            m.box(x,y+.876,z-.04,1.734,.174,.35,'ashlar',ivory)
-           if(year===537){
-             m.cyl(x,y,z-.023,.064,1.66,'masonry',stone,.061,6)
-             m.box(x,y+.666,z,.27,.156,.196,'ashlar',stone)
-           }else if(i===1&&seed%3===0){
-             m.box(x,y-.743,z+.278,gap,.23,.976,'timber',oak)
-             m.box(x,y+.061,z+.684,gap,.116,.11,'timber',paint)
-             for(let a=-4;a<=4;a++)m.box(x+a*gap*.122,y-.34,z+.648,.084,.84,.073,'timber',oak)
-             for(const k of signs){
-               m.box(x+k*gap*.49,y+.048,z+.367,.102,.091,.74,'timber',oak)
-               m.rod([x+k*.99,y-1.47,z],[x+k*.99,y-.78,z+.633],.088,'timber',oak,5)
-             }
-           }
+           m.cyl(x,y,z-.023,.064,1.66,'masonry',stone,.061,6)
+           m.box(x,y+.666,z,.27,.156,.196,'ashlar',stone)
          }
          for(const side of signs){
            if(seed%3!==0)m.box(x+side*.874,y,z,.475,1.48,.079,'timber',paint,[0,side*.276,0])

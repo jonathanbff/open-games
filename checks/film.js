@@ -5,6 +5,7 @@ const canvas=$('world'),model=$('model'),film=$('film'),status=$('status')
 const {camera,light}=game
 const blob=(canvas,q=.956)=>new Promise(ok=>canvas.toBlob(ok,'image/jpeg',q))
 const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('bar').append(b)}
+button('Street studies',async()=>{const {capture}=await import('./studies.js');await capture(game,canvas,status,blob)})
 const views={
  west:[0,1.65,112,.306,0],
  plaza:[82,1.65,73,.239,.84],

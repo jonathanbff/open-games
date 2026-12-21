@@ -10,11 +10,11 @@ import {infrastructure} from './boulevard.js'
 import {neighborhoods} from './neighborhoods.js'
 import {hipCenter,forumCenter,portCenter,portAngle,monuments,westEdge,banks,ws,world,portW} from './peninsula.js'
 export const limits=[-1800,4800,-1650,5600]
-export const outdoor=p=>p.angle==null&&(p.z>44.73||p.z< -34.3||p.x>32.5||p.x< -44.39||(p.x< -32.46&&(p.z<30.24||p.z>40.86)))
+export {outdoor} from './access.js'
 export const cityPlaces=[
  ['West approach',0,0,112,.306,0,'west entrance church exterior'],
  ['Forecourt',0,0,68,.31,0,'atrium fountain'],
- ['Southern square',82,0,73,.239, .84,'Augustaion Augustaeum Sultanahmet palace'],
+ ['Augustaion',58,0,64,.522,-.976,'Southern square Augustaeum palace monument'],
  ['East apse',-65,0,-70,.27,-2.395,'east end'],
  ['Market',37,0,148,.09,1.72,'shopping street market shops'],
  ['North lane',-74,0,-13,.31,-1.74,'north flank'],...monuments
@@ -28,6 +28,7 @@ export function precinct(m,year){
   shell(m,year)
   square(m,year)
   streets(m,year)
+  m.bounds.glows=m.lights.map(([x,y,z])=>({x,y,z}))
 }
 export function district(year,emit){
  const m=new Model();m.patch=43

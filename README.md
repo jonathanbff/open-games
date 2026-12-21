@@ -15,15 +15,15 @@ Press **?** to see the clickable controls. **K** plays and pauses the city timel
 
 Use **←** and **→** for adjacent events, **Home** and **End** to jump to either end, **F** to expand the map, **C** for captions and **V** for narration. The player also has a seek bar and replay button. Use **Esc** to close the list or expanded map before leaving the timeline.
 
-[Read the historical notes and sources](notes/city-history.md) or [open the timed transcript](notes/constantinople.vtt). Jack, a synthetic voice from ElevenCreative, narrates the guide. Water, tools, fire, hoofbeats, masonry and tones were synthesized for this interpretation. The city model enlarges landmarks, approximates the shoreline and street blocks, and exposes the underground cistern for clarity. Its scenes cover selected changes. The three first-person walks focus on the immediate precinct of Hagia Sophia. The early Ottoman skyline is schematic.
+[Read the historical notes and sources](notes/city-history.md) or [open the timed transcript](notes/constantinople.vtt). Jack, a synthetic voice from ElevenCreative, narrates the guide. Water, tools, fire, hoofbeats, masonry and tones were synthesized for this interpretation. The city model enlarges landmarks, approximates the shoreline and street blocks, and exposes the underground cistern for clarity. Its scenes cover selected changes. The walk includes the city in 1453 and the church or mosque interior in all three periods. The early Ottoman skyline is schematic.
 
 ![The Forum of Constantine in the illustrated tour](stills/constantine.jpg)
 
 ## Stand in one place
 
-Choose **537**, **1453** or **Today** on the title screen. You begin at the west approach. Hold **W** to follow the central path through the open doors into Hagia Sophia. Hold **Shift** to move faster. Press **K** for the interactive city map or **O** to return to the entrance approach. Press **2** to stand in the nave, then **Q** to move forward in time or **Shift Q** to move back. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date. The same controls work on the gallery and during the ramp ascent.
+Choose **537** or **Today** to start in the nave. Walk through the aisles, climb the ramp and explore the upper galleries. The outer doors stay closed in both periods. Choose **1453** to walk between Hagia Sophia and the city. Hold **W** to move forward and **Shift** to go faster. Press **2** to stand in the nave. Use **Q** for the next era or **Shift Q** for the previous one. The direct keys are **Z** for 537, **X** for 1453 and **F** for Today. On touch screens tap with two fingers, then tap a date.
 
-The streets, court and three interiors share a common coordinate system. Your heading, pitch, floor, elevation and sun angle carry over. When a solid or an earlier waterline covers your location, the engine finds nearby clear ground. Return before walking to recover the original position. A time change may reset a candlelight-only preset when the destination has no candles.
+Inside, a time change keeps your viewpoint, including on the ramp and in the galleries. If furniture blocks your position the model finds clear ground nearby. Switching eras outdoors takes you to the nave and stops any guided walk. Press **X** before moving or choosing another destination to return to your street view. After walking inside, **X** keeps you inside. A change of era resets the candlelight preset if the destination has no candles.
 
 ![A single view in three periods](stills/three-eras.jpg)
 
@@ -47,11 +47,17 @@ Press **2**, then **V** to compare the same view of the nave. **G** hides or res
 
 ![A taper at the portable icon](stills/offering.jpg)
 
-## Walk the city
+## Look closer in 1453
 
-Choose **Walk the city** or press **K**. **Follow route** starts a 2.9 km walk at Hagia Sophia. Walk through the Hippodrome, turn onto the Mese, pass the column in the Forum of Constantine and descend to the Harbour of Theodosius. On the way, move the mouse to look around, hold **Shift** to run or press **Q** to change the century. Press **Space** to stop or resume close to the trail. Moving with **WASD** takes over immediately. **Tab** toggles the gold markers. You can walk the route in either direction manually. On a touch screen, drag on the left to take over, look with the right, or tap with two fingers for controls.
+Select **Close views** on the title screen, open **#details** or press **Shift + I** in 1453. Choose a picture or press **1–6** in the gallery. Use **comma** and **period** to move between subjects. Hold **I** to magnify the view. The camera rises above the capital to show the bronze rider. Walk to return to street level and the normal field of view.
 
-The atlas opens at **#city**. It shows your location in red and your heading relative to geographic north. Switch to **Peninsula** to find the land walls, Golden Horn and Aqueduct of Valens. **Nearby** shows local streets. Select a named stop or number for a direct visit. Press **Shift + 7**, **Shift + 8** or **Shift + 9** during a walk to compare the Hippodrome, Forum or harbour across time. **O** takes you to the western approach facing Hagia Sophia. Hold **W** to walk back through its doors.
+The source notes discuss [Justinian on horseback and the Milion](notes/augustaion.md), [houses and market stalls](notes/streets-1453.md), [the obelisk reliefs and Serpent Column](notes/hippodrome.md) and [the Column of Constantine](notes/forum.md).
+
+## Walk the city in 1453
+
+Choose **Walk the city** or press **K** in 1453. **Follow route** starts a 2.9 km walk at Hagia Sophia. Walk through the Hippodrome, turn onto the Mese, pass the column in the Forum of Constantine and descend to the Harbour of Theodosius. On the way, move the mouse to look around and hold **Shift** to run. Press **Space** to stop or resume close to the trail. Moving with **WASD** takes over immediately. **Tab** toggles the gold markers. You can walk the route in either direction manually. On a touch screen, drag on the left to take over, look with the right, or tap with two fingers for controls.
+
+The atlas opens at **#city**. It shows your location in red and your heading relative to geographic north. Switch to **Peninsula** to find the land walls, Golden Horn and Aqueduct of Valens. **Nearby** shows local streets. Select a named stop or number for a direct visit. Press **Shift + 7**, **Shift + 8** or **Shift + 9** during a walk to visit the Hippodrome, Forum or harbour in 1453. **O** takes you to the western approach facing Hagia Sophia. Hold **W** to walk back through its doors.
 
 The [walking atlas and historical sources](notes/peninsula.md) explain the reconstructed streets and [cathedral quarter](notes/city.md). Public outdoor spaces are walkable across the peninsula. Housing, street details and elevation are interpretive. Other buildings have no playable interiors. The model omits outdoor crowds and real-time vehicle traffic. A warm-up pause may occur on the first switch to each date.
 
@@ -67,7 +73,7 @@ Use the audio slider to seek. **CC** toggles captions. **Voice on** mutes the na
 
 Drag to orbit, Shift-drag to pan, scroll or pinch to zoom and double-click for the initial view.
 
-The separate construction model has eight stages. The first three separate the footprint, piers and vaults to explain the building process. The first dome, higher replacement, late Byzantine repairs, Ottoman additions and present silhouette follow. The model is a simplified study. Construction order, decorative finishes, the lost atrium, the first dome and auxiliary buildings include conjecture. **Walk inside** names the available interior for each stage. **Footprint** through **537** opens the first church. 562 and 1453 lead to the late Byzantine interior. The Ottoman and final stages lead to Today. Enter the model from the launcher for the nave, or from a walk to retain your viewpoint.
+The separate construction model has eight stages. The first three separate the footprint, piers and vaults to explain the building process. The first dome, higher replacement, late Byzantine repairs, Ottoman additions and present silhouette follow. The model is a simplified study. Construction order, decorative finishes, the lost atrium, the first dome and auxiliary buildings include conjecture. **Walk inside** names the available interior for each stage. **Footprint** through **537** opens the first church. 562 and 1453 lead to the late Byzantine interior. The Ottoman and final stages lead to Today. The tour opens into the nave.
 
 ## Controls
 
@@ -75,11 +81,13 @@ The separate construction model has eight stages. The first three separate the f
 
 | Key or gesture | Action |
 | --- | --- |
-| K, O | City map, return to the west approach |
+| K, O | City map, return to the west approach in 1453 |
+| Shift + I | Open six close views in 1453 |
+| Comma, period | Previous or next close view in 1453 |
 | Shift + 1–6 | West approach, forecourt, southern square, east end, market, north lane |
 | Shift + 7, 8, 9 | Hippodrome, Forum of Constantine, Harbour of Theodosius |
 | Tab, Space | Show or hide route markers, start or stop guided walking along the route |
-| Q, Shift Q | Next or previous era at this spot |
+| Q, Shift Q | Next or previous era. From the city, this takes you into the nave |
 | Z, X, F | 537, 1453 or Today |
 | WASD, Shift | Walk, walk faster |
 | Mouse or arrow keys | Look around. Drag if pointer lock is unavailable |
@@ -104,7 +112,7 @@ On touch screens drag on the left to walk and on the right to look. Tap with two
 
 ## What the model can show
 
-The late Byzantine scene uses metre units, a 55.60 m dome crown, a 31.87 m nominal span, 40 dome bays and a gallery level at 12 m. The plan regularizes the building, with a single winding route upstairs. The cover is separate cinematic artwork. [The captured views](stills/) come from the live renderer. The new captures have filenames beginning with 537-, 1453- and today-. Unprefixed 1453 studies document the earlier version before the later ambo was added. Files stage0 through stage7 follow the eight model stages.
+The late Byzantine scene uses metre units, a 55.60 m dome crown, a 31.87 m nominal span, 40 dome bays and a gallery level at 12 m. The plan regularizes the building, with a single winding route upstairs. The cover is separate cinematic artwork. [The captured views](stills/) come from the live renderer. The six [close views](public/art/detail-rider.jpg) also come directly from the renderer.
 
 The historical sources support subjects and dimensions to varying degrees. The painted panels, carved ornament, mosaic faces and Greek lettering were generated for this interpretation. The inscriptions are unsuitable for transcription. The 62 animated figures share four principal portrait textures. Facial animation, hair, hands, robes and crowd interaction remain simplified. Some poses may intersect at close range. The broad gestures follow the musical phrases. The four chant studies use synthesized vowels, melodic lines and responses in a 156-second cycle. They suggest the Kyrie, Trisagion, Alleluia and Doxa. The words are incomplete and the melodies are original. A synthetic reverberation tail reaches 10.6 seconds in the nave.
 
@@ -114,7 +122,7 @@ The WebGL 2 renderer uses half-float HDR, tone mapping, depth-based volume scatt
 
 ## Source and checks
 
-Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, twelve map positions, hands-free steering, moving era switches and shoreline changes, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The tests also check the grip and ignition paths, seated candle state, early cancellation, linked city events, narration and smoke resets. The portable build checks the embedded resources against the originals.
+Use a current Node.js release compatible with Vite 8. Install dependencies with `npm ci`. Run `npm run dev` for local development or `npm run standalone` to produce the embedded edition. `npm test` checks exterior routes and round trips, twelve map positions, hands-free steering, closed doors, route cancellation, the six detail cameras, recovery of a saved street view and shoreline changes in the film models, plus 16 viewpoints across all three interiors, walking routes and collisions, the article references, all eight stages and light data. The tests also check the grip and ignition paths, seated candle state, early cancellation, linked city events, narration and smoke resets. The portable build checks the embedded resources against the originals.
 
 To rebuild assets, run `node checks/plan.mjs` for the drawings. Run `node checks/bake.mjs 537`, `node checks/bake.mjs 1453` and `node checks/bake.mjs 2026` for the three diffuse fields. Use `node checks/hand.mjs` to rebuild the animated hand from the [MIT-licensed](notes/webxr-hand.txt) reference mesh. The optional `node checks/voices.mjs` rebuilds the synthesized chants and whispers with FFmpeg. Run `node checks/hand.mjs --candle` for the separate grip poses. The spoken prayer and both tours are supplied as separate recordings. The included assets are ready to use.
 

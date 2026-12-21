@@ -1,7 +1,7 @@
 varying vec3 P,N;
 varying vec2 U;
 varying vec4 shade;
-uniform vec3 sun;
+uniform vec3 sun,lanterns[3];
 uniform float time,epoch,daylight,inside;
 uniform sampler2D shadowMapCity,shadeNear,streetsMap,skyMap,foliageMap,contact,stoneMap;
 uniform mat4 citySpace,closeSpace;
@@ -56,6 +56,11 @@ void main(){
    if(abs(portal.x)>2.055||portal.y>5.395||portal.y<-.03)discard;
  }
  float k=floor(shade.a+.3);
+ if(k==15.){
+   float glow=1.+.053*sin(time*16.+P.z)+.063*cos(time*7.+P.x);
+   gl_FragColor=vec4(vec3(3.9,1.59,.297)*glow,1.);
+   return;
+ }
  bool leaf=k==66.;
  float height=P.y-floorAltitude;
  float bearing=clamp(dot(-v,sun),0.,1.);
@@ -100,6 +105,8 @@ void main(){
  float grain=noise(coord*2.47);
  float stains=.43*hue+.34*grain+.23*noise(coord*9.31);
  float wet=0.;
+ float copper=0.,oxidation=0.;
+ float tattered=0.;
  if(k==69.||k==70.){
    // Mortar, timbers, shutters and recessed glass in local bay coordinates.
    vec2 local=vec2(U.x,U.y);
@@ -197,6 +204,10 @@ void main(){
        base=mix(base,vec3(.406,.318,.248)*(.83+.29*grain),.25*stains);
      }
    }
+   if(epoch>.5&&epoch<1.5&&axis.y<.41&&(k==0.||k==34.)){
+     float weathering=noise(vec2(coord.x*4.3,coord.y*.65)+grain*.17);
+     base*=.89+.16*weathering+.065*grain;
+   }
    bump=bright*.016;
  }else if(k==52.||k==19.){
    vec2 st=coord/vec2(2.38,1.64);st.x+=floor(st.y)*.386;
@@ -205,11 +216,15 @@ void main(){
    float band=abs(fract(P.y*.512)-.5);
    base=mix(base,base*vec3(1.26,1.57,1.64),.36*(1.-smoothstep(.038,.061,band)));
    base*=.87+.22*stains+.039*noise(vec2(coord.x*.84,coord.y*.1));
-   bump=.012*brick.g;
+   float mortar=smoothstep(.28,.77,brick.g+.13*stains);
+   base*=.84+.13*mortar+.08*grain+.12*noise(coord*vec2(1.9,.25));
+   bump=.011*brick.g+.004*mortar;
  }else if(k==53.){
    vec3 lime=textureAt(streetsMap,coord*.214,2.);
-   base*=.52+.665*lime;
-   bump=lime.g*.008;
+   float runoff=noise(coord*vec2(3.8,.29)+.16*grain);
+   float wear=smoothstep(.49,.69,stains*.7+.36*runoff+.22/(1.+max(height,0.)));
+   base*=(.53+.65*lime)*mix(vec3(1.),vec3(.74,.668,.6),wear);
+   bump=lime.g*.01-.003*wear;
  }else if(k==54.||k==55.){
    vec2 pos=vec2((axis.x>axis.z?P.z:P.x),P.y*1.92+(axis.x>axis.z?P.x:P.z)*.184);
    bool clay=k==54.;
@@ -223,8 +238,13 @@ void main(){
    if(!clay)gloss=.46;
  }else if(k==56.||k==7.||k==18.){
    vec3 oak=textureAt(streetsMap,coord*vec2(.725,.337),3.);
-   base*=.625+.97*oak;
-   bump=oak.r*.006;
+   vec2 woodUV=coord*vec2(11.,.93);
+   float vein=noise(woodUV+noise(coord*1.23)*.62);
+   float split=1.-smoothstep(.005,.04,abs(vein-.48));
+   float grainFade=1.-smoothstep(.15,.6,fwidth(woodUV.x));
+   base*=(.63+1.08*oak)*(.83+.295*vein-.11*split*grainFade+.16*grain);
+   bump=oak.r*.008+.0012*(vein-split)*grainFade;
+   gloss=.145;
  }else if(k==57.||k==14.){
    gloss=.84;
    base=mix(.57*base,vec3(.106,.135,.156),.68);
@@ -234,6 +254,43 @@ void main(){
  }else if(k==3.||k==4.||k==22.||k==58.){
    if(k==3.||k==4.)base*=vec3(1.,.812,.42);
    gloss=.65;
+   if(k==22.||k==58.){
+     // Rain collects on upward planes. Warm worn ridges interrupt the blue
+     // carbonate deposits. Sample the cast in world space across all seams.
+     vec2 bronze=vec2(P.x+.47*P.z-.23*P.y,P.y+.36*P.z);
+     float pools=noise(bronze*1.93+noise(bronze*3.07)*.43);
+     float grit=noise(bronze*34.7);
+     float granules=noise(bronze*8.87+vec2(.52*grit,.21*grain));
+     float water=noise(bronze*vec2(9.5,.67)+granules*.32);
+     float pitting=.42*pools+.28*granules+.19*water+.11*grit;
+     float verdigris=smoothstep(.462,.684,pitting+.066*n.y);
+     float gilt=smoothstep(.54,.88,base.r);
+     copper=k==22.?1.:.24;
+     oxidation=verdigris*(1.-.86*gilt)*copper;
+     vec3 aged=base*vec3(.745,.674,.53);
+     aged=mix(aged,vec3(.134,.313,.281)*(.86+.36*grit),oxidation*.9);
+     base=mix(base,aged,copper*(1.-gilt*.93))*(.75+.34*granules+.21*water);
+     gloss=mix(.42,.205,verdigris)+.18*gilt;
+     float pits=noise(bronze*74.);
+     base*=(.857+.203*pits+.089*grit);
+     bump=.006*granules+.0011*grit+.004*oxidation+.0008*pits;
+   }
+ }else if(k==59.){
+   // Vegetable dyes on a woven ground. Fine thread relief must disappear
+   // at a distance before it can shimmer against neighbouring pixels.
+   vec2 loom=coord+vec2(.31*P.z,.21*P.x);
+   vec2 lines=loom*vec2(142.,113.);
+   vec2 aa=1.-smoothstep(vec2(.091),vec2(.69),fwidth(lines));
+   vec2 yarn=cos(6.2831853*lines+.79*noise(loom*15.))*aa;
+   float weave=dot(yarn,vec2(.5))+.275*yarn.x*yarn.y;
+   float fold=noise(loom*vec2(21.,1.46)+noise(loom*1.58));
+   float seam=abs(fract(loom.x*1.52+.01*grain)-.5);
+   float hem=(1.-smoothstep(.003,.012,seam))*(1.-smoothstep(.01,.08,fwidth(seam)));
+   float fray=noise(loom*54.);
+   tattered=.49*fold+.34*grain+.17*fray;
+   base*=(.72+.36*tattered+.093*weave-.16*hem+.095*fray)*vec3(.994,.946,.886);
+   bump=.00062*weave+.002*hem+.0026*fold;
+   gloss=.04;
  }else if(k==60.||k==62.){
    float blade=noise(coord*97.);
    base=mix(vec3(.183,.212,.091),vec3(.42,.454,.224),stains)*(.62+.69*blade);
@@ -276,19 +333,47 @@ void main(){
    float glint=pow(1.-abs(dot(n,v)),2.);
    base+=vec3(.054,.081,.129)*(.48+glint)+vec3(.068)*smoothstep(.21,.937,noise(coord*.69));
  }
+ // Occluded stone and timber retain indirect blue light from the upper sky.
+ skyFill*=vec3(.94,.986,1.056)*(.87+.175*max(surf.y,0.));
+ if(k==59.){
+    float backlit=pow(max(0.,radius),3.)*(1.-NdotL);
+    skyFill+=vec3(.43,.32,.21)*backlit*(.71+.39*tattered);
+ }
  vec3 color=pow(base,vec3(2.16))*(skyFill*ao+sunColor*solar*NdotL);
  if(gloss>.12){
    vec3 r=reflect(-v,surf);
    float fres=pow(1.-max(0.,dot(surf,v)),4.);
    float spec=pow(max(0.,dot(surf,normalize(v+sun))),17.+gloss*96.);
    vec3 env=panorama(r)*.434;
+   if(copper>0.){
+     vec3 reflection=mix(vec3(.081,.048,.032),vec3(.39,.52,.669),smoothstep(-.41,.72,r.y));
+     float edge=1.-clamp(dot(surf,v),0.,1.);
+     float worn=(1.-.88*oxidation)*copper;
+     color+=reflection*(base*.28+.34*edge*edge)*worn*ao;
+     env*=.48;
+     spec*=.34+.51*worn;
+   }
    color+=gloss*gloss*(.058+.46*fres)*env*ao*(.55+.45*shadow);
    color+=sunColor*spec*solar*(.055+.78*gloss*gloss);
  }
- float ridgeFade= smoothstep(85.,328.,dist);
- float f=1.-exp(-(.00078+.00146*ridgeFade)*dist*(1.+.15*max(0.,radius)));
- color=mix(color,vec3(.415,.515,.665)+vec3(.362,.196,.11)*pow(max(0.,radius),3.),f);
- if(!terrain)color=mix(color,vec3(.474,.49,.54)+vec3(.422,.204,.131)*pow(bearing,4.),smoothstep(239.,361.,dist));
+ if(dist<19.&&height<4.5&&height>-.4){
+   for(int i=0;i<3;i++){
+     vec3 l=lanterns[i]-P;
+     float d=dot(l,l);
+     if(d<4.){
+       float flicker=1.+.053*sin(time*16.+lanterns[i].z)+.063*cos(time*7.+lanterns[i].x);
+       float lambert=max(0.,dot(normalize(l),surf));
+       float light=flicker*(1.-smoothstep(.38,4.,d))*(1.-smoothstep(11.,19.,dist))/(.089+d);
+       color+=vec3(.39,.151,.035)*light*(.34+.66*lambert)*base;
+     }
+   }
+ }
+ float ridgeFade=smoothstep(91.,339.,dist);
+ float f=1.-exp(-(.00054+.0011*ridgeFade)*dist*(1.+.25*bearing));
+ vec3 haze=vec3(.287,.371,.49)+vec3(.37,.187,.088)*pow(bearing,3.);
+ color=mix(color,haze,f);
+ // Retain silhouettes in the middle distance, even along the sun axis.
+ if(!terrain)color=mix(color,haze*(.93+.07*surf.y),smoothstep(242.,439.,dist)*.88);
  color+=sunColor*.03*pow(max(0.,radius),8.)*(1.-exp(-dist*.034));
  gl_FragColor=vec4(color*max(.36,daylight),1.);
 }

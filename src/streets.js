@@ -1,7 +1,8 @@
 import {PI,TAU,sin,cos,rng} from './model.js'
+import {workshop,wares,cisternHead} from './workshops.js'
 
-// Interpretive street fabric. The regular loops leave routes open to all
-// the dated monuments, even when switching eras from a narrow side street.
+// Interpretive street fabric. The irregular plots leave continuous paths
+// through the 1453 quarter to the monuments beyond the church.
 // In local coordinates every shop faces +Z and the frontage is at z = 0.
 const leftRight=[-1,1],chalk=0xf6e5c7,bone=0xe1cbad,dark=0x282122
 const cream=0xfff7e6,timber=0x8b5e3e,walnut=0x603925,terra=0xc96f4b
@@ -188,9 +189,9 @@ export function streets(m,year){
       rod(point(j/n),point((j+1)/n),.017,'timber',walnut,4)
       const len=between(.74,1.46)
       if(random()<.22)continue
-      face(5,2,(u,t)=>{
+      face(9,4,(u,t)=>{
         const [x,h,z]=point((j+.13+u*.718)/n)
-        return [x+.136*t,h-len*t,z+(.135*t+.061)*sin(4*PI*u)+.18*t]
+        return [x+.136*t,h-len*t,z+(.072*t+.023)*sin(4*PI*u)+.18*t,u,2+t]
       },'linen',pick([cream,chalk,...fabrics]))
     }
   }
@@ -203,30 +204,51 @@ export function streets(m,year){
     const built=first?'ashlar':late?'masonry':random()<.5?'plaster':'ashlar'
     const shop=random()<(main?.816:.339)
     const arcadeFront=first&&(main||random()<.247)
-    const bay=storeys>1&&w>8.2&&(now?random()<.69:late&&random()<.279)
+    const bay=now&&storeys>1&&w>8.2&&random()<.69
     const porch=!first&&!bay&&storeys>1&&random()<.31
     const open=shop&&!arcadeFront
     const spread=bay?Math.min(5.616,w*.553):0
     block(0,-d*.5,w,d+.236,0,h)
     shade(0,-d*.5,w*.772,d*.774)
-    box(0,ground*.5,-d*.5,w,ground,d,built,first?0xead6b9:late?pick(washes):wash)
-    box(0,.278,-d*.5,w+.12,.556,d+.106,'masonry',0xa08871)
-    if(storeys>1)box(0,(h+ground)/2,-d*.5,w,h-ground,d,now?'timber':late&&random()<.252?'roman':'plaster',wash)
-    for(let j=1;j<storeys;j++)box(0,ground+(j-1)*level,-d/2,w+.255,.184,d+.251,first?'ashlar':'timber',trim)
-    if(first||late){
-      for(const y of [1.082,2.727])for(let j=0;j<2;j++)front(0,y+j*.111,.014,w,.085,terra,'roman')
+    const lateFront=late&&workshop(m,{w,d,main,endL,endR,shop,paint:dye,h,ground,level,storeys})
+    if(!late){
+      box(0,ground*.5,-d*.5,w,ground,d,built,first?0xead6b9:wash)
+      box(0,.278,-d*.5,w+.12,.556,d+.106,'masonry',0xa08871)
+      if(storeys>1)box(0,(h+ground)/2,-d*.5,w,h-ground,d,now?'timber':'plaster',wash)
+      for(let j=1;j<storeys;j++)box(0,ground+(j-1)*level,-d/2,w+.255,.184,d+.251,first?'ashlar':'timber',trim)
+      if(first){
+        for(const y of [1.082,2.727])for(let j=0;j<2;j++)front(0,y+j*.111,.014,w,.085,terra,'roman')
+      }else for(const s of leftRight)box(s*(w*.5-.109),h*.5,.046,.181,h,.129,'timber',trim)
     }
-    if(!first)for(const s of leftRight)box(s*(w*.5-.109),h*.5,.046,.181,h,.129,'timber',trim)
     // Shallow eaves, ridge tiles and chimney stacks differ by period.
     const eave=now?.519:late?.377:.298
     box(0,h-.031,-d/2,w+eave*2,.19,d+eave*2,'timber',trim)
     at(0,0,-d*.5,0,()=>{
-      roof(w+2*eave,d+2*eave,h+.055,between(1.33,2.22),pick(tiles),now?between(.37,.935):between(.11,.769))
+      const rise=between(1.33,2.22),clay=pick(tiles),hip=now?between(.37,.935):between(.11,.769)
+      roof(w+2*eave,d+2*eave,h+.055,rise,clay,hip)
+      if(late&&main)for(const s of leftRight){
+        const x=s*(w/2+eave)
+        for(const f of leftRight)rod([x,h+.087,f*(d/2+eave)],[x*(1-hip),h+rise+.098,0],.081,'shingles',clay,5)
+      }
     })
     if(random()<(now?.876:late?.403:.159)){
       const x=pick(leftRight)*w*.291
       box(x,h+1.056,-d*.37,.653,2.63,.571,now?'plaster':'roman',pick(washes))
       box(x,h+2.352,-d*.37,.818,.141,.732,'roman',terra)
+    }
+    if(late){
+      if(!lateFront.gallery&&storeys>1&&random()<.269)laundry(w*.737,ground+1.664)
+      if(shop&&random()<(main?.481:.174)){
+        const x=lateFront.x
+        for(const s of leftRight)jar(x+s*.415,.84,between(.783,1.329),pick(tiles))
+        block(x,.845,1.48,.621)
+      }
+      if(random()<(main?.626:.275)){
+        const x=w*.5-.75
+        at(x,0,.528,0,()=>planter())
+        block(x,.528,.48,.475)
+      }
+      return
     }
     const n=Math.max(2,Math.round(w/(now?2.58:3.154)))
     const door=shop?-w*.256:0
@@ -411,7 +433,7 @@ export function streets(m,year){
   }
   // Freestanding stalls set back from the route along the south side of the
   // market street. The contemporary carts carry stacks of sesame rings.
-  function stall(x,z,turn,paint){
+  function stall(x,z,turn,paint,goods='wine'){
     at(x,0,z,turn,()=>{
       const w=now?2.224:3.303,d=now?1.412:2.37,post=now?.036:.061
       const b=now?.806:1.438,r=now?.411:.916
@@ -435,7 +457,16 @@ export function streets(m,year){
         }
         face(2,1,(u,v)=>[s*w/2,top+v*.506*(1-Math.abs(2*u-1)),d*(u-.5)],'linen',paint)
       }
-      if(now){
+      if(late){
+        rod([-w*.49,top+.447,0],[w*.49,top+.447,0],.071,'timber',walnut,6)
+        for(const s of leftRight){
+          for(const t of leftRight){
+            rod([s*b,top-.05,t*r],[s*b,top+.447,0],.049,'timber',timber,5)
+          }
+          face(27,1,(u,v)=>[w*(u-.5),top-.175+.033*v-.025*cos(6*PI*u),s*(d/2+.012)],'linen',0xe8b974)
+        }
+        wares(m,goods,paint)
+      }else if(now){
         box(0,.675,0,1.751,.657,.844,'plain',rail)
         box(0,1.014,0,1.87,.087,1.027,'plain',cream)
         box(0,.404,0,1.758,.046,.883,'brass')
@@ -472,14 +503,20 @@ export function streets(m,year){
       }
     })
   }
-  stall(32.3,144.64,-.041,now?0xc02926:0x9d462f)
+  stall(32.3,144.64,-.041,now?0xc02926:0x9d462f,'bread')
   stall(-24.7,144.572,.085,now?0xa4181c:0xc8a171)
   if(!now){
-    stall(27.67,144.461,.056,0xb29468)
+    stall(27.67,144.461,.056,0xb29468,'cloth')
     stall(15.31,144.763,-.039,0x9a593b)
-    stall(-29.74,144.5,.022,0x6a796a)
-    stall(-72.611,64.752,-PI/2,0xa75942)
+    stall(-29.74,144.5,.022,0x6a796a,'cloth')
+    stall(-72.611,64.752,-PI/2,0xa75942,'bread')
     stall(-72.517,69.195,-PI/2,0xe5cb9b)
+  }
+
+  if(late){
+    cisternHead(m,-78.45,28.3,PI*.434,true)
+    cisternHead(m,140.4,21.1,-PI*.475,false)
+    cisternHead(m,123,-85.5,.08,true)
   }
 
   // The adjacent quarters are now streamed by the peninsula renderer.

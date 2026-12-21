@@ -246,7 +246,7 @@ export class Acoustics{
     }
     const outside=outdoor(p)
     const far=outside?Math.min(1,Math.hypot(p.x,Math.max(0,p.z-44.73))/12):0
-    const a=outside?.55+.45*far:Math.max(0,.55-.073*Math.hypot(p.x,p.z-44.73))
+    const a=outside?.55+.45*far:Math.max(0,(this.era===1453?.55:.09)-.073*Math.hypot(p.x,p.z-44.73))
     const modern=this.era===2026
     const water=Math.hypot(p.x-(modern?103:-4.7),p.z-(modern?34:68.5))
     this.waterfront(p,this.era,t,outside)

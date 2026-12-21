@@ -1,8 +1,9 @@
 // The Augustaion, south of the Great Church. Dimensions in metres.
 // See notes/city.md for texts, proposed locations, and limits of the evidence.
 import {PI, TAU, sin, cos, rng} from './model.js'
+import {bronzeHorse} from './bronzeHorse.js'
 export function square(m,year){
-  const late=year===1453,rand=rng(204+year),both=[-1,1]
+  const late=year===1453,wear=rng(11031),rand=rng(204+year),both=[-1,1]
   const at=m.at.bind(m),box=m.box.bind(m),rod=m.rod.bind(m),skin=m.skin.bind(m)
   const cyl=m.cyl.bind(m),orb=m.sphere.bind(m),sheet=m.surface.bind(m)
   const iv='stone',cut='ashlar',white=0xfffaed
@@ -57,6 +58,10 @@ export function square(m,year){
         [r,1.11*r],[.83*r,h-2.45*r],[r,h-2.34*r],[r,h-2.1*r],
         [.87*r,h-2*r],[1.35*r,h-.56*r]],iv,late?grey:white,n)
       box(0,h-.27*r,0,2.92*r,.54*r,2.92*r,iv)
+      if(late){
+        m.ring(0,r*.653,0,r*1.276,r*.133,iv,0xe3d5b7,14)
+        m.ring(0,h-2.236*r,0,r*.986,r*.087,iv,0xddcfae,14)
+      }
       round(n>14?16:8,()=>{
         rod([0,h-1.95*r,.87*r],[0,h-.58*r,1.4*r],.105*r,iv,white,4,.25*r)
         if(n>14)orb(0,h-.76*r,1.33*r,.19*r,.21*r,.16*r,iv,grey,6)
@@ -91,6 +96,16 @@ export function square(m,year){
           }
           box(0,8.574,-2.89,step,.204,.33,'shingles',clayTile)
           box(0,7.528,0,step,.27,1.15,iv)
+          if(late){
+            // Separate courses and rosettes of the reused arcade.
+            for(let j=0;j<6;j++)box(-step*.417+j*step/6,7.277,.464,.361,.219,.219,iv,0xe4d7b9)
+            box(0,7.681,0,step,.072,1.264,'green',0xded5b6)
+            for(const s of both){
+              box(s*2.151,7.252,-2.759,.213,.344,6.761,'timber',0x82644a)
+              box(s*1.912,6.854,.447,.388,.39,.114,iv,0xceba98,[0,0,PI*.25])
+              box(s*1.912,6.854,.519,.226,.227,.075,'purple',0xedcaab,[0,0,PI*.25])
+            }
+          }
         })
       }
     })
@@ -154,6 +169,61 @@ export function square(m,year){
       at(0,0,1.73,0,()=>arch(4,8.17,16,5.84,13.31,24,iv,'purple'))
     })
   }
+  // The four paired outward faces carry worn marble tablets. There is no
+  // secure list of destination names to reproduce at the end of Byzantium.
+  function roadTablet(){
+    const old=wear()>.51,linen=old?0xbba78d:0xd3c3a7
+    box(0,3.48,1.211,1.867,4.41,.096,'masonry',0x796a52)
+    box(0,3.134,1.279,1.631,3.207,.073,iv,linen)
+    for(const s of both){
+      box(s*.886,3.158,1.307,.114,3.348,.123,'green',0xb2aa89)
+      box(s*.758,3.158,1.319,.038,3.157,.033,iv,0xf3e2bd)
+      box(0,3.158+s*1.557,1.322,1.511,.041,.041,iv,0xe7d3b4)
+      box(0,3.158+s*1.713,1.309,1.994,.149,.18,'green',0xb2aa89)
+      for(const y of [1.799,4.484]){
+        box(s*.615,y,1.318,.066,.045,.021,'iron',0x41372d)
+        if(wear()>.349)orb(s*.616,y,1.334,.041,.041,.035,'metal',0x918569,6)
+      }
+      rod([0,5.702,1.331],[s*1.052,4.937,1.331],.087,iv,0xd9cfba,5)
+      if(old)rod([.18*s,4.644,1.316],[.472*s,4.613,1.316],.009,'masonry',0x645c4b,4)
+    }
+    for(const h of [1.282,5.769])box(0,h,1.288,2.231,.137,.264,iv,0xe4d8c5)
+    box(0,4.913,1.32,2.129,.141,.201,iv,0xdfd1bb)
+    flower(0,5.219,1.267,.288,0xe3cf9f)
+  }
+  function milionDress(){
+    // Narrow stepped fasciae and a deep coffered soffit under each arch.
+    round(4,()=>at(0,0,4.18,0,()=>{
+      const point=(r,a,z)=>[r*cos(a),6.281+r*sin(a),z]
+      for(const [r,w,z,k,c] of [[2.959,.066,1.312,iv,0xbdae91],[3.32,.091,1.287,iv,0x987c5b],
+        [3.416,.057,1.317,iv,0xe5cfa5],[3.484,.127,1.249,'green',0xc8b787],[3.611,.054,1.282,iv,0xf1ddb3]]){
+        sheet(32,3,(u,t)=>point(r+w*t,u*PI,z+.056*sin(PI*t)),k,c)
+      }
+      for(const s of both){
+        flower(s*3.884,8.702,1.226,.599,0xf1dfb7)
+        m.ring(s*3.884,8.702,1.241,.676,.041,iv,0xcdb895,23,true)
+        for(const z of [-.74,.74])sheet(26,2,(u,t)=>point(2.973-.062*sin(t*PI),u*PI,z+.171*(t-.5)),iv,0xe8d6b3)
+      }
+      for(let j=0;j<10;j++){
+        const a=j*PI/10
+        sheet(2,1,(u,t)=>point(2.968,a+(.094+.82*u)*PI/10,1.234*(t-.5)),iv,j%3?0xbbad90:0xd4c7a6)
+        sheet(2,1,(u,t)=>point(2.942,a+.031*(u-.5),2.416*(t-.5)),iv,0xe6d6bd)
+      }
+      for(let j=-10;j<=10;j++)box(j*.506,10.274,1.292,.23,.184,.341,iv,j%3?0xe8ddc3:0xc2ad88)
+    }))
+    // An octagonal inset on the underside, visible as one walks under it.
+    cyl(0,9.771,0,2.967,.056,'green',grey,2.967,8)
+    cyl(0,9.734,0,2.572,.056,iv,0xe5d6b6,2.572,8)
+    cyl(0,9.697,0,1.121,.047,'purple',0xd7caaa,1.121,32)
+    for(const r of [1.15,2.318])m.ring(0,9.708,0,r,.075,'metal',0x8c7756,28)
+    round(8,()=>{
+      sheet(7,5,(u,t)=>[(u-.5)*.946*sin(PI*t),9.694-.109*sin(u*PI)*sin(PI*t),1.212+1.054*t],iv,0xb4a482)
+      box(0,9.661,.517,.141,.064,.974,iv,0xd3c5a7)
+    })
+    round(16,()=>{
+      sheet(2,10,(u,t)=>[(u-.5)*.126,11.097+3.661*sin(t*PI/2),5.496*cos(t*PI/2)],'lead',0xbbbcbb)
+    })
+  }
   function milion(){
     at(85,0,109,0,()=>{
       for(const s of both)for(const t of both){
@@ -162,6 +232,7 @@ export function square(m,year){
         box(x,.46,z,2.856,.92,2.856,iv)
         box(x,6.14,z,2.792,.39,2.792,iv)
         for(const j of both)at(x,0,z,j<0?(s*PI/2):(t===1?0:PI),()=>{
+          if(late)return roadTablet()
           box(0,3.48,1.221,1.72,4.46,.122,iv)
           for(const h of [1.21,5.76])box(0,h,1.306,2.01,.184,.304,iv)
           for(let k=0;k<9;k++)box(0,4.712-k*.328,1.292,1.256,.035,.028,gilt,grey)
@@ -172,6 +243,7 @@ export function square(m,year){
       box(0,10.54,0,10.9,.74,10.9,late?'roman':'purple')
       box(0,11.02,0,11.32,.25,11.32,iv)
       dome(0,11.09,0,5.42,3.61)
+      if(late)milionDress()
       cyl(0,14.82,0,.46,.41,gilt)
       box(0,15.8,0,.139,1.86,.143,gilt)
       box(0,16.12,0,1.26,.133,.144,gilt)
@@ -194,12 +266,131 @@ export function square(m,year){
       }
     })
   }
+  // The metal facing disappeared long before 1453. Read the shaft as
+  // separate, wedge-built courses. Several old ties have left open sockets.
+  function exposedShaft(){
+    const colors=[0xcfc4ad,0xb9b19e,0xd8cebb,0xc2b9a4,0xd1c5ac,0xc1baa6]
+    const r=t=>2.212-.29*t+.059*sin(PI*t), h=t=>7.61+32.08*t
+    skin(0,0,0,[[2.174,7.56],[1.881,39.77]],'masonry',0x5a574c,40)
+    for(let j=0;j<20;j++){
+      const u=j/20,v=(j+1)/20
+      const phase=(.43*(j%2)+.17*wear())*PI/5
+      const radius=r(u)+.013*(wear()-.5)
+      for(let i=0;i<10;i++){
+        const a=TAU*i/10+phase, color=colors[Math.floor(wear()*colors.length)]
+        sheet(5,1,(s,t)=>{
+          const d=radius+(r(v)-r(u))*t
+          const f=a+(.005+.99*s)*PI/5
+          return [sin(f)*d,h(u)+.012+t*1.578,cos(f)*d]
+        },cut,color)
+        if(wear()<.24)at(0,0,0,a+.258,()=>{
+          const y=h(u)+.187+.163*wear()
+          box(0,y,radius-.015,.075,.127,.06,'masonry',0x413b31)
+          if(wear()<.55)box(0,y-.014,radius+.003,.124,.039,.088,'iron',0x755a3b,[0,0,.14])
+        })
+      }
+      if(j%5===0)skin(0,h(u),0,[[radius,-.084],[radius+.034,-.047],[radius+.034,.035],[radius,.075]],iv,0x978d76,50)
+    }
+    // Flaring capital. Folded leaves carry the shadow line under the abacus.
+    skin(0,0,0,[[1.921,39.6],[2.051,39.752],[2.161,39.794],[2.211,39.87],
+      [2.218,39.97],[2.071,40.035],[2.084,40.224],[2.304,41.28],
+      [2.599,41.926],[2.833,41.972],[2.83,42.211]],iv,0xb6aa90,48)
+    round(16,i=>{
+      const c=colors[i%colors.length]
+      sheet(10,8,(u,t)=>{
+        const a=(u-.5)*(.29+.129*sin(t*PI)), fold=.5+.5*cos(u*PI*6)
+        const d=2.046+t*.467+.306*t**4+.186*sin(u*PI)+.076*fold
+        return [d*sin(a),40.017+1.882*t+.124*fold*t**4,d*cos(a)]
+      },iv,c)
+      for(const s of both)sheet(5,6,(u,t)=>{
+        const x=.346*s,a=t*PI*1.265,b=.192-.134*t+.068*u
+        return [x+.053*s*t,41.771-b*cos(a),2.631+b*sin(a)]
+      },iv,0xe0d7bf)
+    })
+    box(0,42.317,0,5.88,.303,5.88,iv,0xd9ceae)
+    box(0,42.495,0,5.712,.076,5.712,cut,0x918470)
+    box(0,42.711,0,5.56,.362,5.56,iv,0xbab3a0)
+    box(0,42.874,0,3.64,.07,4.569,'metal',bronze)
+  }
+  // A recessed, lobed rosette. All angles and relief are geometric so the
+  // carving casts a different shadow as daylight moves over the square.
+  function flower(x,y,z,r,c=0xddccac){
+    sheet(36,4,(u,t)=>{
+      const a=u*TAU,petal=sin(a*3)**2
+      const d=r*t*(.65+.35*petal)
+      return [x+d*sin(a),y+d*cos(a),z+r*(.2+.26*petal)*sin(PI*t)]
+    },iv,c)
+    orb(x,y,z+.096*r,.212*r,.219*r,.226*r,iv,0xffe5b9,6)
+  }
+  function pedestal(){
+    box(0,4.16,0,5.56,3.833,5.56,cut,0xc4b596)
+    for(const [y,d,b,c] of [[2.38,6.09,.174,0xccbfa4],[2.51,5.902,.087,0x96876d],
+      [2.61,5.823,.127,0xded4bf],[5.745,5.812,.071,0xe5d6bc],[5.839,5.94,.126,0xb1a48a],
+      [6.065,6.091,.128,0xf2e2bf],[6.192,6.173,.155,0xd5cbb3],[6.311,5.78,.147,0xa59c88]])
+      box(0,y,0,d,b,d,iv,c)
+    round(4,face=>{
+      box(0,4.183,2.769,4.615,2.952,.15,iv,0xcabfa6)
+      box(0,4.183,2.838,4.254,2.592,.042,iv,face===2?0xd8cebb:0xe0d5c1)
+      for(const j of both){
+        for(const [w,h,z,d,c] of [[4.618,3.008,2.858,.125,0xb9a785],[4.47,2.861,2.864,.04,0xe0cb9d],[4.334,2.726,2.851,.055,0x877657]]){
+          box(j*w/2,4.183,z,d,h+d,.081,iv,c)
+          box(0,4.183+j*h/2,z,w,d,.082,iv,c)
+        }
+        // Marble insets and petal bosses, chased in a lozenge border.
+        for(const k of both){
+          flower(j*1.752,4.183+.891*k,2.861,.301)
+          rod([j*2.101,4.183,2.87],[0,4.183+k*1.271,2.87],.046,'green',0xceccb8,6)
+        }
+        for(const off of [-.107,.107])rod([j*2.562+off,2.689,2.78],[j*2.562+off,5.653,2.78],.069,iv,0xd4c4ae,7)
+      }
+      for(let j=-8;j<=8;j++)box(.336*j,5.955,2.894,.172,.162,.238,iv,j%5?0xdbd0b7:0xc7bc96)
+      // Uninscribed medallion. The detail is a hypothetical relief, not
+      // a transcription or claim that the sixth-century facing survived.
+      sheet(40,2,(u,t)=>[.987*t*sin(u*TAU),4.183+.987*t*cos(u*TAU),2.951+.065*(1-t*t)],iv,0xb6ab93)
+      m.ring(0,4.183,2.966,.981,.064,iv,0xe6d9b6,40,true)
+      m.ring(0,4.183,2.989,.826,.029,'green',grey,40,true)
+      sheet(96,3,(u,t)=>{
+        const a=u*TAU,r=.836+.12*t
+        return [sin(a)*r,4.183+cos(a)*r,2.986+.062*sin(PI*t)*(.73+.27*cos(a*32+t*3))]
+      },iv,0xd9ccae)
+      for(const s of both){
+        const z=3.017
+        for(const [dx,dy] of [[.611*s,0],[0,s>0?.559:-.903]]){
+          const p=[0,4.337,z],q=[dx,4.337+dy,z]
+          rod(p,q,.094,'metal',bronze,8,.157)
+          rod([dx-.183*!!dy,q[1]-.167*!!dx,z],[dx+.183*!!dy,q[1]+.167*!!dx,z],.043,'metal',0x948561,7)
+        }
+      }
+      orb(0,4.337,3.083,.108,.109,.053,'metal',0xb69c60,7)
+    })
+    skin(0,0,0,[[2.73,6.37],[2.753,6.59],[2.643,6.707],[2.717,6.797],[2.716,6.919],
+      [2.6,6.991],[2.449,7.12],[2.398,7.246],[2.491,7.301],[2.509,7.381],
+      [2.431,7.491],[2.239,7.591],[2.201,7.689]],iv,0xd7cab0,48)
+    for(const [y,r,d] of [[6.615,2.707,.061],[7.111,2.5,.054],[7.585,2.256,.036]])m.ring(0,y,0,r,d,iv,0xb3ab94,42)
+  }
   function imperial(){
     at(92,0,41,0,()=>{
-      const n=late?7:4,w=late?12:6,base=n*.33
+      const n=late?7:4,w=late?12:6
       block(0,0,w,w)
       for(let j=0;j<n;j++){
         let d=w-j*(late?.95:.58)
+        if(late){
+          // Individual treads stagger their joints. Recut, worn or slipped
+          // blocks interrupt the nose and catch side-light at walking height.
+          box(0,.33*j+.153,0,d-.05,.316,d-.05,'masonry',0x756552)
+          round(4,()=>{
+            const count=Math.ceil(d/1.54),span=(d-.478)/count
+            for(let k=0;k<count;k++){
+              const x=-d/2+(k+.5)*span+.478,h=.33*j
+              const tone=[0xe0d6bf,0xcabea7,0xe5dac6,0xddd6c0,0xc4bba7][Math.floor(5*wear())]
+              const dent=wear()>.89
+              box(x,h+.153,d/2-.23,span-.012,.305,.453,iv,tone)
+              box(x,h+.303,d/2-.224,span-.008,.047,dent?.453:.494,iv,tone,[.01*wear(),0,.005*(wear()-.5)])
+              if(!dent)box(x,h+.279,d/2-.017,span-.014,.024,.049,iv,0xb3a38c)
+            }
+          })
+          continue
+        }
         box(0,.33*j+.164,0,d,.326,d,iv,j%2?grey:white)
         box(0,.33*j+.289,0,d+.055,.075,d+.055,iv)
       }
@@ -221,57 +412,9 @@ export function square(m,year){
         })
         return
       }
-      box(0,4.17,0,5.56,3.8,5.56,cut)
-      round(4,()=>{
-        box(0,4.143,2.779,4.61,2.94,.151,iv,grey)
-        for(const j of both)box(2.28*j,4.143,2.87,.14,3.07,.159,'green')
-        for(const h of [2.66,5.62])box(0,h,2.87,4.62,.15,.159,'green')
-        m.ring(0,4.12,2.91,.861,.083,'metal',bronze,32,true)
-        box(0,4.102,2.974,.251,1.57,.14,'metal',bronze)
-        box(0,4.302,2.974,1.26,.27,.142,'metal',bronze)
-      })
-      cornice(6.23,5.6,5.6,iv)
-      skin(0,0,0,[[2.75,6.35],[2.75,6.91],[2.56,7.06],[2.56,7.44],[2.212,7.605],[1.922,39.69],[2.19,40.17],[2.24,40.57],[2.851,42.178]],cut,grey,48)
-      for(let i=0;i<20;i++)cyl(0,7.7+i*1.668,0,2.239-i*.015,.075,iv,0x938e79,undefined,44)
-      round(20,()=>rod([0,40.61,2.21],[0,42.03,2.826],.148,'metal',bronze,6,.251))
-      box(0,42.345,0,5.88,.44,5.88,iv)
-      box(0,42.731,0,5.56,.36,5.56,'metal',bronze)
-      // Bronze horse and rider. East is -z. Left foreleg lifted, right arm raised.
-      at(0,42.91,0,0,()=>{
-        const cast=(x,y,z,w,h,d,t=0)=>orb(x,y,z,w,h,d,'metal',bronze,14,[t,0,0])
-        const limb=(a,b,r,t=r)=>rod(a,b,r,'metal',bronze,10,t)
-        cast(0,2.61,0,.867,.93,1.938);cast(0,2.721,1.267,.942,1.045,1.013)
-        cast(0,2.79,-1.331,.868,1.01,.875)
-        cast(0,3.704,-1.76,.648,1.411,.66,-.446)
-        cast(0,4.647,-2.44,.417,.54,.67)
-        cast(0,4.266,-2.989,.324,.689,.355,.602)
-        for(const s of both){
-          const x=s*.483
-          limb([x*.48,4.921,-2.272],[x*.71,5.485,-2.181],.158,.026)
-          limb([x,2.45,1.392],[x,1.172,1.841],.364,.181)
-          limb([x,1.184,1.841],[x,.19,1.622],.18,.116)
-          cast(x,.139,1.549,.176,.154,.24)
-          const p=[x,s<0?1.859:1.281,s<0?-2.371:-1.493],b=[x,s<0?1.03:.189,s<0?-1.86:-1.519]
-          limb([x,2.628,-1.322],p,.323,.182);limb(p,b,.185,.121)
-          cast(x,b[1]-.06,b[2]-.059,.17,.155,.231)
-          limb([s*.343,3.464,.166],[s*.864,2.997,-.68],.285,.232)
-          limb([s*.864,2.997,-.68],[s*.891,2.126,-.331],.215,.14)
-          cast(s*.891,2.052,-.421,.178,.152,.322)
-        }
-        limb([0,3.216,1.727],[0,2.43,2.49],.166,.284)
-        limb([0,2.43,2.49],[0,.669,2.864],.296,.117)
-        cast(0,4.232,.04,.621,1.172,.51)
-        cast(0,5.548,.041,.352,.481,.367)
-        cast(0,5.84,.054,.422,.26,.48)
-        for(let j=-4;j<=4;j++)limb([j*.05,5.946,.125],[j*.21,6.844-.026*j*j,.379],.081,.154)
-        limb([.455,4.906,0],[.911,4.814,-.991],.235,.176)
-        limb([.911,4.814,-.991],[1.05,5.22,-2.012],.173,.105)
-        cast(1.05,5.35,-2.091,.115,.271,.124)
-        limb([-.481,4.922,0],[-.872,4.33,-.237],.246,.171)
-        limb([-.872,4.33,-.237],[-1,4.52,-.972],.172,.117)
-        orb(-1,4.972,-1,.427,.427,.427,gilt,grey,16)
-        box(-1,5.731,-1,.084,.76,.104,gilt);box(-1,5.823,-1,.56,.09,.092,gilt)
-      })
+      pedestal()
+      exposedShaft()
+      at(0,42.91,0,0,()=>bronzeHorse(m))
     })
   }
   function chalkites(){

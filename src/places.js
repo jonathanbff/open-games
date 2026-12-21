@@ -1,3 +1,4 @@
+import {restrictedTarget} from './access.js'
 // User-selected viewpoints. Each is a walkable position at normal eye height.
 export const places=[
   ['Imperial Door',0,0,39.27,.115,0,'entrance narthex'],
@@ -20,8 +21,10 @@ export const special={
   apse:['Apse',.2,0,-20,.77,0]
 }
 export function place(player,i){
+  if(player.indoors&&restrictedTarget(i))i=1
+  player.detail=i?.[7]?.lens?i:null
   const [,x,y,z,pitch,yaw]=typeof i==='number'?places[i]:i
-  player.stop();player.anchor=null
+  player.stop();player.anchor=null;player.streetView=player.streetDetail=null
   Object.assign(player.p,{x,y,z,pitch,yaw,angle:null})
 }
 export function matches(name,query){
