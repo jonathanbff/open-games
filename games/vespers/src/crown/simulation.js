@@ -578,7 +578,7 @@ export class Campaign{
   const rage=king&&this.bossRage
   let vx=0,vz=0,facing=a.yaw
   if(!a.alert&&dist<(king?12.7:rogue?6.6:7.3)&&this.clearLine(a,p)){
-   a.alert=true;a.cooldown=.54
+   a.alert=true;a.cooldown=.45
    this.emit('notice',a)
   }
   if(a.alert)a.alertTime+=dt
@@ -617,14 +617,24 @@ export class Campaign{
     facing=aim
     const attacking=this.stage.some(o=>o!==a&&o.action==='attack'&&o.phase<.51)
     const see=this.clearLine(a,p)
-    if(king&&a.cooldown<=0&&a.alertTime>(rage?5.8:8.2)&&dist<5&&see){
+    // Commit to a guard before contact. An enemy already swinging or
+    // staggered cannot turn a late observation into a retroactive block.
+    const read=a.kind==='guard'&&p.action==='attack'&&p.directed&&p.pending&&p.phase>=.14&&
+      !p.riposte&&!p.counter&&(p.feint||a.guardLine===p.line)&&dist<2.78&&
+      abs(arc(aim-a.yaw))<1.22&&abs(arc(bearing(p,a)-p.yaw))<1.02&&see
+    if(read){
+     if(p.feint)a.guardLine=p.openingLine
+     a.guardTime=readTime
+     act(a,'block',.39)
+    }else if(king&&a.cooldown<=0&&a.alertTime>(rage?5.8:8.2)&&dist<5&&see){
      act(a,'cast',1.87);a.alertTime=0;a.cooldown=2.36
      this.emit('warn',a)
     }else if(dist<a.reach&&a.cooldown<=0&&see&&abs(arc(aim-a.yaw))<.76&&(!attacking||king)){
-     a.combo=(a.combo+1)%3
+     a.combo=(a.combo+1)%(king?3:4)
+     a.line=combatLines[a.combo]
      act(a,'attack',a.duration*(rage?.78:1))
      plant(a,dist)
-     a.cooldown=a.period+(rogue?.81:king?.69:1.03)
+     a.cooldown=a.period+(rogue?.69:king?.59:.85)
      this.emit('windup',a)
     }else{
      let forward=clamp((dist-(a.reach*.81))*1.52,-.73,rogue?2.25:king?1.35:1.67)
