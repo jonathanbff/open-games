@@ -1,9 +1,12 @@
-// A demonstration player. Uses exactly the same timed inputs and collisions as
-// the keyboard controls, including the shield window, healing and item uses.
-import {goals,coffers,thresholds,throne,distance,bearing,arc} from './simulation.js'
+// The demonstration knight uses the same inputs, stamina and timings as
+// manual play. Commit to a foe through each exchange and pause to recover
+// after a kill or interaction before looking for a new objective.
+import {coffers,thresholds,distance,bearing,arc,clamp} from './simulation.js'
+const passages=thresholds.map(g=>({x:0,z:g.z-9,type:'path'}))
 export class Champion{
  constructor(){
-  this.route=[];this.timer=0;this.time=0;this.last=null
+  this.route=[];this.timer=0;this.target=null
+  this.running=false;this.recover=0
  }
  input(game,dt){
   const me=game.p,z=game.zone,prior=this.target
