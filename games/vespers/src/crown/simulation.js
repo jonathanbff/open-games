@@ -335,7 +335,7 @@ export class Campaign{
     act(a,'parry',.39);act(from,'stun',king?1.3:1.65)
     this.run.parries++;a.invuln=.33
     a.focus=min(100,a.focus+38);a.stamina=min(100,a.stamina+22)
-    this.hitStop=.086
+    this.hitStop=.031
     shove(from,bearing(a,from),3.7)
     this.emit('parry',from)
     return
@@ -356,7 +356,7 @@ export class Campaign{
    this.p.focus=min(100,this.p.focus+12)
    this.emit('hit',a,dmg)
   }
-  this.hitStop=max(this.hitStop,stagger?.059:.032)
+  this.hitStop=max(this.hitStop,stagger?.024:.012)
   a.hp=max(0,a.hp-dmg)
   a.flash=.16
   shove(a,bearing(from,a),force*(king?.16:1))
