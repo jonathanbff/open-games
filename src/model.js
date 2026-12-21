@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {morning} from './sun.js'
 export const PI=Math.PI, TAU=2*PI, {sin,cos,sqrt,abs,max,min,hypot}=Math
 export const G=12, R=15.935, H=24.1, WALL=35, END=44, HALF=33
-export const sun=new T.Vector3(-.82,.215,-.58).normalize()
+export const sun=morning(58)
 export const id={stone:0,green:1,purple:2,brass:3,gold:4,lace:5,band:6,door:7,
   virgin:8,christ:9,angel:10,leo:11,deesis:12,floor:13,glass:14,fire:15,cloth:16,
-  face:17,skin:18,wood:19,brick:20,top:21,metal:22,saint:23,zoe:24,komnenos:25,roundel:26,honey:27,fret:28,cipollino:29,infant:30,brocade:31}
+  face:17,skin:18,wood:19,brick:20,top:21,metal:22,saint:23,zoe:24,komnenos:25,roundel:26,honey:27,fret:28,cipollino:29,infant:30,brocade:31,panelIcon:32,flesh:33}
 export function rng(seed){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 }
@@ -49,7 +50,7 @@ export class Model {
   put(g,k,c=defaultColor,x=0,y=0,z=0,q=null,scale=null){
     const transform=this.frame.clone().multiply(new T.Matrix4().compose(v(x,y,z),q||new T.Quaternion(),scale||v(1,1,1)))
     const norm=new T.Matrix3().getNormalMatrix(transform),e=transform.elements
-    const key=[k==='glass'?'window':k==='floor'?'paving':k==='top'?'gallery':'solid',Math.floor(e[12]/14),Math.floor(e[13]/14),Math.floor(e[14]/14)].join('/')
+    const key=[this.hypothesis?'hypothesis':k==='glass'?'window':k==='floor'?'paving':k==='top'?'gallery':'solid',Math.floor(e[12]/14),Math.floor(e[13]/14),Math.floor(e[14]/14)].join('/')
     if(!this.parts.has(key))this.parts.set(key,{positions:[],normal:[],uv:[],col:[],index:[]})
     const a=this.parts.get(key),offset=a.positions.length/3,att=g.attributes
     const p=v(),color=new T.Color(c).convertLinearToSRGB()
