@@ -124,6 +124,17 @@ function build(scene,noise,facing){
     if(g.index)for(const i of g.index.array)idx.push(offset+i)
     else for(let i=0;i<p.count;i++)idx.push(i+offset)
   }
+  function sheet(nx,ny,fn,c,k=PLAIN){
+    const pts=[],ids=[]
+    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+      pts.push(...fn(i/nx,j/ny))
+      const a=j*(nx+1)+i,b=a+nx+1
+      if(j<ny&&i<nx)ids.push(a,a+1,b,b,a+1,b+1)
+    }
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(ids)
+    g.computeVertexNormals();put(g,c,k)
+  }
   function box(x,y,z,w,h,d,c=cream,k=STONE,q=null){put(unit,c,k,x,y,z,w,h,d,q)}
   function cornice(w,d,y,c=cream){
     box(0,y-.31,0,w+.28,.26,d+.28,c)
