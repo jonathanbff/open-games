@@ -103,6 +103,52 @@ export function neighborhoods(year,bounds){
   return map
 }
 
+// Terrain follows transverse sections. A single, unbroken surface runs
+// from one waterfront to the other, including beneath all open gates.
+export function terrain(){
+ // Distinct index buffers refer to one continuous grid. The frustum test
+ // can skip the rest of the peninsula without cracks between the tiles.
+ const n=480, columns=[]
+ for(let i=1;i<coast.length;i++){
+   const start=coast[i-1][0],len=coast[i][0]-start,steps=Math.ceil(len/9)
+   for(let j=0;j<steps;j++)columns.push(start+len*j/steps)
+ }
+ columns.push(westEdge)
+ const count=columns.length*(n+1)
+ const pos=new T.BufferAttribute(new Float32Array(count*3),3)
+ const color=new T.BufferAttribute(new Float32Array(count*4),4)
+ const normal=new T.BufferAttribute(new Float32Array(count*3),3)
+ const uv=new T.BufferAttribute(new Float32Array(count*2),2)
+ let k=0
+ for(const w of columns){
+   const [lo,hi]=banks(w)
+   for(let i=0;i<=n;i++,k++){
+     const h=lo+(hi-lo)*i/n,[x,z]=world(w,h)
+     pos.setXYZ(k,x,level(w,h),z)
+     normal.setXYZ(k,0,1,0)
+     color.setXYZW(k,.925,.87,.787,68)
+   }
+ }
+ const result=[],p=new T.Vector3()
+ for(let c=0;c<columns.length-1;c+=26)for(let j=0;j<n;j+=48){
+   const geometry=new T.BufferGeometry(),box=new T.Box3()
+   geometry.setAttribute('position',pos).setAttribute('normal',normal).setAttribute('uv',uv).setAttribute('tint',color)
+   const end=Math.min(c+26,columns.length-1),index=new Uint32Array(6*48*(end-c))
+   let offset=0
+   for(let u=c;u<=end;u++)for(let i=j;i<=j+48;i++){
+     const b=(n+1)*u+i,a=b-n-1
+     box.expandByPoint(p.fromBufferAttribute(pos,b))
+     if(i===j||u===c)continue
+     index[offset++]=a-1;index[offset++]=b-1;index[offset++]=a
+     index[offset++]=a;index[offset++]=b-1;index[offset++]=b
+   }
+   geometry.setIndex(new T.BufferAttribute(index,1))
+   geometry.boundingBox=box
+   geometry.boundingSphere=box.getBoundingSphere(new T.Sphere())
+   result.push(geometry)
+ }
+ return result
+}
 export function tile(lots,year,rich,emit){
  const m=new Model();m.patch=220
  for(const b of lots)if(b.type===1)plant(m,b,rich);else building(m,b,year,rich)
