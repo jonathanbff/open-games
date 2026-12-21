@@ -48,5 +48,8 @@ export function profile(a){
     ...a.steps.map((s,i)=>(i+1)+'. '+s),'Acceptance — '+a.verify,
     'Return changed paths, checks with actual results, limitations and the next handoff. Ask the director to integrate out-of-scope changes.'].join('\n')
 }
+export function instructions(a){
+  return [...principles,profile(a),a.id==='director'?'Coordinate the requested team using the workflow in AGENTS.md.':'Work within the agreed assignment. Leave integration and packaging to the director. Do not spawn more agents.'].join('\n')
+}
 
 
