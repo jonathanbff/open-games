@@ -216,6 +216,29 @@ export class Campaign{
   if(this.enemiesNear(3.65).length)return {locked:true,text:'Clear nearby enemies',g}
   return {text:({altar:'Kindle the '+g.name.toLowerCase(),relic:'Open reliquary',gate:'Unseal the gate',crown:'Take the crown'})[g.type],g}
  }
+ interact(){
+  const info=this.prompt
+  if(!info||info.locked||this.p.hp<=0||this.mode!=='play')return false
+  const g=info.g
+  if(g.type==='gate'){this.mode='gifts';return true}
+  if(g.type==='crown'){this.mode='fate';return true}
+  this.p.yaw=bearing(this.p,g)
+  act(this.p,'cast',.84)
+  this.p.pending=false
+  if(g.type==='relic'){
+    this.run.relics.push(g.id)
+    this.p.focus=100
+    this.p.flasks=min(this.p.maxFlasks,this.p.flasks+1)
+    this.emit('relic',g)
+  }else{
+    this.run.lit.push(g.id)
+    this.p.hp=min(this.p.maxHp,this.p.hp+30)
+    this.p.focus=min(100,this.p.focus+30)
+    this.emit('ignite',g)
+  }
+  this.checkpoint()
+  return true
+ }
  perk(n){
   const p=this.p
   if(!n)p.power+=.3
