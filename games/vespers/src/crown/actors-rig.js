@@ -53,16 +53,37 @@ function harnessMaterial() {
       r=36+ring*(72+24*v)+fine*20; g=r*.98; b=r*.95
       rough=147+fine*40; metal=176; height=ring*167
     } else if (finish===hide) {
-      r=68+32*coarse+16*fine+23*medium+scratch*34
-      g=r*.61; b=r*.39
-      rough=164+fine*42;metal=0;height=medium*92+fine*40
+      // Oiled hide. The creases catch dirt while the high grain polishes
+      // down where hands or a mail sleeve rub against the leather.
+      const grain=n(.29*x+.74*medium,.42*y+.48*coarse)
+      const crease=smooth((.105-abs(grain-.42))*10)*(.36+.64*medium)
+      const wear=smooth((coarse+.51*medium-.81)*1.9)
+      const fleck=max(0,fine-.91)*9
+      r=65+31*coarse+17*fine+21*medium+scratch*32-21*crease+wear*23+fleck*12
+      rough=163+fine*33+28*crease-32*wear;metal=0
+      height=91+medium*27+fine*37-crease*53+scratch*22
+      // The narrow strip at the bottom of the hide quadrant carries a
+      // pair of saddle-stitched seams. Its long axis follows each strap.
+      if(y>=466){
+        const d=abs(488-y),x0=(x+floor(y/16)*3)%11
+        const hole=smooth(2.1-abs(x0-1))*smooth(2-abs(d-13))
+        const thread=smooth(1.4-abs(d-13+.1*(x0-5)))*smooth((x0-1)*1.5)*smooth(10-x0)
+        const crease=smooth(2-abs(d-10))+.87*smooth(1.5-abs(d-16))
+        r+=17*wear+24*smooth(d-17)-32*crease-54*hole+77*thread
+        height+=64*thread-49*hole-56*crease
+        rough+=31*thread-19*smooth(d-17)
+      }
+      g=r*.614+wear*6; b=r*.389+wear*6
     } else {
-      r=(finish===brass?164:144)+coarse*29+medium*19+fine*16+scratch*44-69*pitted
-      g=r*(finish===brass?.72:1)-34*pitted
-      b=r*(finish===brass?.41:1.02)-46*pitted
-      rough=100+45*medium+28*fine-46*scratch+97*pitted
-      metal=211-pitted*111
-      height=125+coarse*30+fine*11-scratch*38-pitted*53
+      const brush=n(x*.105,y*.91+x*.28+coarse)
+      const score=smooth((abs(brush-.49)-.401)*14)
+      const oxide=smooth((.45-coarse-.19*medium)*3.25)
+      r=(finish===brass?163:141)+coarse*29+medium*19+fine*13+brush*11+scratch*44-69*pitted+score*18
+      g=r*(finish===brass?.72:1)-34*pitted-10*oxide
+      b=r*(finish===brass?.41:1.02)-46*pitted-17*oxide
+      rough=83+52*medium+21*fine+19*brush-46*scratch+93*pitted-34*score+23*oxide
+      metal=214-pitted*101-26*oxide
+      height=125+coarse*30+fine*11-scratch*38-pitted*53-31*score
     }
     color[i]=byte(r); color[i+1]=byte(g); color[i+2]=byte(b); color[i+3]=255
     orm[i]=byte(height); orm[i+1]=byte(rough); orm[i+2]=byte(metal); orm[i+3]=255
