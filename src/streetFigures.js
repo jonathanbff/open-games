@@ -113,6 +113,93 @@ function geometry(part){
   far.index=near.userData.far||near.index
   return {near,far}
 }
+export function makeFigures(material){
+  const library=new Map()
+  return kind=>{
+    if(!library.has(kind)){
+      const source=torso(kind)
+      const {head,body,arms,skirt,leg,pose}=source
+      library.set(kind,{head:geometry(head),body:geometry(body),arms:arms.map(geometry),leg:geometry(leg),skirt:geometry(skirt),pose})
+    }
+    const data=library.get(kind)
+    const root=new T.Group(),waist=new T.Group(),meshes=[]
+    function add(parent,part){
+      const ob=new T.Mesh(part.near,material)
+      parent.add(ob);meshes.push([ob,part])
+      return ob
+    }
+    root.add(waist)
+    add(waist,data.body)
+    const head=add(waist,data.head)
+    const garment=data.skirt.near.clone()
+    const coords=garment.attributes.position,base=data.skirt.near.attributes.position.array
+    coords.setUsage(T.DynamicDrawUsage)
+    const skirt=new T.Mesh(garment,material)
+    root.add(skirt)
+    const shoes=sides.map(()=>{
+      const shoe=add(root,data.leg)
+      shoe.matrixAutoUpdate=false
+      return shoe
+    })
+    const sleeves=data.arms.map(g=>{
+      const pivot=new T.Group()
+      pivot.position.set(0,.49,.025)
+      add(pivot,g).position.set(0,-.49,-.025)
+      waist.add(pivot)
+      return pivot
+    })
+    let near=true
+    function pose(at,b,t,eye){
+      const {x,yaw,z,stride,cycle}=at
+      const dx=eye.x-x,dz=eye.z-z,d=dx*dx+dz*dz
+      const useNear=d<(near?225:170)
+      if(useNear!==near){
+        near=useNear
+        for(const [ob,g] of meshes)ob.geometry=near?g.near:g.far
+      }
+      const beat=t+19*b.seed,lift=cos(2*cycle)*stride
+      const swing=sin(cycle)*stride,breath=sin(beat*1.49)
+      root.position.set(x,at.y,z);root.rotation.y=yaw
+      root.scale.set(b.scale*(.934+.12*b.seed),b.scale,b.scale)
+      const bow=data.pose==='mother'?.09:kind===8?.1:.013
+      waist.position.set(.019*swing,.932+.0043*breath-.016*lift,.004)
+      waist.rotation.set(.034+.037*stride+bow+.016*sin(beat*.82),-.091*swing+.038*sin(beat*.77),-.028*swing+.01*sin(beat),'YXZ')
+      const relative=atan2Local(dx,dz,yaw)
+      const notice=(1-T.MathUtils.smoothstep(d,1.9,18))*(1-T.MathUtils.smoothstep(Math.abs(relative),.9,1.64))
+      const glance=sin(.77*beat)*.16+sin(.34*beat)*.18
+      head.position.set(0,.716+.003*breath,.048)
+      head.rotation.set(.094+.045*breath+bow*1.8-.125*notice,glance+(data.pose==='mother'?.28:0)+notice*relative*.59,.026*cos(beat*.86),'YXZ')
+      for(let i=0;i<2;i++){
+        const a=cycle+i*PI
+        const u=(a/TAU%1+1)%1,ground=u<.5
+        const z=ground?.285-1.14*u:-.285+.57*(.5-.5*cos((u-.5)*TAU))
+        const rise=ground?0:.094*sin((u-.5)*TAU)
+        // Plant the sole during the stance phase. Lean the shin towards
+        // the knee independently, rolling the toes only on the return.
+        const offset=z*stride+sides[i]*.046*(1-stride)*cos(5.7*b.seed)
+        const roll=rise*stride*(.91-14*z)
+        const shoe=shoes[i],out=sides[i]*(.136-.09*stride)
+        shoe.position.set(sides[i]*(.095+.02*b.seed),rise*stride,offset)
+        shoe.rotation.set(roll,out,0,'YXZ')
+        shoe.updateMatrix()
+        shoe.matrix.elements[6]=-offset*1.57
+        shoe.matrix.elements[5]=1-.59*offset*offset
+        if(sleeves[i])sleeves[i].rotation.x=.073+z*stride*1.21
+      }
+      // The hem travels with each shin and the high folds lag behind the step.
+      for(let j=0;j<base.length;j+=3){
+        const a=base[j],h=base[j+1],z=base[j+2]
+        const f=Math.max(0,1.04-h*1.38)
+        const local=a<0?shoes[0]:shoes[1]
+        coords.array[j]=a+f*.012*sin(beat*2.2+h*3.8)+.014*swing*(1-f)
+        coords.array[j+1]=h+f*local.position.y*.42
+        coords.array[j+2]=z+f*(local.position.z*Math.min(1,Math.abs(a)*9)+z*stride*.46)+.008*f*cos(beat*3+z*8)
+      }
+      coords.needsUpdate=true
+    }
+    return {root,pose,shoes}
+  }
+}
 function atan2Local(dx,dz,yaw){
   const a=Math.atan2(dx,dz)-yaw
   return Math.atan2(sin(a),cos(a))
