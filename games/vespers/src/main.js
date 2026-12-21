@@ -336,6 +336,32 @@ function tick(stamp){
   requestAnimationFrame(tick)
 }
 
+async function start(){
+  renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false})
+  renderer.info.autoReset=false
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  scene.background=new T.Color(0xdecaa0)
+  scene.fog=new T.FogExp2(0x5e4b3b,.035)
+  const mats=await materials()
+  mats.glass=galleryGlass()
+  scene.environment=lightProbe(renderer)
+  scene.environmentIntensity=.175
+  showWings=buildAbbey(scene,mats)
+  relics=buildRelics(scene,mats)
+  hero=createKnight();cantor=createKnight(true)
+  scene.add(hero.root,cantor.root)
+  floor=buildFloor(scene,renderer,camera,mats)
+  light=lighting(scene,relics.stations)
+  dustTime=dust(scene)
+  fx=createFinish(renderer,scene,camera,light.sun)
+  renderer.toneMappingExposure=.94
+  resize()
+  inputs()
+  pitch=-.045
+  prev=performance.now()
+  tick(prev)
+}
 start().catch(error=>{
   console.error(error)
   $('loadText').textContent='Unable to enter the abbey. Open the complete game with WebGL 2 enabled.'
