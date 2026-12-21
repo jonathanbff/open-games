@@ -52,6 +52,21 @@ function path(g,rand){
   }
 }
 
+function skull(g,x,y,z,s=1){
+  const sphere=(m,dx,dy,dz,r,h,d)=>g.orb(m,x+dx*s,y+dy*s,z+dz*s,r*s,h*s,d*s,8)
+  sphere('bone',0,.129,-.025,.084,.097,.106)
+  sphere('bone',0,.086,.034,.074,.061,.056)
+  for(const side of [-1,1]){
+    sphere('bone',side*.064,.081,.038,.024,.029,.026)
+    sphere('void',side*.035,.119,.067,.032,.032,.019)
+  }
+  sphere('void',0,.078,.084,.012,.019,.011)
+  for(let i=-3;i<=3;i++){
+    const d=i*.012
+    g.box('bone',x+s*d,y+s*.033,z+s*(.073-abs(d)*.32),.010*s,.022*s,.019*s)
+  }
+  sphere('bone',0,.019,.035,.049,.018,.048)
+}
 function cluster(g,flames,x,y,z,n,rand){
   for(let i=0;i<n;i++){
     const d=Math.sqrt(i)*.106
