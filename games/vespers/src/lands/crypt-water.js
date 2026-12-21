@@ -87,4 +87,58 @@ const wash=`
   uniform float cryptTime;
 `
 
+export function buildPool(scene,renderer){
+  const map=spectrum(),clock={value:0},walker={value:new T.Vector2()}
+  const plane=new Reflector(new T.PlaneGeometry(55,62),{textureWidth:480,textureHeight:270,multisample:0,shader:waterShader})
+  const rt=plane.getRenderTarget()
+  if(renderer?.extensions&&!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))rt.texture.type=T.UnsignedByteType
+  plane.name='Crypt · Floodwater'
+  plane.material.uniforms.swells.value=map
+  plane.material.uniforms.clock=clock
+  plane.position.set(0,-.236,-20.5)
+  plane.rotation.x=-Math.PI/2
+  scene.add(plane)
+  const resolution=new T.Vector2()
+  return {
+    // The masonry shares its light patterns with the water below. Darkening
+    // the base simulates saturated limestone along the tide mark.
+    wet(mat){
+      mat.onBeforeCompile=shader=>{
+        Object.assign(shader.uniforms,{cryptTime:clock,cryptWaves:{value:map},walker})
+        shader.vertexShader='varying vec3 cisternPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+          #include <begin_vertex>
+          vec4 localStone=vec4(position,1.);
+          #ifdef USE_INSTANCING
+            localStone=instanceMatrix*localStone;
+          #endif
+          cisternPoint=(modelMatrix*localStone).xyz;
+        `)
+        shader.fragmentShader=wash+shader.fragmentShader.replace('#include <opaque_fragment>',`
+          vec2 faceUV=cisternPoint.xz+.76*cisternPoint.y;
+          vec3 waveA=texture2D(cryptWaves,faceUV*.226+cryptTime*vec2(.021,.018)).rgb;
+          vec3 waveB=texture2D(cryptWaves,faceUV.yx*.307+cryptTime*vec2(-.031,.016)).rgb;
+          float damp=1.-smoothstep(.012,1.82,cisternPoint.y+.23*waveA.r);
+          float overWater=smoothstep(1.68,2.47,abs(cisternPoint.x));
+          float pool=damp*overWater;
+          outgoingLight*=1.-pool*.48;
+          outgoingLight+=vec3(.012,.132,.145)*pool*(.33+waveA.b*waveB.b*1.9);
+          vec2 sole=walker-cisternPoint.xz;
+          outgoingLight*=1.-.72*exp(-dot(sole,sole)*8.)*(1.-smoothstep(.05,.3,cisternPoint.y));
+          #include <opaque_fragment>
+        `)
+      }
+      mat.customProgramCacheKey=()=> 'cistern-wash'
+      return mat
+    },
+    update(time,player){
+      clock.value=time
+      walker.value.set(player.x,player.z)
+      if(renderer?.getDrawingBufferSize){
+        renderer.getDrawingBufferSize(resolution)
+        const ratio=Math.min(.53,Math.sqrt(465000/Math.max(1,resolution.x*resolution.y)))
+        rt.setSize(Math.max(144,Math.round(resolution.x*ratio)),Math.max(144,Math.round(resolution.y*ratio)))
+      }
+    }
+  }
+}
 
