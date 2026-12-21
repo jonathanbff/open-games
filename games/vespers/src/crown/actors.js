@@ -1,0 +1,78 @@
+import * as T from 'three'
+import {breastplate, sleeve, leg, mantle, LEG, TAU} from './actors-rig.js'
+import {blade, shield, face, regalia} from './actors-smith.js'
+
+const {min,max,sin,cos,sqrt,abs,PI,exp,atan2}=Math
+const down=new T.Vector3(0,-1,0)
+const up=new T.Vector3(0,1,0)
+const sat=x=>min(1,max(0,x))
+const mix=(a,b,t)=>a+(b-a)*t
+const ease=(x,a,b)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
+const bell=(x,a,b,c,d)=>ease(x,a,b)*(1-ease(x,c,d))
+const approach=(x,y,k,dt)=>mix(x,y,1-exp(-k*dt))
+
+// Hand position relative to the lower breastplate, blade azimuth, elevation
+// and edge roll, then chest turn, pitch, roll, drive and knee compression.
+// The strike passes through key .5 with continuous velocity. The simulator's
+// hit phase is remapped separately for the player and each opponent.
+const cuts=[
+  [
+    [0,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0],
+    [.27, .73,.646, .15, 2.33,.495,.12,-.84,.051,-.109,.074,.051],
+    [.38, .77,.687, .171,2.38,.461,.15,-.882,.02,-.133,.083,.043],
+    [.5,  .142,.474,-.786,0,-.083,.35,.498,-.236,.109,-.166,.079],
+    [.631,-.316,.269,-.491,-1.558,-.39,.68,.947,-.312,.16,-.17,.113],
+    [.752,-.23,.215,-.482,-1.306,-.51,.76,.79,-.261,.119,-.14,.094],
+    [1,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0]
+  ],[
+    [0,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0],
+    [.27,-.231,.217,-.522,-1.58,-.452,-.46,.809,-.221,.153,.055,.097],
+    [.38,-.255,.232,-.508,-1.743,-.416,-.41,.822,-.239,.144,.064,.129],
+    [.5, .168,.39,-.766,0,.105,-.276,.311,-.225,.048,-.188,.055],
+    [.65,.782,.646,-.066,1.92,.532,-.15,-.769,-.144,-.197,-.089,.031],
+    [.75,.711,.582,.031,2.01,.541,-.14,-.658,-.082,-.139,-.052,.026],
+    [1,  .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0]
+  ],[
+    [0,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0],
+    [.21,.548,.808,-.23,.424,1.39,1.23,-.46,.106,-.03,.073,.035],
+    [.34,.369,1.11,.013,.211,2.468,1.55,-.373,.184,-.11,.096,.014],
+    [.399,.352,1.094,.016,.15,2.48,1.54,-.315,.145,-.102,.067,.012],
+    [.5,.116,.497,-.804,-.044,-.177,1.56,.461,-.361,.089,-.195,.141],
+    [.604,.039,.204,-.669,-.172,-.771,1.41,.679,-.634,.17,-.237,.23],
+    [.756,.02,.221,-.682,-.29,-.696,1.258,.657,-.524,.157,-.216,.198],
+    [1,.43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0]
+  ]
+]
+
+// Monotone cubic interpolation limits wrist overshoot on the short reversal
+// between winding a cut and accelerating its edge toward the target.
+function slope(a,b,c,i) {
+  const x=(b[i]-a[i])/(b[0]-a[0]),y=(c[i]-b[i])/(c[0]-b[0])
+  return x*y<=0?0:2*x*y/(x+y)
+}
+function track(keys,u,out) {
+  let i=1
+  while(i<keys.length-1 && keys[i][0]<u)i++
+  const a=keys[i-1],b=keys[i],span=b[0]-a[0]
+  const t=sat((u-a[0])/span),w=t*t*(3-2*t)
+  for(let j=1;j<a.length;j++){
+    const m=i===1?0:slope(keys[i-2],a,b,j)
+    const n=i===keys.length-1?0:slope(a,b,keys[i+1],j)
+    out[j]=mix(a[j],b[j],w)+span*t*(1-t)*((1-t)*m-t*n)
+  }
+}
+
+const temp=new T.Vector3(),delta=new T.Vector3(),pole=new T.Vector3()
+const first=new T.Vector3(),last=new T.Vector3(),bind=new T.Vector3()
+const q1=new T.Quaternion(),q2=new T.Quaternion(),twist=new T.Quaternion()
+const origin=new T.Vector3(),end=new T.Vector3(),mat=new T.Matrix4()
+const axes=[new T.Vector3(),new T.Vector3(),new T.Vector3()]
+
+
+
+
+
+
+
+
+
