@@ -206,4 +206,25 @@ test('death settles once, and higher difficulty and later cycles strengthen oppo
   assert.equal(game.p.hp, game.p.maxHp)
 })
 
+test('the king summons guards once, and the third ending requires all keepsakes', () => {
+  const game = new Campaign()
+  game.restore({ ...game.run, zone: 2, gifts: [0, 2] })
+  assert.equal(game.p.power, 1.3)
+  assert.equal(game.p.maxFlasks, 4)
+  assert.equal(game.p.potion, 75)
+  assert.ok(game.stage.slice(1).every(a => a.hidden))
+  game.boss.hp = game.boss.maxHp / 2
+  game.step(dt)
+  assert.ok(game.bossRage)
+  assert.ok(game.stage.slice(1).every(a => a.alert && !a.hidden))
+  game.wound(game.boss, 999, game.p)
+  assert.ok(game.stage.every(a => a.hp === 0))
+  game.p.z = throne.z + 1.7
+  assert.ok(game.interact())
+  game.choose(2)
+  assert.equal(game.mode, 'fate')
+  game.choose(0)
+  assert.equal(game.mode, 'won')
+  assert.equal(game.ending, 0)
+})
 
