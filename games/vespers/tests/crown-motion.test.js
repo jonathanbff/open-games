@@ -82,3 +82,17 @@ test('a planted sword cut can miss a foe outside its physical reach', () => {
   assert.equal(target.hp, target.maxHp)
 })
 
+test('the guard closes with one measured step and lands on phase .64', () => {
+  const game = trainingGround()
+  const guard = game.stage[0]
+  Object.assign(guard, {x: 0, z: game.p.z - 1.88, hidden: false, alert: true, cooldown: 0})
+  game.step(dt)
+  assert.equal(guard.action, 'attack')
+  const contacts = []
+  game.emit = type => { if (type === 'hurt') contacts.push(guard.phase) }
+  for (let i = 0; i < 80; i++) game.step(dt)
+  assert.equal(contacts.length, 1)
+  assert.ok(contacts[0] >= .64 && contacts[0] < .64 + dt / guard.period)
+  assert.ok(Math.abs(guard.distance - .35) < .001)
+  assert.ok(game.p.distance > 0 && game.p.distance < .2)
+})
