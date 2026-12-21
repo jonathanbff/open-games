@@ -163,6 +163,21 @@ function build(scene,noise,facing){
     for(let i=-Math.floor(w*.32);i<=Math.floor(w*.32);i++)
       box(i*1.5,y+.113,0,.064,.075,d+.51,edge,PLAIN)
   }
+  // Recesses use arched transoms, returning brick and slender mullions.
+  function light(x,y,z,w,h,c=cream,bars=2,door=false){
+    const r=w*.5,sy=y+h-r,b=min(.236,.124*w)
+    box(x,(y+sy)*.5,z,w,sy-y,.089,door?oak:glass,PLAIN)
+    sheet(12,1,(u,v)=>[x+r*cos(u*PI),sy+r*sin(u*PI)*v,z+.046],door?oak:glass)
+    arch(x,sy,z+.071,r,b,.23,c,STONE,r,10)
+    for(const s of signs)box(x+s*(r+b*.44),(y+sy)*.5,z+.08,b,sy-y+.02,.21,c)
+    box(x,y-.059,z+.12,w+2*b+.12,.13,.389,c)
+    for(let j=1;j<bars;j++){
+      const offset=w*j/bars-r,len=sy-y+sqrt(r*r-offset*offset)
+      box(x+offset,y+len/2,z+.08,b*.48,len,.089,door?bronze:limestone)
+    }
+    if(!door)for(let i=y+1;i<sy+.2;i+=1.14)box(x,i,z+.08,w,.071,.08,ashlar)
+    if(door)for(const dy of [.27,.72])box(x,y+h*dy,z+.08,w,.101,.07,bronze,PLAIN)
+  }
   function cross(x,y,z,h){
     cyl(x,y+.15,z,.64,.31,bronze,PLAIN,.39)
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
