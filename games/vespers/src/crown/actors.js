@@ -59,14 +59,34 @@ function aimArm(arm,body,side,hand,fallen,elbow,pose) {
   arm.lift=max(0,first.z/.32)
 }
 
-function pointBlade(weapon,pos,yaw,elevation,roll){
+function pointBlade(weapon,pos,yaw,elevation,roll,arm,body,fallen){
   const [x,y,z]=axes
   x.set(cos(yaw),0,sin(yaw))
   y.set(sin(yaw)*cos(elevation),sin(elevation),-cos(yaw)*cos(elevation))
   z.crossVectors(x,y)
-  weapon.joint.position.copy(pos)
   weapon.joint.quaternion.setFromRotationMatrix(mat.makeBasis(x,y,z))
   weapon.joint.rotateY(roll)
+
+  // Roll the forearm into the cutting plane, then flex the glove about
+  // the cuff. The positive bias keeps pronation bounded when the blade
+  // points straight down the arm and its projection becomes ambiguous.
+  q1.copy(body.quaternion).multiply(arm.upper.quaternion).multiply(arm.arm.quaternion)
+  q2.copy(q1).invert().multiply(weapon.joint.quaternion)
+  temp.copy(up).applyQuaternion(q2)
+  delta.set(1,0,0).applyQuaternion(q2)
+  const turn=atan2(-temp.x+.24*delta.z,.52-.23*temp.z)*(1-fallen)
+  twist.setFromAxisAngle(up,turn)
+  arm.arm.quaternion.multiply(twist)
+  q1.multiply(twist)
+  q2.copy(q1).invert().multiply(weapon.joint.quaternion)
+  delta.set(0,0,1).applyQuaternion(q2)
+  const flex=.445*(1-fallen)
+  arm.wrist.rotation.set(-flex*delta.z,0,flex*delta.x)
+  // Recompute the grip centre, exactly 8 cm beyond the cuff. Blade,
+  // guard and pommel stay rigidly attached through the follow-through.
+  temp.set(0,-.08,0).applyQuaternion(arm.wrist.quaternion)
+  temp.y+=.08
+  weapon.joint.position.copy(pos).add(temp.applyQuaternion(q1))
 }
 
 // Height of a rigid part's origin when the lowest point of its shell
