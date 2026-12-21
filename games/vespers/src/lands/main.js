@@ -242,6 +242,51 @@ function inputs(){
   canvas.addEventListener('webglcontextrestored',()=>{$('resume').textContent='Resume';resize()})
 }
 
+function tick(stamp){
+  const real=(stamp-prev)*.001,dt=clamp(real,.001,.067)
+  prev=stamp
+  if(ready&&!paused&&!gallery()&&!document.hidden){
+    const down=(a,b)=>Number(keys.has(a)||keys.has(b))
+    const f=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+moveZ
+    const s=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+moveX
+    const speed=down('ShiftLeft','ShiftRight')?2.74:pace
+    const norm=max(1,Math.hypot(s,f))
+    if(!pointer&&world.time-lastLook>1.4){
+      dragX*=Math.exp(-dt*2.6);dragY*=Math.exp(-dt*2.6)
+    }
+    const chime=world.step(dt,speed*f/norm,1.24*s/norm,auto,dragX,dragY)
+    if(chime)audio.chime(chime)
+    const {player:p,guide:g,canLight,lit,progress}=world.route
+    if(world.time>noticeUntil)$('announcement').classList.remove('show')
+    $('bottom').classList.toggle('lighting',canLight&&!auto)
+    $('bottom').classList.toggle('ritual',lit)
+    if(canLight&&clean&&!auto)hideUI(false)
+    audio.update(dt,world.time,p.distance,p.speed,g.distance,g.speed)
+    soundscape?.({progress,lit})
+    world.draw()
+    stats(real)
+    if(capture){
+      capture=false
+      const name='Vespers-'+land().id+'.png'
+      canvas.toBlob(blob=>{
+        if(!blob)return
+        const link=document.createElement('a')
+        link.href=URL.createObjectURL(blob)
+        link.download=name
+        link.click()
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      },'image/png')
+    }
+    if(!ended&&world.since>4.5){
+      if(auto&&world.index<2)enter(world.index+1,true)
+      else{
+        hideUI(true)
+        overlay('ending')
+      }
+    }
+  }
+  requestAnimationFrame(tick)
+}
 async function start(){
   world=await openWorld(canvas,reduced)
   inputs()
