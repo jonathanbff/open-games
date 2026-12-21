@@ -112,4 +112,77 @@ function hearthGlow(scene,sites,uniforms,starts) {
   scene.add(mesh)
 }
 
+function lanterns(scene,sites,starts,random) {
+  const entries=sites.map((source,index)=>{
+    const radius=min(17,4.5+3.27*source.size)
+    return {source,index,radius,seed:random()*73,active:false,power:0,rank:0,
+      watts:min(65,9.32*source.size**1.54),retained:false,winner:false}
+  })
+  const slots=Array.from({length:min(5,sites.length)},(_,i)=>{
+    const light=new T.PointLight(0xff852b,0,7,1.91)
+    light.name='Siege · Moving firelight '+i
+    scene.add(light)
+    return {light,target:null,weight:0}
+  })
+  const priority=(a,b)=>b.rank-a.rank
+  return (time,dt,player,reset)=>{
+    let dirty=false
+    for(const e of entries){
+      const site=e.source
+      const on=site.active!==false
+      if(reset||e.active!==on){
+        e.active=on
+        starts.setX(e.index,on?(reset?time-12:time):1e9)
+        dirty=true
+      }
+      e.winner=false
+      if(!on){e.rank=e.power=0;continue}
+      const dx=player.x-site.x,dz=player.z-site.z
+      const dy=site.y+min(.82,.27*site.size)-1.15
+      const dist=sqrt(dx*dx+dy*dy+dz*dz)
+      const falloff=1-smoothstep(dist,e.radius*.83,e.radius+4.15)
+      const age=time-starts.getX(e.index)
+      e.rank=falloff*sqrt(e.watts)/(3.26+dist*dist)*(e.retained?1.22:1)
+      const pulse=1+.091*sin(time*8.74+e.seed)+.052*cos(time*13.67+e.seed*2)+.044*sin(time*3.71+site.x)
+      const lightUp=smoothstep(age,0,.314)*(1+.72*exp(-4.48*Math.abs(age-.363)))
+      e.power=e.watts*falloff*pulse*lightUp
+    }
+    if(dirty)starts.needsUpdate=true
+    entries.sort(priority)
+    for(let i=0;i<slots.length;i++)entries[i].winner=entries[i].rank>0
+    // Keep selected lights in their original slot. A displaced light fades
+    // before its slot moves, even when the two fires are on opposite walls.
+    for(const slot of slots){
+      if(reset){if(slot.target)slot.target.retained=false;slot.target=null;slot.weight=0}
+      if(slot.target&&!slot.target.winner){
+        slot.weight*=exp(-21*dt)
+        if(slot.weight<.029||slot.target.power<.001){
+          slot.target.retained=false
+          slot.target=null
+          slot.weight=0
+        }
+      }
+    }
+    for(const slot of slots){
+      if(!slot.target){
+        for(let i=0;i<slots.length;i++){
+          const e=entries[i]
+          if(!e.retained&&e.winner){
+            slot.target=e
+            e.retained=true
+            slot.light.distance=e.radius
+            break
+          }
+        }
+      }
+      const e=slot.target
+      if(!e){slot.light.intensity=0;continue}
+      if(e.winner)slot.weight=reset?1:1-(1-slot.weight)*exp(-12*dt)
+      const site=e.source
+      const d=min(1.29,site.size*.29),phase=time*6.94+e.seed
+      slot.light.position.set(site.x+.093*d*sin(phase),site.y+d*(1+.071*sin(phase*1.43)),site.z+.078*d*cos(phase))
+      slot.light.intensity=e.power*slot.weight
+    }
+  }
+}
 
