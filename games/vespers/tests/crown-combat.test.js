@@ -188,5 +188,22 @@ test('gate, hero upgrades and relics survive a checkpoint, while the gate collid
   assert.notEqual(restored.run.gifts, game.run.gifts)
 })
 
+test('death settles once, and higher difficulty and later cycles strengthen opponents', () => {
+  const { game, p, foe } = duel()
+  game.wound(p, 999, foe)
+  assert.equal(p.action, 'dead')
+  game.wound(p, 999, foe)
+  assert.equal(game.run.downs, 1)
+  runFor(game, 2)
+  assert.equal(game.mode, 'dead')
+  game.newGame(0)
+  const story = game.boss.hp
+  game.newGame(2)
+  const dread = game.boss.hp
+  game.newGame(2, 1)
+  assert.ok(game.boss.hp > dread && dread > story)
+  assert.equal(game.run.downs, 0)
+  assert.equal(game.p.hp, game.p.maxHp)
+})
 
 
