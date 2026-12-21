@@ -143,3 +143,12 @@ test('equal inputs give equal motion at 30, 60 and 120 Hz', () => {
   assert.deepEqual(simulate(60), simulate(120))
 })
 
+test('a ritual stops momentum even if triggered at a run',()=>{
+  const p=new Procession()
+  while(!p.canLight)p.update(1/60,2.74)
+  const at=p.progress
+  assert.ok(p.light())
+  p.update(.25)
+  near(p.progress,at)
+  near(p.player.speed,0)
+})
