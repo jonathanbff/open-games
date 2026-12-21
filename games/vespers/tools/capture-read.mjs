@@ -44,3 +44,11 @@ export function take(id){
   }
   return frames
 }
+export function inspect(frame,heading=0){
+ const {root,q}=frame
+ const orient=new Q().setFromAxisAngle(new V(0,1,0),Math.PI-heading)
+ const v=k=>frame[k].clone().sub(root).applyQuaternion(orient)
+ const e=k=>new Euler().setFromQuaternion(orient.clone().multiply(q[k]).multiply(new Q().setFromAxisAngle(new V(0,1,0),Math.PI)),'YXZ')
+ const shoulder=v('rclavicle'),grip=v('rhand'),shield=v('lhand')
+ return {v,e,grip,shield,shoulder,root}
+}
