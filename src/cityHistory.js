@@ -51,6 +51,9 @@ const sequence = [
   ['apse', 867, '843–867', 'sophia', 'mosaic', 4, null,
     'An image above the altar',
     'After decades of conflict over sacred images, worshippers looked up to see the Virgin and Child against a field of gold.'],
+  ['west-fall', 989, '989', 'sophia', 'collapse', 5, 93.93,
+    'The western arch falls',
+    'An earthquake brought down the western arch and part of the dome. An Armenian architect named Trdat helped rebuild them.'],
 ]
 
 const bibliography = {
