@@ -1,3 +1,4 @@
+import {narration} from './narration.js'
 import vtt from '../notes/audio-guide.vtt?raw'
 const $=id=>document.getElementById(id)
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
@@ -43,9 +44,9 @@ function illustration(t,follow){
 // Play one recording to keep the narrator and architectural transitions locked
 // together across seeking, buffering and tab suspension.
 export function tour(display,model){
- const voice=new Audio(),seek=$('tourSeek'),toggle=$('autoplay'),sub=$('subtitle')
+ const voice=narration('construction.mp3',duration),seek=$('tourSeek'),toggle=$('autoplay'),sub=$('subtitle')
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- let position=0,startCue=null,current=-1,physical=-1,handle=0,enabled=true,showing=false,playing=false
+ let token=0,muted=false,position=0,startCue=null,current=-1,physical=-1,handle=0,enabled=true,showing=false,playing=false
  const timeLabel=()=>{$('tourClock').textContent=clock(position)+' / '+clock(duration)
    seek.value=String(position);seek.setAttribute('aria-valuetext',clock(position))}
  function resetEffects(){
@@ -79,39 +80,46 @@ export function tour(display,model){
    model().illustrate(illustration(position,motion))
  }
  function pause(){
-   playing=false;cancelAnimationFrame(handle);voice.pause()
+   token++;playing=false;cancelAnimationFrame(handle);voice.pause()
    toggle.textContent=position>=duration-.08?'Replay tour':showing?'Resume':'Play tour'
  }
  function go(t,active=true){
    startCue=null
-   if(voice.src)voice.currentTime=t
    sync(t,active)
+   if(playing)start(t)
    if(!playing)toggle.textContent=position>=duration-.08?'Replay tour':'Play tour'
  }
  function tick(){
    if(!playing)return
-   if(!voice.seeking&&voice.readyState>=2)sync(voice.currentTime)
+   sync(voice.position())
+   if(position>=duration-.001){pause();return}
    handle=requestAnimationFrame(tick)
  }
  function play(){
    if(playing){pause();return}
    if(startCue!=null){position=startCue;startCue=null}
    if(position>=duration-.08)position=0
-   if(!voice.src)voice.src=window.dawnFiles?.['construction.mp3']??'./construction.mp3'
-   voice.currentTime=position;sync(position)
-   playing=true;toggle.textContent='Pause'
-   voice.play().catch(err=>{
-     if(err.name==='AbortError')return
+   sync(position)
+   playing=true
+   start(position)
+ }
+ async function start(at){
+   const id=++token
+   cancelAnimationFrame(handle)
+   toggle.textContent='Pause'
+   const ok=await voice.play(at)
+   if(id!==token)return
+   if(!ok){
      pause();sub.hidden=false;sub.textContent='The recording could not play. Use the timeline or chapter text to continue.'
-   })
+     return
+   }
    handle=requestAnimationFrame(tick)
  }
- voice.onended=()=>{sync(duration);pause()}
  toggle.onclick=play
  $('tourVoice').onclick=()=>{
-   voice.muted=!voice.muted
-   $('tourVoice').textContent=voice.muted?'Voice off':'Voice on'
-   $('tourVoice').setAttribute('aria-pressed',!voice.muted)
+   muted=!muted;voice.mute(muted)
+   $('tourVoice').textContent=muted?'Voice off':'Voice on'
+   $('tourVoice').setAttribute('aria-pressed',!muted)
  }
  $('tourCaptions').onclick=()=>{
    enabled=!enabled;$('tourCaptions').setAttribute('aria-pressed',enabled)
