@@ -1,0 +1,12 @@
+# Around the porphyry column
+
+Approach the Forum of Constantine along the Mese. The street passes between two triumphal arches and divides around the central column. Stand just inside the eastern arch, look up at the skyline above the shaft and change eras. The shaft gives the three views a common point of reference.
+
+## The circular forum in 537
+
+The two-storey marble gallery encloses a paved circle 144 metres across. This is a choice within a published range of 140–150 metres. Pelin Yoncacı Arslan reviews the arguments for that range and the evidence for openings in the colonnades in [METU Journal of the Faculty of Architecture, 33.1, pp. 121–145](https://jfa.arch.metu.edu.tr/uploads/docs/sayilar/sayi-33-1/121-145.pdf#page=2). The column stood in a civic space on the imperial processional route. Its position lets you see it long before you pass under the arch.
+
+The reconstruction uses an 8.35-metre platform and a 3.8-metre pedestal. These dimensions come from the account of Carl Vett’s excavations in [Columbia University’s Istanbul Documentation Project](https://mcid.mcah.columbia.edu/istanbul-documentation-project/column-constantine). The study records the ancient pavement about 2.2 metres below the modern road. Here the walking surface stays level while the exposed height of the monument changes. The [seven porphyry drums](https://jfa.arch.metu.edu.tr/uploads/docs/sayilar/sayi-33-1/121-145.pdf#page=4) measure approximately 2.9 metres across and 3.2 metres high apiece in the model. The wreaths and iron hoops are simplified. A small bronze silhouette with a radiate crown evokes the lost image above the Corinthian capital.
+
+The openings on the cross streets, the pedimented passage on the Senate side, the individual bays, the reliefs and the pattern of stone inlays are interpretive. The subsidiary statues suggest the late antique display of sculpture. Their appearance and locations are imagined.
+
