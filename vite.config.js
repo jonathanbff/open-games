@@ -37,7 +37,7 @@ export default defineConfig({
         const bytes=Buffer.concat(chunks)
         if(bytes.readUInt16BE()!==0xffd8){res.writeHead(400).end();return}
         const label=req.headers['x-view']
-        if(!/^(537|1453|today)-(nave|gallery|detail|dome|crossing|floor|choir|entry|screen|arcade)$/.test(label)&&!['three-eras','gallery-compare','entry','nave','dome','apse','gallery','aisle','ramp','south','donors','pavement','sanctuary','icons','service','fabric','clergy','interior','mother','sunlight','lunette',...Array.from({length:8},(_,i)=>'stage'+i)].includes(label)){res.writeHead(400).end();return}
+        if(!/^(537|1453|today)-(west|plaza|square|market|east|north|court|gate|portal|park|vista|arch|nave|gallery|detail|dome|crossing|floor|choir|entry|screen|arcade)$/.test(label)&&!['three-eras','gallery-compare','entry','nave','dome','apse','gallery','aisle','ramp','south','donors','pavement','sanctuary','icons','service','fabric','clergy','interior','mother','sunlight','lunette',...Array.from({length:8},(_,i)=>'stage'+i)].includes(label)){res.writeHead(400).end();return}
         await writeFile('stills/'+label+'.jpg',bytes)
         res.writeHead(204).end()
       })
