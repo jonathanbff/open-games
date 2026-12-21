@@ -132,6 +132,11 @@ export const eras = [
     body: 'Four arches span the piers. Between them, curved triangles of masonry called pendentives form a circular seat for the dome. Half-domes stretch the church east and west, each opening onto smaller curved spaces. These construction stages explain how the parts fit together. The order in which the builders closed individual vaults remains uncertain.',
     sources: ['arch','fabric']
   },
+  {
+    year: '537', title: 'The first dome',
+    body: 'The cathedral opened on 27 December 537, less than six years after the fire. Worshippers approached from a colonnaded courtyard on the west. Inside, colored marbles met gold vaults. The first dome probably rose about six metres less than its successor. Its exact curve remains a matter of debate, so this silhouette shows one possible solution.',
+    sources: ['met','first','fabric']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
