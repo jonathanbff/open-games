@@ -587,29 +587,33 @@ function sleeve(parent,s,guide) {
   binding(arm,s,guide,-.111,.077,.082,.034,shade(.74))
   arm.band(hide,shade(.67),-.209,.061,.064,.034)
   arm.stud(.03*s,-.212,.055,.005)
-  arm.loft(hide,dark,[
-    [-.208,.042,.048],[-.3,.041,.056],[-.362,.039,.053],
-    [-.399,.037,.048],[-.414,.001,.001]
-  ],16)
   arm.loft(hide,shade(.76),[
     [-.206,.062,.068],[-.213,.065,.07],[-.268,.051,.058],[-.281,.05,.059]
   ],16)
   arm.band(iron,shade(.61,plate),-.239,.061,.066,.024)
   arm.band(hide,dark,-.277,.056,.063,.022)
-  arm.loft(hide,shade(.65),[
-    [-.268,.045,.055],[-.322,.05,.064,s*.004,-.003],
-    [-.355,.049,.061,s*.006],[-.386,.04,.051,s*.003],[-.399,.032,.043]
+  arm.finish()
+  // Pivot inside the leather cuff. The padded palm overlaps the cuff as
+  // the hand flexes so the hinge is never exposed between the two pieces.
+  const wrist=bone(arm.joint,0,-.273,0,'Gauntlet')
+  wrist.loft(hide,dark,[
+    [.037,.032,.038],[.009,.044,.05],[-.027,.041,.056],[-.089,.039,.053],
+    [-.126,.037,.048],[-.141,.001,.001]
+  ],16)
+  wrist.loft(hide,shade(.65),[
+    [.01,.045,.055],[-.049,.05,.064,s*.004,-.003],
+    [-.082,.049,.061,s*.006],[-.113,.04,.051,s*.003],[-.126,.032,.043]
   ],16)
   for(let i=0;i<4;i++) {
-    const z=(i-1.6)*.028,y=-.363+.004*i
-    arm.loft(hide,shade(.54),[
+    const z=(i-1.6)*.028,y=-.096+.008*i
+    wrist.loft(hide,shade(.54),[
       [y+.028,.018,.015,.031*s,z],[y,.019,.016,.035*s,z],
       [y-.03,.019,.015,.028*s,z],[y-.046,.012,.014,.012*s,z]
     ],8)
-    arm.stud(.05*s,y+.006,z,.0041,iron,plate)
+    wrist.stud(.05*s,y+.006,z,.0041,iron,plate)
   }
-  arm.loft(hide,white,[[-.307,.014,.015,-.029*s,-.037],[-.346,.027,.022,-.04*s,-.045],[-.372,.014,.012,-.034*s,-.01]],10)
-  return {upper:upper.joint,arm:arm.finish()}
+  wrist.loft(hide,white,[[-.034,.014,.015,-.029*s,-.037],[-.073,.027,.022,-.04*s,-.045],[-.099,.014,.012,-.034*s,-.01]],10)
+  return {upper:upper.joint,arm:arm.joint,wrist:wrist.finish()}
 }
 
 const LEG=.452
