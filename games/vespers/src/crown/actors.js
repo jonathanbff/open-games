@@ -4,7 +4,7 @@ import {footwork,supportHeight} from './actors-feet.js'
 import {breastplate, sleeve, leg, mantle, LEG, TAU} from './actors-rig.js'
 import {blade, shield, face, regalia} from './actors-smith.js'
 
-const {min,max,sin,cos,sqrt,abs,exp,atan2}=Math
+const {min,max,sin,cos,sqrt,abs,exp,atan2,hypot}=Math
 const down=new T.Vector3(0,-1,0)
 const up=new T.Vector3(0,1,0)
 const sat=x=>min(1,max(0,x))
@@ -12,6 +12,8 @@ const mix=(a,b,t)=>a+(b-a)*t
 const ease=(x,a,b)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
 const bell=(x,a,b,c,d)=>ease(x,a,b)*(1-ease(x,c,d))
 const approach=(x,y,k,dt)=>mix(x,y,1-exp(-k*dt))
+const lineIndex={right:0,left:1,high:2,thrust:3}
+const oppositeSide=line=>line==='left'?'right':line==='right'?'left':line
 
 const temp=new T.Vector3(),delta=new T.Vector3(),pole=new T.Vector3()
 const first=new T.Vector3(),last=new T.Vector3(),bind=new T.Vector3()
@@ -57,6 +59,25 @@ function aimArm(arm,body,side,hand,fallen,elbow,pose) {
   solve(arm.upper,arm.arm,end,bind,.32,.353,side*.04)
   hand.copy(origin).add(first).add(last).applyQuaternion(body.quaternion).add(body.position)
   arm.lift=max(0,first.z/.32)
+}
+
+// During the catch and first part of the rebound the shield can still
+// move under the blade. Limit the blade to a tangent of the curved face.
+// Work in the attacker's frame, so the grip and blade length stay fixed.
+function meetBuckler(frame,target,grip,pose,strength){
+  const toward=frame.worldToLocal(target.localToWorld(temp.set(0,0,.20))).sub(grip)
+  const length=toward.length()
+  strength*=ease(length,.31,.47)*(1-ease(length,1,1.13))
+  if(!strength)return
+  const yaw=pose[12],tilt=pose[13],r=min(.999,.382/length)
+  toward.normalize()
+  const blade=delta.set(sin(yaw)*cos(tilt),sin(tilt),-cos(yaw)*cos(tilt))
+  const dot=blade.dot(toward),limit=sqrt(max(0,1-r*r))
+  if(dot<=limit)return
+  const corrected=pole.copy(blade).addScaledVector(toward,-dot).setLength(r).addScaledVector(toward,limit)
+  blade.lerp(corrected,strength)
+  pose[12]=atan2(blade.x,-blade.z)
+  pose[13]=atan2(blade.y,hypot(blade.x,blade.z))
 }
 
 function pointBlade(weapon,pos,yaw,elevation,roll,arm,body,fallen){
