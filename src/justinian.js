@@ -87,6 +87,43 @@ export function justinian(m,rich=true){
     }
     medallion(0,y,.083,.299)
   }
+  function bema(){
+    // Three shallow risers. Keep the floor-level visitor at the western step.
+    for(let i=0;i<3;i++){
+      const d=12.26-.218*i
+      box(0,.06+.12*i,-35+d*.5,15.55-i*.369,.12,d,'stone',ivory)
+      box(0,.086+.12*i,-35+d,15.56-i*.369,.018,.012,'green')
+    }
+    m.obstacle(0,-28.87,15.55,12.26)
+    m.shade(0,0,front,10.4,2.6)
+    // Concentric seats of the clergy, tucked inside the polygonal apse.
+    at(0,0,-35,0,()=>{
+      const sweep=(r1,r2,y1,y2,k,c)=>sheet(54,1,(u,t)=>{
+        const r=r1+(r2-r1)*t,a=(u-.5)*PI
+        return [r*sin(a),y1+(y2-y1)*t,-r*cos(a),u*25,t]
+      },k,c)
+      sweep(0,3.23,base,base,'stone',ivory)
+      for(let j=0;j<7;j++){
+        const r=3.23+.51*j,h=base+.276*j
+        sweep(r,r,h,h+.24,'stone',ivory)
+        sweep(r-.033,r-.033,h+.239,h+.277,j===6?silverwork:'green',j===6?silver:ivory)
+        sweep(r-.033,r+.511,h+.276,h+.276,j===6?silverwork:'stone',j===6?silver:ivory)
+        for(const s of pair)sheet(1,1,(u,t)=>[s*(r+u*.511),base+(h+.276-base)*t,0],'stone',ivory)
+      }
+      sweep(6.72,6.76,2.292,2.953,silverwork,silver)
+      sweep(6.72,6.87,2.927,2.977,gold,gilt)
+      for(let j=-6;j<=6;j++)at(0,0,0,j*PI/13,()=>{
+        const h=j===0?1.85:.705
+        box(0,2.28+h/2,-6.74,1.5,h,.17,silverwork,silver)
+        for(const s of pair)box(s*.738,2.32+h/2,-6.574,.078,h+.137,.22,gold,gilt)
+        if(!j){
+          box(0,3.985,-6.581,1.653,.15,.247,gold,gilt)
+          medallion(0,3.42,-6.616,.37)
+        }
+      })
+      for(let i=-4;i<=4;i++)at(0,0,0,i*PI/9,()=>m.obstacle(0,-3.51,2.51,7.02))
+    })
+  }
 
   bema()
   screen()
