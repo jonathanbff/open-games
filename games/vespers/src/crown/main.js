@@ -127,6 +127,14 @@ function difficulty(siege=false){
   '<p>'+story+'</p>'+difficulties.map((d,i)=>option('level'+i,d,explain[i])).join('')+
   (session&&!siege?'<div class="facts">Starting a new journey replaces the saved checkpoint.</div>':'')+wayback)
 }
+function pause(){
+ if(director){home();return}
+ if(game.mode!=='play'||game.p.hp<=0)return
+ if(!game.siege)game.checkpoint()
+ menu('pause',names[game.zone],'Paused',facts([difficulties[game.run.difficulty],textTime(game.run.time),game.run.kills.length+' defeated',game.run.parries+' parries'])+
+  stack(tag('resume','Resume','primary')+tag('journal','Map &amp; journal')+tag('options','Controls &amp; settings')+
+  tag('restart',game.siege?'Restart siege':'Return to checkpoint')+tag('title','Title screen')))
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
