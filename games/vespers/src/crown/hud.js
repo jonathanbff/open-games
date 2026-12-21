@@ -70,8 +70,8 @@ export function makeHud(stage){
    // king's slow axe should show the same actionable time to parry.
    const left=(.64-a.phase)*a.period
    const incoming=a.action==='attack'&&left>0&&left<.49&&dist<a.reach+1.3
-   const parry=incoming&&left<=.24
-   let html=a.action==='stun'?'Staggered':incoming?(parry?'Parry':'Guard'):a===boss?'':labels[a.kind]
+   const parry=incoming&&left<=.24&&p.guardLine==='auto'&&(g.parryTime>0||g.parryCooldown<=0&&p.action!=='block')
+   let html=a.action==='stun'?'Staggered':incoming&&p.guardLine==='auto'?(parry?'Parry':'Guard'):a===boss?'':labels[a.kind]
    if(a!==boss)html+='<div class="bar"><b style="transform:scaleX('+a.hp/a.maxHp+')"></b></div>'
    if(dist<7||a.alert||a===g.lock)marker(a,a===boss?2.92:a.kind==='hound'?1.93:2.12,(a===g.lock?'locked ':'')+(parry?'warn':''),html)
   }
