@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#17130e">
+<meta name="description" content="Walk through a sunlit courtyard, a flooded crypt and a mountain pass.">
+<title>Vespers · Three Journeys</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./journeys.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="crest" viewBox="0 0 64 74">
+    <path fill="#22150e88" stroke="currentColor" stroke-width="1.6" d="M32 4C25 10 11 11 5 10c0 27 0 44 27 59 27-15 27-32 27-59-6 1-20 0-27-6Z"/>
+    <path fill="none" stroke="currentColor" stroke-width=".85" d="M32 9Q23 15 9 14C9 37 9 49 32 64 55 49 55 37 55 14Q41 15 32 9Z"/>
+    <path fill="currentColor" fill-rule="evenodd" d="M22 19q9 2 20 0l-3 4-3 8 8-3 4-3q-2 9 0 19l-4-3-8-3 3 10 3 4q-10-2-20 0l3-4 3-10-8 3-4 3q2-10 0-19l4 3 8 3-3-8zM32 30l-4 5 4 5 4-5z"/>
+    <path fill="currentColor" d="m32 0 4 5-4 5-4-5zM5 7l3 3-3 4-3-4zm54 0 3 3-3 4-3-4zM32 65l4 4-4 5-4-5z"/>
+  </symbol>
+  <symbol id="flame" viewBox="0 0 24 30">
+   <path d="M12 27c-9-4-9-10-7-14 .5 3 2 4 2 4-1-6 7-8 5-15 5 3 7 10 5 14 2-1 2-2 3-4 2 5 1 11-8 15Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4"/>
+   <path d="M12 26q-6-5 1-11c-1 4 6 5-1 11Z" fill="currentColor"/>
+  </symbol>
+ </defs>
+</svg>
+<main id="world" aria-label="Vespers, a third-person pilgrimage">
+ <canvas id="view" aria-label="W moves forward. Space takes a guided walk. E interacts. Use 1, 2 or 3 to change locations."></canvas>
+ <section id="hud">
+  <header>
+   <div class="identity"><svg class="crest"><use href="#crest"/></svg>
+    <div><h1>Vespers</h1><div id="location">The Sun Court</div></div>
+   </div>
+   <div class="tools">
+    <button id="places" title="Journeys (J)" aria-label="Choose a journey">
+     <svg viewBox="0 0 24 24"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg><span>Journeys</span>
+    </button>
+    <button id="sound" aria-label="Mute sound" title="Mute sound (M)">
+     <svg viewBox="0 0 24 24"><path d="m3 9 4 0 5-4v14l-5-4H3z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+    </button>
+    <button id="pause" aria-label="Pause game" title="Pause (Esc)">
+     <svg viewBox="0 0 24 24"><path style="stroke-width:3" d="M8 5v14m8-14v14"/></svg>
+    </button>
+   </div>
+  </header>
+  <div id="announcement" role="status"></div>
+  <div id="bottom">
+   <div id="controls">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+    <span><kbd>Shift</kbd> Hasten</span>
+    <span><svg viewBox="0 0 22 26"><rect x="4" y="1.5" width="14" height="23" rx="7"/><path d="M11 5v5"/></svg>Drag to look</span>
+    <button id="walkHint"><kbd>Space</kbd> Guided walk</button>
+   </div>
+   <button id="follow" aria-label="Toggle auto-walk">Guided walk</button>
+   <button id="light"><kbd>E</kbd> <span id="action"></span></button>
+  </div>
+  <div id="pad" aria-label="Movement joystick"><i></i></div>
+ </section>
+ <output id="perf" hidden></output>
+ <section id="pauseScreen" role="dialog" aria-modal="true" aria-label="Game paused" hidden>
+  <div class="panel">
+   <svg class="crest"><use href="#crest"/></svg>
+   <h2>Vespers</h2>
+   <div class="rule"><i></i></div>
+   <p><span id="objective"></span><br>Choose a guided walk to visit all three sites.</p>
+   <div class="keys"><span>Walk <b>W A S D</b></span><span>Hasten <b>Shift</b></span><span>Guided walk <b>Space</b></span><span>Interact <b>E</b></span><span>Look <b>Drag</b></span><span>Hide interface <b>H</b></span><span>Save photo <b>C</b></span><span>Sound <b>M</b></span></div>
+   <div class="mobileHelp">Use the left joystick to walk. Drag to look around.</div>
+   <button id="resume" class="primary">Resume</button>
+   <button id="quality">Graphics · Auto</button>
+   <button id="restart">Restart this walk</button>
+  </div>
+ </section>
+ <section id="ending" hidden>
+  <div>
+   <div class="eyebrow"><span id="endPlace"></span></div>
+   <h2><span id="result"></span></h2>
+   <div class="rule"><i></i></div>
+   <button id="next" class="primary">Next journey</button>
+   <button id="replay">Walk again</button>
+   <button id="endGallery">All journeys</button>
+  </div>
+ </section>
+ <section id="gallery" hidden role="dialog" aria-modal="true" aria-label="Choose a journey">
+  <div class="atlas">
+   <div class="eyebrow">Vespers</div>
+   <h2>Journeys</h2>
+   <div class="rule"><i></i></div>
+   <div class="cards">
+    <button id="place0"><span><small>I &nbsp; · &nbsp; Morning</small>The Sun Court</span></button>
+    <button id="place1"><span><small>II &nbsp; · &nbsp; The depths</small>The Drowned Crypt</span></button>
+    <button id="place2"><span><small>III &nbsp; · &nbsp; Dusk</small>Winterwatch</span></button>
+   </div>
+   <div class="menuActions"><button id="tour" class="primary">Walk all three</button><button id="back">Return</button></div>
+  </div>
+ </section>
+ <section id="loading">
+   <svg class="crest"><use href="#crest"/></svg><h2>Vespers</h2>
+   <div class="rule"><i></i></div>
+   <div id="loadText" class="eyebrow">Entering the garden</div>
+ </section>
+</main>
+<script type="module" src="./src/lands/main.js"></script>
+</body>
+</html>
