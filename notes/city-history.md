@@ -106,3 +106,11 @@ The cistern takes its name from a public building that stood above it. Twelve ro
 
 [The Byzantine Legacy · Basilica Cistern, sections and column details](https://www.thebyzantinelegacy.com/basilica-cistern)
 
+## 13 · 27 December 537 · Light under the first dome
+
+In December 537, Justinian’s cathedral opened. Light through a ring of windows made the great dome seem to float above the nave.
+
+On 27 December 537, visitors entered a church of coloured marble and gold. Procopius compared the dome to something suspended from heaven. Its original curve is lost, and the great portraits in mosaic came centuries later.
+
+[Procopius · Buildings I.1, especially §§29–30, 41–49 and 64–65](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/1A%2A.html) · [Smarthistory · Hagia Sophia, its carved capitals and early decoration](https://smarthistory.org/hagia-sophia-istanbul/) · [History of Istanbul · The dedication, collapse and reopening (Turkish)](https://istanbultarihi.ist/assets/uploads/pdf/istanbul-kronolojisi-372.pdf#page=4)
+
