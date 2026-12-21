@@ -11,6 +11,16 @@ export function streetside(index){
   const cast=[]
   if(index.year!==1453)return cast
   const random=rng(23501)
+  const pathClear=(x,z)=>{
+    if(!index.dry(x,z)||points.some(([,X,,Z])=>hypot(x-X,z-Z)<1.64))return false
+    if(trails.some(t=>t.dist(x,z)<1.08))return false
+    for(const [i,j] of [[0,0],[.192,0],[-.192,0],[0,.192],[0,-.192]]){
+      const p={x:x+i,z:z+j}
+      if(index(p.x,p.z).some(b=>occupied(p,b)))return false
+    }
+    return !cast.some(b=>Math.abs(x-b.x)<b.length+1.12&&Math.abs(z-b.z)<b.length+1.12&&
+      (b.line?b.line.dist(x,z)<1.1:(b.x-x)**2+(b.z-z)**2<1.1))
+  }
   // Arrivals at the closed porticoes. A narrow centreline is always free.
   station(-2.3,107.5,2.48,0)
   station(-1.45,106.72,-.95,1)
