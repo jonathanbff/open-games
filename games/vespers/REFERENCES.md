@@ -22,7 +22,7 @@ The middle column describes the original action. The last column describes how t
 | `77_09` | Ducking to avoid a flying object | Duck |
 | `83_01` | Large step to the right | Sidestep |
 | `76_11` | Quick backward steps | Backstep |
-| `144_22` | Left-handed reach | Reach |
+| `144_22` | Left-handed reach | Interactions and a mirrored reach fitted to a thrust |
 | `13_09` | Drinking soda | Drinking from a flask |
 | `90_18` | Fall after a rug pull | Fall |
 
@@ -41,3 +41,7 @@ Review one uninterrupted exchange at normal speed, then step through it from the
 | [Half Sword Games · Half Sword](https://store.steampowered.com/app/2397300) | The team describes physics-based weapon control informed by historical fencing practitioners. The page includes graphic violence. | Compare a missed swing with a blocked swing. On contact, check that the blade changes course where the weapons meet and that the hands stay on their grips. |
 
 For a final pass, use the courtyard lighting and a steady camera. The belt should remain legible against the vest, and the difference between a guard, a hit and a miss should read with all impact effects switched off.
+
+## Combat design
+
+The [Deep Silver combat overview](https://www.deepsilver.com/games/kingdom-come-deliverance-ii/news/weapons-and-combat-mechanics-in-kingdom-come-deliverance-2) and [GameSpot’s account of the combat](https://www.gamespot.com/reviews/kingdom-come-deliverance-2-review-whats-old-is-new-again/1900-6418333/) informed the optional four directions, timed defense and counter from the opposite line. The Ashen Crown uses its own timing, poses, stamina costs and three-cut Quick controls.
