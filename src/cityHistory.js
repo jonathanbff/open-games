@@ -33,6 +33,9 @@ const sequence = [
   ['nika', 532, 'January 532', 'hippodrome', 'fire', 0, 12.49,
     'The Nika uprising',
     'In January 532, rival racing factions joined forces in the Hippodrome. As the uprising spread, the second Hagia Sophia burned.'],
+  ['piers', 533, '532–537', 'sophia', 'construction', 1, 23.96,
+    'Four piers for a dome',
+    'Justinian’s builders raised four immense piers. Between the arches, curved triangles of brick turned a square into a circle.'],
 ]
 
 const bibliography = {
