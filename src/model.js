@@ -73,6 +73,9 @@ export class Model {
   cyl(x,y,z,r,h,k,c,rt=r,n=24,open=false){
     this.put(new T.CylinderGeometry(rt,r,h,n,1,open),k,c,x,y,z)
   }
+  sphere(x,y,z,w,h,d,k,c,n=12,rot){
+    this.put(new T.SphereGeometry(1,n,Math.ceil(n*.72)),k,c,x,y,z,rot?new T.Quaternion().setFromEuler(new T.Euler(...rot)):null,v(w,h,d))
+  }
   ring(x,y,z,r,t,k,c,n=40,vertical=false){
     this.put(new T.TorusGeometry(r,t,6,n),k,c,x,y,z,vertical?null:new T.Quaternion().setFromAxisAngle(v(1,0,0),PI/2))
   }
