@@ -575,13 +575,22 @@ function mantle(parent,kind) {
     }
     normal.needsUpdate=true
   }
-  let drag=0,dragSpeed=0
+  let drag=0,dragSpeed=0,hang=0,bend=0,sway=0,trail=0,heelL=0,heelR=0
   const initialPhase=guide?.7:2.3
   const rotation=new T.Matrix4()
   return function update(dt,time,phase,walk,run,turn,left,right,arms,bow,twist,falling,strafe) {
     const wind=sin(time*.89+initialPhase), gust=sin(time*1.43+.7)
-    const target=.043*wind + .03*gust-.23*Math.tanh(turn*.75)-.24*twist+.24*strafe
-    dragSpeed+=(34*(target-drag)-9*dragSpeed)*dt
+    // Heavy cloth follows changes of guard and momentum after the hips.
+    // A greave can push a fold out quickly, but the fold falls back slower.
+    const follow=1-Math.exp(-10*dt)
+    hang+=(walk-hang)*follow
+    trail+=(run-trail)*follow
+    bend+=(bow-bend)*follow
+    sway+=(twist-sway)*follow
+    heelL+=(left-heelL)*(1-Math.exp(-(left>heelL?29:11)*dt))
+    heelR+=(right-heelR)*(1-Math.exp(-(right>heelR?29:11)*dt))
+    const target=.032*wind+.021*gust-.137*Math.tanh(turn*.58)-.18*sway+.16*strafe
+    dragSpeed+=(30*(target-drag)-10*dragSpeed)*dt
     drag+=dragSpeed*dt
     const wave=phase-.76
     const liftL=arms[0].lift, liftR=arms[1].lift
@@ -593,15 +602,15 @@ function mantle(parent,kind) {
       const flap=sin(t*9.1-time*3.25+u*4.4+.6*ripple)*(1-falling)
       const lift=sin(phase*2-5*t+u*3)
       const swing=sin(wave-t*2.9)
-      const draft=(.016+.024*walk+.018*run)*flap
+      const draft=(.012+.016*hang+.013*trail)*flap
       const fall=t*q
-      const push=max(left*sat(.72-u*1.55),right*sat(.72+u*1.55))
+      const push=max(heelL*sat(.72-u*1.55),heelR*sat(.72+u*1.55))
       const loose=.012*wind*sin(pleat+t*3)
       const elbow=(u>0?liftR:liftL)*smooth((e-.29)*1.5)*min(.35,1.19*t)*smooth((.71-t)*3.8)
-      let X=x+q*(drag+.027*flap+.06*swing*walk-.15*twist)+t*loose
-      let Y=y+q*(.021*flap+.04*walk+.066*run+.02*lift*walk+.14*abs(drag)-.048*bow+.06*abs(twist))
-      let Z=z+q*(draft+.072*walk+.14*run+loose-.179*bow)+fall*(.027*gust+.033*lift*walk)
-                      +q*push*.674*(1-.82*e)+elbow+.11*q*abs(twist)
+      let X=x+q*(drag+.019*flap+.033*swing*hang-.124*sway)+t*loose
+      let Y=y+q*(.016*flap+.032*hang+.055*trail+.012*lift*hang+.11*abs(drag)-.047*bend+.052*abs(sway))
+      let Z=z+q*(draft+.062*hang+.12*trail+loose-.179*bend)+fall*(.022*gust+.019*lift*hang)
+                      +q*push*.56*(1-.82*e)+elbow+.097*q*abs(sway)
       // Push the cloth out along the floor normal during crouches and falls.
       const floorY=parent.position.y+X*m[1]+Y*m[5]+Z*m[9]
       if(floorY<.017) {
