@@ -46,6 +46,13 @@ function sync(write=false){
   }
   if(stale.length)throw Error('Regenerate the following with npm run team -- sync\n'+stale.join('\n'))
 }
+export function runJob(input,spawn=spawnSync){
+  const result=spawn('codex',['exec','-C',root,'--sandbox','workspace-write','-'],{
+    cwd:root,input,stdio:['pipe','inherit','inherit'],shell:false
+  })
+  if(result.error)throw result.error
+  if(result.status!==0)throw Error('Codex did not finish successfully ('+(result.signal||result.status)+').')
+}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   try{main(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
 }
