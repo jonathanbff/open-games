@@ -102,5 +102,32 @@ test('signed strafe is local right and the return trip is bounded', () => {
   assert.equal(p.canLight, false)
 })
 
+test('both bends are tangent, reversible and clear of the guide across the lane', () => {
+  for (const side of [-1, 0, 1]) {
+    const p = new Procession()
+    let distance = 0, bends = 0
+    for (const direction of [1, -1]) {
+      for (let i = 0; i < 3500; i++) {
+        const previous = p.heading
+        p.update(1 / 120, 3 * direction, 1.7 * side)
+        if (p.canLight) p.light()
+        assert.ok(Math.abs(p.heading - previous) < .028)
+        if (p.heading !== previous) bends++
+        if ((p.progress > 25 && p.progress < 31) || (p.progress > 48 && p.progress < 54)) {
+          near(p.player.speed, 3, .001)
+          assert.ok(p.guide.speed < 4.2)
+        }
+        assert.ok(p.heading <= 0 && p.heading >= -Math.PI / 2)
+        assert.ok(p.player.distance >= distance)
+        distance = p.player.distance
+        assert.ok(separation(p) > 1.1)
+        assert.ok(Math.abs(p.player.turnRate) <= 5.41)
+        assert.ok(Number.isFinite(p.guide.turnRate))
+      }
+      near(p.progress, direction === 1 ? p.length : -1)
+    }
+    assert.ok(bends > 300)
+  }
+})
 
 
