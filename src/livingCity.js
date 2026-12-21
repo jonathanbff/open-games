@@ -300,6 +300,31 @@ function boat(U){
  return mesh
 }
 
+function wake(U){
+ const g=new T.PlaneGeometry(16,26).rotateX(-PI/2).translate(0,0,-6)
+ const mesh=new T.Mesh(g,new T.ShaderMaterial({
+   uniforms:U,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-1,
+   vertexShader:`varying vec2 p;void main(){
+     p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+   fragmentShader:`
+   uniform float time,daylight;
+   varying vec2 p;
+   void main(){
+     float crest=sin(p.y*5.+sin(p.x*7.)+time*3.);
+     float wave=sin(p.x*17.-p.y*8.-time*5.+crest);
+     float dist=4.5-p.y,along=smoothstep(.0,1.,dist)*(1.-smoothstep(6.,23.,dist));
+     float side=abs(p.x)-.3*dist+.13*wave;
+     float ridge=exp(-4.*abs(side))+.45*exp(-5.*abs(side+.83));
+     float wash=along*(ridge+.15*exp(-.7*abs(p.x)))*(.44+.18*crest+.17*wave);
+     float contact=max(0.,1.-dot(p*vec2(.41,.154),p*vec2(.41,.154)));
+     gl_FragColor=vec4(mix(vec3(.012,.027,.029),vec3(.69,.79,.8)*max(.36,daylight),smoothstep(.0,.46,wash)),
+                       .69*max(wash,contact*contact));
+   }`
+ }))
+ mesh.name='Bow waves'
+ return mesh
+}
 
 // Separate lanes avoid the surviving breakwater, shoal, and anchored craft.
 // Both are in open water, beyond the walkable mesh and its collision index.
