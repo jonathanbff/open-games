@@ -225,12 +225,24 @@ export class Acoustics{
   catchFlame(){
     if(this.started)this.play(this.grit,this.stepGain,.23,.72)
   }
+  resetInterrupt(){
+    if(!this.interrupted)return
+    const now=this.ctx.currentTime
+    for(const [node,level] of this.interrupted){
+      node.gain.cancelScheduledValues(now)
+      node.gain.setValueAtTime(level,now)
+    }
+    this.interrupted=null
+  }
   interrupt(){
     if(!this.started||this.historical)return
+    this.resetInterrupt()
+    this.interrupted=new Map()
     this.play(this.report,this.outside,.7)
     const now=this.ctx.currentTime
     for(const node of [...this.singers,this.city,...this.whispers]){
       const volume=node.gain.value
+      this.interrupted.set(node,volume)
       node.gain.setTargetAtTime(0,now+.11,.034)
       node.gain.setTargetAtTime(volume,now+7.6,1.7)
     }
