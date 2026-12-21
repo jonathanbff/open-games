@@ -302,3 +302,19 @@ function executioner(b) {
   return 1.46
 }
 
+export function blade(parent,kind) {
+  const b=bone(parent,0,0,0,kind==='king'?'Sovereign axe':kind==='hound'?'Fang':'Longsword')
+  scabbardGrip(b,kind==='king')
+  const length=kind==='king'?executioner(b):sword(b,kind)
+  const joint=b.finish()
+  const mesh=joint.children[0]
+  // Weapon-only emissive premonition, independent of the shared harness shader.
+  mesh.material=mesh.material.clone()
+  mesh.material.emissive.setHex(kind==='hero'?0xffc278:0xff3b08)
+  mesh.material.emissiveIntensity=0
+  const socket=new T.Object3D()
+  socket.name='Blade tip'
+  socket.position.set(kind==='hound'?.118:0,length,0)
+  joint.add(socket)
+  return {joint,length,socket,material:mesh.material}
+}
