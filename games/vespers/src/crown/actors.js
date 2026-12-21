@@ -183,7 +183,7 @@ function votive(parent) {
 // are blended before solving the elbows so grips stay attached to weapons.
 // Unlike filtering the whole animation this adds no lag at sword contact.
 function transitionPose(){
-  const previous=new Float64Array(20), velocity=previous.slice()
+  const previous=new Float64Array(26), velocity=previous.slice()
   const offset=previous.slice(), carry=previous.slice()
   let age=1,duration=0,prior='',index=-1
   return (dt,state,p,changed,body,head,r,l,v)=>{
@@ -194,10 +194,13 @@ function transitionPose(){
     const switched=prior!==(state.action||'idle')||state.action==='attack'&&(index!==state.combo||p<.001&&age>.3)
     const start=!prior||changed||dt<=0
     if(start||switched){
-      age=0;duration=start?0:prior==='attack'&&state.action==='idle'?.254:
+      age=0;duration=start?0:prior==='attack'&&state.action==='idle'?.322:
+        prior==='attack'&&state.action==='attack'?.236:
+        prior==='block'&&state.action==='idle'?.197:
         state.kind==='king'&&state.action==='attack'?.245:
         state.kind==='king'&&state.action==='stun'?.216:
-        state.action==='block'?.108:state.action==='dead'?.21:
+        state.action==='block'?(prior==='attack'?.243:.148):state.action==='dead'?.21:
+        state.action==='attack'?.223:
         state.action==='hit'||state.action==='stun'?.145:.128
       if(!start)for(let i=0;i<q.length;i++){
         offset[i]=previous[i]-q[i]
