@@ -89,6 +89,30 @@ function walls(m,year){
    })
  }
 }
+// Surviving stretches of portico include reused shafts and missing bays.
+// Keep the existing collision and road footprint independent of ornament.
+function porchDetails(m,X,Z,side,w,i,covered){
+  const green=i%7===2,trim=green?0xb0b08b:ivory
+  m.skin(X,0,Z,[[.53,.171],[.598,.219],[.53,.276],[.521,.482],[.54,.551],[.499,.633],[.426,.663],[.385,.71]],'ashlar',trim,10)
+  m.skin(X,0,Z,[[.307,4.148],[.36,4.186],[.369,4.247],[.335,4.281],[.345,4.322]],'stone',ivory,9)
+  // Striated baskets under the impost, with a hollow between each leaf.
+  m.surface(24,2,(u,v,j)=>{
+    const r=.374+.201*v+.028*(j%2)
+    return [X+r*cos(u*2*PI),4.285+v*.46,Z+r*sin(u*2*PI)]
+  },'ashlar',trim)
+  if(!covered)return
+  const p=Z-side*.478
+  if(i%3===1){
+    for(const edge of [-1,1]){
+      m.rod([X+w*.5,4.905,p],[X+w*.5+edge*.392,5.19,p],.06,'masonry',stone,4)
+      m.rod([X+w*.5,5.51,p],[X+w*.5+edge*.392,5.19,p],.06,'masonry',stone,4)
+    }
+  }
+  // A framing member underneath each side of the clay tile canopy.
+  for(const x of [X+w*.318,X+w*.679]){
+    m.box(x,5.772,side*9.4,.125,.157,4.41,'timber',oakTone,[side*-.169,0,0])
+  }
+}
 function avenue(m,year){
  const now=year===2026,early=year===537
  const line=segments[0],middle=Math.hypot(493-line.x,576-line.z)
@@ -117,11 +141,14 @@ function avenue(m,year){
            if(early||cos((t-start)*.047+7*s)>.18){
              const X=-w/2,Z=s*7.68
              m.cyl(X,.34,Z,.564,.593,'ashlar',stone,.517,9)
-             m.cyl(X,2.483,Z,.373,3.81,'stone',s===1?ivory:0xdbdbc9,.305,10)
+             const i=Math.round((t-start)/5),covered=early||cos((t-start)*.047+7*s)>.43
+             const stoneType=!early&&i%7===2?'green':!early&&i%13===5?'purple':'stone'
+             m.cyl(X,2.483,Z,.373,3.81,stoneType,s===1?ivory:0xdbdbc9,.305,10)
+             if(!early)porchDetails(m,X,Z,s,w,i,covered)
              m.obstacle(X,Z,1.02,1.02)
              m.cyl(X,4.529,Z,.342,.46,'ashlar',ivory,.568,9)
              m.box(X,4.854,Z,1.22,.25,1.06,'ashlar',ivory)
-             if(early||cos((t-start)*.047+7*s)>.43){
+             if(covered){
                m.box(0,5.24,Z,w+.11,.576,.76,'ashlar',stone)
                m.box(0,5.93,s*9.4,w+.009,.21,4.6,'shingles',tile,[s*-.169,0,0])
                m.box(0,6.04,s*11.23,w+.024,.43,.23,'timber',oakTone)
@@ -131,7 +158,6 @@ function avenue(m,year){
                // fascia, marble bands, and occasional suspended lamps.
                m.box(0,5.27,s*7.248,w+.009,.16,.068,'roman',red)
                m.box(0,5.49,s*7.274,w+.01,.128,.23,'ashlar',ivory)
-               const i=Math.round((t-start)/5)
                if(i%5===2){
                  const dz=s*7.27
                  m.cyl(0,4.56,dz,.022,.97,'iron',metal,.022,4)
