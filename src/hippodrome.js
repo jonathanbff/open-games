@@ -458,6 +458,69 @@ export function hippodrome(m,year){
       rod([0,1.17,-1.433],[.25,.773,-1.65],.173,metal,tint,7,.048)
     })
   }
+  function startingGates(){
+    at(-202,0,0,PI/2,()=>{
+      for(let j=-7;j<=7;j++){
+        const x=8*j
+        const passage=j===0||Math.abs(j)===2
+        if(late&&!passage&&Math.abs(j)%3===1){
+          box(x,1.69,0,6.57,3.38,11.77,wall,pale)
+          stop(x,0,6.57,11.77)
+          continue
+        }
+        const y=late?4.02:5.54,h=y+4.16
+        vault(x,y,0,6,h-y,12.1,true)
+        for(const s of both){
+          box(x+s*3.5,h*.5,0,.998,h,12.1,wall,warm)
+          stop(x+s*3.5,0,1.08,12.41)
+          for(const f of both){
+            box(x+s*3.504,y-.11,6*f,1.014,.41,.587,stone,iv)
+            box(x+s*3.5,.6,6*f,1.019,1.2,.52,cut,iv)
+          }
+        }
+        box(x,h+.127,0,8,.39,12.47,cut,cream)
+        box(x,h+.431,0,8,.232,12.77,stone,iv)
+        if(!passage){
+          box(x,y*.57,0,6,y*1.14,.28,late?rock:'timber',late?grey:oak)
+          stop(x,0,6,.32)
+          if(!late){
+            for(let i=-5;i<=5;i++)box(x+i*.54,y*.6,.17,.118,y*1.2,.136,'iron',bronze)
+            for(const a of [1.31,3.28,5.27])box(x,a,.25,6,.137,.123,'iron',black)
+          }
+        }
+        if(early){
+          box(x,h+1.23,5.69,8,1.35,.89,stone,iv)
+          for(let k=-2;k<=2;k++)box(x+1.5*k,h+1.22,6.15,1.087,.748,.052,'purple',white)
+          if(Math.abs(j)>1){
+            for(const c of both){
+              pillar(x+c*2,h+.54,4,5.1,.347,stone,8)
+              box(x+c*2,h+2.95,-4,.81,5,.81,wall,pale)
+              box(x,h+6.61,c*2.8,8.01,.25,5.89,tile,clay,[.276*c,0,0])
+            }
+            box(x,h+5.68,4,8,.46,.99,stone,iv)
+          }
+        }
+      }
+      for(const s of both){
+        const x=s*62.13
+        box(x,6,-1.96,4.35,12,16.23,wall,cream);stop(x,-1.96,4.35,16.23)
+        if(early){
+          box(x,14.95,.063,4.34,5.94,12,cut,cream)
+          box(x,14.75,6.079,2.47,3.95,.2,'pane',black)
+          canopy(x,18.46,0,5.386,13.48,2.33)
+        }
+      }
+      if(early){
+        box(0,10.683,2.765,19.76,1.487,6.98,stone,iv)
+        for(const s of both)for(let j=0;j<3;j++)pillar(s*(4.18+j*2.425),11.42,3.95,6.41,.441,'purple',9)
+        box(0,14.411,-4.44,19.65,8.44,1.7,wall,cream)
+        box(0,14.162,-3.508,7,6.131,.22,'timber',black)
+        vault(0,15.17,3.756,7.5,4.57,1.15,true,cut)
+        canopy(0,19.942,.02,23.853,14.18,3.7)
+        at(0,11.426,3.94,0,quadriga)
+      }
+    })
+  }
 
 
   track()
