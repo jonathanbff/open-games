@@ -54,6 +54,28 @@ export function streets(m,year){
     }
   }
 
+  function market(x,z){
+    at(x,0,z,0,()=>{
+      const h=between(.71,.88),produce=pick([0xb54e24,0xc99332,0x778844,0xbf7c37])
+      for(const s of leftRight)box(.929*s,h*.5,0,.118,h,.637,'timber',walnut)
+      box(0,h,0,2.191,.099,.845,'timber',timber)
+      // A hanging cloth conceals part of the frame, with a contrasting hem.
+      const dye=pick(fabrics)
+      for(const [a,b,c] of [[0,.05,chalk],[.05,.9,dye],[.9,1,dye]]){
+        face(14,1,(u,t)=>{
+          const v=a+(b-a)*t
+          return [1.545*(u-.5),h-.57*(1-v)+.04*sin(7*u),.441+.026*sin(u*TAU*6)*(1-v)]
+        },'linen',c)
+      }
+      for(let j=-1;j<=1;j++)at(j*.684,h+.053,0,0,()=>{
+        box(0,.084,0,.64,.168,.65,'timber',pick([0x966b45,0x765639]))
+        box(0,.168,0,.56,.014,.566,'plain',0x473c29)
+        const c=j===1?0xa14a2d:j===-1?0x898448:produce
+        for(let i=0;i<9;i++)m.sphere((i%3-1)*.164,.207+random()*.036,(Math.floor(i/3)-1)*.16,.105,.099,.111,'plain',c,4)
+      })
+      block(0,0,2.2,.87);shade(0,0,1.79,.76)
+    })
+  }
 
 
 
