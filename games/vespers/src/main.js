@@ -74,6 +74,13 @@ function updateProgress(){
   for (const [i,node] of Array.from($('progress').children).entries())node.classList.toggle('lit',i<route.litCount)
   $('progress').setAttribute('aria-label',route.litCount+' of 3 vigils lit')
 }
+function setAuto(v){
+  auto=v
+  $('follow').textContent=auto?'Stop following':'Follow the cantor'
+  $('follow').setAttribute('aria-label',$('follow').textContent)
+  $('follow').setAttribute('aria-pressed',String(v))
+  $('bottom').classList.toggle('following',v)
+}
 function hideUI(v) {
   clean=v
   $('hud').classList.toggle('clean',v)
