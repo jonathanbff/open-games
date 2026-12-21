@@ -133,4 +133,44 @@ export class Procession {
     return true
   }
 
+  // Inputs are signed metres per second. Substeps keep turns and acceleration
+  // independent of display refresh rate, also during a long frame.
+  update(dt, forward = 0, strafe = 0) {
+    if (!Number.isFinite(dt) || dt <= 0) return
+    const steps = Math.ceil(dt * 120)
+    const h = dt / steps
+    const station = stations[this.litCount] ?? stations[2]
+    const stop = station.s + station.lead
+    for (let i = 0; i < steps; i++) {
+      const s = this.progress
+      this._forward = velocity(h, this._forward, forward, s + 1, station.s - s)
+      this.progress = clamp(advance(s, this._offset, this._forward * h), -1, station.s)
+      // Protect the standing guide's space even with left strafe held down.
+      const left = -lane * (1 - ease(length - 4, length - 1.2, this.progress))
+      this._strafe = velocity(h, this._strafe, strafe, this._offset - left, lane - this._offset)
+      this._offset = clamp(this._offset + this._strafe * h, left, lane)
+      this.heading = move(this.player, h, this.progress, this._offset)
+
+      // The guide follows a damped target, maintaining a minimum separation
+      // along the route until the two knights stand abreast at the final stop.
+      const gap = stop - this.progress - 3.2
+      const brake = 3.2 - station.lead
+      const goal = stop - (Math.abs(gap) < brake
+        ? (gap + brake) ** 2 / (4 * brake)
+        : Math.max(0, gap))
+      const limit = Math.max(1.6, Math.abs(this._forward) * 1.28)
+      const targetSpeed = clamp((goal - this._lead) * 5.5, -limit, limit)
+      this._guideSpeed += (targetSpeed - this._guideSpeed) * (1 - Math.exp(-17 * h))
+      const next = advance(this._lead, guideLane(this._lead), h * this._guideSpeed)
+      const sideGap = Math.abs(this._offset - guideLane(this._lead))
+      const clearance = 1.55 * (1 - ease(.36, 1.2, sideGap))
+      this._lead = clamp(next, Math.min(stop, this.progress + clearance), stop)
+      if (Math.abs(goal - this._lead) < .00001 && Math.abs(this._guideSpeed) < .0001) {
+        this._lead = goal
+        this._guideSpeed = 0
+      }
+      const waiting = Math.abs(this._lead - stop) < .036
+      move(this.guide, h, this._lead, guideLane(this._lead), waiting ? station : null)
+    }
+  }
 }
