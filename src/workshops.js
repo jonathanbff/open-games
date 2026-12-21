@@ -250,6 +250,78 @@ function flank(m,width,h,ground,level,storeys,paint,mat,tone,extra){
   }
 }
 
+// The seed uses the position of the individual plot so changing one
+// shop's furnishing never shifts the occupants of another lane.
+export function workshop(m,{w,d,main,endL,endR,shop,paint,h,ground,level,storeys}){
+  const p=m.point(0,0,0),seed=(Math.round(p.x*91)*6221+Math.round(p.z*107)*2017)>>>0
+  const rnd=rng(seed),choose=a=>a[Math.floor(rnd()*a.length)]
+  const street=Math.abs(p.z-155)<1.2,rich=main&&(street||rnd()>.25)
+  const style=Math.floor(rnd()*6),type=street?Math.abs(Math.floor(p.x/10))%3:seed%3
+  const dye=choose(fabric),wood=choose(timber),tint=choose(plaster)
+  const wall=style===4?'roman':style===3?'plaster':'masonry'
+  const tone=choose([0xbf9f78,0xddc5a3,0xb19982,0xd1b694,0xaa967e])
+  const door=shop?-w*.279:(rnd()-.5)*.71,D=shop?1.564:1.255,H=2.23+rnd()*.16
+  const openings=[{x:door,width:D,top:H,bottom:0,depth:.26}]
+  const X=.157*w,W=Math.min(.446*w,4.69)
+  const open=shop&&(street||rnd()<.798)
+  if(open){
+    openings.push({x:X,width:W,top:2.6,bottom:.83,depth:.796})
+    counter(m,X,W,type,dye,rich)
+  }else{
+    for(const s of shop?[1]:sides){
+      const x=shop?X:w*.296*s,y=1.782,b=shop?1.506:.905
+      openings.push({x,width:b,top:y+.525,bottom:y-.525,depth:.158})
+      m.panel(x,y,-.146,b,1.05,'timber',paint)
+      for(const t of sides)m.panel(x,y+t*.356,-.112,b,.073,'timber',beam)
+      m.panel(x,y,-.099,.058,1.042,'iron',iron)
+      m.panel(x,y+.612,.046,b+.43,.177,'ashlar',bone)
+      m.box(x,y-.581,.03,b+.32,.116,.277,'ashlar',bone)
+      if(!shop&&s===-1&&rich)shutter(m,x,y,b,1.054,paint,.428)
+    }
+  }
+  facade(m,w,0,ground,openings.sort((a,b)=>a.x-b.x),wall,tone)
+  entrance(m,door,H,D,wood,rich||style===4)
+  for(const s of sides){
+    const x=s*(w/2-.102),width=Math.abs(x-door)-D*.5-.155
+    m.panel(x-s*(width/2-.102),.236,.029,width+.203,.472,'masonry',0x977e68)
+    m.panel(x,h*.5,.042,.205,h,style>2?'ashlar':'timber',style>2?bone:beam)
+  }
+  if(style!==4){
+    for(let j=0;j<2;j++)m.panel(0,3.05+.115*j,.026,w-.31,.082,'roman',brick)
+  }
+  for(let j=1;j<storeys;j++){
+    const y=ground+(j-1)*level
+    chamber(m,w,level,y,tint,paint,rich,style,rnd)
+    m.box(0,y,.012,w+.117,.161,.266,'timber',wood)
+  }
+  m.at(0,0,-d,PI,()=>flank(m,w,h,ground,level,storeys,paint,wall,tone,true))
+  for(const s of sides)m.at(s*w/2,0,-d/2,s*PI/2,()=>{
+    if(s<0?endL:endR)flank(m,d,h,ground,level,storeys,paint,wall,tone,main)
+    else m.panel(0,h/2,0,d,h,'masonry',tone)
+  })
+  const gallery=storeys>1&&(style===0||style===4||street&&type===2)
+  if(gallery)loggia(m,Math.min(w-.962,5.77),ground,level,rich,dye)
+  if(open&&(!gallery||street))shelter(m,X,Math.min(.608*w,W+1.625),3.124,1.637+rnd()*.904,dye,rich)
+  if(rich){
+    const n=Math.ceil(w/.674)
+    for(let i=0;i<n;i++){
+      const x=w*((i+.5)/n-.5)
+      m.box(x,h-.173,.135,.135,.18,.573,'timber',wood)
+    }
+    const a=door-D*.5-.381
+    if(a>-.5*w+.181){
+      // Bracket with a suspended lamp beside the lintel.
+      m.rod([a,2.51,0],[a,2.51,.479],.033,'iron',iron,5)
+      m.rod([a,2.29,0],[a,2.51,.364],.026,'iron',iron,4)
+      m.rod([a,2.506,.388],[a,2.199,.388],.012,'iron',iron,4)
+      m.skin(a,2.064,.388,[[.062,0],[.142,.032],[.105,.113],[.026,.171]],'brass',bronze,8)
+      const burning=style%3!==1
+      m.cyl(a,2.144,.388,.115,.062,burning?'fire':'linen',burning?0xffb759:0x8d7146,.119,8,true)
+      if(burning)m.light(a,2.14,.452,1)
+    }
+  }
+  return {gallery,x:X}
+}
 
 
 
