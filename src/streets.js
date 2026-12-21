@@ -293,6 +293,20 @@ export function streets(m,year){
     if(endL)at(-w/2,0,-d*.5,-PI/2,()=>side(d,true))
     if(endR)at(w/2,0,-d*.5,PI/2,()=>side(d,true))
   }
+  // The inner ring follows the plaza edges. The outer loop and cross streets
+  // connect several rows of smaller plots. Gaps are passages, not dead ends.
+  function row(x,z,angle,len,depth,main){
+    at(x,0,z,angle,()=>{
+      const count=Math.max(1,Math.round(len/(first?12.9:now?11.02:10.63)))
+      const lot=len/count,offset=between(-.253,.331)
+      for(let j=0;j<count;j++){
+        const gap=late&&count>1&&j===1&&random()<.57?2.14:.314
+        const width=lot-gap,front=offset+between(-.371,.354)
+        const d=depth-between(.05,1.33)
+        at(lot*(j+.5-count/2),0,front,0,()=>house(width,d,main,j===0,j===count-1))
+      }
+    })
+  }
   const spans=[[-126,-115.1],[-104.7,-90.5],[-78,-46],[-40,-7],[7,45],[51,87],[101,119],[124,141],[155,177],[189,212]]
   const runs=[[-70,-45.5],[-34.5,-8],[8,32],[39,75],[89,107],[113,131]]
   for(const [lo,hi] of spans){
