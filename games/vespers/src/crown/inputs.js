@@ -5,14 +5,36 @@ const press={KeyF:'heal',Space:'dodge',KeyE:'use',KeyQ:'nova',Tab:'lock',KeyL:'l
 export function controls({view,isPlaying,shortcut,unlock}){
  const keys=new Set(),buttons=new Set()
  let pointer,stick,x=0,y=0,events={},pads=[],gamepad=false
+ let pan=0,tilt=0,panning=0,tilting=0
  function clear(){
+  pan=tilt=panning=tilting=0
   keys.clear();buttons.clear();events={};pointer=null;stick=null;x=y=0
   $('stick').firstElementChild.style.transform=''
  }
  const canvas=$('game')
- const look=(a,b)=>{
-  view.yaw=arc(view.yaw-a)
-  view.pitch=clamp(view.pitch+b,-.31,.88)
+ // Accumulate pointer motion between display frames, independent of the
+ // fixed simulation clock. Keys and sticks drive a damped angular velocity.
+ function aim(dt,locked){
+  const gp=navigator.getGamepads?.()[0]
+  const stick=n=>{
+   const v=gp?.axes[n]||0
+   return Math.sign(v)*Math.max(0,(Math.abs(v)-.18)/.82)**1.45
+  }
+  const key=k=>Number(keys.has(k))
+  const h=key('ArrowRight')-key('ArrowLeft')+stick(2)
+  const v=key('ArrowDown')-key('ArrowUp')+stick(3)
+  panning+=(clamp(h,-1,1)*1.85-panning)*(1-Math.exp(-dt*(h?14:20)))
+  tilting+=(clamp(v,-1,1)*1.13-tilting)*(1-Math.exp(-dt*(v?14:20)))
+  const gain=1-Math.exp(-dt*26)
+  const dx=clamp(pan*gain,-3.8*dt,3.8*dt)
+  const dy=clamp(tilt*gain,-2.15*dt,2.15*dt)
+  if(locked)pan=panning=0
+  else{
+   view.yaw=arc(view.yaw-clamp(dx+panning*dt,-3.8*dt,3.8*dt))
+   pan-=dx
+  }
+  view.pitch=clamp(view.pitch+dy+tilting*dt,-.29,.78)
+  tilt-=dy
  }
  window.addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey)return
@@ -25,7 +47,7 @@ export function controls({view,isPlaying,shortcut,unlock}){
   if(c==='Space'||c==='Tab'||c.startsWith('Arrow'))e.preventDefault()
   if(e.repeat)return
   if(press[c])events[press[c]]=true
-  else if(hold[c])keys.add(c)
+  else if(hold[c]){keys.add(c);events[hold[c]]=true}
   else if(!shortcut(c))keys.add(c)
  })
  window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -43,7 +65,10 @@ export function controls({view,isPlaying,shortcut,unlock}){
   if(!isPlaying()||pointer?.id!==e.pointerId)return
   const a=e.clientX-pointer.x,b=e.clientY-pointer.y
   pointer.drag+=Math.hypot(a,b)
-  if(pointer.drag>3)look(a*.0053,b*.0043)
+  if(pointer.drag>3){
+   pan=clamp(pan+a*.00335,-.48,.48)
+   tilt=clamp(tilt+b*.00283,-.28,.28)
+  }
   pointer.x=e.clientX;pointer.y=e.clientY
  }
  canvas.onpointerup=e=>{
@@ -82,7 +107,6 @@ export function controls({view,isPlaying,shortcut,unlock}){
   const i=events;events={}
   const key=k=>Number(keys.has(k))
   let dx=x+key('KeyD')-key('KeyA'),dz=y+key('KeyS')-key('KeyW')
-  look((key('ArrowRight')-key('ArrowLeft'))*dt*2.42,(key('ArrowDown')-key('ArrowUp'))*dt*1.43)
   for(const [code,name] of Object.entries(hold))if(keys.has(code))i[name]=true
   for(const b of buttons)i[b]=true
   if(pointer?.drag<4&&performance.now()-pointer.t>158)i.attack=true
@@ -92,16 +116,16 @@ export function controls({view,isPlaying,shortcut,unlock}){
   if(gp){
    const axis=n=>Math.abs(gp.axes[n])>.19?gp.axes[n]:0
    dx+=axis(0);dz+=axis(1)
-   look(axis(2)*dt*2.96,axis(3)*dt*1.89)
    const b=gp.buttons.map(j=>j.pressed)
    for(const [n,action] of [[0,'use'],[1,'dodge'],[3,'heal'],[6,'nova'],[11,'lock']])if(b[n]&&!pads[n])i[action]=true
    i.attack||=b[2]||b[5];i.block||=b[4];i.sprint||=b[7]
    pads=b
   }
   const length=Math.max(1,Math.hypot(dx,dz)),c=Math.cos(view.yaw),s=Math.sin(view.yaw)
+  i.yaw=view.yaw
   i.x=(dx*c+dz*s)/length
   i.z=(dz*c-dx*s)/length
   return i
  }
- return {read,clear,get gamepad(){return gamepad}}
+ return {read,aim,clear,get gamepad(){return gamepad}}
 }
