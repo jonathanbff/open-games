@@ -15,6 +15,41 @@ const joint=j.nodes.slice(0,25).map(n=>xyz(n.translation))
 const p0=Array.from({length:pos.length/3},(_,i)=>xyz(pos.slice(i*3,i*3+3)))
 const delta=(a,b)=>a.clone().sub(b)
 const vec=(i)=>delta(joint[i+1],joint[i])
+function rig(t){
+ const turns=joint.map(Q),anchor=joint.map(p=>p.clone())
+ const flex=[[11,24,32,33,100,135],[14,27,38,34,104,139],[19,40,57,78,174,233],[21,46,59,80,176,235]]
+ for(let f=0;f<4;f++){
+   let k=6+5*f
+   for(let i=0;i<3;i++){
+     const id=k+i,bend=rad*(flex[f][i]*(1-t)+flex[f][i+3]*t)
+     const spread=[.009,.104,.043,.123][f]*t+[.105,.005,-.035,-.127][f]*(1-t)
+     const d=V(spread,Math.cos(bend),Math.sin(bend)).normalize()
+     // Apply flexion to a straightened bind segment before adding splay.
+     // This avoids a half-turn at the folded intermediate phalanges.
+     turns[id].setFromUnitVectors(vec(id).normalize(),V(0,1,0))
+      .premultiply(Q().setFromAxisAngle(V(1,0,0),bend))
+      .premultiply(Q().setFromUnitVectors(V(0,Math.cos(bend),Math.sin(bend)),d))
+     anchor[id+1]=anchor[id].clone().addScaledVector(d,vec(id).length())
+   }
+ }
+ const opposed=[V(.244,.796,.552),V(-.30,.78,.55),V(-.472,.855,.199)]
+ const loose=[V(.55,.64,.5),V(.36,.79,.49),V(.18,.87,.49)]
+ for(let k=1;k<=3;k++){
+   const d=loose[k-1].clone().lerp(opposed[k-1],t).normalize()
+   turns[k].setFromUnitVectors(vec(k).normalize(),d)
+   anchor[k+1]=anchor[k].clone().addScaledVector(d,vec(k).length())
+ }
+ function pose(p,i){
+   const sum=V()
+   for(let k=4*i;k<4*i+4;k++){
+     if(!weights[k])continue
+     const id=bones[k]
+     sum.addScaledVector(delta(p,joint[id]).applyQuaternion(turns[id]).add(anchor[id]),weights[k])
+   }
+   return sum
+ }
+ return {pose,anchor}
+}
 // Merge UV seams before smoothing so the knuckles have continuous normals.
 const verts=[],weld=new Map(),frames=[0,.53,1].map(rig)
 const ids=p0.map((p,i)=>{
