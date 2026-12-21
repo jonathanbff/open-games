@@ -44,6 +44,21 @@ export function museum(onExit,onVisit){
     $('stages').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
     if(index===7)stop()
   }
+  function note(i){
+    chapter=(i+entries.length)%entries.length
+    const data=entries[chapter],page=$('page')
+    const n=el('div',null,'paging')
+    const prev=button('←',()=>note(chapter-1)),next=button('→',()=>note(chapter+1))
+    prev.ariaLabel='Previous note';next.ariaLabel='Next note'
+    n.append(prev,el('small',String(chapter+1).padStart(2,'0')+' / '+entries.length),next)
+    page.replaceChildren(n,el('h3',data.year),el('h2',data.title))
+    for(const p of data.body.split('\n\n'))page.appendChild(el('p',p))
+    const scene=['service','chant','sanctuary','icons'].includes(data.id)
+    page.append(button(scene?'Visit the imagined liturgy  →':'See the documented features  →',()=>enter(data.place,scene,data.id),'visit'),sourceList(data,false))
+    page.scrollTop=0
+    for(const [j,b] of [...$('library').children].entries())b.setAttribute('aria-pressed',chapter===j)
+    $('library').children[chapter].scrollIntoView({block:'nearest',inline:'nearest'})
+  }
   function close(){stop();dialog.close();onExit()}
   for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
   for(const [j,{title}] of entries.entries()){
