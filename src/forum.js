@@ -142,6 +142,16 @@ export function forum(m,year){
    }
  }
 
+ function pier(x,z,y,tall,r,full,stump=0){
+   const h=stump||tall,shaft=full?'stone':'ashlar'
+   if(y<1)foot(x,z,2.68*r,2.68*r)
+   b(x,y+.146,z,2.68*r,.31,2.68*r,'stone',limestone)
+   skin(x,y,z,[[1.3*r,.29],[1.33*r,.393],[1.17*r,.462],[1.09*r,.54],[1.18*r,.646],[r,.693],[r*.837,h-.806],[r*.942,h-.719],[r*.982,h-.611],[r*1.27,h-.28]],shaft,full?pale:cream,full?10:7)
+   if(full&&!stump)for(const side of sides){
+     b(x+side*.481*r,y+h-.52,z+r*.868,r*.373,.467,r*.527,'stone',chalk,[.31,0,-.38*side])
+   }
+   b(x,y+h-.135,z,r*2.69,.285,r*2.69,'stone',cream)
+ }
 
 
  column()
