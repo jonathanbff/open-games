@@ -104,6 +104,13 @@ export function openTimeLens({year,capture,close,visiting=false}){
     slider.setAttribute('aria-valuetext',yearLabel(pair[0])+' '+Math.round(amount)+'%, '+yearLabel(pair[1])+' '+Math.round(100-amount)+'%')
     updateSave()
   }
+  function updateSave(){
+    const single=slider.valueAsNumber===0||slider.valueAsNumber===100
+    save.disabled=saving||busy||!retry.hidden
+    save.querySelector('span').textContent=saving?'Saving…':single?'Save view':'Save PNG'
+    save.title=saving?'Saving PNG':single?'Save the full view as PNG':'Save comparison as PNG'
+    save.setAttribute('aria-label',save.title)
+  }
   function message(text='',failed=false){
     clearTimeout(noticeTimer)
     el('.lensStatus span').textContent=text
