@@ -78,13 +78,31 @@ function advance(a,dt){
  a.cooldown-=dt;a.invuln-=dt;a.flash=max(0,a.flash-dt)
  if(a.phase>=1&&!['dead','idle','block'].includes(a.action))act(a,'idle')
 }
-function turn(a,target,dt,rate=11){
- const d=arc(target-a.yaw)
- const v=clamp(d*(1-exp(-dt*rate)),-9*dt,9*dt)
- a.yaw=arc(a.yaw+v);a.turnRate=v/dt
+// Limit angular speed and acceleration. Keep yaw continuous through ±pi,
+// and finish an ongoing turn if a moving target crosses directly behind.
+function turn(a,target,dt,limit){
+ let d=arc(target-a.yaw)
+ if(abs(d)>2.85&&d*a.turnRate<-.5)d-=Math.sign(d)*2*PI
+ const cap=limit*4.6*dt
+ a.turnRate+=clamp(clamp(d*5.8,-limit,limit)-a.turnRate,-cap,cap)
+ a.yaw+=a.turnRate*dt
 }
 function shove(a,yaw,power){
- a.impulseX=-sin(yaw)*power;a.impulseZ=-cos(yaw)*power
+ a.recoil=0
+ a.impulseX=-sin(yaw)*power*.036;a.impulseZ=-cos(yaw)*power*.036
+}
+const ease=x=>x*x*(3-2*x)
+// One measured step over the weight transfer, independent of update rate.
+// Carrying forward momentum into a strike consumes part of the step.
+function plant(a,targetDistance){
+ const carry=-sin(a.yaw)*a.vx-cos(a.yaw)*a.vz
+ a.stride=clamp(targetDistance-1.22,0,.35)
+ a.stride=max(0,a.stride-max(0,carry)**2/16)
+}
+function advanceCut(a,dt,from,to){
+ const position=phase=>ease(clamp((phase-from)/(to-from),0,1))
+ const step=a.stride*(position(a.phase)-position(a.phase-dt/a.period))
+ a.x-=sin(a.yaw)*step;a.z-=cos(a.yaw)*step
 }
 function createRun(difficulty=1,cycle=0){
  return {version:2,zone:0,difficulty,cycle,kills:[],lit:[],relics:[],gifts:[],time:0,parries:0,downs:0}
