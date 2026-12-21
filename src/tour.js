@@ -93,6 +93,19 @@ export function tour(display,model){
    if(!voice.seeking&&voice.readyState>=2)sync(voice.currentTime)
    handle=requestAnimationFrame(tick)
  }
+ function play(){
+   if(playing){pause();return}
+   if(startCue!=null){position=startCue;startCue=null}
+   if(position>=duration-.08)position=0
+   if(!voice.src)voice.src=window.dawnFiles?.['construction.mp3']??'./construction.mp3'
+   voice.currentTime=position;sync(position)
+   playing=true;toggle.textContent='Pause'
+   voice.play().catch(err=>{
+     if(err.name==='AbortError')return
+     pause();sub.hidden=false;sub.textContent='The recording could not play. Use the timeline or chapter text to continue.'
+   })
+   handle=requestAnimationFrame(tick)
+ }
  voice.onended=()=>{sync(duration);pause()}
  toggle.onclick=play
  $('tourVoice').onclick=()=>{
