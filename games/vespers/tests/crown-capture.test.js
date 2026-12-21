@@ -60,5 +60,21 @@ test('practice can repeat indefinitely without campaign damage, items or saves',
   assert.equal(events.at(-1),'save')
 })
 
+test('the sparring camera keeps the boots and helms in view on desktop and portrait screens',()=>{
+  for(const aspect of [16/9,1.2,9/16]){
+    const game=new Campaign()
+    game.startPractice()
+    const camera=new PerspectiveCamera(55,aspect,.054,445)
+    const rig=createCameraRig(camera)
+    for(let n=0;n<300;n++){
+      game.step(1/60,{block:n>35})
+      rig.move(game,1/60,'play')
+      for(const a of [game.p,game.lock])for(const y of [0,1.92]){
+        const pos=new Vector3(a.x,y,a.z).project(camera)
+        assert.ok(Math.abs(pos.x)<1&&Math.abs(pos.y)<1)
+      }
+    }
+  }
+})
 
 
