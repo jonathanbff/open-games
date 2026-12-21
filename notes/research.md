@@ -94,3 +94,15 @@ The Fossati brothers restored the mosque in 1847–49. Hagia Sophia opened as a 
 
 [Archnet · The building and its Ottoman additions](https://www.archnet.org/sites/1989) · [Turkish Ministry of Culture and Tourism · The museum opening](https://www.ktb.gov.tr/EN-113776/ayasofya-hagia-sophia.html) · [UNESCO · Historic Areas of Istanbul](https://whc.unesco.org/en/list/356) · [UNESCO · Change of status in 2020](https://whc.unesco.org/en/news/2197) · [Turkish Ministry of Culture and Tourism · Conservation works (Turkish)](https://engelsiz.ktb.gov.tr/TR-448358/ayasofyada-cumhuriyet-tarihinin-en-kapsamli-restorasyonu.html)
 
+## Inside the Great Church
+
+### People at the doors
+
+29 May 1453 · View 2 · Nave
+
+What brought people to the Great Church that morning? The Greek historian Doukas describes news of a breach reaching the inhabitants of Constantinople. People sought shelter in Hagia Sophia. In his telling the crowd filled the nave, galleries and courtyard. They shut the doors and waited, some hoping that divine intervention would save the city. Many of those inside were taken captive when the church fell.
+
+Doukas wrote after the event and was outside the city during the siege. His account gives us the places people occupied and something of their hopes. It cannot tell us who stood beside a particular column or how many had arrived at first light. The families and their movements in the imagined scene are inventions.
+
+[Marios Philippides · Tears of the Great Church, pp. 720–25](https://www.academia.edu/54883641/Tears_of_the_Great_Church_The_Lamentation_of_Santa_Sophia) · [Philippides and Hanak · The siege and its sources](https://api.pageplace.de/preview/DT0400.9781317016090_A29962533/preview-9781317016090_A29962533.pdf#page=71) · [Ebru Boyar and Kate Fleet · A Social History of Ottoman Istanbul, p. 10](https://assets.cambridge.org/97805211/36235/excerpt/9780521136235_excerpt.pdf#page=10)
+
