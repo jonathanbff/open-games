@@ -106,4 +106,96 @@ function offlineMix(sites){
   }
 }
 
+async function record(){
+  if(!preview&&(!globalThis.VideoEncoder||!(await VideoEncoder.isConfigSupported(config)).supported))
+    throw Error('Open the recorder in Chrome with H.264 WebCodecs enabled.')
+  await document.fonts.load('500 56px Cinzel','THE ASHEN CROWN')
+  const stage=await makeStage(canvas)
+  stage.resize(width,height,false)
+  const compose=compositor()
+  const mix=preview?null:offlineMix(stage.keep.fires)
+  const chunks=[],events=[]
+  let encoder,fail,frame=0,show=true
+  const champion=new Champion()
+  const game=new Campaign(stage.keep.obstacles,null,(type,a,size)=>{
+    if(type==='save')return
+    stage.effect(type,a,size)
+    if(!show)return
+    mix?.sound.sound(type,a,game.p,game.zone,stage.camera.rotation.y)
+    if(['death','parry','ignite','nova','zone'].includes(type))
+      events.push({frame,type,subject:a.kind||a.type})
+  })
+  game.newGame(1)
+  if(!preview){
+    encoder=new VideoEncoder({
+      output(chunk){const bytes=new Uint8Array(chunk.byteLength);chunk.copyTo(bytes);chunks.push(bytes)},
+      error(error){fail=error}
+    })
+    encoder.configure(config)
+  }
+  const started=performance.now()
+  const selected=new Set([-66,47,89,340,435,508,606,706,1021,1099,1402,1446,1524,1563,1603,1628,1681,1705,1730])
+  async function take(i,name,key){
+    const image=compose(frame)
+    if(preview){
+      const pic=new Image()
+      pic.src=image.toDataURL('image/jpeg',.92)
+      pic.alt=name+' · '+i
+      $('contact').append(pic)
+    }else{
+      const timestamp=Math.round(frame*1e6/fps)
+      const picture=new VideoFrame(image,{timestamp,duration:Math.round((frame+1)*1e6/fps)-timestamp})
+      try{encoder.encode(picture,{keyFrame:key||frame%60===0})}
+      finally{picture.close()}
+      while(encoder.encodeQueueSize>6&&!fail)await wait()
+      if(fail)throw fail
+    }
+    if(frame%15===0||preview){
+      status(name+' · '+(frame+1)+' / '+frameCount+' frames · '+Math.round((performance.now()-started)/1000)+' s elapsed')
+      await wait()
+    }
+  }
+  for(let i=-intro;i<shots.at(-1)[1];i++){
+    const opening=i<0
+    const shot=opening?[-intro,0,'The Ashen Crown']:shots.find(([a,b])=>i>=a&&i<b)
+    show=!!shot
+    const draw=show&&(!preview||selected.has(i))
+    if(i===0)stage.reset()
+    if(!opening){
+      for(let step=0;step<2;step++){
+        if(show)mix?.at(frame+step*.5)
+        if(game.mode==='gifts')game.choose(game.zone)
+        const slain=game.zone===2&&game.boss.hp<=0
+        game.step(substep,slain?{}:champion.input(game,substep))
+      }
+    }
+    stage.draw(game,dt,opening?'title':'play',opening?null:champion,draw)
+    if(!show)continue
+    if(mix){
+      mix.at(frame+.5)
+      mix.sound.mix(dt,game)
+    }
+    if(draw)await take(i,shot[2],i===shot[0])
+    frame++
+  }
+  if(preview){
+    canvas.hidden=true
+    status('Contact sheet complete · '+events.filter(e=>e.type==='parry').length+' parries · King HP '+game.boss.hp)
+    return
+  }
+  await encoder.flush()
+  encoder.close()
+  if(fail)throw fail
+  if(chunks.length!==frameCount||frame!==frameCount)throw Error('Video is incomplete')
+  status('Mixing stereo audio…')
+  const pcm=await mix.finish()
+  const meta={width,height,fps,codec:config.codec,frames:frameCount,bytes:chunks.map(c=>c.length),pcm:pcm.byteLength,events}
+  const file=new Blob([JSON.stringify(meta)+'\n',...chunks,pcm],{type:'application/octet-stream'})
+  const link=document.createElement('a')
+  link.download='Ashen-Crown-HD.vrec'
+  link.href=URL.createObjectURL(file)
+  link.textContent='Save Ashen-Crown-HD.vrec'
+  $('saves').append(link)
+  status('Rendered '+frameCount+' frames · '+duration+' s · '+(file.size/1e6).toFixed(1)+' MB · '+(game.boss.hp<=0?'King defeated':'Check the final encounter'))
+}
 record().catch(error=>{status('Render failed · '+error.message);console.error(error)})
