@@ -42,5 +42,11 @@ export function sceneNotes(text){
     'Use the matching Field journal stops. Poses give x, y and z in metres followed by pitch and yaw in radians. These are scene coordinates. Recheck historical claims against the linked works.',
     ...views.flatMap(l=>['','- '+l.id+' · '+l.title+' · '+l.name+' ['+l.pose.join(', ')+']','  '+l.evidence,'  '+l.source+' — '+l.url]),''].join('\n')
 }
+export function profile(a){
+  return [a.brief,'Specialty — '+a.skill,'Read first — '+a.context.join(', '),
+    a.own.length?'Edit scope — '+a.own.join(', '):'Review only. Do not modify project files.',
+    ...a.steps.map((s,i)=>(i+1)+'. '+s),'Acceptance — '+a.verify,
+    'Return changed paths, checks with actual results, limitations and the next handoff. Ask the director to integrate out-of-scope changes.'].join('\n')
+}
 
 
