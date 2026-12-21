@@ -156,6 +156,27 @@ const score=[
   [7.2,43,50,58,62], [6.4,36,48,55, 0], [7.8,38,45,50,57]
 ];
 
+// Shape the harmonics of each pitch around the vocal tract's formants. Keeping
+// those frequencies fixed as the notes rise avoids the pitch-shifted effect.
+function vowel(ctx,f0,open) {
+  const real=new Float32Array(54), imag=new Float32Array(54);
+  let power=0;
+  const peak=(f,center,bw)=>1/(1+((f-center)/bw)**2);
+  for(let i=1;i<real.length;i++) {
+    const f=i*f0;
+    if(f>4600)break;
+    const amplitude=(.13
+      +1.21*peak(f,open ? 552 : 393,85)
+      +.66*peak(f,open ? 1015 : 784,109)
+      +.29*peak(f,2430,225)+.13*peak(f,3120,289)
+    )/i**1.14;
+    imag[i]=amplitude;
+    power+=amplitude*amplitude;
+  }
+  const scale=.36/Math.sqrt(power);
+  for(let i=1;i<imag.length;i++)imag[i]*=scale;
+  return ctx.createPeriodicWave(real,imag,{disableNormalization:true});
+}
 
 function gait(guide) {
   return {phase:guide ? 1.56 : 0,run:0,distance:0,guide};
