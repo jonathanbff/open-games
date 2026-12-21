@@ -35,6 +35,22 @@ function resize(){
  stage.resize(Math.max(2,Math.round(w*ratio)),Math.max(2,Math.round(h*ratio)),mode!==2&&scale>.93)
  changed=2;slow=fast=0
 }
+function measure(delta){
+ if((changed-=delta)>0)return
+ num++;sample+=delta
+ if(sample<1.02)return
+ const fps=num/sample
+ if(!$('perf').hidden){
+  const r=stage.renderer.info.render
+  $('perf').textContent=Math.round(fps)+' fps · '+canvas.width+' × '+canvas.height+' · '+r.calls+' draws · '+Math.round(r.triangles/1000)+'k tris'
+ }
+ if(settings.graphics===0&&layer==='play'){
+  slow=fps<39?slow+1:0;fast=fps>56?fast+1:0
+  if(slow>=2&&scale>.59){scale=Math.max(.59,scale-.12);resize()}
+  else if(fast>=7&&scale<1){scale=Math.min(1,scale+.06);resize()}
+ }
+ num=sample=0
+}
 function sound(){
  $('audio').textContent=audio.muted?'Sound off':'Sound on'
  settings.audio=!audio.muted;store.set('settings',settings)
