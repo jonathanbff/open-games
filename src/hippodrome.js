@@ -672,6 +672,31 @@ export function hippodrome(m,year){
       }
     })
   }
+  function square(){
+    fountain()
+    palace()
+    for(const s of both){
+      box(0,.025,s*11.42,432,.019,.31,cut,grey)
+      for(let i=-7;i<=7;i++){
+        const x=28*i
+        for(const z of [26,42]){
+          if(i===0)continue
+          box(x,.069,z*s,24,.121,8.86,cut,iv)
+          box(x,.129,z*s,23.56,.14,8.31,'turf',green)
+          for(const j of both)planeTree(x+7.47*j,z*s,z===42&&i%3===0,7.58+r()*7.821)
+        }
+        if(i===0)continue
+        lamp(x+6.56,s*19.671)
+        bench(x-4.89,s*20.054,s)
+        bench(x-.952,s*20.054,s)
+        for(let j=0;j<6;j++){
+          const a=x+j*3.86-9.65
+          box(a,.357,s*23.411,2.06,.611,1.221,'hedge',green)
+          stop(a,s*23.411,2.06,1.221)
+        }
+      }
+    }
+  }
 
   track()
   if(late)wornTrack()
