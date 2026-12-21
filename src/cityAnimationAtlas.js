@@ -482,4 +482,53 @@ function districts(add,rand){
   seen.clear()
 }
 const seen=new Set()
+function ships(scene,rand){
+  const b=new Builder()
+  b.origin(0,0,0)
+  b.box(oak,0,0,0,38,5,10)
+  b.box(sand,0,5,0,37,.6,9)
+  b.box(cream,0,3,0,38,.5,10.5)
+  b.box(bronze,0,4,0,1,23,1)
+  b.box(chalk,0,11,0,.5,14,18)
+  b.box(oak,0,25,0,.9,1,20)
+  for(const s of both){
+    b.box(oak,19*s,1,0,4,7,7)
+    b.box(oak,22*s,3,0,4,7,4)
+  }
+  const geom=b.finish(),mat=new T.MeshLambertMaterial({vertexColors:true})
+  const ferry=new Builder()
+  ferry.box(0x213445,0,-1,0,62,5,14)
+  ferry.box(chalk,0,4,0,61,2,14.4)
+  for(let i=0;i<2;i++){
+    ferry.box(ivory,-1,6+i*4,0,48-i*6,4,11)
+    ferry.box(0x243e50,-1,7+i*4,0,48.4-i*6,2,11.4)
+    ferry.box(chalk,-1,9+i*4,0,53-i*6,1,14)
+  }
+  ferry.round(0xe5a539,-8,14,0,2.7,8)
+  ferry.round(0x263545,-8,21,0,2.8,2)
+  ferry.box(cream,13,14,0,9,3,9)
+  ferry.box(oak,14,17,0,.6,7,.6)
+  const modern=ferry.finish()
+  const fleet=[]
+  for(let i=0;i<66;i++){
+    const bay=i<12,horn=i>=12&&i<34,anchored=i>=34&&i<=44
+    const x=bay?-2450+rand()*559:horn?-1940+rand()*1790:anchored?463+rand()*211:-4250+rand()*6500
+    const z=bay?928+rand()*138:horn?-1150+x*.245+rand()*142:anchored?-883+rand()*1280:1680+rand()*1230
+    if(coast(x,z)>-37)continue
+    const ship=new T.Mesh(geom,mat)
+    ship.scale.setScalar(.99+rand()*.9)
+    ship.rotation.y=anchored?1.9+rand()*.8:-.34+rand()*.6
+    ship.castShadow=true
+    scene.add(ship)
+    fleet.push({ship,x,z,bay,horn,phase:rand()*8})
+  }
+  return (year,t)=>{
+    for(const {ship,x,z,bay,horn,phase} of fleet){
+      ship.geometry=year>=1935?modern:geom
+      ship.visible=bay?year>=390&&year<1204:(!horn||year>=203)&&!(year>=1849&&Math.abs(x+940)<63)
+      ship.position.set(x+sin(phase+t*.07)*35,.25+sin(phase+t*1.4)*.34,z+cos(phase+t*.07)*16)
+      ship.rotation.z=sin(t*1.2+phase)*.024
+    }
+  }
+}
 
