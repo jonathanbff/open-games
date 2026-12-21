@@ -40,6 +40,25 @@ function moss(r,x,z,w,d,n){
   }
 }
 
+function whiteRoses(r,x,z) {
+  const {g,m,random}=r
+  g.frame(x,0,z)
+  for(let i=0;i<19;i++) {
+    const a=tau*random(),h=.34+random()*.51
+    const X=.47*sin(a)*random(),Z=.47*cos(a)*random()
+    g.tube(m.leaf,[[X*.58,0,Z*.63,.013],[X*.91,h*.62,Z*.95,.009],[X,h,Z,.006]],4,0x3c5324)
+    for(let j=0;j<4;j++) {
+      const y=h*(.31+.115*j),u=sin(a+2.12*j)*.162,v=cos(a+2.12*j)*.162
+      g.quad(m.leaf,[X,y,Z],[X+u*.5+v*.38,y+.028,Z+v*.5-u*.38],[X+u,y+.099,Z+v],[X+u*.5-v*.38,y+.019,Z+v*.5+u*.38],0x677b37)
+    }
+    if(i%4===0)continue
+    for(let j=0;j<5;j++) {
+      const t=tau*j/5+a
+      g.oval(m.rich,X+.034*sin(t),h,Z+.034*cos(t),.045,.043,.043,0xfff6de,1.55,6,4)
+    }
+    g.oval(m.rich,X,h+.039,Z,.029,.023,.03,0xfccc7c,1.21,5,3)
+  }
+}
 
 
 
