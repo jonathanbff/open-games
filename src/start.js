@@ -4,6 +4,7 @@ import {years,eraName,yearLabel} from './chronology.js'
 import {museum} from './museum.js'
 import {walker} from './walk'
 import {Acoustics} from './sound'
+import {devotion,facingIcon} from './devotion.js'
 import {create} from './scene'
 import {Vector3} from 'three'
 import {places,place,matches,special} from './places.js'
@@ -31,8 +32,9 @@ function notice(message){
 function adjustLight(index,exposure){
   lighting=index;ev=Math.max(-1.5,Math.min(1.5,exposure))
   game?.light.setLight(presets[index][1],presets[index][2],2**ev)
-  if(running)notice(presets[index][0]+(ev?'   ·   '+(ev>0?'+':'')+ev+' EV':''))
+  if(running)notice(lightLabel(index)+(ev?'   ·   '+(ev>0?'+':'')+ev+' EV':''))
 }
+function lightLabel(i){return year===2026&&i===1?'By lamplight':presets[i][0]}
 function nextChant(){if(!service){notice('Chants are part of the imagined liturgy');return}sound.next();notice(canticles[sound.cue].name)}
 function toggleSound(){$('sound').click();notice(sound.muted?'Sound off':'Sound on')}
 let quality='auto',seconds=0,frames=0,measure
@@ -60,7 +62,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(
 const sunStudy=$('sunStudy')
 let service=true,people=true,sunMinutes=58,pendingPlace=null,chapterOrigin=false,fromControls=false
 let year=1453,rich=true,liturgy=true,relocated=false
-const furnished=()=>year===537?rich:service
+const furnished=()=>year===537?rich:year===2026||service
 const modeName=()=>eraName(year)+(year===2026?'':furnished()?(service?' · Imagined liturgy':' · Furnished'):' · Study')
 const eraKeys=['Z','X','F']
 const names=()=>places.map(([name],i)=>year===537?({4:'Marble floor',7:'South gallery',8:'East bay'})[i]||name:year===2026&&i===3?'Mihrab':name)
@@ -77,7 +79,18 @@ function addControl(parent,label,key,handler){
   b.append(label);b.onclick=handler;$(parent).append(b)
   return b
 }
+const prayer=devotion($('prayer'),sound)
+let nearestIcon=-1,pressTarget=null,dragDistance=0,hintUntil=0
+const touchInput=()=>matchMedia('(pointer:coarse)').matches
+function clearInteraction(){
+  prayer.leave()
+  nearest=nearestIcon=-1
+  pressTarget=null
+  hint.style.opacity=0
+  hint.textContent=''
+}
 function changeEra(next,style,showPeople=people){
+  clearInteraction()
   const before=service,changed=next!==year
   year=next
   if(style!=null){
@@ -93,7 +106,6 @@ function changeEra(next,style,showPeople=people){
   }
   if(!furnished()&&lighting===1)adjustLight(0,ev)
   lit=candles[year]
-  nearest=-1;hint.style.opacity=0
   relocated=game?.setMode(service,people,player,year,rich)>0
   if(game?.m.wicks.length&&lit.size)game.light.U.wick.value.copy(game.m.wicks[[...lit].at(-1)])
   world.ariaLabel='Hagia Sophia · '+modeName()
@@ -113,7 +125,7 @@ function openControls(){
 }
 function visit(i,mode,id='',next=year){
   const target=special[id]??i
-  changeEra(next,mode,mode&&id&&next===1453?true:people)
+  changeEra(next,mode,mode&&id==='service'&&next===1453?true:people)
   if(target!=null){
     relocated=false
     if(ready)place(player,target)
@@ -132,6 +144,7 @@ function refreshMenu(){
   })
   panels('lighting').forEach((b,i)=>{
     b.setAttribute('aria-pressed',lighting===i)
+    b.lastChild.textContent=lightLabel(i)
     b.disabled=!furnished()&&i===1
   })
   $('modeNote').textContent=year===2026?
@@ -144,7 +157,7 @@ function refreshMenu(){
   $('modeNote').textContent+=' The district is an interpretation.'
   const stops=panels('destinations')
   names().forEach((name,i)=>{stops[i].lastChild.textContent=name})
-  for(const i of [9,10])stops[i].lastChild.textContent=(i===9?'Service':'Icons')+(service?'':' · 1453')
+  for(const i of [9,10])stops[i].lastChild.textContent=(i===9?'Service':'Icons & prayer')+(service?'':' · 1453')
   stops[11].lastChild.textContent=year===537?'Door arch':'Lunette'
   $('play').textContent=paused?'Resume':'Enter'
   $('mute').innerHTML=(sound.muted?'Enable sound':'Mute sound')+' <kbd>U</kbd>'
@@ -268,7 +281,7 @@ for(const [i,stop] of cityPlaces.entries())addControl('cityStops',stop[0],i?'⇧
 $('seeCity').onclick=()=>openBook(3)
 for(const [i,[name]] of places.entries())addControl('destinations',name,String(i+1),()=>visit(i))
 addControl('destinations','Service','R',()=>visit(3,true,'service',1453))
-addControl('destinations','Icons','J',()=>visit(1,true,'icons',1453))
+addControl('destinations','Icons & prayer','J',()=>visit(1,true,'icons',1453))
 addControl('destinations','Lunette','B',()=>visit(0,undefined,'door'))
 for(const [i,[name]] of presets.entries())addControl('lighting',name,'',()=>{adjustLight(i,ev);refreshMenu()})
 for(const [i,track] of canticles.entries())$('voices').add(new Option(track.name,String(i)))
@@ -337,7 +350,7 @@ function drawPlan(){
    mapStops=makeStops(svg)
    svg.appendChild(point)
  }
- for(const extra of $('plan').querySelectorAll('.additional'))extra.style.display=furnished()||year===2026?'':'none'
+ for(const extra of $('plan').querySelectorAll('.additional'))extra.style.display=furnished()?'':'none'
 }
 const point=document.createElementNS('http://www.w3.org/2000/svg','g')
 point.innerHTML='<circle r="10" fill="#aa291c" stroke="white" stroke-width="3"/><path d="M0 -26L-8 -12H8Z" fill="#aa291c"/>'
@@ -429,7 +442,7 @@ const actions=[
   ['City','District map','outdoor city streets',null,'K'],
   ...cityPlaces.map(([name,,,,,,alias],i)=>['City',name,alias,()=>place(player,cityPlaces[i]),i?'⇧'+(i+1):'O']),
   ['Visit','Imagined service','mass prayer clergy',()=>{chooseMode(true,true);place(player,special.service)},'R'],
-  ['Visit','Painted icons','Virgin Christ panel Hodegetria',()=>{chooseMode(true,true);place(player,special.icons)},'J'],
+  ['Visit','Icons & prayer · 1453','painted icons Virgin Christ panel Hodegetria Jesus prayer pray Orthodox',()=>{chooseMode(true);place(player,special.icons)},'J'],
   ['Visit','Lunette','emperor portal',()=>place(player,special.door),'B'],
   ...places.map(([name,,,,,,aliases],i)=>['Visit',name,aliases,()=>place(player,i),String(i+1)]),
   ...canticles.map(({name},i)=>['Listen',name,'chant '+(i+1)+' '+name,()=>{chooseMode(true);sound.chant(i)}]),
@@ -440,7 +453,7 @@ const actions=[
   ['Options','Section','height diagram chart',null,'H'],
   ['Options','Toggle sound','mute unmute audio',toggleSound,'U'],
   ['Options','Reset lighting','reset exposure',()=>{adjustLight(0,0);moveSun(58)},'0'],
-  ...presets.map(([name],i)=>['Lighting',name,'lighting '+name,()=>{if(i===1)changeEra(year===537?537:1453,true);adjustLight(i,ev)},i===0?'L':'']),
+  ...presets.map(([name],i)=>['Lighting',name,'lighting '+name,()=>{if(i===1&&!furnished())changeEra(year,true);adjustLight(i,ev)},i===0?'L':'']),
   ...[['High','high'],['Adaptive','auto'],['Performance','low']].map(([name,q])=>
     ['Rendering',name,'quality '+q,()=>{$('quality').value=quality=q;game.light.resize(q,1)}])
 ]
@@ -464,6 +477,7 @@ function filter(){
   const single=lookup.length===1&&actions.some(action=>action[4]===lookup.toUpperCase())
   for(const a of actions){
     let [cat,label,aliases,,key]=a
+    if(cat==='Lighting'&&label===presets[1][0])label=lightLabel(1)
     if(cat==='Visit'&&/^[1-9]$/.test(key)){label=names()[+key-1];if(year===537)aliases=''}
     if(year===537&&key==='B')label='Door arch'
     if(year===2026&&key==='V')continue
@@ -538,7 +552,7 @@ function begin(){
 function pause(){
   if(!running&&!wanted)return
   wanted=running=false;paused=true;cancelAnimationFrame(frameHandle);inspect(false)
-  player?.stop();screenTouches.clear();pressed=false;nearest=-1;hint.style.opacity=0;sound.pause()
+  player?.stop();screenTouches.clear();pressed=false;clearInteraction();sound.pause()
   if(document.pointerLockElement)document.exitPointerLock()
   veil.inert=false;veil.classList.add('pause');veil.classList.remove('away')
   enter.querySelector('em').textContent='Resume';enter.focus({preventScroll:true})
@@ -551,8 +565,17 @@ enter.onclick=begin
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',()=>{player?.stop();pressed=false;if(running&&!measure)pause()})
 window.addEventListener('resize',()=>{if(ready)game.light.resize(quality);if(sunStudy.open)game.light.draw(t,.01)})
-function ignite(){
-  if(!running||!game.m.wicks.length||nearest<0||lit.has(nearest))return
+function interact(){
+  if(!running)return
+  if(prayer.active){clearInteraction();return}
+  const icon=facingIcon(player.p,service)
+  if(icon>=0){
+    clearInteraction()
+    $('notice').classList.remove('show')
+    prayer.start(icon,player.p,t,touchInput())
+    return
+  }
+  if(!game.m.wicks.length||nearest<0||lit.has(nearest))return
   const p=game.m.wicks[nearest]
   game.ignite(nearest);game.light.U.wick.value.copy(p)
   lit.add(nearest);litAt=t;nearest=-1;hint.style.opacity=0
@@ -560,7 +583,9 @@ function ignite(){
 }
 function interaction(){
  const {camera,m,light}=game
- if(!m.wicks.length){nearest=-1;hint.style.opacity=0;return}
+ const icon=facingIcon(player.p,service)
+ prayer.update(icon,player.p,t,camera)
+ if(!m.wicks.length&&icon<0)return
  let max=1.97,best=-1
  camera.getWorldDirection(direction)
  for(let i=0;i<m.wicks.length;i++){
@@ -570,11 +595,13 @@ function interaction(){
    if(dist>max||fromEye.normalize().dot(direction)<.47)continue
    max=dist;best=i
  }
- if(best!==nearest){
-   nearest=best
-   hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to light a candle':'E  ·  Light a candle'
-   hint.style.opacity=best===-1?0:1
- }
+ if(!prayer.active&&(best!==nearest||icon!==nearestIcon)){
+   nearest=best;nearestIcon=icon
+   const action=icon>=0?'Pray before the icon':best>=0?'Light a candle':''
+   hint.textContent=!action?'':touchInput()?'Tap to '+action.toLowerCase():'E  ·  '+action
+   hint.style.opacity=action?1:0
+   hintUntil=t+6
+ }else if(icon>=0&&t>hintUntil&&hint.style.opacity==='1')hint.style.opacity=0
  if(lit.size)light.U.power.value=Math.min(1,(t-litAt)*5)*(.22+.035*Math.sin(14*t)+.37*Math.exp(-3.7*(t-litAt)))
 }
 function lightKey(code){
@@ -608,7 +635,7 @@ window.addEventListener('keydown',e=>{
     chooseMode(true,!people);notice(people?'People visible':'People hidden');return
   }
   if(e.code==='KeyJ'||e.code==='KeyR'||e.code==='KeyB'){
-    if(e.code!=='KeyB')chooseMode(true,true)
+    if(e.code!=='KeyB')chooseMode(true,e.code==='KeyR'||people)
     place(player,special[e.code==='KeyR'?'service':e.code==='KeyJ'?'icons':'door']);return
   }
   if(e.code==='KeyC'){nextChant();return}
@@ -616,7 +643,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyY'){openSun();return}
   if(lightKey(e.code))return
   if(e.code==='KeyI')inspect(true)
-  if(e.code==='KeyE'&&!e.repeat)ignite()
+  if(e.code==='KeyE'&&!e.repeat)interact()
   if(e.code.startsWith('Arrow'))e.preventDefault()
   player.keys.add(e.code)
 })
@@ -625,15 +652,23 @@ window.addEventListener('keyup',e=>{
   if(e.code==='KeyI')inspect(false)
 })
 document.addEventListener('mousemove',e=>{
+  if(pressed)dragDistance+=Math.hypot(e.movementX,e.movementY)
   if(running&&(locked||pressed))player.look(e.movementX*.00223,e.movementY*.00223)
 })
 world.addEventListener('mousedown',e=>{
   if(!running||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return
   pressed=true
-  if(nearest>=0)ignite()
-  else if(!locked&&!measure)requestLook()
+  dragDistance=0
+  pressTarget=prayer.active?'finish':nearestIcon>=0?'icon':nearest>=0?'taper':null
+  if(!pressTarget&&!locked&&!measure)requestLook()
 })
-window.addEventListener('mouseup',()=>pressed=false)
+window.addEventListener('mouseup',e=>{
+  if(e.button!==0)return
+  const tap=pressed&&dragDistance<8&&pressTarget
+  pressed=false;pressTarget=null
+  if(!running||!tap)return
+  if(tap==='finish'?prayer.active:tap==='icon'?nearestIcon>=0:nearest>=0)interact()
+})
 world.addEventListener('touchstart',e=>{
  if(!running)return
  e.preventDefault()
@@ -657,7 +692,7 @@ function endTouch(e){
    if(a.walk)player.touch.x=player.touch.z=0
    if(Math.hypot(pos.clientX-a.ox,pos.clientY-a.oz)<9&&performance.now()-a.start<282){
      if(screenTouches.size>1){pause();openControls();return}
-     ignite()
+     if(e.type!=='touchcancel')interact()
    }
    screenTouches.delete(pos.identifier)
  }
@@ -677,9 +712,10 @@ function loop(now){
   player.step(dt)
   const {p}=player
   if(service&&!outdoor(p)&&entered===-1&&p.z<33.8&&p.x> -32&&p.y<1)entered=t
+  interaction()
+  if(prayer.active&&entered>=0&&boom<0)entered=Math.max(entered+dt,t-5.85)
   if(service&&!outdoor(p)&&entered>=0&&boom<0&&t-entered>7.85){boom=t;sound.interrupt()}
   game.animate(t,boom>=0?t-boom:-1,sound.phase);sound.update(p)
-  interaction()
   game.light.draw(t,dt)
   frames++;seconds+=elapsed
   if(seconds>2.45){
