@@ -204,6 +204,18 @@ export class Campaign{
   if(count<2)return 'Light both braziers  ·  '+count+' / 2'
   return remain?'Defeat the gate wardens  ·  '+remain+' left':'Open the '+(z?'royal':'cloister')+' gate'
  }
+ get prompt(){
+  if(this.siege)return null
+  const p=this.p,z=this.zone
+  const near=[...goals.filter(g=>!this.run.lit.includes(g.id)),...coffers.filter(g=>!this.run.relics.includes(g.id)),
+   ...thresholds.filter(g=>g.id>=this.run.gifts.length),throne].find(g=>(g.zone===z||g.type==='relic'&&g.zone<z)&&distance(p,g)<(g.type==='gate'?3.15:2.56))
+  if(!near)return null
+  const g=near
+  if(g.type==='gate'&&this.targets[0]!==g)return {locked:true,text:this.objective,g}
+  if(g.type==='crown'&&this.boss.hp>0)return {locked:true,text:'Defeat the king first',g}
+  if(this.enemiesNear(3.65).length)return {locked:true,text:'Clear nearby enemies',g}
+  return {text:({altar:'Kindle the '+g.name.toLowerCase(),relic:'Open reliquary',gate:'Unseal the gate',crown:'Take the crown'})[g.type],g}
+ }
  perk(n){
   const p=this.p
   if(!n)p.power+=.3
