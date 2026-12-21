@@ -204,4 +204,13 @@ The patriarch Photios preached on an image of the Virgin and Child in 867. Schol
 The inscription makes a claim about restoration. Historians still ask whether a comparable figure ever occupied this particular surface before the controversy. Even a public declaration in mosaic needs to be read in context.`,
     sources: ['icons','herbst']
   },
+  {
+    id: 'stone', place: 4, year: 'Byzantine period', title: 'A pattern underfoot',
+    body: `On the southeast side of the nave a square of multicolored stone interrupts the broad pale slabs. The Omphalion, also called the Omphalos, measures about 5.65 metres on each side. A large disk anchors the design. Smaller circles of different sizes fit around it, with intricate geometric work in the gaps. Craftspeople cut stone into shapes to make the pattern, a technique called opus sectile.
+
+Look across the nave for four long bands of green marble. Scholars have related these lines to the movement and stopping places of processions. They offer a way to imagine where a group might pause in such a large, open space.
+
+The model approximates the spacing, colors and individual cuts of the pavement.`,
+    sources: ['floors','pavement','bands']
+  },
 ]
