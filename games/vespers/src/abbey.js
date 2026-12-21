@@ -288,5 +288,43 @@ function windowBay(g){
   rect('daylight',-1.455,1.455,1.38,5.9,-.433)
 }
 
+function roseBay(g){
+  const {face,rect,rail}=g
+  plinth(g)
+  const y=4.77,r=1.659,n=48,ring=circle(0,y,r,n)
+  const square=ring.map(([,,c,s])=>{
+    const t=3.005/Math.max(Math.abs(c),Math.abs(s))
+    return [c*t,y+s*t,0]
+  })
+  for(let i=0;i<n;i++){
+    face('stone',[[ring[i][0],ring[i][1],0],square[i],square[i+1],[ring[i+1][0],ring[i+1][1],0]],null,[.79,.94,.94,.79])
+  }
+  rect('stone',-3.005,3.005,-.018,y-3.005,0,.94)
+  rect('stone',-3.005,3.005,y+3.005,8.123,0,.94)
+  rail('trim',ring,[[-.066,-.41],[-.066,-.16],[.001,.035],[.047,.133],[.101,.133],[.149,.047],[.149,-.032]])
+  segmented(g,ring,'trim',.146,.323,.005,.09)
+  rail('trim',ring,[[.32,-.04],[.32,.1],[.355,.138],[.393,.138],[.43,.088],[.43,-.04]])
+  rail('trim',circle(0,y,.399,36),[[-.049,-.4],[-.049,-.057],[-.022,-.025],[.022,-.025],[.049,-.057],[.049,-.4]])
+  rail('trim',circle(0,y,.297,28),fillet,-.127)
+  for(let i=0;i<12;i++){
+    const t=i*TAU/12,c=cos(t),s=sin(t)
+    const spoke=(r,across=0)=>[r*c-across*s,y+r*s+across*c,-s,c]
+    rail('trim',[spoke(.4),spoke(1.359)],[[-.047,-.35],[-.047,-.057],[-.017,-.031],[.017,-.031],[.047,-.057],[.047,-.35]])
+    const u=t+PI/12
+    const path=circle(1.232*cos(u),y+1.232*sin(u),.32,18)
+    rail('trim',path,fillet,-.081)
+    const cusp=Array.from({length:22},(_,j)=>{
+      const theta=TAU*j/21,d=.218+.057*cos(3*theta)
+      return [1.232*cos(u)+d*cos(theta+u),y+1.232*sin(u)+d*sin(theta+u),cos(theta+u),sin(theta+u)]
+    })
+    rail('trim',cusp,[[-.02,-.291],[-.02,-.117],[.02,-.117],[.02,-.291]])
+    const petal=Array.from({length:21},(_,j)=>{
+      const theta=TAU*j/20,dx=.713+.256*cos(theta),dy=.136*sin(theta)
+      return [dx*cos(u)-dy*sin(u),y+dx*sin(u)+dy*cos(u),cos(u+theta),sin(u+theta)]
+    })
+    rail('trim',petal,[[-.018,-.315],[-.018,-.093],[.018,-.093],[.018,-.315]])
+  }
+  rect('rose',-1.75,1.75,y-1.75,y+1.75,-.387)
+}
 
 
