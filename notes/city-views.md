@@ -42,3 +42,11 @@ Byzantine waterfront
 
 A busy working port in the centuries after its foundation. The excavated ships, ropes and cargoes offer clues to everyday trade.
 
+## Beyond the land walls
+
+Medieval Constantinople
+
+![Beyond the land walls](../public/art/view-walls.jpg)
+
+Looking along the towers from outside the city. This illustration imagines the walls after generations of repairs and additions.
+
