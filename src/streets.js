@@ -482,28 +482,5 @@ export function streets(m,year){
     stall(-72.517,69.195,-PI/2,0xe5cb9b)
   }
 
-  // Background silhouettes are grouped by district rather than by roof.
-  // Nothing stands in the line of sight through the modern southern park.
-  const horizon=rng(247+year)
-  for(let q=-5;q<5;q++)for(let p=-5;p<5;p++){
-    const x0=q*78+39,z0=p*78+39
-    at(x0,0,z0,0,()=>{
-      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
-        const x=i*15.6+5*horizon()-2.5,z=j*15.6+5*horizon()-2.5
-        const X=x+x0,Z=z+z0
-        if(Math.hypot(X,Z)>382||(X>-177&&X<219&&Z>-141&&Z<229))continue
-        if(now&&X>115&&X<356&&Z>4&&Z<156)continue
-        if(horizon()<(late?.407:.18))continue
-        const w=4.44+3.003*horizon(),d=4.7+2.488*horizon(),r=1.203+1.543*horizon()
-        const h=3.86+horizon()*(now?15.966:first?9.783:7.433)+(horizon()<.071?5.8:0)
-        const c=pick(now?konak:washes),tile=pick(tiles),slope=horizon()-.5
-        for(const s of leftRight){
-          face(1,1,(u,v)=>[x+w*(2*u-1),h*v,z+d*s],'plaster',c)
-          face(1,1,(u,v)=>[x+w*s,h*v,z+d*(2*u-1)],'plaster',c)
-          face(1,1,(u,v)=>[x+(w+.219)*(2*u-1)*(1-.607*v),h+r*v,z+(d+.173)*s*(1-v)+v*slope],'shingles',tile)
-          face(1,1,(u,v)=>[x+(w+.219)*s*(1-.607*v),h+r*v,z+(d+.173)*(2*u-1)*(1-v)+v*slope],'shingles',tile)
-        }
-      }
-    })
-  }
+  // The adjacent quarters are now streamed by the peninsula renderer.
 }
