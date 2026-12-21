@@ -91,5 +91,27 @@ function body(h,r,seed){
  return g
 }
 const glowGeometry=new T.PlaneGeometry(1,1)
+function taper(parent,U,h,r,seed){
+ const wax=new T.Group()
+ parent.add(wax)
+ const uniforms={time:U.time,daylight:U.daylight,oilLevel:U.oilLevel,burning:{value:1},height:{value:h},seed:{value:seed},drift:{value:0}}
+ const shell=new T.Mesh(body(h,r,seed),new T.ShaderMaterial({uniforms,vertexShader:waxVertex,fragmentShader:beeswax}))
+ wax.add(shell)
+ const cotton=new T.TubeGeometry(new T.CatmullRomCurve3([v(0,h-.003,0),v(.0005,h+.007,0),v(-.0014,h+.015,0)]),9,.00132,9)
+ const wick=new T.Mesh(cotton,new T.ShaderMaterial({uniforms,vertexShader:waxVertex,fragmentShader:`
+  varying vec3 xyz;uniform float burning,height;
+  void main(){gl_FragColor=vec4(mix(vec3(.18,.113,.047),vec3(.007,.003,.001)+vec3(1.85,.14,.015)*smoothstep(.01,.015,xyz.y-height),burning),1.);}`}))
+ wax.add(wick)
+ // The flame is a sibling so that gravity keeps it vertical when the taper tilts.
+ const glow=new T.Mesh(glowGeometry,new T.ShaderMaterial({uniforms,vertexShader:flameVertex,fragmentShader:flameFrag,
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
+ glow.renderOrder=3;glow.frustumCulled=false;parent.add(glow)
+ function set(foot,q,power,drift=0){
+   wax.position.copy(foot);wax.quaternion.copy(q)
+   glow.position.set(0,h+.008,0).applyQuaternion(q).add(foot)
+   glow.visible=power>.001;uniforms.burning.value=power;uniforms.drift.value=drift
+ }
+ return {set,glow}
+}
 
 
