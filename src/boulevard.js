@@ -49,6 +49,46 @@ function aqueduct(m,year){
     })
   }
 }
+function walls(m,year){
+ const r=rng(907)
+ for(let i=-28;i<20;i++){
+   const start=-2770+(i+28)*100
+   const [x,z]=world(westEdge-13,start+50)
+   const gate=abs(start-1330)<3||abs(start+1770)<3
+   const now=year===2026
+   const h=now?7.9+4*r():12.41
+   m.at(x,0,z,portAngle-PI/2,()=>{
+     const base=ground(x,z)
+     for(let j=-5;j<5;j++){
+       const u=j*10+5
+       if(gate&&j===-5)continue
+       const y=level(westEdge-13,start+50+u)-base
+       const cap=h-(now&&r()<.21?3.2:0)
+       m.box(u,y+(cap-9)/2,0,10.03,cap+9,5.1,'roman',rock)
+       m.obstacle(u,0,10,5.1)
+       for(const b of [3.51,7.38,cap-.58])if(b<cap)m.box(u,y+b,0,10.06,.53,5.35,'ashlar',stone)
+       for(let n=0;n<4;n++)if(!now||r()>.43)m.box(u+2.5*n-3.75,y+cap+.61,-1.75,1.42,1.45,1.6,'masonry',stone)
+     }
+     const rise=year===537?21:year===1453?18:13+5*r()
+     m.box(0,(rise-7)/2,1,14,rise+7,14,'masonry',stone)
+     m.obstacle(0,1,14,14)
+     for(let k=0;k<3;k++)m.box(0,rise-1.05-k*5,1,14.57,.52,14.57,'roman',red)
+     for(let k=-2;k<3;k++)for(const s of sides){
+       m.box(k*2.83,rise+.74,1+6*s,1.62,1.65,1.81,'ashlar',stone)
+       m.box(6*s,rise+.74,1+k*2.83,1.82,1.6,1.61,'ashlar',stone)
+       m.panel(k*2.19,rise-4.19,1+7.04*s,.45,1.91,'plain',0x2a2119)
+     }
+     if(!gate)return
+     fillArch(m,-45,4,0,5,5.1,stone)
+     m.box(-45,10,0,10,2,5.2,'roman',stone)
+     for(const s of sides){
+       m.box(-45+s*6.2,6,0,2.29,15,7,'ashlar',ivory)
+       m.obstacle(-45+s*6.2,0,2.29,7)
+       m.box(-45+s*6.2,12.8,0,2.62,1.1,7.28,'masonry',rock)
+     }
+   })
+ }
+}
 export function infrastructure(m,year){
  avenue(m,year)
  walls(m,year)
