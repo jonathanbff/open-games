@@ -70,3 +70,62 @@ function arm(m,side,color,y,z,end,elbow){
    m.rod([end[0],end[1]+.015*(i-1.5),end[2]],tip.toArray(),.009,flesh,skin,6,.006)
  }
 }
+function citizen(seed,pose,k,quality){
+ const rnd=rng(823+seed),body=new Model(),head=new Model()
+ const monk=pose==='monk',kneel=pose==='kneel',mother=pose==='mother',male=k===1||k===2
+ const robe=monk?0x241d1a:dye[Math.floor(rnd()*dye.length)],scarf=monk?0x312724:mother?0xae8662:mantle[Math.floor(rnd()*mantle.length)]
+ const y=kneel?1:1.55,z=kneel?.148:monk?.11:.021
+ const phase=rnd()*7
+ for(const s of signs)body.sphere(.104*s,.059,kneel?-.257:.042,.075,.059,.149,'wood',0xb79578,9)
+ drape(body,[
+    [.028,kneel?.371:.291,kneel?.395:.199,kneel?-.029:.012,.042],
+    [.061,kneel?.365:.278,kneel?.394:.202,0,.052],
+    [.17,kneel?.336:.257,kneel?.384:.186,0,.042],
+    [y*.38,.259,kneel?.262:.173,-.025,.039],
+    [y*.54,.215,.17,-.033,.028],[y*.62,.199,.148,-.02,.025],
+    [y*.69,.202,.142,.011,.027],[y*.756,.239,.152,.017,.02],
+    [y-.176,.228,.128,z*.73,.012],[y-.118,.193,.105,z*.84,.012],
+    [y-.084,.112,.097,z*.96,.008],[y-.07,.075,.063,z,.007]
+ ],robe,phase,quality?40:24)
+ body.cyl(0,y*.66,.002,.218,.057,monk?'wood':'brocade',0xcaa378,.221,32,true)
+ body.cyl(0,y-.065,z,.08,.19,flesh,skin)
+ body.sphere(0,y-.156,z*.65,.203,.073,.13,fabric,robe,16)
+ if(!male||monk||seed%3===1){
+   drape(body,[
+     [y-(kneel?.57:.75),.299,.286,-.043,.029],
+     [y-.469,.336,.257,-.035,.024],[y-.343,.342,.223,-.02,.018],
+     [y-.206,.313,.204,z*.08,.019],[y-.137,.287,.189,z*.45,.013],
+     [y-.088,.206,.135,z*.56,.008],[y-.069,.133,.115,z*.79,.009]
+   ],scarf,phase+1.42,quality?40:22,.62)
+ }
+ if(mother){
+   body.sphere(.016,y-.24,z+.228,.116,.227,.11,fabric,0xceb595,16,[0,0,-.67])
+   body.sphere(.123,y-.094,z+.246,.083,.095,.088,fabric,0xa9916b,16)
+   // Fit the sleeping face to the curve of the swaddled head.
+   body.at(.113,y-.103,z+.291,-.2,()=>{
+     body.surface(32,24,(u,t)=>{
+       const a=(u-.5)*2.79,b=(t-.5)*2.88
+       const nose=.012*Math.exp(-((u-.5)**2/.006+(t-.485)**2/.017))
+       return [.062*sin(a)*cos(b),.068*sin(b),.064*cos(a)*cos(b)+nose]
+     },'infant')
+     body.surface(42,6,(u,t)=>{
+       const a=u*TAU,r=.056+.025*t
+       return [sin(a)*r,cos(a)*r*1.12,.023-.054*t*t+.007*sin(4*a)]
+     },fabric,0xe0d3bc)
+   })
+   for(let i=0;i<3;i++)body.sphere(-.081+i*.047,y-.337+i*.044,z+.243,.114,.057,.11,fabric,i===0?0xb29676:0xcab296,15,[0,0,-.67])
+ }
+ for(const s of signs){
+   let hand=[s*.044,y-.227+(.033*s),z+.31]
+   if(mother)hand=[s*.016,y-(s>0?.184:.357),z+.329]
+   if(monk)hand=[s*.125,y-.269+s*.033,z+.386]
+   if(pose==='rest')hand=[s*.108,y-.53,z+.182]
+   arm(body,s,robe,y,z,hand)
+ }
+ if(monk){
+   body.skin(0,y-.298,z+.415,[[.015,0],[.071,.035],[.085,.065],[.081,.077]],'brass')
+   body.cyl(0,y-.224,z+.415,.056,.008,'fire')
+ }
+ headMesh(head,k,scarf,phase,male&&!monk&&seed%4!==0)
+ return {body,head,y,z}
+}
