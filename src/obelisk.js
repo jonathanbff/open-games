@@ -5,6 +5,14 @@ const dark=0x603d34,edge=0xd59676
 export function summit(m){
   function plane(top){
     const local=(x,y,d)=>[x,y,(top?.844-.844*(y-24.06)/1.49:1.24-.396*(y-5.9)/18.16)+d]
+    const rule=(path,w=.018)=>{
+      for(let i=1;i<path.length;i++){
+        const [x,y]=path[i-1],[X,Y]=path[i],q=w/(Math.hypot(x-X,y-Y)||1)
+        for(const s of [-1,1]){
+          m.surface(1,1,(u,v)=>local(x+(X-x)*u+s*v*q*(y-Y),y+(Y-y)*u+s*v*q*(X-x),.007+.012*v),'plain',s===1?dark:edge)
+        }
+      }
+    }
     const oval=(x,y,w,h,b=.012)=>rule(Array.from({length:19},(_,j)=>[x+w*cos(j*PI/9),y+h*sin(j*PI/9)]),b)
     return {rule,oval,person}
   }
