@@ -323,6 +323,73 @@ export function workshop(m,{w,d,main,endL,endR,shop,paint,h,ground,level,storeys
   return {gallery,x:X}
 }
 
+// A handful of stalls by the Great Church. The wares are left unattended.
+// The scales are suspended, with pans hung independently from the beam.
+export function wares(m,type,paint){
+  const wood=type===1?'ashlar':'timber',slab=type===1?bone:oak
+  const deck=.94
+  m.box(0,deck-.076,.311,2.184,.152,.945,wood,slab)
+  for(const s of sides){
+    m.box(s*.86,.409,.311,.162,.818,.793,wood,slab)
+    m.box(.57*s,.343,-.625,1.011,.686,.569,'timber',0x83543b)
+    for(const t of sides)m.box(.57*s+t*.448,.34,-.635,.056,.709,.602,'timber',beam)
+  }
+  m.box(0,.323,.235,1.758,.079,.092,wood,slab)
+  const drape=(u,v)=>[1.395*(u-.5),.947-.597*v+.034*sin(u*9)*v,.79+.042*v*sin(28*u)+.015*v]
+  for(const [a,b,c] of [[0,.091,paint],[.091,.118,chalk],[.118,.787,paint],[.787,.811,bone],[.811,.872,paint],[.872,.954,0xc39550],[.954,1,paint]]){
+    m.surface(18,2,(u,v)=>drape(u,a+v*(b-a)),'linen',c)
+  }
+  for(let i=0;i<21;i++){
+    const p=drape((i+.5)/21,1)
+    m.rod(p,[p[0]+.014,p[1]-.078,p[2]+.017],.011,'linen',bone,4,.003)
+  }
+  const basket=(x,y,z,r)=>{
+    m.skin(x,y,z,[[r*.72,0],[r,.112],[r+.021,.138],[r,.155],[r-.024,.136],[r*.716,.028],[0,.028]],'timber',0xa87642,16)
+    for(let j=0;j<3;j++)m.cyl(x,y+.053+j*.037,z,r*(.85+j*.09)+.01,.014,'timber',0x754828,r*(.85+j*.09)+.017,16,true)
+  }
+  if(type==='wine'){
+    // Wine shop with coarse storage jars, table jugs and small cups.
+    for(const s of sides){
+      vessel(m,s*.763,.686,-.597,.977,jars[s+2])
+      vessel(m,s*.661,deck,.285,.698,jars[s+1])
+      vessel(m,s*.323,deck,.564,.265,paint,1)
+      vessel(m,s*.251,.686,-.61,.565,brick)
+    }
+    vessel(m,0,deck,.115,.469,0xb9814e,1)
+  }else if(type==='bread'){
+    for(let i=-1;i<=1;i++){
+      const x=i*.689,y=deck+.042
+      basket(x,deck,.34,.294)
+      for(let j=0;j<3;j++)loaf(m,x+.144*cos(j*TAU/3),y,.34+.131*sin(j*TAU/3),.125)
+      loaf(m,x,y+.097,.317,.159)
+    }
+    for(const s of sides){
+      const x=s*.549,z=-.592
+      m.skin(x,.686,z,[[.218,0],[.29,.27],[.229,.596],[.265,.658],[.237,.693],[.201,.579]],'linen',bone,10)
+      m.sphere(x,1.257,z,.213,.078,.211,'plaster',0xb9975c,8)
+      for(let j=0;j<3;j++){
+        const y=1.62+j*.194
+        const end=[s*1.414,y,.874]
+        m.rod([s*1.469,y+.043,.9],end,.032,'linen',j%2?bone:0x947449,6)
+      }
+    }
+  }else{
+    stack(m,-.57,deck,.443,paint)
+    stack(m,.591,deck,.163,0x435565)
+    for(const s of sides)stack(m,s*.559,.686,-.52,s<0?0x863522:0xb26949)
+    m.rod([0,2.969,0],[0,2.067,.346],.014,'iron',iron,5)
+    m.sphere(0,2.086,.346,.063,.053,.06,'brass',bronze,8)
+    m.rod([-.389,2.015,.346],[.389,2.121,.346],.029,'brass',bronze,6)
+    for(const s of sides){
+      const x=.361*s,h=2.069+s*.049
+      for(let j=0;j<3;j++){
+        const a=j*TAU/3
+        m.rod([x,h,.346],[x+.17*cos(a),h-.419,.346+.17*sin(a)],.008,'brass',bronze,4)
+      }
+      m.skin(x,h-.498,.346,[[0,.014],[.112,.032],[.173,.087],[.179,.093],[.174,.1],[.115,.054],[0,.02]],'brass',bronze,12)
+    }
+  }
+}
 
 
 
