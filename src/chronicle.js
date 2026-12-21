@@ -388,5 +388,12 @@ export function chronicle(dialog,{showBuilding,walk}){
     browse(false);$('Browse').focus()
     return true
   }
+  function exit(){
+    if(section.hidden)return
+    pause();browse(false)
+    if(section.classList.contains('wideMap'))expand(false)
+    section.hidden=true
+    cancelAnimationFrame(frameId)
+  }
   return {open,exit,key,pause,escape}
 }
