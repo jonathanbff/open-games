@@ -192,5 +192,13 @@ function racecourse(b,late){
     b.box(cream,68,14,-97,24,18,48);b.roof(tile,68,32,-97,50,8,28,PI/2)
   }
 }
+function obelisk(b){
+  b.origin(-335,330,35,-.52)
+  b.box(cream,0,-3,0,9,10,9)
+  b.box(0xb06146,0,7,0,3.9,22,3.9)
+  b.cone(0xc67957,0,29,0,2.7,4)
+  b.round(0x457460,0,0,51,1,9)
+  b.box(stone,0,0,87,4,29,4)
+}
 const seen=new Set()
 
