@@ -142,5 +142,27 @@ function column(detailed) {
   }
   return g
 }
+function arcade(detailed){
+  const g=new Mason()
+  const steps=detailed?25:16
+  const band=(m,profile,k)=>g.arc(m,0,spring,0,profile,0,PI,steps,k)
+  band('brick',[[3.151,-.407],[3.151,.407],[3.83,.407],[3.83,-.407],[3.151,-.407]],.62)
+  if(!detailed)return g
+  // Individual tapered voussoirs. Each block has both intrados and a
+  // projecting arris on either side, with recessed dark mortar between.
+  for(let i=0;i<steps;i++){
+    const a=PI*i/steps+.002,b=PI*(i+1)/steps-.002
+    const key=i===12
+    const r=key?3.025:3.106
+    const d=key?.515:.431
+    g.arc('edge',0,spring,0,[[3.648,-d],[r+.05,-d],[r,-d+.052],[r,d-.052],[r+.05,d],[3.648,d]],a,b,1,i%2?.72:1.1)
+  }
+  band('basalt',[[3.586,-.458],[3.586,.458],[3.645,.486],[3.706,.467],[3.706,-.467],[3.645,-.486],[3.586,-.458]])
+  for(const side of [-1,1]){
+    const profile=[[3.451,.403],[3.451,.448],[3.474,.471],[3.5,.455],[3.5,.4]]
+    g.arc('bronze',0,spring,0,side===1?profile:profile.map(([r,d])=>[r,-d]).reverse(),0,PI,steps)
+  }
+  return g
+}
 
 
