@@ -154,3 +154,15 @@ The inscription makes a claim about restoration. Historians still ask whether a 
 
 [Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [Matthew Herbst · Hagia Sophia through the centuries](https://journals.gmu.edu/whc/article/download/3725/2117)
 
+### A pattern underfoot
+
+Byzantine period · View 5 · Omphalion
+
+On the southeast side of the nave a square of multicolored stone interrupts the broad pale slabs. The Omphalion, also called the Omphalos, measures about 5.65 metres on each side. A large disk anchors the design. Smaller circles of different sizes fit around it, with intricate geometric work in the gaps. Craftspeople cut stone into shapes to make the pattern, a technique called opus sectile.
+
+Look across the nave for four long bands of green marble. Scholars have related these lines to the movement and stopping places of processions. They offer a way to imagine where a group might pause in such a large, open space.
+
+The model approximates the spacing, colors and individual cuts of the pavement.
+
+[Silvia Pedone · The marble Omphalos of Saint Sophia](https://iris.uniroma1.it/handle/11573/542624) · [UNESCO · The Omphalos pavement, 2020 mission, p. 10](https://whc.unesco.org/document/188386#page=10) · [George Majeska · The green marble bands on the floor](https://www.jstor.org/stable/1291426)
+
