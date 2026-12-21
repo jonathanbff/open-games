@@ -24,6 +24,21 @@ function cypress(r,x,z,h){
     }
   }
 }
+function moss(r,x,z,w,d,n){
+  const {g,m,random}=r
+  g.frame(x,0,z)
+  for(let j=0;j<n;j++){
+    const t=random()*tau,q=random(),dx=w*cos(t)*q,dz=d*sin(t)*q
+    const u=.097+.162*random()
+    g.oval(m.leaf,dx,.003,dz,u,u*.164,u*.656,0x655f35,.42+random()*.412,5,3)
+    for(let i=0;i<6;i++){
+      const a=i*tau/6,h=.035+random()*.227,s=sin(a),c=cos(a)
+      const pos=(x,y,z)=>[dx+x*s+z*c,y,dz+x*c-z*s]
+      g.quad(m.leaf,pos(.042,.009,-.017),pos(.027,.009,.017),
+        pos(h*.72,h,.004),pos(h*.72,h,-.004),i%2?0x7c793d:0x979661,.714+.23*random())
+    }
+  }
+}
 
 
 
