@@ -1,0 +1,55 @@
+/* A bookmark at the entrance. The three free reconstructions keep their own controls. */
+#openWitness{display:flex;align-items:center;justify-content:center;gap:16px;min-height:58px;min-width:342px;padding:11px 28px;margin-top:clamp(20px,4vh,52px);color:#ffe0a0;border:1px solid #cc995e;outline:1px solid #edbc7061;outline-offset:-5px;background:linear-gradient(106deg,#381311e3,#6b251df2 58%,#43150ee8);box-shadow:inset 0 0 28px #24110871,0 6px 32px #130c07a3,0 1px 0 #ffeaca55;text-shadow:0 1px 4px #170506;letter-spacing:.04em}
+#openWitness:hover,#openWitness:focus-visible{outline:1px solid #ffebae;box-shadow:inset 0 0 42px #d188421c,0 0 36px #e58b5140;background-color:#9b4222}
+#openWitness svg{width:30px;height:30px;stroke-width:1.4}
+#openWitness i{width:4px;height:4px;transform:rotate(45deg);background:#dfad64}
+#witnessTitle{color:#fff3d9;font:500 clamp(18px,1.37vw,23px) var(--serif);letter-spacing:.048em}
+#witnessSubtitle{font:650 12px 'Manrope Variable',sans-serif;letter-spacing:.13em;text-transform:uppercase}
+#veil #choose{margin-top:clamp(12px,2.2vh,28px)}
+#veil.pause #openWitness{margin-top:16px}
+#veil.pause #enter{margin-top:14px}
+#witnessWalk{position:fixed;inset:0;pointer-events:none;z-index:4;color:#faeac9}
+#witnessWalk button{pointer-events:auto;position:absolute;touch-action:manipulation}
+#witnessWalk button:focus-visible{outline:1px solid #ffdb89}
+body.witness-walk #hint,body.witness-walk #notice{display:none}
+#wsBadge,#wsCue{border:1px solid #dfb57594;box-shadow:0 2px 22px #16090557;backdrop-filter:blur(10px);background:#181007d9;font-size:14px;padding:13px 18px;letter-spacing:.025em}
+#wsBadge{right:max(4vw,env(safe-area-inset-right));top:max(4vh,env(safe-area-inset-top));font:500 15px var(--serif);border-top:3px solid #bf7c45;background:#3b1412da}
+#wsBadge::after{content:"Tab";font:600 11px 'Manrope Variable',sans-serif;color:#f8d096;margin-left:10px;letter-spacing:.08em}
+#wsCue{left:50%;transform:translateX(-50%);bottom:max(6.9vh,env(safe-area-inset-bottom));width:max-content;max-width:92vw;display:flex;align-items:center;gap:15px}
+#wsCue[data-action=skip]{right:4vw;left:auto;transform:none;bottom:4vh;font-size:12px}
+#wsCue[data-action=open]{font:italic clamp(19px,2.1vw,31px) Georgia,serif;bottom:14vh;background:#0f0b08c4;letter-spacing:.01em}
+#wsCue kbd{border:1px solid #f6d29366;border-radius:2px;padding:3px 7px;color:#ffd998;font:600 11px 'Manrope Variable',sans-serif}
+#wsCue:hover,#wsBadge:hover{border-color:#ffdc98}
+#wsCue:is([data-action=draw],[data-action=collect]){background:#411814e6;color:#ffedc2}
+#wsSeal{width:65px;height:71px;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 9px #2b160b) drop-shadow(0 0 12px #ffc45cce);isolation:isolate}
+#wsSeal::before{position:absolute;content:'';inset:10px 4px;transform:rotate(-8deg);border:2px solid #9b6229;background:linear-gradient(31deg,transparent 53%,#a57043 54%,#f5db9f 56%,transparent 58%),linear-gradient(-31deg,#e2b671,#fff2c1 53%,#976338 54%,#f6dfa8 56%);box-shadow:inset 0 0 8px #86470d82;clip-path:polygon(0% 11%,50% 0%,100% 9%,98% 98%,0 100%)}
+#wsSeal::after{position:absolute;content:'✠';color:#eab374;font:20px Georgia,serif;top:24px;left:19px;border-radius:50%;background:radial-gradient(#a62e1f,#731912 56%,#d2552f);width:27px;height:27px;line-height:26px;box-shadow:0 1px 2px #211203,inset 1px 1px 1px #ffc273}
+#wsSeal span{position:absolute;inset:3px 0;border:1px solid #ffe5ac;border-radius:50%;animation:seal-fade 2.4s ease infinite}
+@keyframes seal-fade{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.85);opacity:0}}
+#witness .ws-right figure button{display:block;position:relative;width:100%;height:clamp(102px,17vh,175px);overflow:hidden;border:1px solid #9667357a;cursor:zoom-in}
+#witness .ws-right figure button img{width:100%;height:100%;object-fit:cover;border:0;outline:none}
+#witness .ws-mark{display:block;width:84%;height:auto;max-height:19dvh;stroke:var(--ws-red);margin:clamp(16px,4vh,38px) auto 0;opacity:.86}
+#witness .ws-right figure:not(.ws-full) button:has(.ws-detail){
+  height:clamp(143px,22dvh,215px);padding-block:8px;
+  background:var(--ws-flower) 11% center / 22px 22px no-repeat,var(--ws-flower) 89% center / 22px 22px no-repeat,
+    linear-gradient(90deg,transparent 2%,#a27248 25% 75%,transparent 98%) center / 98% 1px no-repeat,
+    linear-gradient(105deg,#ac6d2914,#975e3128,#ac6d2914);
+  box-shadow:inset 0 0 0 3px #f7eac860,inset 0 0 0 4px #a876472e
+}
+#witness .ws-right .ws-detail{display:block;width:auto;height:100%;aspect-ratio:1;overflow:hidden;position:relative;margin:auto;box-shadow:0 0 0 1px #865434,0 0 0 3px #f2ce85,0 0 0 4px #845221,0 3px 13px #4d220859}
+#witness .ws-right [data-plate=portable] .ws-detail{aspect-ratio:4/5}
+#witness .ws-right .ws-detail img{width:200%;height:auto;max-width:none}
+#witness .ws-right figure.ws-full button .ws-detail{width:100%;height:auto}
+@media(max-height:690px),(max-width:700px){#witness .ws-mark{width:66%;max-height:14dvh;margin-top:15px}}
+#witness .ws-right figure.ws-full button{height:auto;cursor:zoom-out}
+#witness .ws-right figure.ws-full button img{height:auto}
+#witness .ws-spread:focus{outline:none}
+#witness .ws-left figure img{max-height:min(32dvh,280px);object-fit:contain}
+#witness .ws-right .ws-actions + .ws-actions{margin-top:9px}
+#witness .ws-right .ws-note{margin-top:10px}
+@media(pointer:coarse){#wsBadge::after,#wsCue kbd{display:none}}
+@media(max-width:700px){#openWitness{min-height:50px;min-width:min(315px,95vw);padding:11px 12px;gap:10px}#witnessSubtitle{font-size:10px}#witnessTitle{font-size:16px}#openWitness svg{width:26px;height:26px}#info #toolKeys{display:grid;grid-template-columns:repeat(2,1fr)}#wsBadge{padding:10px 14px;font-size:13px}#wsCue{padding:13px;font-size:13px}}
+@media(max-height:760px){#veil #openWitness{margin-top:2vh}#veil #choose{margin-top:12px}#veil #trail{display:none}}
+@media(max-height:630px){#veil #openWitness{padding:8px 14px;min-height:39px}#veil .crest{display:none}#veil #hero{top:45%}#veil #choose{gap:6px}#veil #choose button{padding-block:7px}}
+@media(max-height:440px){#veil .dateline{display:none}#veil #hero h1{font-size:clamp(32px,8vw,56px);margin:0}#veil #openWitness{margin-top:6px}#veil #hero{top:44%}#veil #choose{margin-top:9px}#openWitness svg{height:21px}}
+@media(prefers-reduced-motion:reduce){#wsSeal span{animation:none;opacity:0}}

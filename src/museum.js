@@ -128,7 +128,7 @@ export function museum(onExit,onVisit){
     }
     tabs[mode].focus({preventScroll:true})
   }
-  const open=(construction,topic)=>show(construction?'city':'notes',topic)
+  const open=(construction,topic)=>show(construction==='building'?'building':construction?'city':'notes',topic)
   function close(){stop();dialog.close();onExit()}
   for(const [j,title] of stages.entries())$('stages').appendChild(button(title,()=>stage(j)))
   for(const [j,{title}] of entries.entries()){

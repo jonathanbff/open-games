@@ -14,7 +14,6 @@ html=html.replace(/<link rel="preload"[^>]*>/,'').replaceAll('./seal.svg',uri('d
  .replace(/<link rel="stylesheet"[^>]*>/,()=>'<style>'+css+'</style>')
  .replace(/<script type="module"[^>]*><\/script>/,()=>
  '<script>window.dawnFiles='+JSON.stringify(files)+'</script><script type="module">'+script.replaceAll('</script','<\\/script')+'</script>')
- .replace('</body>',()=>'<script type="text/plain" id="licenses">'+licenses+'</script></body>')
+ .replace(/<\/body>(?=\s*<\/html>\s*$)/,()=>'<script type="text/plain" id="licenses">'+licenses+'</script></body>')
 fs.writeFileSync('The-Last-Dawn-Sophia.html',html)
 console.log('Portable HTML size',html.length)
-

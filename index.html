@@ -24,6 +24,7 @@
   <div class="crest"><i></i><img src="./seal.svg" alt=""><i></i></div>
   <h1>The Last Dawn</h1>
   <div class="dateline">Constantinople <b></b> Istanbul</div>
+  <button id="openWitness"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 31 28 6M8 27C11 10 20 4 32 4c-2 5-2 9-6 12l-6 1 4 1c-5 6-9 6-16 9ZM20 9l-2 7M14 15l-1 6M15 32h16M21 29h8"/></svg><span id="witnessTitle">Story mode</span><i></i><span id="witnessSubtitle">The Last Witness</span></button>
   <nav id="choose" aria-label="Select a reconstruction">
    <button id="first" class="path"><svg viewBox="0 0 36 36"><path d="M3 31h30M5 28h26M8 28V17h20v11m-23 0V16h26v12M10 16C10 4 26 4 26 16M18 7V2m-2 2h4M13 28v-4a5 5 0 0 1 10 0v4M10 13h16"/></svg><span>537<small>Church interior</small></span></button>
    <button id="service" class="path"><svg viewBox="0 0 36 36"><path d="M18 2c1 4-5 6-5 11a5 5 0 1 0 10 0q0-4-5-11Zm0 16v3m-4-1h8v10h-8zM8 30h20m-18 3h16M5 12l3 1M7 6l3 2m21 4-3 1m1-7-3 2"/></svg><span>1453<small>Church &amp; city</small></span></button>
@@ -50,6 +51,7 @@
  <header><h2 id="controlTitle">Controls</h2><button id="play">Enter</button><button id="close" aria-label="Close">×</button></header>
  <section id="keys">
  <div id="toolKeys">
+   <button id="menuWitness">Story mode <kbd>Tab</kbd></button>
    <button id="menuJournal">Field journal <kbd>⇧ J</kbd></button>
    <button id="menuLens">Time lens <kbd>⇧ L</kbd></button>
    <button id="menuViews">Saved views <kbd>⇧ B</kbd></button>
@@ -134,6 +136,18 @@
    <p id="noMatch" hidden>No match. Try “nave”, “Deësis” or “chant”.</p>
  </section>
 </dialog>
+<div id="witnessWalk" hidden>
+ <button id="wsBadge" title="Open diary · Tab"></button>
+ <button id="wsSeal" aria-label="Collect document" hidden><span></span></button>
+ <button id="wsCue" hidden><span id="wsInstruction" role="status"></span><kbd>Enter</kbd></button>
+</div>
+<dialog id="witness" aria-label="The Last Witness">
+ <div class="ws-case">
+  <div class="ws-bar"><button id="wsContents">Contents</button><span>The Last Witness</span><button id="wsClose">Close ×</button></div>
+  <div class="ws-spread" tabindex="-1"><section class="ws-left"></section><section class="ws-right"></section></div>
+  <div class="ws-bar"><button id="wsFree">Free walk</button><span id="wsCount" role="status"></span><button id="wsDownload">Save book</button></div>
+ </div>
+</dialog>
 <aside id="prayer" aria-hidden="true" aria-label="The Jesus Prayer">
  <div class="gesture"><svg viewBox="0 0 28 36" aria-hidden="true">
   <path d="M14 2v32M26 13H2" stroke="currentColor" stroke-width="1.6" opacity=".75" />
@@ -147,4 +161,3 @@
 <div id="hint" role="status"></div><div id="notice" role="status"></div>
 <script type="module" src="./src/start.js"></script>
 </body></html>
-

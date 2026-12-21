@@ -7,11 +7,11 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build --base=./",
     "standalone": "npm run build && node checks/package.mjs && node checks/portable.mjs",
-    "test": "node checks/walk.mjs && node checks/city.mjs && node checks/access.mjs && node checks/narration.mjs && node checks/chronicle.mjs && node checks/livingCity.mjs && node checks/residents.mjs && node checks/journal.mjs && node checks/factory.mjs && node studio/factory.mjs check",
+    "test": "node checks/walk.mjs && node checks/city.mjs && node checks/access.mjs && node checks/narration.mjs && node checks/chronicle.mjs && node checks/livingCity.mjs && node checks/residents.mjs && node checks/journal.mjs && node checks/witness.mjs && node checks/witnessInk.mjs && node checks/factory.mjs && node studio/factory.mjs check",
     "preview": "vite preview --host 127.0.0.1",
     "team": "node studio/factory.mjs",
     "studio": "node studio/factory.mjs studio",
-    "test:browser": "node checks/timeLens.mjs && node checks/experience.mjs",
+    "test:browser": "node checks/timeLens.mjs && node checks/experience.mjs && node checks/witnessBrowser.mjs",
     "pretest": "node studio/factory.mjs sync"
   },
   "dependencies": {
