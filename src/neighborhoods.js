@@ -27,6 +27,81 @@ function reserved(x,z,r,w,h,year){
   if(abs(x-211)<4+r&&z<225+r&&z>196-r)return true
   return false
 }
+export function neighborhoods(year,bounds){
+  const today=year===2026,early=year===537
+  const map=new Map(),taken=new Map()
+  const slot=(x,z)=>floor(x/32)*1024+floor(z/32)
+  function add(x,z,w,d,a,type,seed,main=false){
+    const r=hypot(w,d)*.5,[west,south]=ws(x,z)
+    if(reserved(x,z,r,west,south,year))return
+    const ca=cos(a),sa=sin(a),key=slot(x,z)
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      const others=taken.get(key+i*1024+j)
+      if(!others)continue
+      for(const b of others){
+        const dx=x-b.x,dz=z-b.z
+        if(abs(dx)+abs(dz)>44)continue
+        const u=abs(ca*b.ca+sa*b.sa),v=abs(ca*b.sa-sa*b.ca)
+        if(abs(dx*ca-dz*sa)>(w+b.w*u+b.d*v)/2+.42||abs(dx*sa+dz*ca)>(d+b.d*u+b.w*v)/2+.42)continue
+        if(abs(dx*b.ca-dz*b.sa)>(b.w+w*u+d*v)/2+.42||abs(dx*b.sa+dz*b.ca)>(b.d+d*u+w*v)/2+.42)continue
+        return
+      }
+    }
+    const r1=rng(seed+year),palette=frontColors[early?0:today?2:1]
+    const floors=1+floor(r1()*(today?5:early?3:2))+(main&&r1()>.26?1:0)
+    const h=type===1?4+r1()*8:type===2?9.4:3.14*floors+.7
+    const tint=palette[floor(r1()*palette.length)]
+    const b={x,z,y:ground(x,z),w,d,a,ca,sa,type,seed,main,h,tint,roof:terra[floor(r1()*terra.length)],floors}
+    if(!taken.has(key))taken.set(key,[])
+    taken.get(key).push(b)
+    const id=cell(x,z)
+    if(!map.has(id))map.set(id,[])
+    map.get(id).push(b)
+    if(type!==1||w>2.5)bounds.push({x,z,w:type===1?.16:w*.5,d:type===1?.16:d*.5,c:ca,s:sa,y:0,height:h})
+  }
+  // Frontages share lot lines across eras. First draw contiguous shops and
+  // gardens on the long walks, then infill behind with smaller winding lanes.
+  for(const line of segments){
+    if(line.i>14||line.i===1&&line.j===3)continue
+    const main=line.i<=1
+    for(const side of signs){
+      const rand=rng(23512+line.i*71+line.j*501+side*3)
+      for(let t=5;t<line.len-7;){
+        const w=8+rand()*6,d=8+rand()*5,seed=floor(rand()*1e6)
+        const setback=main?10.6:7.3
+        const [x,z]=line.pos(t+w/2,side*(setback+d*.5+rand()*.88))
+        t+=w+(rand()<.19?6.4:1.27)
+        if(segments.some(l=>l!==line&&l.dist(x,z)<(hypot(w,d)*.5+7.5)**2))continue
+        const omit=(seed%100)/100
+        const vacant=today?.032:early?.117:.225
+        if(omit<vacant)add(x,z,4.3,4.3,0,1,seed)
+        else add(x,z,w,d,line.a+(side===1?PI:0),0,seed,main)
+      }
+    }
+  }
+  const rand=rng(9867)
+  for(let i=-98;i<219;i++){
+    const band=sin(i*.26)
+    for(let j=-85;j<244;j++){
+      const x=i*19+band*8+sin(j*.13)*26+rand()*3,z=j*19+sin(i*.077)*42+cos(i*.28+j*.23)*6+rand()*3
+      const [west,south]=ws(x,z)
+      if(west< -445||west>4550)continue
+      const [n,l]=banks(west)
+      if(south<n+18||south>l-18)continue
+      const w=8+rand()*7,d=7+rand()*7,a=-.1+.22*cos(i*.077)+.095*band+floor(rand()*4)*PI/2
+      const seed=floor(rand()*1e6)
+      if(segments.some(line=>line.dist(x,z)<(hypot(w,d)*.5+6.1)**2))continue
+      const waves=.17*sin(south*.009+west*.004)+.13*cos(west*.018)+.14*cos(south*.017)
+      const density=today?.9:west<1510?(early?.81:.64):west<2950?(early?.65:.4):(early?.4:.174)
+      const plant=seed%997/997>density+waves
+      if(plant&&seed%3===0)continue
+      if(plant)add(x,z,4,4,0,1,seed)
+      else add(x,z,w,d,a,!today&&seed%71===0||today&&seed%67===0?2:0,seed)
+    }
+  }
+  map.year=year
+  return map
+}
 
 export function tile(lots,year,rich,emit){
  const m=new Model();m.patch=220
