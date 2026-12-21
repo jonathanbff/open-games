@@ -142,6 +142,11 @@ export const eras = [
     body: 'Damage from earthquakes in 557 preceded a partial collapse in 558. Isidore the Younger, a nephew of the original architect, directed the reconstruction. Workers rebuilt the dome with a higher profile and altered its supports. The church reopened in 562. Soon afterwards the poet Paul the Silentiary described its gold vaults and the lamps that hung beneath them.',
     sources: ['first','fabric','paul']
   },
+  {
+    year: '1453', title: 'A cathedral repaired',
+    body: 'The western arch and part of the dome fell in 989. The Armenian architect Trdat helped rebuild them. Latin clergy took over the cathedral after the sack of 1204. Byzantine worship returned in 1261. Another collapse damaged the east in 1346. By May 1453, centuries of building and repair had given the Great Church its late Byzantine form.',
+    sources: ['structure','herbst','fabric']
+  },
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
