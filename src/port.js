@@ -575,6 +575,100 @@ function waterfront(m,year,horn){
     box(x,5.752,z+.47,.206,.151,1.13,'iron',iron)
     box(x,5.683,z+.821,.183,.075,.362,'plain',white)
   }
+  function terminal(){
+    for(const s of signs){
+      for(let j=0;j<8;j++){
+        const x=s*(15+31*j),z=-119-rnd()*9
+        const h=13+rnd()*10
+        solid(x,z,24,16)
+        box(x,h*.5,z,24,h,16,'plaster',pick([bone,ash,0xdcae82,0xbaa69b]))
+        for(let i=0;i<Math.floor(h/3)-1;i++){
+          box(x,i*3+3.56,z,24.17,.25,16.15,'plain',white)
+          for(let j=-3;j<=3;j++)panel(x+j*3.27,i*3+1.89,z+8.061,2.18,1.91,'pane',steel)
+        }
+      }
+      for(let j=0;j<12;j++){
+        const x=s*(10+j*21)
+        lamp(x,-65);lamp(x,edge(x)-7)
+        tree(x+1.91,-52,6.7+rnd()*5)
+        seat(x,-23)
+        if(j<6){
+          tree(x,-31,9+rnd()*5)
+          seat(x,edge(x)-12)
+        }
+      }
+      box(s*131,.022,-78,258,.043,16,'asphalt',0x545455)
+      for(let i=0;i<32;i++)box(s*(9+i*8),.046,-78,4,.015,.106,'plain',white)
+      if(s<0)for(let i=-3;i<=3;i++)box(0,.055,-78+2*i,7.71,.022,.91,'plain',white)
+      for(const z of [-42,-13])for(const x of [31,116,190]){
+        box(s*x,.051,z,41,.096,10,'turf',0x6e813d)
+        for(let i=-1;i<=1;i++)tree(s*x+i*15,z,8+rnd()*4)
+      }
+    }
+    for(const s of signs){
+      for(const z of [8,29,47]){
+        const x=9*s
+        tree(x,z,8.7+rnd()*1.6)
+        box(x,.074,z,3.12,.137,3.35,'turf',0x748454)
+        for(const t of signs){
+          box(x+t*1.6,.122,z,.122,.244,3.53,'masonry',ash)
+          box(x,.124,z+t*1.691,3.12,.248,.123,'masonry',ash)
+        }
+        seat(x,z+2.55)
+      }
+      for(let j=0;j<5;j++){
+        const x=s*(3.92+j*1.17)
+        cyl(x,.378,0,.079,.756,'iron',steel,.074,10)
+        cyl(x,.734,0,.083,.037,'plain',white,.079,10)
+        solid(x,0,.16,.16)
+      }
+      lamp(s*7.41,18);lamp(s*7.41,38)
+      for(const x of [1,1.24])box(s*x,.027,23,.14,.022,42,'flags',ochre)
+    }
+    // Station canopy and passenger waiting rooms.
+    at(78,0,20,-.04,()=>{
+      solid(0,0,91,28)
+      box(0,3.71,0,91,7.42,28,'pane',steel)
+      for(const s of signs){
+        box(0,.422,s*14,91,.846,.61,'masonry',ash)
+        for(let i=-13;i<=13;i++){
+          box(i*3.47,3.76,s*14,.11,7.52,.29,'iron',steel)
+          if(i%2===0){
+            for(const t of signs)rod([i*3.47,0,s*16],[i*3.47+t*2.71,7.7,s*17],.157,'iron',white,7)
+            solid(i*3.47,s*16,.93,.87)
+          }
+        }
+        for(let j=-3;j<=3;j++)box(s*45.54,3.66,j*4.45,.18,7.34,.131,'iron',steel)
+        box(0,4.21,s*14,91,.183,.26,'iron',steel)
+      }
+      for(let j=-3;j<=3;j++){
+        face(16,1,(u,v)=>[(j+u-.5)*14.3,7.74+2.25*sin(u*PI),42*(v-.5)],'lead',white)
+        for(const s of signs)face(16,1,(u,v)=>[(j+u-.5)*14.3,7.36+.38*v+2.25*v*sin(u*PI),s*21],'plain',steel)
+      }
+    })
+    for(let j=-4;j<=4;j++){
+      const x=-81+j*16
+      box(x,.067,31,14,.117,42,'turf',0x738d56)
+      for(let i=0;i<4;i++)tree(x,12+11*i,8+4*rnd(),i%2===1)
+    }
+    // Waterside promenade and restrained handrail.
+    for(let j=-22;j<=22;j++){
+      const x=j*7.22
+      box(x,.531,64.72,.11,1.062,.11,'iron',steel)
+      for(const y of [.41,.75,1.038])box(x,y,64.72,7.22,.063,.064,'iron',steel)
+      if(abs(x)>21&&abs(x)<159&&j%2===0)seat(x,59)
+    }
+    box(0,.014,53,331,.021,20,'flags',white)
+    for(const s of signs){
+      for(const x of [89,115]){
+        box(s*x,-.55,89,6,.894,48,'masonry',ash)
+        for(let i=0;i<=8;i++)cyl(s*x+3,.06,68+i*5.4,.29,3.66,'iron',iron,.29,7)
+      }
+    }
+    ferry(57,83,.035,41)
+    ferry(-31,109,-.19,49)
+    ferry(113,134,PI-.04,39)
+  }
   if(horn){
     // Alongshore coordinates follow the steep face of the inlet at Eminönü.
     // Keep the piles and lines wholly in the water, away from the walking mesh.
