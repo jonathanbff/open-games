@@ -58,6 +58,7 @@ export function createCameraRig(camera,reduced=false) {
 
   function reset(){
     Object.assign(focus,initial())
+    inVisor=false
     fresh=true
     locked=false
     rate=raise=age=shot=0
@@ -169,7 +170,34 @@ export function createCameraRig(camera,reduced=false) {
     camera.updateMatrixWorld()
     fresh=false
   }
+  // Aim from a stable point between the eyes. Let the weapons track
+  // the actual arms while keeping head recoil out of the horizon.
+  let inVisor=false
+  function eyes(game,dt){
+    const p=game.p,k=focus,foe=game.lock?.hp>0?game.lock:null
+    if(!inVisor){k.yaw=p.yaw;k.aim=0;rate=0;raise=.206}
+    inVisor=true;locked=false;fresh=true
+    if(foe){
+      const target=bearing(p,foe)
+      const err=arc(target-k.yaw)
+      k.yaw=arc(k.yaw+clamp(err*(1-exp(-13*dt)),-dt*4.5,dt*4.5))
+    }else if(game.practice){
+      k.yaw=arc(k.yaw+arc(p.yaw-k.yaw)*(1-exp(-11*dt)))
+    }
+    const range=foe?max(1,distance(p,foe)):0
+    const look=foe?clamp(atan2(foe.kind==='king'?.022:.396,range),.065,.275):game.practice?.195:k.pitch
+    raise=ease(raise,look,9,dt)
+    const back=.072
+    camera.position.set(p.x+back*sin(k.yaw),1.588,p.z+back*cos(k.yaw))
+    camera.rotation.set(-raise,k.yaw,0,'YXZ')
+    k.arm=0
+    k.fov=76+14*(1-smooth(camera.aspect,.69,1.5))
+    if(camera.fov!==k.fov){camera.fov=k.fov;camera.updateProjectionMatrix()}
+    camera.updateMatrixWorld()
+  }
   function move(game,elapsed,mode,director) {
+    if(mode==='play'&&focus.visor&&!director&&game.p.hp>0)return eyes(game,clamp(elapsed,0,.1))
+    inVisor=false
     if(game.practice||director?.profile)return profile(game,elapsed,game.lock||director?.target)
     const dt=clamp(elapsed,0,.1)
     const p=game.p,k=focus,menu=mode==='title',demo=!menu&&!!director
