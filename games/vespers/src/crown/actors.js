@@ -1,8 +1,9 @@
 import * as T from 'three'
+import {footwork,supportHeight} from './actors-feet.js'
 import {breastplate, sleeve, leg, mantle, LEG, TAU} from './actors-rig.js'
 import {blade, shield, face, regalia} from './actors-smith.js'
 
-const {min,max,sin,cos,sqrt,abs,PI,exp,atan2}=Math
+const {min,max,sin,cos,sqrt,abs,exp,atan2}=Math
 const down=new T.Vector3(0,-1,0)
 const up=new T.Vector3(0,1,0)
 const sat=x=>min(1,max(0,x))
@@ -11,39 +12,50 @@ const ease=(x,a,b)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
 const bell=(x,a,b,c,d)=>ease(x,a,b)*(1-ease(x,c,d))
 const approach=(x,y,k,dt)=>mix(x,y,1-exp(-k*dt))
 
-// Hand position relative to the lower breastplate, blade azimuth, elevation
-// and edge roll, then chest turn, pitch, roll, drive and knee compression.
-// The strike passes through key .5 with continuous velocity. The simulator's
-// hit phase is remapped separately for the player and each opponent.
+// Each recovery feeds the next chamber. The shoulders lead the edge and
+// the elbow yields as the weapon slows. Avoid sweeping back to a neutral
+// position between chained attacks.
+// u, grip xyz in breastplate space, bearing / elevation / edge, torso YXZ,
+// pelvis drive and compression in metres. u=.5 is the impact in simulation.
+const low=[.38,.24,-.34, .37,.065,.38, -.13,-.095,.012,0,0]
+const inside=[.112,.201,-.446,-.516,-.36,.107,.273,-.141,.023,-.01,.018]
+const shoulder=[.476,.39,-.265,.849,.436,.264,-.281,-.059,-.024,0,.012]
 const cuts=[
-  [
-    [0,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0],
-    [.27, .73,.646, .15, 2.33,.495,.12,-.84,.051,-.109,.074,.051],
-    [.38, .77,.687, .171,2.38,.461,.15,-.882,.02,-.133,.083,.043],
-    [.5,  .142,.474,-.786,0,-.083,.35,.498,-.236,.109,-.166,.079],
-    [.631,-.316,.269,-.491,-1.558,-.39,.68,.947,-.312,.16,-.17,.113],
-    [.752,-.23,.215,-.482,-1.306,-.51,.76,.79,-.261,.119,-.14,.094],
-    [1,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0]
-  ],[
-    [0,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0],
-    [.27,-.231,.217,-.522,-1.58,-.452,-.46,.809,-.221,.153,.055,.097],
-    [.38,-.255,.232,-.508,-1.743,-.416,-.41,.822,-.239,.144,.064,.129],
-    [.5, .168,.39,-.766,0,.105,-.276,.311,-.225,.048,-.188,.055],
-    [.65,.782,.646,-.066,1.92,.532,-.15,-.769,-.144,-.197,-.089,.031],
-    [.75,.711,.582,.031,2.01,.541,-.14,-.658,-.082,-.139,-.052,.026],
-    [1,  .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0]
-  ],[
-    [0,   .43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0],
-    [.21,.548,.808,-.23,.424,1.39,1.23,-.46,.106,-.03,.073,.035],
-    [.34,.369,1.11,.013,.211,2.468,1.55,-.373,.184,-.11,.096,.014],
-    [.399,.352,1.094,.016,.15,2.48,1.54,-.315,.145,-.102,.067,.012],
-    [.5,.116,.497,-.804,-.044,-.177,1.56,.461,-.361,.089,-.195,.141],
-    [.604,.039,.204,-.669,-.172,-.771,1.41,.679,-.634,.17,-.237,.23],
-    [.756,.02,.221,-.682,-.29,-.696,1.258,.657,-.524,.157,-.216,.198],
-    [1,.43,.193,-.29, .84,-.37,.25,-.14,-.08,.01,0,0]
+  [ // shoulder cut down and across
+    [0,...low],
+    [.16,.452,.397,-.304, .81,.486,.32, -.324,-.071,-.024,.017,.019],
+    [.285,.548,.585,-.186, 1.247,.79,.284, -.517,-.037,-.054,.026,.043],
+    [.374,.526,.576,-.37, 1.065,.706,.266, -.278,-.086,-.031,-.014,.038],
+    [.452,.363,.493,-.651, .488,.312,.328, .095,-.159,.024,-.067,.051],
+    [.5,.192,.417,-.764, .009,.015,.392, .305,-.204,.057,-.096,.059],
+    [.586,-.077,.29,-.62, -.761,-.363,.513, .593,-.239,.076,-.104,.081],
+    [.698,-.12,.232,-.503,-1.057,-.478,.531, .606,-.207,.068,-.079,.078],
+    [.838,-.019,.185,-.469,-.805,-.478,.332,.438,-.174,.049,-.04,.047],
+    [1,...inside]
+  ],[ // gather below the shield, rising return to the sword side
+    [0,...inside],
+    [.16,.053,.207,-.467,-.707,-.406,-.051,.35,-.14,.033,.001,.026],
+    [.28,-.097,.206,-.49,-1.064,-.488,-.282,.584,-.183,.048,.011,.068],
+    [.372,-.062,.251,-.567,-.904,-.401,-.286,.604,-.188,.065,-.025,.082],
+    [.457,.099,.355,-.729,-.392,-.15,-.268,.442,-.178,.046,-.078,.062],
+    [.5,.234,.422,-.76,0,.03,-.249,.286,-.163,.022,-.095,.05],
+    [.608,.525,.55,-.49,.931,.364,-.192,-.213,-.117,-.047,-.072,.032],
+    [.698,.59,.558,-.308,1.216,.455,-.124,-.416,-.096,-.052,-.039,.028],
+    [.855,.524,.431,-.252,.968,.39,.109,-.338,-.081,-.023,-.011,.016],
+    [1,...shoulder]
+  ],[ // high guard, descending finishing blow
+    [0,...shoulder],
+    [.14,.455,.521,-.294,.61,.761,.784,-.263,-.018,-.022,.012,.014],
+    [.287,.411,.916,-.116,.368,1.794,1.385,-.348,.068,-.047,.034,.022],
+    [.345,.366,.934,-.183,.222,1.876,1.491,-.252,.025,-.035,.018,.032],
+    [.436,.282,.676,-.625,.093,.871,1.53,.074,-.132,.027,-.064,.062],
+    [.5,.172,.415,-.762,.012,-.022,1.546,.316,-.244,.046,-.109,.087],
+    [.582,.11,.235,-.675,-.081,-.636,1.546,.47,-.335,.065,-.132,.123],
+    [.681,.106,.201,-.623,-.169,-.704,1.466,.484,-.324,.06,-.117,.118],
+    [.831,.244,.175,-.503,.086,-.46,.914,.198,-.203,.033,-.052,.055],
+    [1,...low]
   ]
 ]
-
 // Monotone cubic interpolation limits wrist overshoot on the short reversal
 // between winding a cut and accelerating its edge toward the target.
 function slope(a,b,c,i) {
@@ -106,21 +118,6 @@ function pointBlade(weapon,pos,yaw,elevation,roll){
   weapon.joint.rotateY(roll)
 }
 
-function plant(leg,side,phase,stride,walk,run,strike,drive,brace,sx,cz,evade) {
-  const p=phase/TAU-Math.floor(phase/TAU)
-  const stance=min(.554,.694/stride)
-  const t=sat((p-stance)/(1-stance)),arch=sin(t*PI)
-  const travel=(p-stance*.5-t*t*(3-2*t))*stride*walk
-  const pitch=(.113*cos(p*TAU)-.51*arch*(1-t)-.297*arch*run)*walk*cz
-  const spread=.031+.031*brace+.098*evade+.051*strike
-  leg.x=side*(.116+spread)+travel*sx
-  leg.z=travel*cz+side*(1-walk)*(.082+.073*brace+.14*strike)
-  leg.y=.1+walk*arch*(.113*arch+.167*run)+max(.096*pitch,-.19*pitch)
-  if(side<0)leg.y+=.067*bell(drive,.21,.29,.323,.417)
-  leg.pitch=pitch
-  return leg.y+sqrt(max(.233,4*LEG*LEG-leg.z*leg.z-(leg.x-side*.116)**2))-.0024
-}
-
 // Height of a rigid part's origin when the lowest point of its shell
 // touches a flat surface. Used only during the collapse, as the boots roll
 // from their soles onto their heels and the buckler settles on its boss.
@@ -153,66 +150,6 @@ function placeLeg(leg,side,x,y,z,dying) {
   return mix(strideAngle,.255,dying)
 }
 
-// A short, world-anchored ribbon follows the cutting edge. Stored points
-// live for a tenth of a second, independently of frame rate.
-function edgeTrail(root,enemy,king) {
-  const count=16, traces=[], indices=[]
-  const p=new T.BufferAttribute(new Float32Array(count*9),3).setUsage(T.DynamicDrawUsage)
-  const c=new T.BufferAttribute(new Float32Array(count*12),4).setUsage(T.DynamicDrawUsage)
-  const a=new T.Vector3(),b=new T.Vector3(),inv=new T.Matrix4(),line=new T.Vector3()
-  for(let i=0;i<count;i++){
-    traces.push({a:new T.Vector3(),b:new T.Vector3(),age:0})
-    if(i)for(let j=0;j<2;j++){
-      const n=(i-1)*3+j
-      indices.push(n,n+3,n+1,n+3,n+4,n+1)
-    }
-  }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',p);g.setAttribute('color',c);g.setIndex(indices)
-  const m=new T.MeshBasicMaterial({
-    transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide,
-    blending:T.AdditiveBlending,toneMapped:false
-  })
-  m.forceSinglePass=true
-  const mesh=new T.Mesh(g,m)
-  mesh.name='Blade edge'
-  mesh.frustumCulled=false
-  mesh.visible=false
-  root.add(mesh)
-  let previous=0,length=0
-  return (weapon,t,phase,active)=>{
-    if(!active || phase<previous){
-      if(length)p.array.fill(0)
-      length=0;mesh.visible=false
-    }
-    previous=phase
-    if(!active)return
-    weapon.joint.updateWorldMatrix(true,false)
-    inv.copy(root.matrixWorld).invert()
-    const trace=traces.pop()
-    trace.a.set(0,weapon.length*.341,0).applyMatrix4(weapon.joint.matrixWorld)
-    trace.b.set(0,weapon.length,0).applyMatrix4(weapon.joint.matrixWorld)
-    trace.age=t
-    traces.unshift(trace)
-    length=min(length+1,count)
-    const fraction=bell(phase,.373,.485,.608,.743)
-    for(let i=0;i<length;i++) {
-      const row=traces[i],f=1-(t-row.age)/(king?.189:.123)
-      if(f<0){length=i;break}
-      a.copy(row.a).applyMatrix4(inv)
-      b.copy(row.b).applyMatrix4(inv)
-      for(let j=0;j<3;j++) {
-        line.lerpVectors(a,b,j===0?0:j===1?.909:1)
-        const alpha=f*f*fraction*(j===0?0:j===1?.182:.693)
-        p.setXYZ(i*3+j,line.x,line.y,line.z)
-        c.setXYZW(i*3+j,enemy?3.2:1.71,enemy?.458:1.17,enemy?.122:.563,alpha)
-      }
-    }
-    g.setDrawRange(0,max(0,length-1)*12)
-    p.needsUpdate=true;c.needsUpdate=true;mesh.visible=length>1
-  }
-}
-
 // Unobtrusive local light source on a hand-held flask, or an ember that
 // grows in the sovereign's palm before the ground spell lands.
 function votive(parent) {
@@ -235,6 +172,47 @@ function votive(parent) {
     halo.material.color.setHex(heal?0x5bffba:0xff4822)
     halo.material.opacity=.61*intensity
     halo.scale.setScalar(1.22+.32*sin(time*16))
+  }
+}
+
+// Inertialize only the discontinuity on a change of action. Carry a little
+// incoming momentum, then decay the residual in pose space. Hand targets
+// are blended before solving the elbows so grips stay attached to weapons.
+// Unlike filtering the whole animation this adds no lag at sword contact.
+function transitionPose(){
+  const previous=new Float64Array(20), velocity=previous.slice()
+  const offset=previous.slice(), carry=previous.slice()
+  let age=1,duration=0,prior='',index=-1
+  return (dt,state,p,changed,body,head,r,l,v)=>{
+    const q=v
+    q[0]=body.rotation.x;q[1]=body.rotation.y;q[2]=body.rotation.z
+    q[3]=head.rotation.x;q[4]=head.rotation.y;q[5]=head.rotation.z
+    r.toArray(q,6);l.toArray(q,9)
+    const switched=prior!==(state.action||'idle')||state.action==='attack'&&(index!==state.combo||p<.001&&age>.3)
+    const start=!prior||changed||dt<=0
+    if(start||switched){
+      age=0;duration=start?0:prior==='attack'&&state.action==='idle'?.254:
+        state.kind==='king'&&state.action==='attack'?.245:
+        state.kind==='king'&&state.action==='stun'?.216:
+        state.action==='block'?.108:state.action==='dead'?.21:
+        state.action==='hit'||state.action==='stun'?.145:.128
+      if(!start)for(let i=0;i<q.length;i++){
+        offset[i]=previous[i]-q[i]
+        const limit=i>=6&&i<12?1.4:3.7
+        carry[i]=min(limit,max(-limit,velocity[i]))*duration
+      }
+      prior=state.action||'idle';index=state.combo
+    }
+    age+=dt
+    const x=duration?sat(age/duration):1,u=(1-x)**2
+    for(let i=0;i<q.length;i++){
+      if(x<1)q[i]+=u*((1+2*x)*offset[i]+x*carry[i])
+      velocity[i]=start?0:(q[i]-previous[i])/dt
+      previous[i]=q[i]
+    }
+    body.rotation.set(q[0],q[1],q[2],'YXZ')
+    head.rotation.set(q[3],q[4],q[5],'XYZ')
+    r.fromArray(q,6);l.fromArray(q,9)
   }
 }
 
