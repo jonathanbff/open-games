@@ -252,6 +252,45 @@ function move(dt){
   }
 }
 
+function view(dt) {
+  const p=route.player
+  if(!pointer&&t-lastLook>1.25){
+    dragX=ease(dragX,0,2.6,dt);dragY=ease(dragY,0,2.6,dt)
+  }
+  const last=t-ignition
+  const lit=last<2.5
+  const index=lit||route.litCount===3?route.litCount-1:route.litCount
+  const weight=route.litCount===3?1:lit?1-smoothstep(last,1.45,2.5):1-smoothstep(route.remaining,.5,4.4)
+  const station=relics.stations[index]
+  const approach=index===0?-.55:index===1?.65:0
+  const finalView=index===2?weight:0
+  const target=route.heading+approach*weight+dragX
+  yaw=ease(yaw,target,7.4,dt)
+  pitch=ease(pitch,-.045+dragY+.025*weight+(route.litCount===3?.24*smoothstep(last,1.7,5):0),9.5,dt)
+  const portrait=1-smoothstep(camera.aspect,.54,1.3)
+  const shoulder=(.64-.4*portrait)*(1-weight*.76)
+  const travel=smoothstep(p.speed,0,1.3)
+  const bob=reduced?0:travel*.015*cos(p.distance*9.56)
+  const arm=2.56+.16*portrait+.19*weight+.16*smoothstep(p.speed,1.4,2.7)
+  const mult=cos(max(0,dragY)*.64)
+  const desiredX=p.x+sin(yaw)*arm*mult+cos(yaw)*shoulder
+  const desiredZ=p.z+cos(yaw)*arm*mult-sin(yaw)*shoulder
+  // Keep the camera inside the piers at turns and in the narrow doorways.
+  const [x,z]=confine(desiredX,desiredZ)
+  // Frame the two pilgrims on opposite sides of the final candle.
+  const y=1.59+bob-.84*sin(dragY)+.09*weight+.22*finalView
+  const frame=finalView*(1-smoothstep(abs(dragX),0,.55))
+  const finalX=22.72+max(0,p.x-24)*.9
+  const finalZ=p.z+3.14+.5*portrait
+  camera.position.set(T.MathUtils.lerp(x,finalX,frame),y,T.MathUtils.lerp(z,finalZ,frame))
+  const focus=Math.atan2(finalX-24,finalZ+46.1)
+  camera.rotation.set(pitch,yaw+frame*focus,0,'YXZ')
+  camera.updateMatrixWorld()
+  const pray=lit?smoothstep(last,0,.4)*(1-smoothstep(last,1.32,2)):0
+  rite=ease(rite,station&&weight>0?Math.atan2(p.x-station.x,p.z-station.z)-route.heading:0,7,dt)
+  pose(hero,p,dt,weight*rite*(.5+.5*pray),pray)
+  pose(cantor,route.guide,dt,0,pray*.44)
+}
 function pose(model,a,dt,turn,bow){
   model.root.position.set(a.x,0,a.z)
   model.root.rotation.set(0,a.yaw+turn,0,'YXZ')
