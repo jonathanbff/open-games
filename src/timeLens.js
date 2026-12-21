@@ -139,6 +139,46 @@ export function openTimeLens({year,capture,close,visiting=false}){
     if(!busy)unmount()
     else message('Returning to the walk…')
   }
+  async function display(){
+    labelSides()
+    reveal(slider.value)
+    message()
+    const focus=dialog.contains(document.activeElement)?document.activeElement:null
+    try{
+      for(const y of pair){
+        if(images.has(y))continue
+        busy=true
+        dialog.setAttribute('aria-busy','true')
+        for(const control of [save,slider,swap,reset,...fields,...visits])control.disabled=true
+        message('Preparing '+yearLabel(y)+'…')
+        await new Promise(resolve=>requestAnimationFrame(resolve))
+        if(closing)return
+        const canvas=await capture(y)
+        if(closing)return
+        if(!canvas?.width||!canvas.height)throw new Error('Missing time lens capture')
+        images.set(y,canvas)
+      }
+      frames.replaceChildren(...pair.map(y=>images.get(y)))
+      message()
+    }catch(error){
+      console.warn('Time lens capture failed',error)
+      frames.replaceChildren()
+      message('Could not capture this view.',true)
+    }finally{
+      busy=false
+      if(closing)unmount()
+      else{
+        dialog.setAttribute('aria-busy','false')
+        for(const control of [swap,reset,...fields,...visits])control.disabled=false
+        slider.disabled=!retry.hidden
+        updateSave()
+        if(!retry.hidden)retry.focus()
+        else if(!focus||focus===retry||focus===dialog||focus===slider)slider.focus({preventScroll:true})
+        else if(document.activeElement===document.body)focus.focus({preventScroll:true})
+        if(Math.abs(innerWidth/innerHeight-ratio)>.001)onResize()
+      }
+    }
+  }
   fields.forEach((field,i)=>{
     field.onchange=()=>{
       const next=Number(field.value)
