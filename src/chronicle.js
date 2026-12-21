@@ -158,6 +158,14 @@ export function chronicle(dialog,{showBuilding,walk}){
     $('Next').disabled=index===last
     comparisonAvailable()
   }
+  function transport(){
+    $('Play').innerHTML=playing?pauseIcon+'Pause':ended()?replayIcon+'Replay':playIcon+'Play'
+    $('Play').title=(playing?'Pause':ended()?'Replay':'Play')+' city tour'
+    $('Voice').innerHTML=narrated?audioIcon+'<span>Voice on</span>':muteIcon+'<span>Voice off</span>'
+    $('Voice').setAttribute('aria-pressed',narrated)
+    $('CC').setAttribute('aria-pressed',cc)
+    status()
+  }
   function pause(){
     after(false)
     request++;voice.pause()
