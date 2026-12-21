@@ -15,4 +15,15 @@ export const leaves = [
     url: sources.iconType.url,
     stage: null, event: 'apse'
   },
+  {
+    id: '1453-refuge',
+    title: 'Room for one more',
+    clue: 'Stand between the first icons. Look up the nave towards the dome.',
+    entry: 'A woman makes room for a stranger beside her. I had meant to draw the four great piers. I put the two women in first, to give the church its measure.',
+    document: 'A crowd on two levels',
+    extract: 'The historian Doukas describes people filling the church, galleries and courtyard after news of a breach. He was outside the city. His account cannot establish the details of a dawn service.',
+    source: 'Doukas 39.18 · Philippides, pp. 723–24',
+    url: sources.fall.url,
+    stage: 1, event: 'conquest'
+  },
 ]
