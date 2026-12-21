@@ -203,3 +203,32 @@ function cupola(open){
   return g
 }
 
+export function buildCistern(scene,mats){
+  const near=[],far=[],open=[],sealed=[],inner=[],outer=[],shafts=[]
+  for(let i=-4;i<=3;i++){
+    const x=i*7.5+3.75
+    for(let j=0;j<=8;j++){
+      const z=9.5-j*7.5
+      ;(abs(x)<5&&j<8?near:far).push([x,z])
+      if(i<3)(abs(x+3.75)<11&&j<8?inner:outer).push([x+3.75,z])
+      if(j<8)(abs(x)<5?inner:outer).push([x,z-3.75,PI/2])
+      if(i<3&&j<8){
+        const oculus=(i===-2&&j>0&&j<7)||(i===-1&&j%2===0)||(Math.abs(i+1)===2&&j%2===1)
+        const c=[x+3.75,z-3.75]
+        ;(oculus?open:sealed).push(c)
+        if(oculus&&Math.abs(c[0])<=8)shafts.push(c)
+      }
+    }
+  }
+  column(true).finish(scene,'Acanthus capitals',mats,near)
+  column(false).finish(scene,'Outer piers',mats,far)
+  arcade(true).finish(scene,'Carved archivolts',mats,inner)
+  arcade(false).finish(scene,'Outer archivolts',mats,outer)
+  cupola(true).finish(scene,'Skylights',mats,open)
+  cupola(false).finish(scene,'Vaults',mats,sealed)
+  const g=new Mason()
+  for(const x of [-26.7,26.7])g.box('brick',x,4,-20,.92,10,61)
+  for(const z of [9.93,-50.92])g.box('brick',0,4,z,55,10,.96)
+  g.finish(scene,'Retaining walls',mats)
+  return shafts
+}
