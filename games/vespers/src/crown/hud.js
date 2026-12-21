@@ -92,3 +92,39 @@ export function makeHud(stage){
  return {note,alert,update}
 }
 
+export function drawMap(canvas,g){
+ const c=canvas.getContext('2d')
+ const origin=clamp(Math.round(-g.p.z/32),0,2)
+ c.fillStyle='#17120d';c.fillRect(0,0,640,640)
+ c.translate(320,320);c.scale(20,20)
+ c.translate(0,32*origin)
+ c.lineWidth=.047
+ const mark=(a,r,tint)=>{
+  c.beginPath();c.fillStyle=tint;c.arc(a.x,a.z,r,0,2*PI);c.fill()
+ }
+ const base=-origin*32
+ c.fillStyle='#382d21';c.fillRect(-13,base-12,26,24)
+ c.strokeStyle='#a68452';c.strokeRect(-13,base-12,26,24)
+ for(const s of [-1,1])if(origin+s*-1>=0&&origin+s*-1<=2){
+  c.fillStyle='#382d21';c.fillRect(-2.5,base+(s===1?11.9:-16),5,4.1)
+ }
+ for(let i=-12;i<=12;i+=2){
+  c.fillStyle='#bb966221'
+  c.fillRect(-13,base+i,26,.038);c.fillRect(i,base-12,.038,24)
+ }
+ for(const b of g.scenery){
+  if(b.r!==undefined)mark(b,b.r,'#6c5842')
+  else{c.fillStyle='#6c5842';c.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d)}
+ }
+ if(!g.siege){
+  for(const a of goals)mark(a,.49,g.run.lit.includes(a.id)?'#7b6954':'#ffcc5c')
+  for(const a of coffers)if(!g.run.relics.includes(a.id))mark(a,.425,'#9dcff4')
+  for(const gate of thresholds)if(gate.id>=g.run.gifts.length){c.fillStyle='#ae7352';c.fillRect(-2.55,gate.z-.1,5.1,.2)}
+  mark(throne,.53,'#ffcc5c')
+ }
+ for(const e of g.stage)if(g.living(e))mark(e,e.kind==='king'?.57:.338,'#e06046')
+ mark(g.p,.425,'#fff5d7')
+ c.translate(g.p.x,g.p.z);c.rotate(-g.p.yaw)
+ c.fillStyle='#fff5d7'
+ c.beginPath();c.moveTo(0,-1.15);c.lineTo(.47,0);c.lineTo(-.47,0);c.fill()
+}
