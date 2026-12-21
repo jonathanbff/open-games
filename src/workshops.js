@@ -1,3 +1,4 @@
+import {windowDress,household,tiledEave} from './quarters.js'
 // Local convention: a shop faces +Z. All distances are metres. The walls
 // stop at the reveals, so the recesses stay open from oblique street views.
 import {PI, TAU, cos, sin, rng} from './model.js'
@@ -106,9 +107,9 @@ function counter(m,x,w,kind,dye,rich){
 function shutter(m,x,y,w,h,c,amount){
   for(const s of sides){
     m.at(x+s*(w/2+.035),y,.061,-s*amount,()=>{
-      m.panel(s*w*.233,0,.012,w*.466,h,'timber',c)
-      for(const t of sides)m.panel(s*w*.233,t*h*.336,.029,w*.449,.076,'timber',beam)
-      m.panel(s*w*.238,0,.021,.013,h,'plain',soot)
+      m.box(s*w*.233,0,.012,w*.466,h,.052,'timber',c)
+      for(const t of sides)m.panel(s*w*.233,t*h*.336,.046,w*.449,.076,'timber',beam)
+      m.panel(s*w*.238,0,.041,.013,h,'plain',soot)
     })
   }
 }
@@ -177,6 +178,7 @@ function chamber(m,w,level,y,tint,paint,rich,style,rnd){
     m.panel(x,center,-.188,width,h,blind?'timber':'plain',tint)
     m.panel(x,center,-.107,.078,h,'timber',oak)
     m.panel(x,center+.289,-.079,width,.068,'timber',oak)
+    windowDress(m,x,center,width,h,style,rich,blind)
     if(!blind&&rnd()<.66)shutter(m,x,center,width,h,paint,.18+.39*rnd())
     if(arch){
       brow(m,x,top,width*.5,.414,.047,brick)
@@ -300,6 +302,10 @@ export function workshop(m,{w,d,main,endL,endR,shop,paint,h,ground,level,storeys
     else m.panel(0,h/2,0,d,h,'masonry',tone)
   })
   const gallery=storeys>1&&(style===0||style===4||street&&type===2)
+  if(main){
+    tiledEave(m,w,h,seed)
+    if(storeys>1&&(gallery||style===2||style===3||seed%4===0))household(m,w,ground,seed,door,gallery)
+  }
   if(gallery)loggia(m,Math.min(w-.962,5.77),ground,level,rich,dye)
   if(open&&(!gallery||street))shelter(m,X,Math.min(.608*w,W+1.625),3.124,1.637+rnd()*.904,dye,rich)
   if(rich){
@@ -430,6 +436,7 @@ export function laneFront(m,b){
     chamber(m,w,j===floors-1?3.84:3.14,y,tint,paint,false,seed%6,rnd)
     m.box(0,y,.031,w+.106,.164,.217,'timber',paint)
   }
+  if(main&&floors>1&&seed%7===3&&seed%5!==0)household(m,w,3.14,seed,door,false)
   if(main&&floors>1&&seed%5===0)loggia(m,Math.min(w-.83,5.389),3.14,3.14,false,paint)
 }
 
@@ -515,3 +522,4 @@ export function cisternHead(m,x,z,a,roofed){
     m.rod([-1.512,3.079,0],[1.512,3.079,0],.088,'shingles',brick,9)
   })
 }
+

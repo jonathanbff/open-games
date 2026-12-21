@@ -127,6 +127,24 @@ export function bronzeHorse(m){
       return [s*x,3.764+.067*t-.48*sin(PI*u)+.734*u*u-(s>0?.784*u**3:0),-3.102+2.12*u]
     },'metal',high)
   }
+  // Applied rosettes along the breast strap and the narrow hammered
+  // border of the saddle blanket. Ornament is an interpretive finish.
+  for(const s of pair){
+    const anchors=[[.902,2.829,-1.493],[.842,2.716,-1.683],[.686,2.664,-1.816],[.465,2.646,-1.998],[0,2.585,-2.078]]
+    for(let i=0;i<anchors.length-1;i++){
+      const [x,y,z]=anchors[i]
+      m.at(s*x,y,z,s*(PI*.5+.41*i),()=>{
+        m.ring(0,0,.064,.076,.013,'metal',leaf,15,true)
+        for(let j=0;j<7;j++)boss(.047*sin(TAU*j/7),.047*cos(TAU*j/7),.066,.016,.016,.019,edge,0,6)
+        boss(0,0,.078,.028,.028,.027,patina)
+      })
+    }
+    for(let i=0;i<13;i++){
+      const u=.035+.077*i,z=-.635+1.316*u,y=2.712-.139*u-.087*sin(PI*u)
+      cord([[s*.874,y,z],[s*.877,y-.121,z]],.011,high)
+      boss(s*.877,y-.137,z,.029,.062,.034,i%2?edge:patina,0,6)
+    }
+  }
   // Shallow saddle cloth behind the skirt.
   m.surface(21,5,(u,t)=>{
     const a=PI*(u-.5)
@@ -292,3 +310,4 @@ export function bronzeHorse(m){
       [.971*r,6.093+q,.021+.501*r*r,.016,.031]],j%2?high:edge,7,2)
   }
 }
+

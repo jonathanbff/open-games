@@ -19,6 +19,10 @@ function advance(p,dx,dz,bounds){
      else if(bounds.city.dry(p.x,z))x=p.x
      else return
    }
+   if(bounds.city.residents)for(const other of bounds.city.residents){
+     const u=x-other.x,v=z-other.z,d=hypot(u,v)
+     if(d>0&&d<.655){x+=u*(.655/d-1);z+=v*(.655/d-1)}
+   }
    bounds=bounds.city(x,z)
  }else if(p.angle!=null){
    let a=Math.atan2(cx-x,z-cz)
@@ -143,3 +147,4 @@ export function walker(m,camera,audio){
  const player={keys,look,touch,step,p,follow,leaveStudy,get indoors(){return !!m.bounds.indoors},get following(){return leg>=0},stop(){leg=-1;keys.clear();dx=dz=touch.x=touch.z=0}}
  return player
 }
+

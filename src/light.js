@@ -256,7 +256,7 @@ export async function renderHall(m,scene,camera,canvas){
   function draw(t,dt,prayerTime,offering){
     const eye=camera.position
     const reach=updateWax?.(offering,eye)
-    const passage=city.prepare(camera)
+    const passage=city.prepare(camera,t)
     const outside=passage===2
     U.time.value=t
     const ease=1-Math.exp(-dt*3.14)
@@ -307,3 +307,4 @@ export async function renderHall(m,scene,camera,canvas){
   }
   return {city,renderer,add,U,draw,mountVotives,setLight,resize,shadows,switchRoom,ceremonial,setSun,get scale(){return scale}}
 }
+

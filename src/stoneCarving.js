@@ -25,7 +25,7 @@ const paths=Object.fromEntries(Object.entries(letters).map(([l,g])=>[l,g.split('
  return points.slice(1).map((p,i)=>[...points[i],...p])
 })]))
 
-export function lettering(m,lines,w,h,y,z,color=0x705643){
+export function lettering(m,lines,w,h,y,z,color=0x705643,circular=false){
  // Incised strokes. A tiny turned lip and the shadow in the cut share an
  // indexed mesh per inscription, avoiding thousands of individual boxes.
  const cut=rng(935),p=[],ix=[]
@@ -51,6 +51,10 @@ export function lettering(m,lines,w,h,y,z,color=0x705643){
      }
      x+=W
    }
+ }
+ if(circular)for(let i=0;i<p.length;i+=3){
+   const angle=p[i]/z,r=p[i+2]
+   p[i]=r*sin(angle);p[i+2]=r*cos(angle)
  }
  const g=new BufferGeometry()
  g.setAttribute('position',new Float32BufferAttribute(p,3))
@@ -197,3 +201,4 @@ export function carve(m,x,y,z,w,h,turn,pose='robe',detail=false){
    if(lifted)m.ring(X-.45*w,y+1.025*h,z+d*.84,w*.237,w*.056,'stone',rim,14,true)
  }
 }
+

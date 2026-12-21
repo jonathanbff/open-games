@@ -82,4 +82,4 @@ for(const year of [537,2026]){
   move(p,0,11,room)
   assert(outdoor(p))
 }
-console.log('Verified closed doors, route cancellation, outdoor bookmarks, camera heights and all 18 street views in both restricted eras.')
+console.log(`Verified closed doors, route cancellation, outdoor bookmarks, camera heights and all ${cityPlaces.length+details.length} street views in both restricted eras.`)

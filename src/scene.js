@@ -61,6 +61,7 @@ export async function create(){
     const street=cityOpen(year)||(import.meta.env.DEV&&!player)
     configureWalk(m.bounds,year,street?light.city.select(year):null)
     light.city.shut(!street)
+    light.city.people(mode===2&&cityOpen(year))
     m.wicks=mode===4?old.wicks:ceremonial.visible?furniture.wicks:[]
     const moved=player?settle(player,m.bounds):0
     light.switchRoom(active,mode!==0&&mode!==3,mode===5?electric:live.group,year)
@@ -79,3 +80,4 @@ export async function create(){
   }
   return {m,camera,light,ignite:i=>live.air.ignite(i),scene,animate:update,setMode}
 }
+

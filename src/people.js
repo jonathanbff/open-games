@@ -639,3 +639,6 @@ export function gather(m){
   }
 }
 
+
+// The outdoor cast uses the same portrait registration and sleeve rig.
+export { Part, facePart, cloth, fixedArm, swaddle }

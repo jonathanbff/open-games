@@ -1,6 +1,7 @@
 // A walk at the level of the track. See notes/hippodrome.md for the
 // monument measurements, the changing fabric and interpretive passages.
 import {PI,TAU,cos,sin,rng} from './model.js'
+import {summit,steppedPlinth} from './obelisk.js'
 import {serpent,theodosianRelief} from './hippodromeRelief.js'
 import {lettering,masonryPoem} from './stoneCarving.js'
 
@@ -282,7 +283,11 @@ export function hippodrome(m,year){
   // never pretend to supply a diplomatic reading of the Egyptian text.
   function theodosius(){
     const granite=late?0xb17d6b:0xba816b
-    for(let i=0;i<4;i++)box(0,.18+i*.36,0,6.15-i*.53,.36,6.15-i*.53,cut,iv)
+    for(let i=0;i<4;i++){
+      const size=6.15-i*.53
+      box(0,.18+i*.36,0,size-(late?.21:0),.36,size-(late?.21:0),cut,iv)
+      if(late)steppedPlinth(m,size,i*.36,i)
+    }
     box(0,1.99,0,4.15,1.1,4.15,stone,cream)
     box(0,2.61,0,4.27,.19,4.27,stone,white)
     for(const i of both)for(const j of both){
@@ -292,13 +297,15 @@ export function hippodrome(m,year){
     box(0,3.02,0,3.52,.24,3.52,stone,iv)
     box(0,4.078,0,3.153,2.037,3.153,stone,0xc9b591)
     box(0,5.17,0,3.45,.34,3.45,stone,white)
+    if(late)for(const [y,s,h,shade] of [[5.028,3.32,.049,iv],[5.086,3.45,.061,grey],[5.121,3.5,.046,cream],[5.289,3.544,.08,white],[3.111,3.56,.049,cream],[2.652,4.32,.061,iv],[2.518,4.249,.043,grey]])
+      box(0,y,0,s,h,s,stone,shade)
     around(4,side=>{
       theodosianRelief(m,side)
       const width=v=>1.24-.396*v
-      sheet(1,1,(u,v)=>[(2*u-1)*(width(v)-.035),5.9+18.16*v,width(v)],'plaster',granite)
+      sheet(1,1,(u,v)=>[(2*u-1)*(width(v)-.035),5.9+18.16*v,width(v)],late?'granite':'plaster',granite)
       sheet(1,1,(u,v)=>[width(v)-.035*u,5.9+18.16*v,width(v)-.035*(1-u)],'plaster',0xcd9380)
-      sheet(1,1,(u,v)=>[(2*u-1)*width(1)*(1-v),24.06+1.49*v,width(1)*(1-v)],'plaster',granite)
-      for(const s of both)sheet(1,1,(u,v)=>[(s*.39+u*.028)*width(v),5.94+18.04*v,width(v)+.012],cut,0x93594b)
+      sheet(1,1,(u,v)=>[(2*u-1)*width(1)*(1-v),24.06+1.49*v,width(1)*(1-v)],late?'granite':'plaster',granite)
+      for(const s of both)sheet(1,1,(u,v)=>[(s*.39+u*.028)*width(v),5.94+(late?16.046:18.04)*v,width(v)+.012+(late?.043*v:0)],cut,0x93594b)
       function incise(i,a,b,c,d,w=.045){
         const dist=Math.hypot(c-a,d-b)||1
         sheet(2,1,(u,v)=>{
@@ -314,7 +321,8 @@ export function hippodrome(m,year){
         [[-.15,.09,-.15,.55],[-.15,.55,.19,.55],[.19,.55,.19,.09],[.19,.09,-.15,.09],[-.07,.163,-.07,.48],[-.07,.255,.105,.255],[.105,.255,.105,.411]],
         [[-.25,.146,.27,.148],[-.25,.4,.26,.402],[-.17,.21,-.17,.32],[-.02,.215,-.02,.319],[.16,.21,.16,.32],[-.18,.487,.169,.523]]
       ]
-      for(let i=0;i<23;i++)for(const row of sigils[(i*i+3*i+Math.floor(i/3))%5])incise(i,...row)
+      if(late)summit(m)
+      for(let i=0;i<(late?18:23);i++)for(const row of sigils[(i*i+3*i+Math.floor(i/3))%5])incise(i,...row)
     })
   }
   function spindle(){serpent(m,present)}
@@ -709,3 +717,4 @@ export function hippodrome(m,year){
   if(present)square()
   else {grandstand();startingGates();lodge()}
 }
+
