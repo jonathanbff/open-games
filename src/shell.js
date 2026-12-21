@@ -98,6 +98,27 @@ export function shell(m,year){
       rod([x,y,z+.068],[x+r*d[0]*.563,y+r*d[1]*.563,z+.068],r*.075,'brass',gilt,6,r*.141)
     m.sphere(x,y,z+.069,.139*r,.139*r,.157*r,'brass',gilt,7)
   }
+  function leaves(w,h,z,detailed=true){
+    // Paired timber-and-metal doors with individually bordered coffers.
+    for(const s of signs){
+      const width=.5*w-.018
+      box(s*w*.25,h/2,z,width,h,.183,'timber',walnut)
+      const x=s*w*.25
+      for(const t of signs)box(x+t*(width*.5-.084),h*.5,z+.114,.136,h,.065,'timber',0xd8a363)
+      const rows=detailed?4:3
+      for(let i=0;i<rows;i++){
+        const y=h*(i+.5)/rows
+        box(x,y,z+.102,width-.224,h/rows-.18,.061,'iron',umber)
+        box(x,y,z+.14,width-.332,h/rows-.307,.068,'timber',0xc8834a)
+        if(detailed)for(const a of signs)for(const b of signs)
+          m.sphere(x+a*(width/2-.092),y+b*(h/(2*rows)-.178),z+.162,.045,.044,.034,'brass',gilt,6)
+      }
+      for(let i=0;i<=rows;i++)box(x,min(h-.073,max(.073,h*i/rows)),z+.139,width-.021,.113,.055,'brass',0xa47138)
+      box(s*.196,1.34,z+.194,.205,.305,.072,'brass',gilt)
+      m.ring(s*.196,1.264,z+.276,.109,.021,'brass',0xdcac6d,12,true)
+      m.sphere(s*.196,1.377,z+.255,.056,.048,.072,'brass',gilt,7)
+    }
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
