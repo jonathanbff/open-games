@@ -25,7 +25,7 @@ function rock(leg,f) {
 
 export function footwork(root,scale,legs,hero) {
   const feet=[anchor(-1),anchor(1)]
-  const pose={contact:0,impact:0,sx:0,cz:1,swing:0,transfer:0,tempo:0,bob:0}
+  const pose={contact:0,impact:0,sx:0,cz:1,swing:0,transfer:0,tempo:0,bob:0,phase:0}
   let px=0,pz=0,yaw=0,vx=0,vz=0,spin=0,next=0,quiet=0,interval=0
   let leading=0,pushed=false,course=0
   const X=scale.x,Z=scale.z
@@ -40,7 +40,7 @@ export function footwork(root,scale,legs,hero) {
     pose.contact=pose.impact=0
     if(reset || hypot(dx,dz)>.43 || abs(da)>.87) {
       vx=vz=spin=next=quiet=leading=0;interval=1
-      pose.swing=pose.transfer=pose.sx=pose.bob=0
+      pose.phase=pose.swing=pose.transfer=pose.sx=pose.bob=0
       pose.cz=1
       for(const f of feet){
         const k=f.side
@@ -226,7 +226,7 @@ export function footwork(root,scale,legs,hero) {
         f.x+=dx*gain
         f.z+=dz*gain
         f.yaw=f.startAngle+arc(f.endAngle-f.startAngle)*blend
-        const arch=sin(PI*t)**2
+        const arch=ankleLift(t,f.running)
         f.lift=f.height*arch+f.fromLift*(1-blend)
         if(t===1){
           f.age=0
@@ -266,6 +266,13 @@ export function footwork(root,scale,legs,hero) {
     pose.swing=mix(pose.swing,clamp(span/.58,-1,1),blend)
     pose.transfer=mix(pose.transfer,clamp((feet[1].lift-feet[0].lift)/.065,-1,1),blend)
     pose.bob=mix(pose.bob,min(1,(feet[0].lift+feet[1].lift)/.07),blend)
+    // Infer the recording phase from the actual world-space stride,
+    // including short interrupted steps. Smooth the estimate across support.
+    if(speed>.09 && hypot(pose.swing,pose.transfer)>.095){
+      const angle=atan2(pose.transfer,pose.swing)
+      const gap=arc(angle-pose.phase*2*PI)
+      pose.phase=(1+pose.phase+clamp(gap*blend,-dt*12,dt*12)/(2*PI))%1
+    }
     return pose
   }
   return {step,pose}
