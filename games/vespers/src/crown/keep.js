@@ -158,4 +158,44 @@ function dusk(scene,sunward,m) {
   }
 }
 
+function lighting(scene,m) {
+  const sun=new T.DirectionalLight(0xffac74,5.95)
+  sun.castShadow=true
+  sun.shadow.mapSize.set(2048,2048)
+  Object.assign(sun.shadow.camera,{near:.4,far:84,left:-18,right:18,bottom:-17,top:17})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.normalBias=.024
+  sun.shadow.bias=-.000157
+  const sky=new T.HemisphereLight(0xb2c9ff,0xc28270,.926)
+  const fill=new T.DirectionalLight(0xb2c6ff,.45)
+  fill.position.set(4,7,5)
+  scene.add(sun,sun.target,sky,fill)
+  scene.fog=new T.FogExp2(0x806675,.0184)
+  scene.environmentIntensity=.172
+  const dir=new T.Vector3(-.315,.721,-1).normalize(),v=new T.Vector3()
+  const u=new T.Vector3().crossVectors(sun.up,dir).normalize()
+  const w=new T.Vector3().crossVectors(dir,u).normalize()
+  const updateSky=dusk(scene,dir,m)
+  const amber=new T.Color(0xffac74),red=new T.Color(0xff7741),ash=new T.Color(0xffc6a6)
+  const violet=new T.Color(0x655366),blue=new T.Color(0x52637d),ember=new T.Color(0x865461)
+  function update(t,p){
+    const z=-p.z
+    const wrath=T.MathUtils.smoothstep(z,44,53)
+    const evening=T.MathUtils.smoothstep(z,12,22)-wrath
+    sky.intensity=1.126+.11*evening-.14*wrath
+    sun.color.copy(amber).lerp(ash,evening).lerp(red,wrath)
+    sun.intensity=6.02-2.16*evening-.63*wrath
+    scene.fog.color.copy(violet).lerp(blue,evening).lerp(ember,wrath)
+    updateSky(t,evening,wrath)
+    v.set(p.x,2.88,p.z)
+    for(const axis of [u,w]) {
+      const d=v.dot(axis),size=axis===u?36/2048:34/2048
+      v.addScaledVector(axis,Math.round(d/size)*size-d)
+    }
+    sun.target.position.copy(v)
+    sun.position.copy(v).addScaledVector(dir,43)
+  }
+  update(0,{x:0,z:6})
+  return {sun,update}
+}
 
