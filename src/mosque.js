@@ -55,6 +55,15 @@ export function mosque(m){
       })
     })
   }
+  function palmettes(w,y,z,n,size,k=leaf){
+    for(let i=0;i<n;i++){
+      const x=w*((i+.5)/n-.5)
+      for(const s of [-1,0,1]){
+        const a=s*.66
+        m.sphere(x+sin(a)*size*.34,y+cos(a)*size*.48,z,size*.117,(s?.32:.54)*size,.116*size,k,undefined,6,[0,0,-a])
+      }
+    }
+  }
   // A continuous carpeted apse, with three marble risers before the prayer area.
   const base=.428
   for(let j=0;j<3;j++){
