@@ -97,6 +97,13 @@ export function openTimeLens({year,capture,close,visiting=false}){
   let pair=[...original],busy=false,saving=false,closing=false,destination,resizeTimer,noticeTimer
   let ratio=innerWidth/innerHeight
 
+  function reveal(value){
+    slider.value=value
+    const amount=slider.valueAsNumber
+    dialog.style.setProperty('--reveal',amount+'%')
+    slider.setAttribute('aria-valuetext',yearLabel(pair[0])+' '+Math.round(amount)+'%, '+yearLabel(pair[1])+' '+Math.round(100-amount)+'%')
+    updateSave()
+  }
   function message(text='',failed=false){
     clearTimeout(noticeTimer)
     el('.lensStatus span').textContent=text
