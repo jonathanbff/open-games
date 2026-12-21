@@ -14,3 +14,41 @@ function drape(m,rings,color,phase,steps=32,opening=0){
    return [lean+sin(theta)*(rx+fold),y+.011*cos(theta*3+phase)*a/.04,z+cos(theta)*(rz+fold),u,t]
  },fabric,color)
 }
+function headMesh(h,k,scarf,seed,shortHair){
+ const beard=k===1
+ // Facial relief and orthographic texture registered around the brow, nose and lips.
+ h.surface(26,23,(u,t)=>{
+   const theta=(u-.5)*2.95
+   const taper=.69+.31*Math.sin(.18+2.8*t)
+   const x=.091*taper*sin(theta),y=(t-.41)*.212
+   const shape=(cx,cy,w,d)=>Math.exp(-(((x-cx)/w)**2+((t-cy)/d)**2))
+   const nose=.031*shape(0,.409,.014,.148)+.011*shape(0,.362,.023,.039)
+   const brow=.009*shape(0,.7,.076,.072)-.009*shape(.034,.61,.026,.054)-.009*shape(-.034,.61,.026,.054)
+   const z=.079*taper*cos(theta)+.017+nose+brow+.012*shape(0,.19,.031,.082)+.01*shape(0,.1,.046,.11)
+   return [x,y,z,k+.003+.994*u,.008+.98*t]
+ },'face')
+ const hair=beard?0x302b26:0x231b18
+ h.sphere(0,.038,-.047,.097,.128,.096,fabric,hair,16)
+ h.sphere(0,.112,-.012,.091,.051,.099,fabric,hair,16)
+ if(beard||k===2){
+   drape(h,[[-(beard?.176:.104),.018,.019,.044,.007],[-.075,.063,.054,.03,.008],[-.05,.074,.046,.031,.006],[-.021,.081,.02,.028,.004]],hair,seed)
+ }
+ if(!shortHair){
+   // The hood is open at the face and layered over the shoulder cloth.
+   h.surface(30,15,(u,t)=>{
+     const a=(u-.5)*4.27,scale=1-t*.32
+     return [sin(a)*(.126+.004*cos(9*a))*scale,cos(a)*.154*scale+.014-t*.027,.115-.245*t+.019*cos(a)]
+   },fabric,scarf)
+   drape(h,[[-.305,.237,.178,-.023,.027],[-.231,.213,.148,-.039,.019],[-.144,.158,.128,-.032,.013],[-.044,.126,.134,-.03,.014],[.065,.123,.132,-.03,.006],[.124,.108,.106,-.023,.006],[.161,.076,.073,-.018,.003],[.171,0,0,0,0]],scarf,seed,32,.85)
+   h.sphere(0,.075,-.065,.104,.103,.086,fabric,scarf,18)
+   h.surface(42,3,(u,t)=>{
+     const a=(u-.5)*4.27,r=.132+.004*cos(9*a)
+     return [sin(a)*r,cos(a)*.159+.013,.116-.023*t+.019*cos(a),u,t]
+   },'brocade',k===1?0x5e5548:0xd7bf9a)
+ }else{
+   for(let i=0;i<11;i++){
+     const f=i*2.4
+     h.sphere(sin(f)*.061,.133+.01*cos(i),cos(f)*.062-.022,.036,.035,.031,fabric,hair,9)
+   }
+ }
+}
