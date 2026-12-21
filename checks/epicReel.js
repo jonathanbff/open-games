@@ -40,6 +40,16 @@ function draw(n,year,i,N,poster,small){
  ink.drawImage(source,0,0,width,height)
  ink.globalAlpha=1
 }
+function render(n,small,poster=false,raw=false){
+ const s=path(n,poster),N=small||poster?1:s.N
+ function layers(year){
+   for(let i=0;i<N;i++)draw(n+(poster?0:(i+.5)*s.shutter/N),year,i,N,poster,small)
+ }
+ if(s.mix<1)layers(s.year)
+ if(s.mix>0&&s.mix<1)dissolve(ink,s,()=>layers(s.into))
+ else if(s.mix===1)layers(s.into)
+ if(!raw)graphics(ink,s,poster)
+}
 function size(small){
  width=film.width=small?405:1080;height=film.height=small?720:1920
  light.resize('high',1,width,height)
