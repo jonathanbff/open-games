@@ -1,3 +1,4 @@
+import {configureWalk,cityOpen} from './access.js'
 import * as T from 'three'
 import {Model} from './model'
 import {basilica} from './basilica'
@@ -55,7 +56,11 @@ export async function create(){
     live=year===537?early:late
     const active=rooms[mode]
     m.bounds=active.bounds
-    m.bounds.city=light.city.select(year)
+    // Only the walkable city needs its streets, shadows and collision grid.
+    // The local, unoccupied studio camera can also render other dates.
+    const street=cityOpen(year)||(import.meta.env.DEV&&!player)
+    configureWalk(m.bounds,year,street?light.city.select(year):null)
+    light.city.shut(!street)
     m.wicks=mode===4?old.wicks:ceremonial.visible?furniture.wicks:[]
     const moved=player?settle(player,m.bounds):0
     light.switchRoom(active,mode!==0&&mode!==3,mode===5?electric:live.group,year)
