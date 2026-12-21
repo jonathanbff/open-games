@@ -115,6 +115,39 @@ export function column(r,x,z,h,w=.3,gilt=false) {
   g.box(m.trim,x,h-.101,z,w*3.113,.134,w*3.113)
 }
 
+// Rolled mouldings and hand-set voussoirs follow two arcs meeting at a cusp.
+export function gothic(r,x,y,z,half,height,weight,cap=0,gilt=false) {
+  const {g,m,random}=r
+  const ang=Math.acos(.38),rx=half/.62,ry=height/sin(ang),n=10
+  for(const s of sides) {
+    const arc=(t,d,dz)=>{
+      const a=t*ang,dx=cos(a)*ry,dy=sin(a)*rx,L=hypot(dx,dy)
+      const edge=t===1
+      return [x+(edge?0:s*(rx*(cos(a)-.38)+d*dx/L)),y+ry*sin(a)+d*(edge?L/dy:dy/L),z+dz,a*rx*.58,(d+dz)*.63]
+    }
+    if(cap){
+      for(let j=0;j<n;j++) {
+        const a=arc(j/n,0,-.118),b=arc((j+1)/n,0,-.118)
+        const p=(v,h)=>[v[0],h,z-.118,v[0]*.44,h*.44]
+        g.quad(m.stone,p(a,a[1]),p(b,b[1]),p(b,cap),p(a,cap),0xffffff,.86)
+        const side=(v,d)=>[v[0],v[1],z+d,v[3],d]
+        g.quad(m.trim,side(a,-.646),side(b,-.646),side(b,.047),side(a,.047),0xffffff,.61)
+      }
+    }
+    for(let j=0;j<n;j++){
+      const d=weight*(.27+.075*random()),W=j===n-1?1.097:1
+      const profile=[[0,-.152],[0,.107],[.124,.202],[.203,.202],[.286,.123],[.348,.123],[.392,d],[W-.066,d],[W,d-.082],[W,-.159]]
+      g.grid(m.trim,1,profile.length-1,(u,v,i,k)=>{
+        const [q,h]=profile[k]
+        return arc((j+(u?(j===n-1?1:.989):.011))/n,q*weight,h*weight)
+      },0xf6eee1,.81+.22*random())
+    }
+    for(const off of [.26,.935]){
+      const p=Array.from({length:n+1},(_,j)=>[...arc(j/n,off*weight,weight*(off<.5?.21:.313)).slice(0,3),.046*weight])
+      g.tube(gilt?m.gold:m.dark,p,6)
+    }
+  }
+}
 
 
 
