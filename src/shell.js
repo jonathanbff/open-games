@@ -248,6 +248,24 @@ export function shell(m,year){
     }
   }
 
+  function shaft(x,z,r,h){
+    at(x,0,z,0,()=>{
+      block(0,0,2.78*r,2.78*r)
+      box(0,.122,0,r*2.739,.242,r*2.739,'stone',ivory)
+      m.skin(0,0,0,[[r*1.28,.225],[r*1.31,.292],[r*1.13,.333],[r*1.19,.373],[r,.455]],'stone',cream,18)
+      m.cyl(0,(h-.964+.446)/2,0,r,h-.964-.446,'stone',early?ivory:0xe2d6bb,r*.856,20,true)
+      m.cyl(0,h-.914,0,r*1.017,.184,'ashlar',limestone,r*.963,18)
+      // Fluted basket and leaf tips below a square impost.
+      surface(36,6,(u,t)=>{
+        const a=TAU*u,k=1+.429*t*t+.126*sin(t*PI)*sin(6*a)**2
+        return [r*k*sin(a),h-.832+.703*t,r*k*cos(a)]
+      },'stone',ivory)
+      radial(9,()=>{
+        rod([0,h-.641,r],[0,h-.269,r*1.404],r*.014,'ashlar',limestone,5,r*.098)
+      })
+      box(0,h-.11,0,r*2.901,.242,r*2.901,'stone',cream)
+    })
+  }
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
   if(!m.bounds?.some(b=>b.x===-39&&b.z===35.55))block(-39,35.55,10.78,10.63)
