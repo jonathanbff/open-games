@@ -24,6 +24,20 @@ void main(){
   // Match the cathedral's depth range (0.095 to 645 m) in millimetres.
   gl_Position.z=1.00029462*gl_Position.w-190.028;
 }`
+function hand(data){
+ const [count,n]=new Uint32Array(data,0,2)
+ const g=new T.BufferGeometry()
+ let offset=8
+ for(const fields of [[['rest',3],['detail',4]],[['position',3],['normal',3]],[['nearPose',3],['nearNormal',3]],[['closedPose',3],['closedNormal',3]]]){
+   const stride=fields[0][1]+fields[1][1]
+   const buf=new T.InterleavedBuffer(new Float32Array(data,offset,count*stride),stride)
+   g.setAttribute(fields[0][0],new T.InterleavedBufferAttribute(buf,3,0))
+   g.setAttribute(fields[1][0],new T.InterleavedBufferAttribute(buf,stride-3,3))
+   offset+=4*stride*count
+ }
+ g.setIndex(new T.BufferAttribute(new Uint16Array(data,offset,n),1))
+ return g
+}
 const fabric=`varying vec3 point,base,ns;varying vec4 info;
 varying float openness;
 void main(){
