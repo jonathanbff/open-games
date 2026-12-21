@@ -292,6 +292,19 @@ export function chronicle(dialog,{showBuilding,walk}){
   }
   $('CC').onclick=()=>{cc=!cc;transport()}
   const wide=$('WideView')
+  function expand(value){
+    if(!list.hidden)browse(false)
+    section.classList.toggle('wideMap',value)
+    $('SceneName').hidden=!value
+    $('Story').hidden=value
+    wide.setAttribute('aria-pressed',value)
+    const label=value?'Show event details':'Expand the map'
+    wide.setAttribute('aria-label',label)
+    wide.title=label+' (F)'
+    wide.innerHTML=icon(value?'<path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/>':'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>')
+    scene?.resize()
+    align(rail,rail.children[index])
+  }
   wide.onclick=()=>expand(!section.classList.contains('wideMap'))
   $('ZoomIn').onclick=()=>scene?.zoom(1.2)
   $('ZoomOut').onclick=()=>scene?.zoom(1/1.2)
