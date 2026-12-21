@@ -19,6 +19,13 @@ export function mosque(m){
       box(x,y+s*(h-t)/2,z,w-2*t,t,d,k,c)
     }
   }
+  // A raised radial star cut into a circular surround.
+  function rose(x,y,z,r,n=8,k=leaf,c){
+    const circle=(u,r,z)=>[x+r*sin(u*TAU),y+r*cos(u*TAU),z]
+    face(4*n,1,(u,v)=>circle(u,r*(.91+.09*v),z+.016*v),k,c)
+    face(2*n,1,(u,v,i)=>circle(u,r*((i%2?.49:.91)-v*.16),z+.007+.016*v),k,c)
+    face(2*n,1,(u,v,i)=>circle(u,r*(i%2?.17:.49)*v,z+.011+.034*(1-v)),k,c)
+  }
   // A continuous carpeted apse, with three marble risers before the prayer area.
   const base=.428
   for(let j=0;j<3;j++){
