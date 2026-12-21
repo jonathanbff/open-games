@@ -106,6 +106,20 @@ function pointBlade(weapon,pos,yaw,elevation,roll){
   weapon.joint.rotateY(roll)
 }
 
+function plant(leg,side,phase,stride,walk,run,strike,drive,brace,sx,cz,evade) {
+  const p=phase/TAU-Math.floor(phase/TAU)
+  const stance=min(.554,.694/stride)
+  const t=sat((p-stance)/(1-stance)),arch=sin(t*PI)
+  const travel=(p-stance*.5-t*t*(3-2*t))*stride*walk
+  const pitch=(.113*cos(p*TAU)-.51*arch*(1-t)-.297*arch*run)*walk*cz
+  const spread=.031+.031*brace+.098*evade+.051*strike
+  leg.x=side*(.116+spread)+travel*sx
+  leg.z=travel*cz+side*(1-walk)*(.082+.073*brace+.14*strike)
+  leg.y=.1+walk*arch*(.113*arch+.167*run)+max(.096*pitch,-.19*pitch)
+  if(side<0)leg.y+=.067*bell(drive,.21,.29,.323,.417)
+  leg.pitch=pitch
+  return leg.y+sqrt(max(.233,4*LEG*LEG-leg.z*leg.z-(leg.x-side*.116)**2))-.0024
+}
 
 
 
