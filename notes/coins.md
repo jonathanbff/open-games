@@ -32,3 +32,9 @@ The museum dates this Constantinople gold nomisma to 977–1025 CE. The 26 mm co
 
 All three Cleveland gold coins were gifts of William Mathewson Milliken in memory of his father Thomas Kennedy Milliken.
 
+## Before the Ottoman conquest · 1453
+
+Pisanello’s portrait of John VIII Palaiologos commemorates the emperor’s visit to the Council of Ferrara in 1438. The Cleveland specimen is a lead medal, 104 mm across, dated to around 1438–1439. His broad hat, beard and profile offer a glimpse of late Byzantine court dress as observed in Italy. John died in 1448. The ruler in 1453 was Constantine XI. The [Met’s account of the same design](https://www.metmuseum.org/art/collection/search/460706) identifies the rider on the reverse and explains the purpose of a portrait medal.
+
+[Cleveland Museum of Art, 1974.109.a · obverse](https://www.clevelandart.org/art/1974.109.a) · [1974.109.b · reverse](https://www.clevelandart.org/art/1974.109.b). John L. Severance Fund.
+
