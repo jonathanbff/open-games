@@ -47,7 +47,7 @@ export function boomLimit(p,dx,dz,obstacles,padding,eyeHeight=0) {
   return clamp(far,0,1)
 }
 
-const initial=()=>({yaw:0,pitch:.14,arm:4.08,aim:0,shoulder:.58,fov:55})
+const initial=()=>({visor:false,yaw:0,pitch:.14,arm:4.08,aim:0,shoulder:.58,fov:55})
 
 export function createCameraRig(camera,reduced=false) {
   const focus=initial()
