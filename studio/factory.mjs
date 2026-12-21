@@ -27,6 +27,25 @@ function configs(){
   }
   return files
 }
+function sync(write=false){
+  const files=configs()
+  if(write)fs.mkdirSync(agents,{recursive:true})
+  const stale=[]
+  for(const [f,expected] of files){
+    const current=fs.existsSync(f)?fs.readFileSync(f,'utf8'):null
+    if(current===expected)continue
+    if(write){
+      if(current&&!current.startsWith(banner))throw Error('Refusing to replace a manually maintained profile — '+f)
+      fs.writeFileSync(f,expected)
+    }else stale.push(f)
+  }
+  if(fs.existsSync(agents))for(const f of fs.readdirSync(agents)){
+    const file=agents+'/'+f
+    if(f.startsWith('dawn_')&&f.endsWith('.toml')&&!files.has(file)&&fs.readFileSync(file,'utf8').startsWith(banner))
+      throw Error('Retired profile. Inspect and remove '+file)
+  }
+  if(stale.length)throw Error('Regenerate the following with npm run team -- sync\n'+stale.join('\n'))
+}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   try{main(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
 }
