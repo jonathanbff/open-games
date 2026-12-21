@@ -138,3 +138,11 @@ In 843 the Church restored the veneration of icons after periods of opposition k
 
 [Smarthistory · Middle Byzantine mosaics in Hagia Sophia](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) · [The Metropolitan Museum of Art · Icons and Iconoclasm in Byzantium](https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium)
 
+## 17 · 989 · The western arch falls
+
+An earthquake brought down the western arch and part of the dome. An Armenian architect named Trdat helped rebuild them.
+
+The arch fell on the side facing the entrance. Trdat also designed the cathedral at Ani, in the Armenian kingdom. The traditional reopening date of 994 rests on a disputed reading of a manuscript that names the day and month but omits the year.
+
+[Journal of the Society of Architectural Historians · The architect Trdat](https://online.ucpress.edu/jsah/article/62/3/294/59553/The-Architect-Trdat-Building-Practices-and-Cross) · [University of Copenhagen · Reconsidering the date of the repairs](https://cimagl.saxo.ku.dk/download/89/89engberg101-106.pdf#page=2) · [Building and Environment · Structural history and earthquake damage](https://www.sciencedirect.com/science/article/pii/S0360132306000758)
+
