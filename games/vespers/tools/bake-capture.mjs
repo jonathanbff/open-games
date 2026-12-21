@@ -34,6 +34,102 @@ function measure(f,heading){
     height:root.y,ankle:f.rtibia.y
   }
 }
+function fit(name,d,m){
+  const {x,y,z,lx,ly,lz,pitch,yaw,roll,height}=d
+  // Calibrate an equipment offset per grip. The measured deviation from
+  // that grip (including tremor, follow-through and recoil) stays continuous.
+  let r,l,spine,weight,weapon,shield
+  const dx=x-m.x,dy=y-m.y,dz=z-m.z
+  const cut=name==='forehand'||name==='returning'
+  if(cut){
+    const back=name==='returning'
+    const axis=d.yawArm-m.yawArm
+    const bearing=1.32*tanh(.61*axis+1.16*dx)
+    const tilt=1.78*dy+.32*(d.tilt-m.tilt)
+    const reach=clip(1-(dz*1.52)**2,0,1)
+    r=[.183+.87*dx,.409+.87*dy,-.772+.77*dz]
+    l=[-.435+.43*(lx+.3),.248+.41*(ly-.32),-.217+.49*(lz+.27)]
+    spine=[-.162+.83*(pitch-m.pitch),.304+.78*(yaw-m.yaw),.025+.56*(roll-m.roll)]
+    weight=[-.088*reach,.045*reach+(.979-height)*.55]
+    weapon=[bearing,tilt,(back?-.25:.33)+.31*(roll-m.roll)]
+    shield=1.34+.18*d.leftAxis
+  }else if(name==='overhead'){
+    // The line between both hands measures the rotation of the long grip.
+    // The left arm is shortened and offset to clear the shield on this rig.
+    const lift=1.26*tanh(2.34*dy)
+    // Allow for the shorter arc of the armoured, one-handed follow-through.
+    const low=dy<0?-dy:0
+    r=[.173-.83*dx+.23*max(0,dy),.411+.91*dy+.44*low,-.774+.96*dz]
+    l=[-.488+.42*lx,.24+.19*ly,-.182+.21*lz]
+    spine=[-.205+.56*(pitch-m.pitch)+.36*low,.302+.73*(m.yaw-yaw)-.51*low,.035+.25*(roll-m.roll)]
+    weight=[-.104*clip(1-2.5*dz,0,1),.077-.103*dy]
+    const sweep=.61*(d.axis-m.axis)+.56*lift
+    weapon=[-.85*dx+.39*dy,sweep<0?.732*tanh(sweep/.732):sweep,1.51+.18*roll]
+    shield=1.29+.12*d.leftAxis
+  }else if(name==='block'){
+    r=[.337+.38*x,.283+.49*y,-.392+.29*z]
+    l=[-.158+.81*lx,.004+.737*ly,-.142+.952*lz]
+    spine=[pitch-.101,yaw-.015,roll*.53]
+    weight=[.115*(lz+.2),.056+.83*(.87-height)]
+    weapon=[.384+.21*x,.642+.43*(ly-.35)+.15*d.tilt,.349+.34*roll]
+    shield=.092+.51*(lz+.43)+.21*(d.leftAxis-m.leftAxis)
+  }else if(name==='rest'||name==='ward'){
+    const alert=name==='ward'
+    r=alert?[.353+.32*x,.153+.357*y,-.194+.39*z]:[.317+.82*x,-.026+.89*y,.032+.687*z]
+    l=alert?[-.326+.46*lx,.146+.607*ly,-.215+.55*lz]:[-.413+.67*lx,.042+.69*ly,-.018+.665*lz]
+    spine=alert?[-.044+.29*pitch,-.173+.25*yaw,.56*roll]:[pitch-.173,yaw-.156,roll+.105]
+    weight=alert?[.06*(z+.3),.024+.42*(.893-height)]:[.3*dz,.993-height]
+    weapon=alert?[.375+.37*x,.003+.4*y,.388+.38*roll]:[.558+.61*x,-.615+1.54*dy,.486+.55*roll]
+    shield=alert?.74+.51*(lz+.25):.971+.59*(lz+.4)
+  }else if(name==='walk'||name==='run'){
+    // Additive gait in the axes of the held equipment, centred below.
+    r=[.43*x,.37*y,.39*z];l=[.32*lx,.29*ly,.32*lz]
+    spine=[.66*pitch,.76*yaw,.76*roll];weight=[0,-.69*height]
+    weapon=[.52*x,.34*y,.5*roll];shield=.36*lz
+  }else if(name==='slip'||name==='retreat'){
+    r=[.296+.426*x,.274+.55*y,-.284+.38*z]
+    l=[-.221+.54*lx,.371+.48*ly,-.232+.62*lz]
+    spine=[-.112+.51*pitch,-.067+.51*yaw,.55*roll]
+    weight=[.16*z,.036+.67*((name==='slip'?1.014:.91)-height)]
+    weapon=[.524+.7*x,.1+.77*y,.464+.2*roll]
+    shield=.625+.3*d.leftAxis
+  }else if(name==='flinch'||name==='duck'){
+    const duck=name==='duck'
+    r=duck?[.411+.374*x,.118+.47*y,-.102+.38*z]:[.309+.477*x,.102+.356*y,-.149+.53*z]
+    l=duck?[-.288+.43*lx,.157+.49*ly,-.09+.47*lz]:[-.35+.48*lx,.052+.53*ly,-.108+.47*lz]
+    spine=duck?[.36*pitch,.24*yaw,.25*roll]:[.243+.65*pitch,-.62*yaw,.55*roll]
+    weight=duck?[.09*z,.033+.237*(.937-height)]:[.06+.13*z,.043+.39*(.883-height)]
+    weapon=[.704+.64*x,duck?-.37+.55*y:-.36+.61*y,.341+.22*roll]
+    shield=.945+.32*lx
+  }else if(name==='drink'||name==='reach'){
+    const drink=name==='drink'
+    r=drink?[.212-.64*lx,.357+.52*ly,-.134+.64*lz]:[.244+.65*x,.341+.52*y,-.291+.47*z]
+    l=drink?[-.027-.69*x,.042+.92*y,-.175+.74*z]:[-.078+.821*lx,.232+.62*ly,-.233+.796*lz]
+    spine=drink?[pitch+.032,.12-yaw,.76*roll]:[pitch-.237,.78*yaw-.14,.76*roll]
+    weight=drink?[.053*z,.03+1.057-height]:[.09*lz,.036+.06*ly]
+    weapon=drink?[.716-.83*lx,-.336+.5*ly,.237+.34*roll]:[.264+.72*x,.484+.46*lz,.713+.52*roll]
+    shield=drink?1.244+.6*y:1.19+.24*ly
+  }else if(name==='fall'){
+    r=[.279+1.01*x,.282+.56*y,.299+.65*z]
+    l=[-.289+1.05*lx,.262+.62*ly,.313+.68*lz]
+    spine=[pitch,clip(yaw,-.16,.15),clip(roll,-.14,.13)]
+    weight=[.042,.07]
+    weapon=[1.49+1.06*x,.159+.56*y,.1]
+    shield=.981
+  }else throw Error(name)
+  // Retain the head's measured aiming variation while the visor tracks
+  // the opponent. Attenuate extreme neck angles from unarmoured takes.
+  return {rx:r[0],ry:r[1],rz:r[2],lx:l[0],ly:l[1],lz:l[2],
+    pitch:spine[0],yaw:spine[1],roll:spine[2],drive:weight[0],dip:weight[1],
+    az:weapon[0],elev:weapon[1],edge:weapon[2],shield,
+    gazeX:clip(d.hp,-.85,.85)*.29,
+    // At a deep bow the visor points down. Its heading and roll become
+    // indeterminate in YXZ, so use the chest as the horizontal reference.
+    gazeY:name==='duck'||name==='fall'?0:clip(d.hy,-.8,.8)*.285,
+    gazeZ:name==='duck'||name==='fall'?0:clip(d.hr,-.6,.6)*.27,
+    ex:d.ex,ey:d.ey,ez:d.ez,fx:d.fx,fy:d.fy,fz:d.fz,
+    drop:name==='fall'?clip((1.185-height)/.929,0,1):0}
+}
 const profiles={}
 for(const [name,[id,first,last,heading]] of Object.entries(takes)){
   const frames=take(id)
