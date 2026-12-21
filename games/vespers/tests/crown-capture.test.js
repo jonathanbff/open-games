@@ -101,3 +101,13 @@ test('the attacker shortens the weapon arm to meet a close shield at multiple fr
   }
 })
 
+test('a guarded strike is stopped by the shield before resuming the ward',()=>{
+  const game=new Campaign()
+  game.startPractice()
+  const foe=game.lock
+  for(let n=0;n<158&&!foe.blocked;n++)game.step(1/60,{block:true})
+  assert.equal(foe.action,'attack')
+  assert.equal(foe.blocked,true)
+  for(let n=0;n<60;n++)game.step(1/60)
+  assert.equal(foe.blocked,false)
+})
