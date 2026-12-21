@@ -71,4 +71,17 @@ test('Changing style forgets a held press and restores directional draws',()=>{
   assert.equal(g.p.line,'thrust')
 })
 
+test('The recorded sparring sequence shows actual blocks, ripostes, a feint and opposite counters',()=>{
+  const expected=[['block'],['parry','riposte'],['feint','parry','riposte'],['counter','counter']]
+  for(let n=0;n<shots.length;n++){
+    const events=[]
+    const game=new Campaign([],null,(type,actor)=>{
+      if(type==='swing'&&actor.feint)events.push('feint')
+      if(['hurt','block','counter','riposte','parry'].includes(type))events.push(type)
+    })
+    game.startPractice()
+    for(let frame=0;frame<shots[n][0];frame++)game.step(1/60,inputs(n,frame))
+    assert.deepEqual(events,expected[n])
+  }
+})
 
