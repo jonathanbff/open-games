@@ -276,5 +276,19 @@ function hall(b,x,z,w,d,h,color=tile){
   for(let i=1;i<Math.floor(w/6);i++)for(const s of both)
     b.box(shadow,x-w/2+6*i,h*.5,z+s*d*.5,2,h*.28,.5)
 }
+function palace(b){
+  b.origin(-83,330,31,-.51)
+  b.box(sand,0,-31,0,223,32,255)
+  for(const s of both){
+    hall(b,0,115*s,222,22,18)
+    for(let i=-1;i<2;i++)hall(b,i*76,50*s,65,28,15)
+    b.box(cream,101*s,0,0,16,17,220)
+    b.roof(red,101*s,17,0,220,6,18,PI/2)
+  }
+  b.round(cream,0,0,0,27,22)
+  b.cap(bronze,0,22,0,27,17)
+  b.round(gold,0,39,0,1,5)
+  for(let i=0;i<14;i++)b.round(chalk,-78+12*i,0,99,1.6,16)
+}
 const seen=new Set()
 
