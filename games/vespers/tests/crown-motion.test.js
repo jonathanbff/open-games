@@ -69,4 +69,16 @@ test('cuts and evasive footwork travel a fixed distance at different tick rates'
   }
 })
 
+test('a planted sword cut can miss a foe outside its physical reach', () => {
+  const game = trainingGround()
+  const target = game.stage[0]
+  Object.assign(target, {x: 0, z: game.p.z - 2.67, hidden: false})
+  game.step(dt, {attack: true})
+  for (let i = 0; i < 31; i++) {
+    target.x = 0
+    target.z = 6 - 2.67
+    game.step(dt)
+  }
+  assert.equal(target.hp, target.maxHp)
+})
 
