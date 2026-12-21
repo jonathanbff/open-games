@@ -7,6 +7,82 @@ export class Acoustics{
   started=false
   cue=0
   activeVoices=[]
+  enable(){
+    if(this.ctx){this.ctx.resume();return}
+    const ctx=this.ctx=new AudioContext()
+    ctx.resume()
+    const gain=(target,level)=>{
+      const g=ctx.createGain();g.gain.value=level;g.connect(target);return g
+    }
+    const comp=ctx.createDynamicsCompressor()
+    comp.threshold.value=-12;comp.ratio.value=3.1;comp.connect(ctx.destination)
+    const master=this.master=gain(comp,this.muted?0:.81)
+    const random=rng(1453)
+    function space(length,delay){
+      const ir=ctx.createBuffer(2,ctx.sampleRate*length,ctx.sampleRate)
+      for(let c=0;c<2;c++){
+        const data=ir.getChannelData(c)
+        let lp=0
+        for(let i=Math.floor(delay*ctx.sampleRate);i<data.length;i++){
+          const t=i/ctx.sampleRate-delay,n=random()*2-1
+          lp=lp*.9+n*.1
+          data[i]=(lp+n*.31*Math.exp(-2.6*t))*Math.exp(-6.91*t/length)*Math.min(1,t*35)
+        }
+      }
+      const conv=ctx.createConvolver();conv.buffer=ir;conv.connect(master)
+      return conv
+    }
+    const nave=space(10.6,.052),passage=space(1.49,.012)
+    const room=this.room=gain(nave,.65),stairs=this.stairs=gain(passage,0)
+    const spatial=(x,y,z,ref,amount)=>{
+      const p=ctx.createPanner()
+      p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z
+      p.refDistance=ref;p.rolloffFactor=.84;p.panningModel='equalpower'
+      p.connect(master)
+      const wet=gain(room,amount);wet.connect(stairs);p.connect(wet)
+      return p
+    }
+    function hiss(seconds,fn){
+      const b=ctx.createBuffer(1,seconds*ctx.sampleRate,ctx.sampleRate),a=b.getChannelData(0)
+      let lp=0,deep=0
+      for(let i=0;i<a.length;i++){
+        const t=i/ctx.sampleRate,n=random()*2-1;lp+=.095*(n-lp);deep+=.017*(lp-deep)
+        a[i]=fn(t,n,lp,deep)
+      }return b
+    }
+    const play=this.play=(buffer,dest,g,rate=1,loop=false,offset=0)=>{
+      const node=ctx.createBufferSource();node.buffer=buffer;node.loop=loop;node.playbackRate.value=rate
+      node.connect(gain(dest,g));node.start(0,offset)
+      return node
+    }
+    this.foot=hiss(.41,(t,n,l,d)=>{
+      const a=Math.max(0,t-.063)
+      return (.48*sin(6.28*(129-330*t)*t)+l*.45)*Math.exp(-42*t)+
+        (t>.063?(.37*sin(6.28*(96-110*a)*a)+l*.75)*Math.exp(-28*a):0)+
+        (.084*n+.23*l)*Math.exp(-(((t-.136)*15)**2))
+    })
+    this.grit=hiss(.41,(t,n,l)=>n*.24*Math.exp(-t*10)+l*.75*Math.exp(-t*12))
+    this.stepGain=gain(master,.19);this.stepGain.connect(room);this.stepGain.connect(stairs)
+    this.report=hiss(5,(t,n,l,d)=>{
+      const roll=.63+.25*sin(13*t)+.12*sin(43*t)
+      return Math.min(1,t*73)*roll*((.6*sin((53-7*t)*6.28*t)+5*d)*Math.exp(-1.07*t)+1.93*l*Math.exp(-8*t))
+    })
+    this.outside=spatial(-11,6,49,29,1.45)
+    this.city=gain(this.outside,.12)
+    play(hiss(10,(t,n,l,d)=>d*(.41+.17*sin(2.52*t)+.23*sin(1.26*t))+l*.052),this.city,1,1,true)
+    this.whispers=[]
+    this.singers=[-1,1].map(s=>gain(spatial(s*7.8,1.7,-15.2,19,2.04),.355))
+    voices.then(async data=>{
+      const [chant,answer,prayer]=await Promise.all(data.map(v=>ctx.decodeAudioData(v)))
+      this.duet=[chant,answer]
+      this.chant(this.cue)
+      for(const [i,[x,z]] of [[-6,23],[7,-8],[-17,-4],[21,10]].entries()){
+        const source=gain(spatial(x,1.36,z,3,1),.069)
+        this.whispers.push(source);play(prayer,source,1,.86+.075*i,true,i*4.64)
+      }
+    }).catch(e=>console.warn('The vocal layers did not load',e))
+    this.started=true
+  }
   mute(s){
     this.muted=s
     if(this.master)this.master.gain.setTargetAtTime(s?0:.81,this.ctx.currentTime,.07)
