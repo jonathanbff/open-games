@@ -440,9 +440,14 @@ export class Campaign{
   if(this.lock){this.lock=null;return}
   this.lock=this.nearest(15)||null
  }
- control(dt,i){
+ control(dt,i,incoming){
   const p=this.p
   this.queued-=dt;this.parryTime-=dt;this.staminaDelay-=dt;this.comboTime-=dt
+  this.guardBuffer-=dt;this.parryCooldown-=dt;this.recovery-=dt
+  this.riposteTime=max(0,this.riposteTime-dt)
+  if(p.sequence>0&&(p.sequenceTime-=dt)<=0)p.sequence=0
+  if(i.line==='auto'||combatLines.includes(i.line))p.guardLine=i.line
+  if(p.action!=='attack'&&p.guardLine!=='auto')p.line=p.guardLine
   if(this.lock&&(!this.living(this.lock)||distance(this.lock,p)>17))this.lock=null
   if(i.lock)this.cycleLock()
   if(i.next){
@@ -450,7 +455,11 @@ export class Campaign{
    this.lock=list[(list.indexOf(this.lock)+1)%list.length]||null
   }
   if(i.use)this.interact()
-  if(i.attack)this.queued=.2
+  if(i.attack){this.queued=.235;this.queuedLine=p.guardLine}
+  // A held button can start the next available cut. Only a fresh press
+  // gets a buffer, so lifting the finger stops the chain immediately.
+  else if(i.repeatStrike&&this.queued<=0){this.queued=dt;this.queuedLine=p.guardLine}
+  if(i.block&&p.action==='attack'&&p.phase>=impact)this.guardBuffer=.105
   const mx=i.x||0,mz=i.z||0
   const amount=min(1,hypot(mx,mz))
   const course=amount>.02?atan2(-mx,-mz):p.yaw
@@ -459,10 +468,17 @@ export class Campaign{
   // Back and side inputs retain the guard. Angled forward steps can lead
   // with the body, allowing the camera to look across the path.
   const travelYaw=this.lock||abs(inputAngle)>PI*.32?heading:course
+  const preparing=p.action==='prepare'
   const can=['idle','block'].includes(p.action)
-  const cancel=p.action==='attack'&&p.phase>.67
+  const returning=p.action==='parry'&&p.elapsed>=.08&&this.riposteTime>0
+  const cancel=p.action==='attack'&&p.phase>=.57&&!p.pending
   const spend=n=>{p.stamina-=n;this.staminaDelay=.52}
-  if(i.dodge&&(can||cancel)&&p.stamina>=21){
+  if(preparing){
+   if(p.elapsed<.125)p.openingLine=p.line
+   p.feint=p.line!==p.openingLine
+   p.charge=p.phase
+  }
+  if(i.dodge&&(can||cancel||preparing)&&p.stamina>=21){
    act(p,'dodge',.68)
    p.invuln=.425;p.slide=amount>.05?course:p.yaw+PI
    p.entryX=p.vx;p.entryZ=p.vz;p.vx=p.vz=0
@@ -473,35 +489,49 @@ export class Campaign{
    act(p,'cast',1.05)
    p.aim=p.yaw
    p.invuln=1.01;p.focus=0
-  }else if(can&&i.block){
-   if(p.action!=='block'){act(p,'block',10);this.parryTime=.24}
-  }else if(can&&this.queued>0&&p.stamina>=12){
-   this.queued=0
-   this.chain=this.comboTime>0?(this.chain+1)%3:0
-   this.comboTime=1.42
-   p.combo=this.chain
-   act(p,'attack',[.78,.84,1.06][this.chain])
-   spend(12)
+  }else if((can||preparing||cancel)&&(i.block||this.guardBuffer>0)){
+   // The shield can cover the withdrawal early. The sword hand must still
+   // recover most of its stroke, so toggling guard cannot chain instant hits.
+   if(cancel)this.recovery=max(0,(.86-p.phase)*p.period)
+   this.guardBuffer=0
+   this.queued=0;this.queuedLine=null
+   if(p.action!=='block'){
+    act(p,'block',10)
+    this.parryTime=this.parryCooldown<=0?.24:0
+    this.parryCooldown=.39
+   }
+  }else if(this.recovery<=0&&(can||returning||preparing)&&(this.queued>0||preparing&&!i.charge)){
+   const line=this.queued>0?this.queuedLine:p.guardLine
+   const counter=!!incoming&&line===oppositeLine[incoming.line]
+   const prior=this.riposteTarget
+   const riposte=!counter&&this.riposteTime>0&&this.living(prior)&&
+     distance(p,prior)<2.65&&abs(arc(bearing(p,prior)-p.yaw))<1.16&&this.clearLine(p,prior)
    const nearest=this.enemiesNear(3.65).find(a=>abs(arc(bearing(p,a)-p.yaw))<1.5)
-   const target=this.lock&&distance(this.lock,p)<3.6?this.lock:nearest
-   p.aim=target?bearing(p,target):amount>.02?travelYaw:heading
-   plant(p,target?distance(p,target):Infinity)
-   this.emit('swing',p)
-  }else if(p.action==='block')act(p,'idle')
-  if(this.staminaDelay<=0)p.stamina=min(100,p.stamina+dt*(p.action==='block'?16:31))
+   const target=counter?incoming:riposte?prior:this.lock&&distance(this.lock,p)<3.6?this.lock:nearest
+   if(!this.startCut(line,preparing?p.charge:0,target,amount>.02?travelYaw:heading,counter,riposte)&&
+      (preparing||p.action==='block'))act(p,'idle')
+  }else if(this.recovery<=0&&(can||returning)&&i.charge&&p.stamina>=9){
+   act(p,'prepare',chargeTime)
+   p.openingLine=p.line=p.guardLine==='auto'?'right':p.guardLine
+   this.parryTime=0
+  }else if(p.action==='block'&&this.parryTime<=0)act(p,'idle')
+  if(this.staminaDelay<=0&&p.action!=='prepare'){
+   const recovery=p.action==='block'?0:p.action==='attack'?7:33
+   p.stamina=min(100,p.stamina+dt*recovery)
+  }
   let v=0,facing=p.yaw
   const forward=cos(course-p.yaw)
   const walk=amount*(1.29+forward*(forward>0?.36:.26))
-  if(p.action==='attack'){
-   if(p.phase<.48)facing=p.aim
-   advanceCut(p,dt,.10,.57)
-   if(p.pending&&p.phase>=.48){
-    p.pending=false
-    for(const a of this.enemiesNear(p.combo===2?2.34:2.2)){
-     if(abs(arc(bearing(p,a)-p.yaw))>(p.combo===2?1.18:1.02)||!this.clearLine(p,a))continue
-     this.wound(a,[23,26,38][p.combo],p,p.combo===2?5.2:1.6,p.combo===2)
-    }
-   }
+  if(p.action==='prepare'){
+   p.combo=combatLines.indexOf(p.line)
+   p.aim=heading
+   facing=heading
+   v=walk*.46
+   if(p.stamina>19)spend(min(p.stamina-19,dt*6))
+  }else if(p.action==='attack'){
+   if(p.phase<impact)facing=p.aim
+   advanceCut(p,dt,.045,.54)
+   if(p.pending&&p.phase>=impact)this.landCut()
   }else if(p.action==='dodge'){
    // Cubic Hermite step. Preserve entry momentum, finish planted, and
    // keep the chest facing the threat even when stepping backwards.
