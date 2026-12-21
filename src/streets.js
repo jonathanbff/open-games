@@ -134,6 +134,27 @@ export function streets(m,year){
     box(x,h+.158,.094,w+.559,.201,.349,k,trim)
     box(x,.066,.169,w+.351,.132,.419,'ashlar',bone)
   }
+  function arcade(w,h){
+    const depth=2.91,n=Math.max(2,Math.round(w/3.92)),step=(w-.654)/n
+    const top=h-.29,spring=h-.91
+    box(0,top+.125,depth/2,w,.259,depth+.6,'ashlar',chalk)
+    box(0,top+.316,depth/2,w+.123,.157,depth+.745,'roman',terra)
+    for(let j=0;j<=n;j++){
+      const x=step*(j-n*.5)
+      box(x,.18,depth,.587,.36,.587,'ashlar',bone)
+      cyl(x,(spring+.166)/2,depth,.193,spring-.415,'ashlar',pick([cream,bone,0xc2bcad]),.162,9,true)
+      cyl(x,spring-.149,depth,.166,.231,'ashlar',cream,.324,8,true)
+      box(x,spring,depth,.632,.133,.596,'ashlar',chalk)
+      block(x,depth,.599,.599);shade(x,depth,.534,.54)
+      if(j<n){
+        const z=depth+.263
+        const edge=u=>spring+.589*sin(PI*u)
+        face(6,1,(u,v)=>[x+.1+(step-.2)*(.5-.5*cos(PI*u)),edge(u)+(top-edge(u))*v,z],'ashlar',bone)
+        face(6,1,(u,v)=>[x+.1+(step-.2)*(.5-.5*cos(PI*u)),edge(u),z-.541*v],'ashlar',bone)
+        face(6,1,(u,v)=>[x+step/2-(step*.5-.11+v*.095)*cos(PI*u),edge(u)+.105*v,z+.034],'roman',0xbc6848)
+      }
+    }
+  }
 
 
 
