@@ -10,6 +10,26 @@ const game=await create()
 const {camera,light}=game
 await fonts()
 let mode,hour,tall,width,height,last=-1,spool
+function draw(n,warm=0,alpha=1,dt=1/30){
+ const s=shot(n,tall)
+ const {year,pt,fov,taper,sun,day,oil,exposure}=s
+ const change=s.j!==last
+ last=s.j
+ if(year!==mode){game.setMode(year===1453,true,null,year,true);mode=year}
+ if(sun!==hour){light.setSun(sun);hour=sun}
+ light.setLight(day,oil,exposure)
+ const [x,y,z,pitch,yaw,roll]=pt
+ camera.position.set(x,y,z);camera.rotation.set(pitch,yaw,roll,'YXZ')
+ camera.fov=fov;camera.updateProjectionMatrix()
+ if(taper>=0)leanToStand(camera,shrines[0],{yaw,pitch},taper)
+ if(change)for(let i=0;i<warm;i++)light.city.prepare(camera)
+ const t=n/30+2
+ game.animate(t,-1,t)
+ light.draw(t,change?10:dt,null,taper<0?undefined:{age:taper,index:0,lit:0})
+ ink.globalAlpha=alpha
+ ink.drawImage(source,0,0,width,height)
+ ink.globalAlpha=1
+}
 const all=Array.from({length:end},(_,i)=>i)
 let abort=false
 function button(label,action){const el=document.createElement('button');el.textContent=label;el.onclick=action;bar.appendChild(el)}
