@@ -50,3 +50,15 @@ export function manuscript(getStore=()=>window.localStorage){
 
 // A self-contained, script-free reading copy. Personal notes stay in the browser.
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+export function readingCopy(book){
+ const pre='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Last Witness · Hagia Sophia</title><style>'+
+ 'body{background:#f7edda;color:#34251b;max-width:43rem;padding:4vw;margin:auto;font:19px/1.53 Georgia,serif}.ws-mark{display:block;margin:1.5em auto;width:55%}img{width:100%;mix-blend-mode:multiply}header,article{text-align:center;padding:2em 0;border-bottom:1px solid #a57f46}h1,h2{font-weight:400;line-height:1.04;margin:.48em 0}h1{font-size:2.7em}small,a,h3{color:#803526}small{letter-spacing:.12em;text-transform:uppercase;font-size:13px}p,aside{text-align:left}aside{font-size:.86em;border-left:2px solid #ab8054;padding-left:1em}blockquote{text-align:left;font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}article{break-inside:avoid} @media print{body{padding:0;background:white;font-size:14pt}header,article{break-after:page;padding:0}img{width:auto;max-width:100%;max-height:39vh}a{font-size:.9em}}</style><body><header><small>Constantinople · 29 May 1453</small><h1>The Last Witness</h1><em>A book of Hagia Sophia</em>'+witnessMark+
+ '<p>I began with a hand above the candle. Then I tried to remember the whole city.</p><p>A fictional diary made in The Last Dawn. The drawings come from a 3D reconstruction. Each archive note is a modern account based on the linked evidence.</p><small>'+book.drawn+(book.drawn===1?' sketch · ':' sketches · ')+book.count+(book.count===1?' document':' documents')+'</small></header>'
+ return pre+chapters.map((c,i)=>{
+   const p=book.pages[i]
+   if(!p.ink)return ''
+   return '<article><small>'+(c.stop.city?'City remembered':'Hagia Sophia')+' · '+(i+1)+'</small><h2>'+escape(c.title)+'</h2><img alt="My ink sketch" src="'+p.ink+'"><p>'+escape(c.entry)+'</p>'+
+   (p.note?'<blockquote>'+escape(p.note)+'</blockquote>':'')+
+   (p.filed?'<aside><small>Archive · '+escape(c.document)+'</small><p>'+escape(c.extract)+'</p><a href="'+escape(c.url)+'">'+escape(c.source)+'</a></aside>':'')+'</article>'
+ }).join('')+(book.bound?'<header><small>Sealed in memory</small><p>Whoever opens this book, remember the people who stood here with me.</p></header>':'')+'</body></html>'
+}
