@@ -15,6 +15,11 @@ export function titles(c,t,pt,cover){
     c.shadowColor='#03060acc';c.shadowBlur=11*k;c.shadowOffsetY=4*k
     c.scale(Math.min(1,limit/c.measureText(words).width),1);c.fillText(words,0,0);c.restore()
  }
+ function shade(y,r,al=.81){
+    const g=c.createLinearGradient(0,y-r,0,y+r)
+    for(const [p,a] of [[0,0],[.22,.28],[.405,.91],[.53,1],[.67,.85],[.84,.29],[1,0]])g.addColorStop(p,'rgba(3,7,14,'+al*a+')')
+    c.fillStyle=g;c.fillRect(0,y-r,W,r*2)
+ }
  const church=lang('HAGIA SOPHIA','SANTA SOFIA')
  if(cover){
     shade(1248,604,.91)
