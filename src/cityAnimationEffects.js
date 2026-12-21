@@ -75,4 +75,36 @@ function vaporMaterial(fire){
   })
   return material
 }
+function vapor(scene,fire){
+  const count=fire?320:190
+  const g=new T.BufferGeometry()
+  for(const attr of ['position','radius','alpha']){
+    const n=attr==='position'?3:1
+    g.setAttribute(attr,new T.BufferAttribute(new Float32Array(count*n),n))
+  }
+  const p=new T.Points(g,vaporMaterial(fire))
+  p.frustumCulled=false
+  p.renderOrder=fire?3:2
+  scene.add(p)
+  return (time,sites,intensity,size,dust)=>{
+    p.visible=sites.length>0&&intensity>.001&&(!dust||!fire)
+    if(!p.visible)return
+    p.material.uniforms.size.value=size
+    p.material.uniforms.seconds.value=time
+    p.material.uniforms.mineral.value=dust?1:0
+    const {position,radius,alpha}=g.attributes
+    for(let i=0;i<count;i++){
+      const [x,y,z,k]=sites[i%sites.length]
+      const u=(time*(fire?.77:.21)+i*.618)%1
+      const a=i*2.413+sin(time*.73+i)*.25
+      const r=(.27+.73*Math.abs(sin(i*9.451)))*(fire?39:25)
+      const ember=fire&&i%4===0
+      const drift=fire?(ember?u*u*22:0):u*u*91
+      position.setXYZ(i,x+(sin(a)*r-drift)*k,y+(u*(ember?78:fire?28:156)+sin(i*.532)*9)*k,z+(cos(a)*r+drift*.46)*k)
+      radius.setX(i,k*(ember?4:fire?(33+sin(i*1.9)*9)*(1-.58*u):40+104*u))
+      alpha.setX(i,intensity*(fire?1.6:dust?.075:.31)*(1-u)**.72)
+    }
+    position.needsUpdate=alpha.needsUpdate=radius.needsUpdate=true
+  }
+}
 
