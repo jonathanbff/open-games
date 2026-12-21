@@ -98,6 +98,20 @@ function home(){
  $('hud').classList.remove('preview')
  layers('title')
 }
+function start(kind,difficulty=1,cycle=0){
+ hidden=false
+ hud.note('','',0)
+ audio.reset();stage.reset()
+ director=kind==='demo'?new Champion():null
+ if(kind==='siege')game.startSiege(difficulty)
+ else if(kind==='continue')game.restore(session)
+ else game.newGame(difficulty,cycle)
+ $('hud').classList.toggle('preview',!!director)
+ show('stop',!!director)
+ if(!game.siege)hud.note(names[game.zone],director?'Live gameplay · Knight':game.run.cycle?'Return '+game.run.cycle:'Chapter '+['I','II','III'][game.zone])
+ $('popups').replaceChildren()
+ layers('play')
+}
 let previous='title',journalFrom='play'
 function report(){
  const r=game.run
