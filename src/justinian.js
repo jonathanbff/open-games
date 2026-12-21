@@ -354,6 +354,64 @@ export function justinian(m,rich=true){
       }
     }
   }
+  function hanging(x,y,z,r,ceiling,n,anchorX=x,anchorZ=z,cruciform=false){
+    at(x,y,z,0,()=>{
+      const fulcrum=.64+1.296*r
+      // Each central suspension terminates at the springing cornice.
+      if(ceiling){
+        rod([0,fulcrum,0],[anchorX-x,ceiling-y,anchorZ-z],r>.9?.025:.017,'metal',undefined,5)
+      }
+      const skew=cruciform?0:1.26
+      m.skin(0,fulcrum,0,[[.018,-.117],[.08,-.029],[.078,.047],[.02,.136]],gold,gilt,8)
+      orbit(cruciform?4:3,a=>{
+        const bx=r*cos(a),bz=r*sin(a)
+        rod([bx,.012,bz],[0,fulcrum,0],.016,gold,gilt,5)
+        if(r>.6)for(const f of [.29,.67])m.sphere(bx*f,fulcrum*(1-f),bz*f,.037,.063,.037,gold,gilt,6)
+      },skew)
+      if(cruciform){
+        // The outer crown alternates discs and crosses. In the latter
+        // the nine glasses sit in pairs of eyes around the central cup.
+        orbit(4,a=>at(0,0,0,a,()=>{
+          for(const side of pair){
+            rod([side*.067,0,0],[side*.113,0,r],.023,silverwork,silver,6)
+          }
+          for(const f of [.46,1]){
+            rod([-.12,.009,r*f],[.12,.009,r*f],.021,gold,gilt,6)
+            cup(0,0,r*f,1.24)
+          }
+        }))
+        cup(0,0,0,1.17)
+        m.light(0,.22,0,7.479)
+        return
+      }
+      // Pierced circular and cruciform fittings, after Late Antique examples
+      // such as the Met's copper alloy polycandelon 2002.483.7.
+      function plate(d,w){
+        sheet(n*4,3,(u,t)=>{
+          const q=d+w*(t-.5)
+          return [q*cos(TAU*u),.022*sin(PI*t),q*sin(TAU*u)]
+        },silverwork,silver)
+      }
+      plate(r,.091)
+      plate(r*.62,.064)
+      orbit(n,a=>{
+        const bx=r*cos(a),bz=r*sin(a)
+        rod([bx,.006,bz],[.617*bx,.006,.617*bz],.034,silverwork,silver,5)
+        cup(bx,0,bz,r>.61?1.24:1.04)
+      })
+      const total=r>1.5?8:4
+      orbit(total,a=>{
+        const bx=r*cos(a),bz=r*sin(a)
+        rod([.635*bx,.005,.635*bz],[0,-.069,0],.032,silverwork,silver,5)
+        if(r>.64)rod([bx*.413-.077*sin(a),-.021,bz*.413+.077*cos(a)],[bx*.413+.077*sin(a),-.021,bz*.413-.077*cos(a)],.03,gold,gilt,5)
+      })
+      if(r>.6){
+        rod([0,-.059,0],[0,-.186,0],.026,gold,gilt,6)
+        cross(0,-.347,0,.176,silverwork,silver,1.61)
+      }
+      m.light(0,.22,0,n*.831)
+    })
+  }
 
   bema()
   screen()
