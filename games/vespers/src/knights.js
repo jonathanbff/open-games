@@ -89,6 +89,52 @@ function armsDistance(x,y) {
 }
 
 const clothMats = []
+function mantleMaterial(guide) {
+  if (clothMats[+guide]) return clothMats[+guide]
+  const n=randomGrid(guide?1094:1723), w=512,h=1024
+  const colors=new Uint8Array(w*h*4), grain=new Uint8Array(colors.length)
+  const base=guide?[61,60,57]:[228,217,192]
+  const dye=guide?[202,156,86]:[130,48,37]
+  const mud=guide?[45,36,31]:[55,43,30]
+  for (let y=0;y<h;y++) {
+    const t=y/h
+    for (let x=0;x<w;x++) {
+      const u=x/w,i=(y*w+x)*4
+      const a=n(x/65,y/76), b=n(x/18,y/16), c=n(x/4,y/5), f=n(x,y)
+      const warp=n(x,y/25),weft=n(x/17,y),woven=(warp+weft+f-1.5)
+      const fringe=1-t-.026*(1-n(x/11,418))-.011*f
+      const margin=min(u,1-u)
+      const seam=min(abs(margin-.023),abs(margin-.033),abs(t-.032))
+      const thread=seam<.0019 && (y%9<6)
+      const d=armsDistance((u-.5)*.761,(t-.315)*1.308)+.008*(c+f-1)+.003*(b-.5)
+      const bleach=smooth((c*.37+f*.33+b*.3-.58)*4.5)
+      const pigment=sat(.71-d*360)*(1-.8*pow(f,7)*c)*(1-.36*pow(b,4))*(1-.52*bleach)
+      const faded=.79+.17*a+.13*c+.085*woven
+      const relief=(d<0?18:0)+(thread?38:0)+37*woven+19*c
+      let light=faded*(1-.17*(margin<.023))*(1-.11*(seam<.003))*(1+.16*thread)
+      light*=1-.23*smooth(1-t*9)-.11*smooth((.11-margin)*10)
+      const soil=.56*a+.26*b+.18*c
+      const splash=smooth((n(x/2.3,y/3)+.51*b-1.036)*7)*smooth((t-.46)*3)
+      const dirty=sat(smooth((t-.578+(soil-.54)*.61+(f-.5)*.082)*2.6)
+                       +.64*splash+.47*smooth((.33-soil)*5)+.2*smooth((.03-fringe)*28))
+      const wear=sat((.012-fringe)*70)+sat((.023-margin)*33)
+      for(let ch=0;ch<3;ch++) {
+        const fabric=base[ch]+(dye[ch]-base[ch])*pigment
+        colors[i+ch]=byte((fabric+(mud[ch]-fabric)*dirty)*light+wear*f*37)
+      }
+      const hole=smooth((t-.81)*5)*max(0,.37-b)*max(0,.33-c)
+      colors[i+3]=fringe<0 || (hole>.023 && f>.12) || margin<.003*f ? 0:255
+      grain[i]=byte(122+relief+41*dirty)
+      grain[i+1]=grain[i+2]=grain[i]
+      grain[i+3]=255
+    }
+  }
+  const mat=new T.MeshStandardMaterial({
+    map:texture(colors,w,h,true),bumpMap:texture(grain,w,h),bumpScale:.0015,
+    side:T.DoubleSide, roughness:.95, alphaTest:.47,vertexColors:true
+  })
+  return clothMats[+guide]=mat
+}
 
 
 
