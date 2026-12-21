@@ -43,6 +43,16 @@ export function streets(m,year){
     }
   }
 
+  function jar(x,z,h,c){
+    const r=h*between(.193,.251)
+    m.skin(x,0,z,[[.43*r,0],[.6*r,.13*h],[r,.56*h],[r*.89,h*.737],[r*.365,h*.822],[r*.34,h*.937],[r*.459,h*.96],[r*.485,h],[r*.3,h]],'plaster',c,9)
+    cyl(x,.965*h,z,.321*r,.012,'plain',dark,.321*r,8)
+    for(const s of leftRight){
+      const handle=[x+s*r*.897,h*.916,z]
+      rod([x+s*.35*r,h*.926,z],handle,r*.09,'plaster',c,4)
+      rod(handle,[x+s*.86*r,h*.708,z],r*.084,'plaster',c,4)
+    }
+  }
 
 
 
