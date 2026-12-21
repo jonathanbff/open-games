@@ -395,5 +395,13 @@ function topkapi(b){
   b.roof(lead,-74,48,-57,25,11,25)
   hall(b,0,-232,160,52,21,lead)
 }
+function bridge(b){
+  trace([[-1000,-977],[-871,-1595]],36,(x,z,a,d,f,i)=>{
+    b.origin(x,z,0,a,f*.65)
+    b.box(oak,0,0,0,d*.7,6,35)
+    b.box(sand,0,6,0,d+.5,3,32)
+    for(const s of both)b.box(stone,0,9,s*16,d+.5,2,1.4)
+  })
+}
 const seen=new Set()
 
