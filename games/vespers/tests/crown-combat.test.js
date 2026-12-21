@@ -24,6 +24,19 @@ function duel(obstacles = []) {
   return { game, p: game.p, foe, events }
 }
 
+test('sprint spends stamina, then idle recovers it without drifting through a prop', () => {
+  const block = { x: 0, z: 2, w: 2.2, d: 1 }
+  const game = new Campaign([block])
+  runFor(game, .4, { z: -1, sprint: true })
+  assert.ok(game.p.speed > 5 && game.p.stamina < 100)
+  runFor(game, .65, { z: -1, sprint: true })
+  assert.ok(game.p.z >= block.z + block.d / 2 + game.p.r - 1e-8)
+  assert.equal(game.clearLine(game.p, { x: 0, z: 0 }), false)
+  assert.ok(game.detour(game.p, { x: 0, z: 0 }).some(p => Math.abs(p.x) >= 2))
+  runFor(game, 1.4)
+  assert.equal(game.p.stamina, 100)
+  assert.ok(game.p.speed < .001)
+})
 
 
 
