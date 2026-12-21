@@ -275,6 +275,33 @@ export class AbbeyAudio {
     if(duration)src.stop(at+duration);
   }
 
+  step(person,dt,distance,speed,gap) {
+    // Mirror the planted interval and smoothed stride length in knights.js.
+    const v=Math.abs(speed);
+    person.run+=(ease((v-1.39)/1.35)-person.run)*(1-Math.exp(-dt*6));
+    const d=distance-person.distance;
+    const before=Math.floor(person.phase/Math.PI);
+    person.phase+=TAU*d/(1.31+.36*person.run);
+    person.distance=distance;
+    const after=Math.floor(person.phase/Math.PI);
+    const c=this.ctx;
+    if(!c || this.muted || this.paused || before===after || v<.045 || Math.abs(d)>.46)return;
+    const guide=person.guide;
+    const out=guide ? this.guideBus : this.playerBus;
+    const side=(after%2 ? 1 : -1);
+    const level=(.68+.32*sat(v/1.3)+.21*person.run)*rand(.9,1.06)
+      *(guide ? .64/(1+.085*gap) : 1);
+    const at=c.currentTime+.003+(guide ? gap/343 : 0);
+    const where=guide ? cantorPan(distance)+.07*side : .138*side;
+    const panner=pan(c,out,where);
+    for(let i=0;i<2;i++) {
+      const bank=i ? this.rings : this.boots;
+      const source=c.createBufferSource();
+      source.buffer=bank[Math.floor(Math.random()*bank.length)];
+      source.playbackRate.value=rand(.92,1.06)*(guide ? 1.055 : 1)*(1+.073*person.run);
+      this.play(source,gain(c,panner,level*(i ? .151 : .41)),at+(i ? rand(.014,.047) : 0));
+    }
+  }
 
 
 
