@@ -228,6 +228,17 @@ function build(scene,noise,facing){
     box(x,y+h*.51,z,.32,h,.304,gold,PLAIN)
     box(x,y+h*.68,z,.32,.297,h*.71,gold,PLAIN)
   }
+  function finial(x,y,z,h){
+    cyl(x,y+h*.47,z,h*.13,h*.94,gold,PLAIN,.04)
+    for(const f of [.12,.45,.68])cyl(x,y+h*f,z,h*(.14-.067*f),h*.081,gold,PLAIN)
+    const r=h*.137
+    at(x,y+h*.98,z,0,()=>{
+      sheet(32,1,(u,v)=>{
+        const a=turn*(u*.83+.085)+PI*.5,rr=r*(1-v*.43*sin(PI*u))
+        return [cos(a)*rr,sin(a)*rr,.03]
+      },gold)
+    })
+  }
 
   layer(0,5,()=>plinth(-22,0,151,101))
   layer(6,7,()=>plinth(-9,6.5,132,122))
