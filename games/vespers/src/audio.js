@@ -1,0 +1,146 @@
+// A single shared stereo room. The choir and foot sounds are generated locally,
+// keeping playback independent of the network and of the frame rate.
+const TAU = 2*Math.PI;
+const sat = x => Math.max(0,Math.min(1,x));
+const ease = x => (x=sat(x), x*x*(3-2*x));
+const hz = midi => 440 * 2 ** ((midi-69)/12);
+const rand = (a,b) => a + Math.random()*(b-a);
+const noise = () => Math.random()*2-1;
+
+function gain(ctx,target,value) {
+  const g=ctx.createGain();
+  g.gain.value=value;
+  g.connect(target);
+  return g;
+}
+
+function pan(ctx,target,amount) {
+  if(!ctx.createStereoPanner)return target;
+  const p=ctx.createStereoPanner();
+  p.pan.value=amount;
+  p.connect(target);
+  return p;
+}
+
+function filter(ctx,target,type,freq,q=.66) {
+  const f=ctx.createBiquadFilter();
+  f.type=type;
+  f.frequency.value=freq;
+  f.Q.value=q;
+  f.connect(target);
+  return f;
+}
+
+function room(ctx) {
+  const sr=ctx.sampleRate;
+  const ir=ctx.createBuffer(2,Math.ceil(sr*3.75),sr);
+  // Reflections from the floor, nearest piers, vault and distant stone walls.
+  const echoes=[.009,.017,.024,.032,.044,.063,.085,.109,.137];
+  const bassDecay=Math.exp(-1.86/sr), trebleDecay=Math.exp(-3.75/sr);
+  for(let channel=0;channel<2;channel++) {
+    const samples=ir.getChannelData(channel);
+    let body=0, tone=0, dc=0, energy=0, bass=1, treble=1;
+    const low=1-Math.exp(-TAU*1250/sr), high=1-Math.exp(-TAU*4700/sr);
+    const cutoff=1-Math.exp(-TAU*80/sr);
+    for(let i=0;i<samples.length;i++) {
+      const t=i/sr;
+      const n=noise();
+      tone+=(n-tone)*high;
+      body+=(n-body)*low;
+      dc+=(body-dc)*cutoff;
+      const v=ease((t-.025)/.067)*((body-dc)*bass+(tone-body)*treble);
+      bass*=bassDecay;
+      treble*=trebleDecay;
+      samples[i]=v;
+      energy+=v*v;
+    }
+    const k=.67/Math.sqrt(energy);
+    for(let i=0;i<samples.length;i++)samples[i]*=k;
+    echoes.forEach((t,j)=>{
+      const i=Math.round(sr*(t+rand(-.001,.001)));
+      const a=(j%3===1 ? -1 : 1)*rand(.115,.185)*Math.exp(-6*t);
+      samples[i]+=a;
+      samples[i+1]+=a*.53;
+      samples[i+2]+=a*.19;
+    });
+  }
+  const reverb=ctx.createConvolver();
+  reverb.normalize=false;
+  reverb.buffer=ir;
+  return reverb;
+}
+
+
+
+
+// Four parts in D minor, with rests, open fifths and suspensions. Numbers are
+// MIDI notes. Each row begins with the duration before the next change.
+const score=[
+  [7.2,38,45,53,57], [6.8,41,48,53,60], [6.2,36,48,55,60],
+  [5.6,38,45,50,57], [6.9,43,50,55,58], [7.5,41,48,57,60],
+  [5.3, 0,45,52,57], [6.7,38,45,53,62], [6.1,41,48,53,60],
+  [7.2,43,50,58,62], [6.4,36,48,55, 0], [7.8,38,45,50,57]
+];
+
+
+function gait(guide) {
+  return {phase:guide ? 1.56 : 0,run:0,distance:0,guide};
+}
+
+// The cantor crosses the aisle opposite each side altar and waits to the
+// left of the last one. Broad transitions allow for the player's own turns.
+function cantorPan(distance) {
+  const first=ease((distance-8)/7)-ease((distance-16)/6);
+  const second=ease((distance-28)/7)-ease((distance-36)/6);
+  return .11-.31*first+.11*second-.4*ease((distance-57)/6);
+}
+
+export class AbbeyAudio {
+  constructor() {
+    this.ctx=null;
+    this.paused=false;
+    this.muted=false;
+    this.live=new Set();
+    this.waves=new Map();
+    this.reset();
+  }
+
+
+  setMuted(muted) {
+    if(this.muted===!!muted)return;
+    this.muted=!!muted;
+    if(this.master)this.master.gain.setTargetAtTime(this.muted ? 0 : .85,this.ctx.currentTime,.026);
+  }
+
+  pause(paused) {
+    this.paused=!!paused;
+    const c=this.ctx;
+    if(c && c.state!=='closed') {
+      (this.paused ? c.suspend() : c.resume()).catch(()=>{});
+    }
+  }
+
+  reset() {
+    for(const src of this.live)src.stop();
+    this.live.clear();
+    this.player=gait(false);
+    this.guide=gait(true);
+    this.phrase=0;
+    this.nextPhrase=(this.ctx?.currentTime||0)+.12;
+  }
+
+  play(src,out,at,duration=0) {
+    this.live.add(src);
+    src.connect(out);
+    src.onended=()=>{
+      src.disconnect();
+      this.live.delete(src);
+    };
+    src.start(at);
+    if(duration)src.stop(at+duration);
+  }
+
+
+
+
+}
