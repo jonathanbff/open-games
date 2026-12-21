@@ -166,6 +166,17 @@ export function shell(m,year){
       box(x,1.648,z+.051,width/3-.185,2.141,.163,i?'stone':'purple',ivory)
     }
   }
+  function chandelier(y){
+    const r=.637
+    rod([0,y+1.12,0],[0,9.933,0],.021,'iron',black)
+    for(const h of [y,y-.137])m.ring(0,h,0,r,.031,'brass',gilt,27)
+    radial(9,i=>{
+      if(i%3===0)rod([0,y,r],[0,y+1.16,0],.015,'brass',gilt,5)
+      box(0,y-.077,r,.033,.157,.025,'brass',gilt)
+      m.cyl(0,y+.074,r,.052,.123,'plain',0xf3cb8b,.094,9)
+    })
+    m.sphere(0,y+1.135,0,.081,.105,.081,'brass',gilt,8)
+  }
 
   // External casing of the northwest gallery ramp. The complete precinct
   // registers this footprint before it builds the surrounding streets.
