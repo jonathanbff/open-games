@@ -276,6 +276,64 @@ export function hippodrome(m,year){
     }
   }
 
+  // Tapered granite faces. Light and dark strokes give shallow relief but
+  // never pretend to supply a diplomatic reading of the Egyptian text.
+  function theodosius(){
+    const granite=late?0xb17d6b:0xba816b
+    for(let i=0;i<4;i++)box(0,.18+i*.36,0,6.15-i*.53,.36,6.15-i*.53,cut,iv)
+    box(0,1.99,0,4.15,1.1,4.15,stone,cream)
+    box(0,2.61,0,4.27,.19,4.27,stone,white)
+    for(const i of both)for(const j of both){
+      box(i*1.28,2.82,j*1.28,.61,.36,.61,cut,coral)
+      box(i*.89,5.625,j*.89,.5,.59,.5,'metal',bronze)
+    }
+    box(0,3.02,0,3.52,.24,3.52,stone,iv)
+    box(0,4.078,0,3.153,2.037,3.153,stone,0xc9b591)
+    box(0,5.17,0,3.45,.34,3.45,stone,white)
+    around(4,()=>{
+      box(0,4.001,1.623,3.28,.089,.101,stone,cream)
+      for(const j of both)box(j*1.529,4.08,1.641,.112,2.14,.175,stone,white)
+      for(const s of both){
+        const a=.526*s
+        box(a,4.52,1.673,.093,.887,.116,stone,iv)
+        rod([a,4.93,1.709],[0,5.14,1.709],.054,stone,white,5)
+      }
+      for(let level=0;level<2;level++)for(let j=-6;j<=6;j++){
+        const x=j*.22
+        const y=3.197+.92*level
+        const h=.37+level*.08+.123*(level&&Math.abs(j)<2?1:0)+.025*cos(j*9)
+        const c=paint(Math.abs(j)%3)
+        orb(x,y+h+.107,1.636,.094,.126,.111,stone,c,5)
+        cyl(x,y+h/2,1.648,.106,h,stone,c,.09,6)
+        rod([x+.12,y+.076,1.692],[x+.082,y+h-.063,1.69],.046,stone,iv,4)
+      }
+      box(0,1.996,2.085,3.788,.832,.046,cut,grey)
+      for(let i=-4;i<=4;i++)for(let j=-10;j<=10;j++){
+        const a=i*.077+2.001
+        box(j*.17,a,2.112,.06+.093*r(),.029,.018,stone,grey)
+      }
+      const width=v=>1.24-.396*v
+      sheet(1,1,(u,v)=>[(2*u-1)*width(v),5.9+18.16*v,width(v)],'plaster',granite)
+      sheet(1,1,(u,v)=>[(2*u-1)*width(1)*(1-v),24.06+1.49*v,width(1)*(1-v)],cut,granite)
+      for(const s of both)sheet(1,1,(u,v)=>[(s*.39+u*.028)*width(v),5.94+18.04*v,width(v)+.012],cut,0x93594b)
+      function incise(i,a,b,c,d,w=.045){
+        const dist=Math.hypot(c-a,d-b)||1
+        sheet(1,1,(u,v)=>{
+          const y=b+(d-b)*v+(u-.5)*(c-a)*w/dist+i*.766+.24
+          const x=a+(c-a)*v-(u-.5)*(d-b)*w/dist
+          return [x*width(y/18.16),5.9+y,width(y/18.16)+.019]
+        },'plain',0x79493e)
+      }
+      const sigils=[
+        [[-.18,.06,.18,.06],[.09,.09,.18,.36],[.18,.36,.13,.51],[.13,.51,-.08,.38],[-.08,.38,-.18,.57],[-.18,.57,-.31,.54],[-.15,.42,-.04,.12],[-.04,.12,.06,.28]],
+        [[-.22,.17,0,.49],[0,.49,.22,.17],[.22,.17,-.22,.17],[-.074,.41,-.147,.306],[-.25,.043,.25,.043],[-.19,.566,.17,.566]],
+        [[-.076,.074,-.14,.47],[-.14,.47,-.02,.58],[-.02,.58,.122,.525],[.122,.525,.11,.41],[.11,.41,-.076,.368],[-.28,.327,.23,.327],[-.22,.189,.18,.189]],
+        [[-.15,.09,-.15,.55],[-.15,.55,.19,.55],[.19,.55,.19,.09],[.19,.09,-.15,.09],[-.07,.163,-.07,.48],[-.07,.255,.105,.255],[.105,.255,.105,.411]],
+        [[-.25,.146,.27,.148],[-.25,.4,.26,.402],[-.17,.21,-.17,.32],[-.02,.215,-.02,.319],[.16,.21,.16,.32],[-.18,.487,.169,.523]]
+      ]
+      for(let i=0;i<23;i++)for(const row of sigils[(i*i+3*i+Math.floor(i/3))%5])incise(i,...row)
+    })
+  }
 
 
 
