@@ -1,5 +1,6 @@
 import {PI,TAU,sin,cos,rng} from './model.js'
-import {carve} from './stoneCarving.js'
+import {workshop} from './workshops.js'
+import {carve,lettering} from './stoneCarving.js'
 
 // The x axis follows the Mese towards the west. Keep the visitor on the
 // same horizontal datum across changing historical pavement levels.
@@ -212,8 +213,33 @@ export function forum(m,year){
        ball(1.29,4.48,1.27,.48,.48,.48,'brass',gilt,9)
      })
    }else{
+     if(late){
+       // Manuel's masonry capital. Stagger the radial joints. The lead
+       // strokes turn continuously around the third course of marble.
+       const marble=[0xe8dac1,0xdfcdb8,0xebd7b9,0xf4e4d3,0xd1bfab]
+       const heights=[0,.34,.712,1.214,1.63,2.05,2.473,2.98,3.469,3.962,4.47]
+       const radii=[1.603,1.65,1.717,1.724,1.746,1.798,1.827,1.9,1.99,2.116,2.191]
+       for(let j=0;j<10;j++){
+         const height=heights[j+1]-heights[j]
+         const y=neck+heights[j]
+         const r0=radii[j],r1=radii[j+1]
+         c(0,y+height/2,0,r0-.024,height,'stone',0x67544a,r1-.024,44)
+         for(let k=0;k<6;k++){
+           const a=(k+j*.48)*TAU/6
+           f(15,1,(u,v)=>{
+             const angle=a+.003+u*(TAU/6-.006),r=r0+(r1-r0)*v
+             return [r*sin(angle),y+.008+v*(height-.016),r*cos(angle)]
+           },'stone',marble[(j*2+k)%5])
+         }
+       }
+       for(const [h,r] of [[.15,1.653],[.692,1.724],[1.238,1.733],[3.975,2.138],[4.424,2.208]])
+         ring(0,neck+h,0,r,.033,'stone',0xe1d3bd,70)
+       at(0,0,0,.93,()=>lettering(m,['ΤΟ ΘΕΙΟΝ ΕΡΓΟΝ ΕΝΘΑΔΕ ΦΘΑΡΕΝ ΧΡΟΝΩ ΚΑΙΝΕΙ ΜΑΝΟΥΗΛ ΕΥΣΕΒΗΣ ΑΥΤΟΚΡΑΤΩΡ'],TAU*1.716,.373,neck+.956,1.728,0x55483e,true))
+       skin(0,neck+4.45,0,[[2.174,0],[2.298,.101],[2.3,.182],[2.14,.25]],'stone',cream,65)
+     }else{
      skin(0,neck,0,[[1.46,0],[1.64,.28],[1.82,.38],[1.77,.56],[1.67,.66],[1.7,1.9],[1.84,2.2],[1.88,2.49],[1.82,2.58],[1.88,3.49],[2.03,3.77],[2.17,3.92],[2.16,4.47]],'ashlar',chalk,30)
      for(const y of [.96,1.85,2.67,3.54])c(0,neck+y,0,1.93,.122,'ashlar',base,1.93,29)
+     }
      b(0,neck+5.06,0,3.46,1.29,3.46,'stone',limestone)
      if(late){
        b(0,neck+8.71,0,.307,6.21,.38,'brass',gilt)
@@ -363,6 +389,25 @@ export function forum(m,year){
      const h=1.05+3.2*floors,windows=Math.max(2,Math.floor(w/3.2)),pitch=w/windows
      const col=pick(now?[0xd1bca5,0xd3a987,0xc0c2b3,0xddceb7,0xf2e0bc]:[0xc9a276,0xe2b582,0xc68e65,0xdbc7a9])
      foot(0,0,w,d)
+     if(late){
+       // Rebuilt plots face the centre of the square. Preserve the existing
+       // seeded tree and lot layout when replacing simplified elevations.
+       const center=m.point(0,0,0),towards=m.point(0,0,1)
+       const inward=(center.x-493)*(towards.x-center.x)+(center.z-576)*(towards.z-center.z)<0
+       const plot=Math.abs(Math.round(center.x*3.21+center.z*11))
+       const paint=[0x523932,0x874635,0x43635c,0x816045][plot%4]
+       at(0,0,(inward?1:-1)*d*.5,inward?0:PI,()=>workshop(m,{w,d,main,endL:true,endR:true,shop:plot%4!==0,paint,h,ground:4.25,level:3.2,storeys:floors}))
+       b(0,h,0,w+.389,.28,d+.36,'timber',wood)
+       const rise=1.72+(plot%6)*.146
+       for(const s of sides){
+         f(1,1,(u,v)=>[(u-.5)*(w+.89),h+.146+v*rise,s*(.5*d+.47)*(1-v)],'shingles',clay)
+         f(2,1,(u,v)=>[s*w*.5,h+.13+v*rise*(1-2*Math.abs(u-.5)),(u-.5)*d],'plaster',col)
+         if(s<0||main)for(let i=0;i<windows*(floors-1);i++)rng1()
+         if(main)rng1()
+       }
+       rod([-w*.535,h+.17+rise,0],[w*.535,h+.17+rise,0],.12,'shingles',clay,8)
+       return
+     }
      b(0,h/2,0,w,h,d,'plaster',col)
      b(0,.53,0,w+.15,1.06,d+.15,'masonry',limestone)
      b(0,h,0,w+.36,.428,d+.34,'timber',now?cream:oak)
@@ -639,3 +684,4 @@ export function forum(m,year){
  if(now)today()
  else antiquity()
 }
+
