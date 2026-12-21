@@ -259,3 +259,38 @@ function chapelSide(r,s){
   for(const z of [-8.416,.097,8.296])brazier(r,s*9.574,z,0,1.472)
 }
 
+export function royalCourt(r) {
+  const {g,m}=r
+  portal(r,12,PI,2)
+  // Raised choir behind the navigable boundary, open to the sky overhead.
+  g.frame()
+  g.box(m.stone,0,7.438,-14.199,26.071,14.951,1.112)
+  g.box(m.dark,0,1.243,-13.511,26.21,2.509,.296)
+  g.box(m.dark,0,-.149,-13.498,26.271,.288,3.08)
+  g.box(m.trim,0,14.824,-13.661,26.3,.466,1.362)
+  for(let i=-11;i<=11;i++){
+    g.box(m.stone,i*1.144,15.484,-13.771,.71,.924,.712)
+    g.box(m.trim,i*1.144,15.958,-13.751,.798,.142,.811)
+  }
+  rose(r,0,9.755,-13.511,3.153)
+  gothic(r,0,8.416,-13.21,4.017,5.379,.921,0,true)
+  for(const s of sides){
+    g.frame()
+    column(r,s*4.388,-12.871,8.536,.573,true)
+    lancet(r,s*6.973,3.442,-13.544,2.749,9.521,true)
+    lancet(r,s*10.601,3.442,-13.544,2.772,9.52,true)
+    banner(r,s*4.375,7.927,-12.03,1.938,5.168)
+    g.frame(0,0,12,PI)
+    banner(r,s*5.079,8.2,.43,1.859,5.273)
+    lancet(r,s*8.856,1.314,.081,3.111,6.588,true)
+    turret(r,s*7.146,-16.92,2.879,16.738,7.5)
+    turret(r,s*11.814,14.914,2.311,13.931,true)
+    chapelSide(r,s)
+    brazier(r,s*4.191,-9.767,0,1.544)
+    brazier(r,s*4.23,9.808)
+    guardian(r,s*6.349,-10.824,-s*.283,2.297,true)
+    sconce(r,s*3.693,3.479,-12.672,0)
+  }
+  throne(r)
+  scatter(r,233,8.76)
+}
