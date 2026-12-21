@@ -1,6 +1,13 @@
 const $=id=>document.getElementById(id)
 let focusRole=team.find(a=>a.id==='light'),tab='role',custom=null,chosen=[],documentText='',filename
 const task=$('task'),dialog=$('sheet')
+function create(target,tag,str,cls){
+  const node=document.createElement(tag)
+  if(str!=null)node.textContent=str
+  if(cls)node.className=cls
+  target.append(node)
+  return node
+}
 function row(label,value){
   const li=create($('route'),'li')
   create(li,'strong',label);create(li,'span',value)
