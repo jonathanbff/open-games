@@ -26,3 +26,11 @@ Doukas places the rush for shelter after news that the defenses had failed. See 
 
 The [Omphalion study by Silvia Pedone](https://iris.uniroma1.it/handle/11573/542624) supplies the approximately 5.65-metre side length. The plan of interlocking disks is a digital approximation. [Majeska’s study](https://www.jstor.org/stable/1291426) discusses the green bands that crossed the pavement.
 
+### Images and furnishings
+
+An icon could be a monumental mosaic, a painted panel, a pendant or an image in another medium. [Sarah Brooks at the Met](https://www.metmuseum.org/essays/icons-and-iconoclasm-in-byzantium) explains devotional use and the gesture of the Hodegetria. The panel of this type in the imagined service is an invented work. The famous icon associated with the Hodegon Monastery cannot be placed at this particular stand.
+
+Photographs of the [Imperial Door, apse and donor mosaics](https://smarthistory.org/middle-byzantine-mosaics-hagia-sophia/) and [Deësis](https://smarthistory.org/deesis-christ-with-the-virgin-mary-and-john-the-baptist-hagia-sophia-istanbul/) document the surviving images. The model renders their subjects in newly created textures. It does not preserve original inscriptions or the surviving boundary of every loss. The identity of the kneeling emperor at the Imperial Door remains open. The lost Christ at the crown of the dome presents a different challenge. The subject is recorded, but a detailed portrait is conjectural.
+
+[Paul the Silentiary’s poem of 563](https://projects.mcah.columbia.edu/medieval-architecture/htm/or/ma_or_gloss_essay_paul.htm) survives in the translation by Cyril Mango. Lines 682–719 describe the sanctuary screen. The altar canopy follows from line 720, with lighting described later in the poem. These details supply comparisons for what a church could contain. They leave nearly nine centuries of changes before 1453. The [modern Orthodox outline of the Divine Liturgy](https://www.oca.org/cdn/PDFs/evangelization/pamphlets/divine-liturgy-bw.pdf#page=2) explains the Eucharist and chant types for readers unfamiliar with the rite. It cannot settle a late Byzantine ceremonial question.
+
