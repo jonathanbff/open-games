@@ -152,6 +152,11 @@ export const eras = [
     body: 'After the conquest of Constantinople on 29 May 1453, Mehmed II converted Hagia Sophia into a mosque. A prayer niche marked the direction of Mecca. Minarets rose in stages. In the sixteenth century, the architect Sinan strengthened the building and designed the tomb of Selim II. The familiar skyline took generations to form.',
     sources: ['arch','herbst','met']
   },
+  {
+    year: 'Today', title: 'A living monument',
+    body: 'The Fossati brothers restored the mosque in 1847–49. Hagia Sophia opened as a museum in 1935 and returned to use as a mosque in 2020. It forms part of the Historic Areas of Istanbul, inscribed on the World Heritage List in 1985. The model shows the permanent building in simplified form. Conservation continues on the dome and minarets.',
+    sources: ['arch','museum','unesco','status','care']
+  }
 ]
 
 // place indexes refer to the walkable stops in places.js, starting at zero.
